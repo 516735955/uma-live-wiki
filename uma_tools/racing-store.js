@@ -11,6 +11,13 @@ const normalize = value => SearchText.normalize(value).replace(/骑师/g,'骑手
 const own = (map, key) => map && typeof key === 'string' && Object.hasOwn(map,key) ? map[key] : null;
 const isMap = value => value && typeof value === 'object' && !Array.isArray(value);
 
+function applyReference(item, kind, archive) {
+  const record = own(archive?.records, kind + ':' + item.id);
+  if (!record?.paragraphs?.length || item.paragraphs?.length ||
+      !item.sources?.some(source => source.url === record.source)) return item;
+  return { ...item, paragraphs: record.paragraphs };
+}
+
 function canonicalImageKey(url) {
   if (!url) return '';
   try {
@@ -135,7 +142,27 @@ async function loadDirectory(filename, index, kind, signature) {
 }
 
 class RacingStore {
-  constructor(directory) { this.file = path.join(directory,'racing','catalog.json'); this.cardsFile = path.join(directory,'racing','cards.json'); this.snapshot = null; this.loading = null; }
+  constructor(directory) {
+    this.file = path.join(directory,'racing','catalog.json');
+    this.cardsFile = path.join(directory,'racing','cards.json');
+    this.referenceFile = path.join(directory,'auto_update','overseas','history.json');
+    this.referenceCache = null;
+    this.snapshot = null;
+    this.loading = null;
+  }
+  async referenceData() {
+    try {
+      const stat = await fs.promises.stat(this.referenceFile);
+      const signature = stat.mtimeMs + ':' + stat.size;
+      if (this.referenceCache?.signature === signature) return this.referenceCache;
+      const value = JSON.parse(await fs.promises.readFile(this.referenceFile, 'utf8'));
+      if (!isMap(value) || !isMap(value.records)) throw new Error('Invalid racing reference snapshot');
+      return this.referenceCache = {signature, value};
+    } catch (error) {
+      if (error.code === 'ENOENT') return this.referenceCache = {signature: 'missing', value: null};
+      return this.referenceCache || {signature: 'invalid', value: null};
+    }
+  }
   async indexedDetail(kind, id, node = null) {
     const overview = kind === 'hub' || kind === 'awards';
     const directory = !id && DIRECTORY_KINDS.has(kind);
@@ -254,7 +281,11 @@ class RacingStore {
     if ((kind === 'horses' || kind === 'cards') && !params.get('id') && !(kind === 'cards' && params.get('node'))) return null;
     const year = kind === 'races' && /^\d{4}$/.test(params.get('year')) ? params.get('year') : '';
     const entityKind = own(racingKinds, kind);
+    const references = params.get('id') && ['people', 'farms', 'clubs', 'courses'].includes(kind)
+      ? await this.referenceData() : null;
+    const detailVersion = signature => references?.value ? signature + ':' + references.signature : signature;
     const prepareItem = item => {
+      if (references?.value) item = applyReference(item, kind, references.value);
       const edited = entityKind ? editorial?.apply(entityKind, item, item.id, state) : null;
       const detail = dedupeItemImages(edited || item);
       return kind === 'events' && !detail.grade ? { ...detail, grade: inferEventGrade(detail) } : detail;
@@ -262,7 +293,7 @@ class RacingStore {
     const direct = await this.indexedDetail(kind, params.get('id'), kind === 'cards' ? params.get('node') : null);
     if (direct === INDEX_MISS) return null;
     if (direct?.prototype_id || direct?.card_id || direct?.race_id) return direct;
-    if (direct?.item) return { ...direct, item: prepareItem(direct.item) };
+    if (direct?.item) return { ...direct, build_id: detailVersion(direct.build_id), item: prepareItem(direct.item) };
     const snapshot = direct || await this.read();
     const {value,signature,searchFields,facets,directories} = !params.get('id') && DIRECTORY_KINDS.has(kind)
       ? this.editedDirectory(snapshot, editorial, state) : snapshot;
@@ -378,7 +409,7 @@ class RacingStore {
       if(kind==='cards' && node?.prototype_id)return {build_id:signature,prototype_id:node.prototype_id};
       const aliasMaps={cards:value.card_aliases,people:value.people_aliases,events:value.event_aliases,races:value.race_aliases};
       const item=own(all,id) || own(all,own(aliasMaps[kind],id));
-      if (item) return {build_id:signature,item:prepareItem(item)};
+      if (item) return {build_id:detailVersion(signature),item:prepareItem(item)};
       if(kind==='horses' && own(value.legacy_cards,id))return {build_id:signature,...own(value.legacy_cards,id)};
       return null;
     }

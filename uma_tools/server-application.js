@@ -3,6 +3,7 @@ const { albumEntry } = require('./album-entry');
 const { gzip } = require('node:zlib');
 const { promisify } = require('node:util');
 const routes = require('./route-utils');
+const dataSync = require('./server-data-sync');
 const gzipHtml = promisify(gzip);
 exports.createService = function (deps) {
   let server;
@@ -97,6 +98,8 @@ exports.createService = function (deps) {
         return;
       }
 
+      if (urlPath === '/api/video-notification' && process.env.UMA_EXTERNAL_CATALOG_SYNC === '1')
+        return dataSync.notify(deps.ROOT, req, res, params);
       if (req.method === "GET" && urlPath === "/api/release" && params.get('drain') === '1' &&
           ['127.0.0.1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && req.headers.host === '127.0.0.1:' + deps.PORT &&
           !req.headers['x-forwarded-proto'] && deps.hasBattleSessions) {
@@ -111,9 +114,11 @@ exports.createService = function (deps) {
       if (req.method === "GET" && urlPath === "/api/release")
         return params.get('data') === '1' ? Promise.allSettled([
           deps.catalogStore.get(),
-          deps.animeStore.load().then(snapshot => snapshot.build_id)
-        ]).then(([catalog, anime]) => deps.sendJson(res, 200, {
+          deps.animeStore.load().then(snapshot => snapshot.build_id),
+          dataSync.status(deps.ROOT)
+        ]).then(([catalog, anime, data]) => deps.sendJson(res, 200, {
           commit: deps.releaseInfo.commit,
+          data_sync: data.status === 'fulfilled' ? data.value : null,
           catalog_build_id: catalog.status === 'fulfilled' ? catalog.value.buildId : null,
           catalog_storage: catalog.status === 'fulfilled' ? catalog.value.storage_source : null,
           anime_build_id: anime.status === 'fulfilled' ? anime.value : null

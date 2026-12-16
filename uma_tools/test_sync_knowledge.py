@@ -215,7 +215,7 @@ class KnowledgeTests(unittest.TestCase):
                     return subprocess.CompletedProcess(command, 0, 'saved', '')
                 with patch.dict(os.environ, {'GITHUB_ACTIONS': github}):
                     runner.run_updates(force=True, run=execute)
-                self.assertEqual('--no-api' in calls[0], github != 'true')
+                self.assertEqual('--no-api' in calls[0], github == 'true')
                 self.assertEqual('--no-api' in calls[1], github == 'true')
     def test_dependencies_rebuild_only_after_an_input_changes_even_on_partial_failure(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(runner, 'ROOT', Path(folder)), patch.object(runner, 'STATE', Path(folder) / 'state.json'), patch.object(runner, 'STEPS', [('events', ['a.py']), ('catalogs', ['b.py'])]):

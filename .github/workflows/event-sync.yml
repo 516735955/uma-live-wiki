@@ -1,94 +1,64 @@
-name: event-sync
+name: verified-data-sync
 
 on:
   schedule:
-    - cron: '17 */4 * * *' # 归档、历史回补与翻译，现网单独检查近期动态
+    - cron: '7-59/10 * * * *'
+    - cron: '23 2 * * *'
   workflow_dispatch:
     inputs:
-      resume_translation:
-        description: Clear the saved quota pause after restoring the API balance
+      deep:
+        description: Refresh profiles and historical references
         type: boolean
         default: false
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
-  group: event-sync
+  group: verified-data-sync-${{ inputs.deep == true || github.event.schedule == '23 2 * * *' }}
   cancel-in-progress: false
 
 jobs:
-  sync:
+  collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 22
     env:
+      DEEP: ${{ inputs.deep == true || github.event.schedule == '23 2 * * *' }}
       PYTHONUTF8: '1'
-      PYTHONIOENCODING: utf-8
-      BAIDU_APPID: ${{ secrets.BAIDU_APPID }}
-      BAIDU_SECRET: ${{ secrets.BAIDU_SECRET }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /uma_tools/*.py
+            /uma_tools/events_pipeline/
+            /uma_tools/horses_pipeline/
+            /uma_tools/racing_pipeline/
+            /data/events/
+            /data/character_index_data.js
+            /data/events_catalog.json
+            /data/events_data.json
+            /data/voice_actor_profiles.json
+            /data/pedigree_source.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install offline search build dependency
-        run: npm ci --prefix uma_tools --ignore-scripts
-      - name: Install existing collection dependencies
-        run: python -m pip install Pillow beautifulsoup4 openpyxl yt-dlp
-      - uses: actions/cache/restore@v4
-        with:
-          path: |
-            data/auto_update
-            uma_tools/img/event-cache
-          key: event-sources-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: event-sources-${{ runner.os }}-
-      - name: Discover, reconcile and localize incremental event data
-        id: collect
+      - name: Renew the public channel notification subscription
+        if: env.DEEP == 'true'
         continue-on-error: true
-        env:
-          RESUME_TRANSLATION: ${{ inputs.resume_translation }}
         run: |
-          if [ "$RESUME_TRANSLATION" = 'true' ]; then
-            python uma_tools/sync_knowledge.py --resume-translation --force --only catalogs event-localization entity-localization
-            exit
+          curl --fail --silent --show-error --max-time 15 \
+            --data-urlencode 'hub.mode=subscribe' --data-urlencode 'hub.verify=async' \
+            --data-urlencode 'hub.callback=https://umamusumelivewiki.top/api/video-notification' \
+            --data-urlencode 'hub.topic=https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw' \
+            https://pubsubhubbub.appspot.com/subscribe
+      - name: Collect and publish changed inputs
+        run: |
+          if [ "$DEEP" = true ]; then
+            git sparse-checkout add --no-cone /data/racing/catalog.json
+            python -m pip install Pillow beautifulsoup4 lxml
+            python uma_tools/publish_snapshot.py --deep
+          else
+            python -m pip install openpyxl Pillow beautifulsoup4 yt-dlp
+            python uma_tools/publish_snapshot.py
           fi
-          python uma_tools/sync_knowledge.py --force --only events programs catalogs event-localization event-images entity-localization
-      - name: Build the published search dictionary
-        run: |
-          npm run --prefix uma_tools build:search-pronunciations
-      - name: Validate event data and generated catalogs
-        run: |
-          python -m unittest discover -s uma_tools -p 'test_program_schedule.py'
-          python -m unittest discover -s uma_tools -p 'test_event_localization.py'
-          python -m unittest discover -s uma_tools -p 'test_event_enrichment.py'
-          node uma_tools/test_catalog_store.js
-      - name: Publish verified source changes to main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          before="$(git rev-parse HEAD)"
-          python uma_tools/publish_event_sources.py
-          if [ "$before" != "$(git rev-parse HEAD)" ]; then
-            gh workflow run code-checks.yml --ref main
-          fi
-      - name: Retain successful downloads even when another source failed
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            data/auto_update
-            uma_tools/img/event-cache
-          key: event-sources-${{ runner.os }}-${{ github.run_id }}
-      - name: Report incomplete sources without discarding healthy updates
-        if: always()
-        env:
-          COLLECTION_OUTCOME: ${{ steps.collect.outcome }}
-        run: |
-          python uma_tools/sync_knowledge.py --status
-          test "$COLLECTION_OUTCOME" = success

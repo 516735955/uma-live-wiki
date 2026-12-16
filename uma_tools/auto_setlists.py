@@ -495,7 +495,8 @@ def main():
     parser.add_argument("--live-cat", type=Path, default=LIVE_CAT)
     parser.add_argument("--report", type=Path, default=REPORT)
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--recent", action="store_true", help="refresh the runtime CSV, using main when Google is unavailable")
+    parser.add_argument("--recent", action="store_true", help="use the verified runtime snapshot when present")
+    parser.add_argument("--destination", type=Path, help="separate output and previous export for --export-only")
     parser.add_argument("--export-only", action="store_true", help="check the workbook against the CSV before loading other catalogs")
     parser.add_argument('--status', action='store_true', help='summarize actual catalog application without fetching sources')
     args = parser.parse_args()
@@ -503,7 +504,19 @@ def main():
         print_status()
         return 0
     from knowledge_io import write_text
-    existing = parse_rows(csv.reader(io.StringIO(EXPORT.read_text(encoding='utf-8-sig')))) if EXPORT.exists() else []
+    if args.destination and not args.export_only:
+        parser.error('--destination requires --export-only')
+    target = args.destination or EXPORT
+    baseline = target if target.exists() else EXPORT
+    existing = parse_rows(csv.reader(io.StringIO(baseline.read_text(encoding='utf-8-sig')))) if baseline.exists() else []
+    snapshot = ROOT / 'data/auto_update/overseas/setlists.csv'
+    if args.recent and not args.sheet_xlsx and not args.export_only and snapshot.is_file():
+        incoming = parse_rows(csv.reader(io.StringIO(snapshot.read_text(encoding='utf-8-sig')), strict=True))
+        blocks = checked_export(incoming, existing, mirror=True)
+        if not args.dry_run and blocks != existing:
+            write_text(EXPORT, export_text(blocks))
+        print('sheet-sync: data-sync', len(blocks), 'sessions')
+        return 0
     primary_available = True
     try:
         data = args.sheet_xlsx.read_bytes() if args.sheet_xlsx else download(SHEET_URL, 8 if args.recent else 45)
@@ -520,8 +533,8 @@ def main():
             text = event_archive(EXPORT.name).decode('utf-8-sig')
             blocks = checked_export(parse_rows(csv.reader(io.StringIO(text), strict=True)), existing, mirror=True)
     if args.recent or args.export_only:
-        if not args.dry_run and blocks != existing:
-            write_text(EXPORT, export_text(blocks))
+        if not args.dry_run and (not target.exists() or blocks != existing):
+            write_text(target, export_text(blocks))
         if args.save_workbook and primary_available and not args.dry_run:
             args.save_workbook.write_bytes(data)
         print('sheet-sync:', 'Google' if primary_available else 'github-main', len(blocks), 'sessions')

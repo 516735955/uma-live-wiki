@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import base64
 import io
 import json
 import os
@@ -79,6 +80,14 @@ def fetch(url: str) -> bytes:
     return payload
 
 
+def snapshot_images(root):
+    path = root / 'data/auto_update/overseas/images.json'
+    try:
+        return json.loads(path.read_text(encoding='utf-8'))['images']
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = None,
         *, missing_only=False, limit=12, budget_seconds=90) -> dict:
     catalog = json.loads((root / "data/events_catalog.json").read_text(encoding="utf-8"))
@@ -94,6 +103,7 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
     updated = failed = checked = deferred = 0
     candidates = []
     deadline = time.monotonic() + budget_seconds
+    overseas = snapshot_images(root)
     def checkpoint():
         payload = {**state, 'items':items, 'failures':errors,
                    'last_run':{'updated':updated,'failed':failed,'deferred':deferred}}
@@ -118,10 +128,13 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
         checked_at = float(old.get("checked_at", old.get("fetched_at", 0)) or 0) if old else 0
         complete = bool(old and old.get('source_image') == source and
                         all(cached_file(key).is_file() for key in ('image_url','hero_image_url','original_url')))
-        if not force and complete and (missing_only or (checked_at > 0 and time.time()-checked_at < REFRESH_AFTER_SECONDS)):
+        youtube = urllib.parse.urlsplit(source).hostname in {'i.ytimg.com', 'i2.ytimg.com', 'i4.ytimg.com', 'img.youtube.com'}
+        if not force and complete and (youtube or source in overseas or missing_only or (checked_at > 0 and time.time()-checked_at < REFRESH_AFTER_SECONDS)):
+            if youtube:
+                errors.pop(event_id, None)
             continue
         previous_error = errors.get(event_id,{})
-        if not force and previous_error.get('source_image') == source and previous_error.get('next_at',0)>time.time():
+        if source not in overseas and not force and previous_error.get('source_image') == source and previous_error.get('next_at',0)>time.time():
             deferred += 1
             continue
         candidates.append((complete,event))
@@ -135,7 +148,13 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
         try:
             original = source_cache.get(source)
             if original is None:
-                original = fetch(source)
+                if source in overseas:
+                    entry = overseas[source]
+                    original = base64.b64decode(entry['data'], validate=True)
+                    if len(original) > 2000000 or hashlib.sha256(original).hexdigest() != entry['sha256']:
+                        raise ValueError('invalid image snapshot')
+                else:
+                    original = fetch(source)
                 source_cache[source] = original
             digest = hashlib.sha256(original).hexdigest()[:16]
             source_key = hashlib.sha256(source.encode("utf-8")).hexdigest()[:32]

@@ -11,6 +11,7 @@ WorkingDirectory=/var/www/umamusume/current
 Environment=UMA_ACTIVE_FILE=/var/www/umamusume/shared/active-release
 Environment=NEWS_RUNTIME_DIR=/var/www/umamusume/shared/runtime
 Environment=PYTHONUTF8=1
+EnvironmentFile=-/etc/umamusume/data-sync.env
 ExecStart=/usr/bin/python3 uma_tools/sync_knowledge.py --scheduled
 Nice=10
 CPUWeight=25

@@ -682,7 +682,7 @@ def character_program_media(metadata: dict, names: dict[str, str]) -> dict:
     }
 
 
-def refresh_programs(*, recent=False) -> dict[str, pipeline_common.Any]:
+def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> dict[str, pipeline_common.Any]:
     existing_doc = pipeline_common.read_json(pipeline_common.EVENTS_DIR / "official_programs.json") if (pipeline_common.EVENTS_DIR / "official_programs.json").exists() else {"programs": []}
     existing_programs = list(existing_doc.get("programs") or [])
     character_file = pipeline_common.DATA_DIR / 'character_index_data.js'
@@ -692,11 +692,29 @@ def refresh_programs(*, recent=False) -> dict[str, pipeline_common.Any]:
     aliases_file = pipeline_common.EVENTS_DIR / 'overrides.json'
     aliases = pipeline_common.read_json(aliases_file).get('character_aliases', {}) if aliases_file.exists() else {}
     character_names.update({alias: names_by_id[identity] for alias, identity in aliases.items() if identity in names_by_id})
-    youtube_available = bool(pipeline_common.shutil_which("yt-dlp"))
+    youtube_available = not portal_only and bool(pipeline_common.shutil_which("yt-dlp"))
     channel_entries = (recent_channel_feed('videos') if recent else discover_official_channel()) if youtube_available else []
     source_errors = list(getattr(channel_entries, 'errors', []))
+    if video_only:
+        # The PakaTube index can still list a new programme during a feed
+        # outage. Each candidate must pass the usual channel and date checks.
+        try:
+            index = fetch_json_url(PAKATUBE_MOVIE_INDEX)
+            known = {row['id'] for row in channel_entries}
+            for movie in index.get('latest', []):
+                video = movie.get('url', '')
+                if pipeline_common.re.fullmatch(r'[A-Za-z0-9_-]{11}', video) and video not in known:
+                    channel_entries.append({'id': video, 'title': movie.get('title', '')})
+        except (ValueError, OSError, TypeError, AttributeError):
+            source_errors.append('PakaTube index unavailable')
+        for external in EXTERNAL_OFFICIAL_CHANNELS:
+            entries = recent_channel_feed(external['feed'])
+            for row in entries:
+                if is_official_collaboration_program(row.get('title', '')):
+                    channel_entries.append({**row, 'source_channel': external['name'],
+                                            'source_channel_id': external['channel_id']})
     metadata_rechecks = []
-    if not youtube_available:
+    if not portal_only and not youtube_available:
         source_errors.append('required program collector yt-dlp is unavailable')
     rebuild_regular = int(existing_doc.get("schema_version") or 1) < 2 and bool(channel_entries)
     expected_ids = pipeline_program_text.expected_regular_program_ids([*existing_programs, *channel_entries])
@@ -857,7 +875,7 @@ def refresh_programs(*, recent=False) -> dict[str, pipeline_common.Any]:
                 }],
             })
     try:
-        news_programs = official_news_programs(recent=True) if recent else official_news_programs()
+        news_programs = [] if video_only else (official_news_programs(recent=True) if recent else official_news_programs())
     except Exception as error:
         news_programs = []
         source_errors.append('official announcement discovery: ' + type(error).__name__)

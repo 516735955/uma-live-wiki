@@ -13,13 +13,15 @@ import time
 
 from knowledge_io import ROOT, read_json, write_json
 from catalog_publication import pending_path
+from receive_snapshot import refresh
 
 STATE = ROOT / 'data/auto_update/runner.json'
 DAY = 24 * 60 * 60
 RETRY = 60 * 60
 RECENT_INTERVAL = 5 * 60
 RECENT_SOURCES = {'events', 'programs', 'setlists'}
-RECENT_STEPS = RECENT_SOURCES | {'catalogs', 'event-localization', 'event-images', 'song-pool'}
+BACKFILLS = {'voice-backfill', 'horse-backfill', 'venue-backfill'}
+RECENT_STEPS = RECENT_SOURCES | BACKFILLS | {'catalogs', 'event-localization', 'event-images', 'song-pool', 'pedigree-build'}
 
 # During a release both game servers may stay resident until the last replay
 # ends. Allow room for a source worker or a full catalog builder respectively.
@@ -52,6 +54,7 @@ STEP_TIMEOUTS = {'events': 300, 'programs': 1200, 'catalogs': 120,
 STEPS = [
     ('characters', ['sync_character_sources.py']),
     ('pedigree-source', ['sync_pedigree_sources.py']),
+    ('horse-backfill', ['overseas_profiles.py', 'apply', 'horses', 'data/auto_update/overseas/horses.json']),
     ('horse-profiles', ['crawl_horses.py', '--missing', '--localize-photos']),
     ('pedigree-build', ['build_pedigree.py']),
     ('racing-jbis', ['sync_racing.py', '--managed', '--workers', '3']),
@@ -70,6 +73,8 @@ STEPS = [
     ('programs', ['crawl_official_programs.py']),
     ('albums', ['auto_albums.py']),
     ('setlists', ['auto_setlists.py']),
+    ('voice-backfill', ['overseas_profiles.py', 'apply', 'voices', 'data/auto_update/overseas/voices.json']),
+    ('venue-backfill', ['overseas_references.py', 'apply', 'venues']),
     ('catalogs', ['update_events.py']),
     ('event-localization', ['localize_events.js']),
     ('event-images', ['sync_event_images.py']),
@@ -89,6 +94,9 @@ STEPS = [
 STEP_OUTPUTS = {
     'characters': ['character_index_data.js', 'character_detail_data.js'],
     'pedigree-source': ['pedigree_source.json'],
+    'horse-backfill': ['pedigree_source.json'],
+    'voice-backfill': ['events/voice_actor_details.json'],
+    'venue-backfill': ['events/venue_profiles.json'],
     'horse-profiles': ['horses_details.js', 'horses_list.js'],
     'pedigree-build': ['pedigree_data.js', 'character_pedigree_meta.js'],
     'racing-central': ['racing/source_records.json'],
@@ -216,9 +224,9 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         output_cache = {}
         before = output_contents(name, output_cache)
         try:
-            # Activity translation belongs to Actions. News and entity
-            # descriptions share the production archive/cache owner.
-            read_archive_only = (name == 'event-localization' and not github_owner) or (name == 'entity-localization' and github_owner)
+            # Publish the source first. Only the domestic maintenance pass
+            # owns the translation queue and its quota pause.
+            read_archive_only = name in ('event-localization', 'entity-localization') and (recent or github_owner)
             step_arguments = [*arguments, *(['--no-api'] if read_archive_only else [])]
             if probe:
                 step_arguments.append('--recent')
@@ -278,7 +286,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 continue
         dependencies = {
             'pedigree-source': {'characters'}, 'horse-profiles': {'pedigree-source'},
-            'pedigree-build': {'characters', 'pedigree-source'}, 'voice-profiles': {'characters'},
+            'pedigree-build': {'characters', 'pedigree-source', 'horse-backfill'}, 'voice-profiles': {'characters'},
             'racing-central': {'horse-profiles'},
             'racing-jbis': {'horse-profiles'},
             'racing-regional': {'horse-profiles'},
@@ -292,7 +300,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             'racing-profiles': {'racing-central'},
             'racing-names': {'horse-profiles', 'pedigree-source', 'racing-central', 'racing-regional', 'racing-archive', 'racing-galopp', 'racing-france-galop', 'racing-netkeiba', 'racing-tables', 'racing-ancestors'},
             'racing-build': {'characters', 'horse-profiles', 'pedigree-source', 'racing-jbis', 'racing-central', 'racing-regional', 'racing-history', 'racing-archive', 'racing-galopp', 'racing-france-galop', 'racing-netkeiba', 'racing-tables', 'racing-ancestors', 'racing-profiles', 'racing-names', 'anime', 'anime-credits', 'anime-build'},
-            'catalogs': {'characters', 'events', 'programs', 'albums', 'setlists'},
+            'catalogs': {'characters', 'events', 'programs', 'albums', 'setlists', 'voice-backfill'},
             'event-localization': {'catalogs'},
             'event-images': {'catalogs'},
             'entity-localization': {'characters', 'horse-profiles', 'anime', 'anime-build'},
@@ -303,6 +311,8 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             'search-pronunciations': {'catalogs', 'event-localization', 'entity-localization', 'music-build', 'anime-build'},
         }
         dependency_changed = name in pending_dependencies or bool(dependencies.get(name, set()) & executed)
+        if name in BACKFILLS and not dependency_changed and not only:
+            continue
         if recent and not probe and not dependency_changed:
             continue
         if recent and probe:
@@ -318,10 +328,12 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 # Due times and pending dependencies remain intact across retries.
                 print(f'[knowledge:{name}] deferred under memory pressure', flush=True)
                 break
-            if probe:
+            if probe or name in BACKFILLS:
                 state['collecting'] = name
                 write_json(STATE, state)
             started, finished, ok, message, changed = execute(name, arguments, probe)
+            if name in BACKFILLS:
+                state.pop('collecting', None)
         ran.append(name)
         entry = {'status': 'ok' if ok else 'failed', 'started_at': started,
                  'finished_at': finished, 'next_at': next_daily_run(finished, github_owner) if ok else finished + RETRY,
@@ -334,6 +346,8 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             if ok and (message.startswith('partial:') or (name == 'setlists' and 'github-main' in message)):
                 entry['status'] = 'partial'
                 entry['last_success_at'] = previous.get('last_success_at')
+        elif production and name == 'event-localization' and recent:
+            entry['next_at'] = finished
         elif production and name == 'albums':
             entry['next_at'] = finished + (30 * 60 if ok else 10 * 60)
         if ok and name == 'programs' and not probe:
@@ -347,7 +361,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 entry['status'] = 'partial'
                 entry['next_at'] = min(entry['next_at'], finished + RETRY)
         state['steps'][name] = entry
-        if ok or (recent and name in {'event-images', 'event-localization'}):
+        if ok:
             pending_dependencies.discard(name)
         elif name in {'catalogs', 'song-pool'} or (changed and not probe):
             pending_dependencies.add(name)
@@ -380,6 +394,12 @@ def run_scheduled():
         return 0
     if Path(active).read_text(encoding='utf-8').strip().rsplit(':', 1)[0] != str(ROOT):
         return 0
+    token = os.environ.pop('UMA_DISPATCH_TOKEN', None)
+    if available_memory_mib() >= SOURCE_HEADROOM_MIB and (ROOT / 'release.json').is_file():
+        try:
+            refresh(STATE, token)
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            print('[knowledge] data-sync unavailable:', type(error).__name__, flush=True)
     failures = run_updates(recent=True)
     state = read_json(STATE, {'schema_version': 1, 'steps': {}})
     if time.time() >= state.get('maintenance_due', 0) and available_memory_mib() >= BUILD_HEADROOM_MIB:
