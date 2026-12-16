@@ -19,7 +19,7 @@ export const playerPanels = `
           <dd>
             <div v-for="i in indices" :key="i" class="profile-tag">
               <button v-if="player.contacts[i].card" @click="player.card(player.contacts[i].card)" :aria-label="player.contacts[i].card.nickname+'的训练员名片'">
-                <img :src="player.avatar(player.contacts[i].card) || charInfo(player.contacts[i].card.oshi)?.av || player.art(player.contacts[i].card.oshi)" alt="">
+                <img :src="player.avatar(player.contacts[i].card) || '/media/battle/hall.svg'" alt="">
                 <span>{{player.contacts[i].card.nickname}}</span>
               </button>
               <a v-if="role==='联系'" class="qq-contact" :href="player.contacts[i].qqURL"
@@ -63,7 +63,8 @@ export const playerPanels = `
     </template>
     <template v-else-if="player.panel==='card' && player.openCard">
       <article class="career-card" :style="{'--oshi':charInfo(player.openCard.oshi)?.main||'var(--turf)'}">
-        <img class="career-art" :class="{portrait:charInfo(player.openCard.oshi)?.stand}" :src="player.art(player.openCard.oshi)" alt="">
+        <img v-if="player.art(player.openCard.oshi) && player.art(player.openCard.oshi)!==player.avatar(player.openCard)"
+          class="career-art" :class="{portrait:charInfo(player.openCard.oshi)?.stand}" :src="player.art(player.openCard.oshi)" alt="">
         <div class="career-who">
           <img v-if="player.openCard.level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">
           <h2><img v-if="player.avatar(player.openCard)" class="career-avatar" :src="player.avatar(player.openCard)" alt="头像"><span>{{gameText(player.openCard.nickname)}}</span></h2>
@@ -132,7 +133,10 @@ export const playerPanels = `
       <button class="bg-btn-soft" @click="device.poster(player.picture,'save')">保存图片</button>
       <button class="bg-btn-soft" @click="device.poster(player.picture,'share')">分享</button>
     </div>
-    <template v-else><span class="on-touch">长按图片保存或分享</span><span class="on-pointer">右键图片保存</span></template>
+    <div v-else class="poster-actions">
+      <a class="bg-btn-soft" :href="player.picture" download="托雷纳听音挑战.png">保存图片</a>
+      <button v-if="player.shareable" class="bg-btn-soft" @click="player.sendPoster">分享</button>
+    </div>
   </template>
 </div>
 <div v-if="player.showWait" class="slow-pulse" role="status"><i class="beat-symbol" aria-hidden="true"></i>加载中...</div>

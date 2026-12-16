@@ -1,4 +1,4 @@
-import { androidDownload, iosInstall, appleMobile, mobileBrowser, claimInstallNotice } from '/src/shared/tracen-install.js';
+import { androidDownload, appleMobile, mobileBrowser, claimInstallNotice } from '/src/shared/tracen-install.js';
 import { device, external } from '/src/battle/client/device.js';
 import { accountModal, closeAccountModal } from '../account-state.js';
 import { createSelectionSearch } from '../selection-search.js';
@@ -342,6 +342,8 @@ export function useBattleController(root) {
   // current tab for gameplay and nested panels, never one per question.
   const battlePath = location.pathname;
   const tabs = ['solo', 'multi', 'rank', 'achievements'];
+  const tabDirection = ref(0);
+  const entryTab = new URLSearchParams(location.search).get('tab') || 'solo';
   const localPanels = Vue.shallowReactive(new Set());
   const showInstall = ref(false);
   const phoneWeb = !device.installed && mobileBrowser();
@@ -431,6 +433,7 @@ export function useBattleController(root) {
     else if (locked.value) showToast('请等待本局结算完成');
     else if (screen.value === 'room' && roomState.value?.status === 'finished') void sendRoomAction('leave');
     else if (screen.value !== 'lobby') requestAction('leave');
+    else if (device.installed && tab.value === entryTab) return location.replace(device.hallPath);
     else if (tab.value !== 'solo') tab.value = 'solo';
     else if (device.installed) return location.replace(device.hallPath);
     syncBattleHistory();
@@ -2165,10 +2168,13 @@ export function useBattleController(root) {
       if (request !== rankRequest) return;
       const entries = (page.rows||[]).slice(0,30);
       if (page.mine?.mine && !entries.some(r=>r.mine)) entries.push(page.mine);
-      rankRows.value = entries.map(row => ({
-        ...row, portrait: player.avatar(row.card) || (row.card && player.art(row.card.oshi)),
-        oshiPortrait: row.card && charInfo(row.card.oshi)?.av, badge: rankIconFor(row.level),
-      }));
+      rankRows.value = entries.map(row => {
+        const role = charInfo(row.card?.oshi);
+        return {
+          ...row, badge: rankIconFor(row.level),
+          portrait: player.avatar(row.card), fallback: role?.av, oshiPortrait: role?.stand, oshiName: role?.zh || role?.ja,
+        };
+      });
     } catch (e) {
       if (request !== rankRequest) return;
       rankRows.value = [];
@@ -2286,6 +2292,8 @@ export function useBattleController(root) {
     [track.value, charaSource.value] = modes[nextTab] || ['chara', 'chara-solo'];
     if (nextTab !== 'rank') { rankRequest++; rankAbort?.abort(); rankLoading.value = false; }
     if (loading.value) return;
+    tabDirection.value = Math.sign(tabs.indexOf(nextTab) - tabs.indexOf(previous));
+    if (screen.value === 'lobby') device.pulse('tap');
     if (nextTab === 'multi') loadPublicRooms();
     else if (nextTab === 'rank') {
       rankQuery.mode='overall';
@@ -2420,10 +2428,10 @@ export function useBattleController(root) {
     choose, fallbackPortrait, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,
-    device, player, phoneWeb, showInstall, appleMobile, installURL:appleMobile ? iosInstall : androidDownload, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
+    device, player, phoneWeb, showInstall, appleMobile, installURL:androidDownload, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
     hasStage: computed(() => !stageError.value && (screen.value === 'lobby' ? outfits(lobbyCompanion.value).length > 0 : modelCatalog.value.length > 0)),
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
-    splitClock, viewportHeight, theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
+    splitClock, viewportHeight, theme, tab, tabDirection, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
     profile, userIdentity, soloCfg, loadVoiceSummary, soloTimeLimits, setSoloTimeLimit, practiceMode, activeMode, activePoolCount,
     achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, companionFrame, greetCompanion, trophyReady, race,
     run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl, blindResult,

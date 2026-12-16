@@ -94,8 +94,7 @@ html[data-client] .bg-app .bg-oshi-stage::after {
 }
 html[data-client] .bg-app .bg-multi-grid .bg-set-row .bg-seg { display:flex; flex:1; min-width:0; width:100% }
 html[data-client] .bg-app .bg-multi-grid .bg-set-row .bg-seg button { flex:1; min-width:0; padding-inline:3px }
-html[data-client] .poster-actions { display:flex; gap:14px; width:min(92%,420px) }
-html[data-client] .poster-actions button { flex:1; height:46px; font-size:16px }
+
 html[data-client] .poster-preview:has(.poster-actions) img { max-height:calc(100dvh - 132px); object-fit:contain }
 @media (max-width:820px) and (orientation:portrait), (max-width:820px) and (min-height:541px) {
   html[data-client] .bg-app .bg-oshi-stage .bg-pet-canvas { left:49%; right:1%; width:50% }
@@ -123,4 +122,34 @@ html[data-client] .poster-preview:has(.poster-actions) img { max-height:calc(100
   html[data-client] .bg-app .bg-lobby-grid .bg-console-card .bg-source-pills button { padding-inline:0; font-size:14px }
   html[data-client] .bg-app .bg-lobby-grid .bg-console-card .bg-play-card { font-size:14px }
   html[data-client] .bg-app .bg-lobby-grid .bg-console-card :is(.bg-seg button,.bg-source-pills,.bg-source-pills button,.bg-play-card) { height:clamp(34px,10.3dvh,46px) }
+}
+
+/* Carry the hall's record into the game while assets are prepared. */
+html[data-client] .bg-stage-loading {
+  background:radial-gradient(ellipse at 50% 42%,#173d54,transparent 63%),#07182c;
+  color:#f1fffd
+}
+html[data-client] .bg-stage-loading .num { color:#a4efed }
+html[data-client] .shoe-loader {
+  width:clamp(108px,30vmin,148px);height:auto;aspect-ratio:1;margin-bottom:20px;animation:none;
+  background:repeating-radial-gradient(#0000 0 3px,#d1ffff17 4px,#0000 5px),
+    conic-gradient(from 42deg,#081426,#305466,#11293d,#040e20,#26576b,#0c1c32,#081426);
+  box-shadow:0 0 0 9px #a9ffff0a,0 16px 38px #020c1e80
+}
+html[data-client] .shoe-loader::before { content:"";position:absolute;width:54%;aspect-ratio:1;background:#cbfff5;border-radius:50% }
+html[data-client] .shoe-loader::after { inset:-9px;background:conic-gradient(#8ef0df var(--fill,6%),#b1f7ff2b 0) }
+html[data-client] .shoe-loader .beat-symbol { position:relative;width:40%;background:#0b4352;filter:none }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-client] .shoe-loader { view-transition-name:listening-disc }
+  html[data-client] .hall-return .hall-symbol { view-transition-name:tracen-home }
+  ::view-transition-group(*) { animation-duration:260ms;animation-timing-function:cubic-bezier(.22,.75,.25,1) }
+  html[data-client] .bg-viewport[data-shift="1"] { --tab-offset:14px }
+  html[data-client] .bg-viewport[data-shift="-1"] { --tab-offset:-14px }
+  html[data-client] .bg-app:not(:has(.bg-stage-loading)) .bg-viewport[data-shift] > :is(.bg-multi-grid,.bg-lobby-grid,.bg-rank-panel,.bg-honor-layout) {
+    animation:tracen-tab .2s cubic-bezier(.22,.75,.25,1)
+  }
+  html[data-client] .bg-tabs button.active::after { animation:tracen-underline .2s ease-out }
+  html[data-client] .hall-return:active { transform:scale(.94) }
+  @keyframes tracen-tab { from { opacity:.35;translate:var(--tab-offset,0px) 0 } }
+  @keyframes tracen-underline { from { opacity:.25;scale:.45 1 } }
 }

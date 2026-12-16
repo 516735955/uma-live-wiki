@@ -723,7 +723,7 @@ export function createRoomController({
       await navigator.clipboard.writeText(url);
       if (roomState.value?.code === url) showToast(`已复制房间号（${url}）`);
     } catch {
-      if (roomState.value?.code === url) showToast('复制失败，请手动复制房间码');
+      if (roomState.value?.code === url) showToast('复制失败，房间号为 ' + url);
     }
   }
 

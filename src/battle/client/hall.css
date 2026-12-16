@@ -85,3 +85,26 @@ fieldset button { flex:1; border-radius:12px }
 .many strong { margin:0; width:100%; font-size:16px; padding:10px }
 .many .sound { height:100% }
 .many .record { width:90cqw }
+html, body, body * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+a, img, svg { -webkit-user-drag: none }
+
+.game[aria-busy] .title strong, nav a[aria-busy] { background:#b8fff0; color:#07364a }
+nav a[aria-busy] svg { color:inherit }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-client] .game[data-game="battle"] .record { view-transition-name:listening-disc }
+  html[data-client] header .hall-mark { view-transition-name:tracen-home }
+  ::view-transition-group(*) { animation-duration:260ms; animation-timing-function:cubic-bezier(.22,.75,.25,1) }
+  .game, nav a, button, .title strong { transition:transform .18s ease, background-color .18s ease, filter .18s ease }
+  .game[aria-busy] .record { animation:cue .45s cubic-bezier(.2,.8,.3,1) both }
+  .game[aria-busy] .title strong, nav a[aria-busy] { animation:signal 1s ease-in-out infinite alternate }
+  dialog[open] { animation:lift .2s ease-out }
+  dialog[open]::backdrop { animation:veil .18s ease-out }
+  @keyframes cue { to { transform:scale(1.08) rotate(12deg) } }
+  @keyframes signal { to { box-shadow:0 0 26px #6affdf42 } }
+  @keyframes lift { from { opacity:0; transform:translateY(8px) scale(.98) } }
+  @keyframes veil { from { opacity:0 } }
+}

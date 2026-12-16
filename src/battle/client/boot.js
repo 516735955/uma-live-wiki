@@ -1,3 +1,4 @@
+import './anti-copy.js';
 import { account, openAccountModal, startAccount } from '/src/web/frontend/account-state.js';
 import { registerAccountControls } from '/src/web/frontend/account-controls.js';
 import { component } from '/src/web/frontend/views/battle.js';

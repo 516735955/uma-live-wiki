@@ -366,8 +366,8 @@ export const component = {
       </button>
 
       <strong v-if="screen === 'room'" class="network-quality num">{{ network }}</strong>
-      <button v-if="phoneWeb && screen === 'lobby'" type="button" class="bg-icon-btn get-app" aria-label="下载特雷森游戏大厅 APP" @click="showInstall=true">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      <button v-if="phoneWeb && screen === 'lobby'" type="button" class="bg-icon-btn get-app" :aria-label="appleMobile ? '添加到主屏幕' : '下载特雷森游戏大厅 APP'" @click="showInstall=true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path v-if="appleMobile" d="M12 15V2M7 7l5-5 5 5M7 10H4v11h16V10h-3"/><path v-else d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
       </button>
       <button v-if="screen === 'lobby'" type="button" class="bg-icon-btn" aria-label="关于托雷纳听音挑战" @click="player.credits">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v.2"/></svg>
@@ -384,9 +384,9 @@ export const component = {
       <button class="bg-icon-btn" aria-label="关闭下载公告" @click="showInstall=false">×</button>
       <div class="install-emblem" aria-hidden="true"><i class="hall-symbol"></i></div>
       <div class="install-message">
-        <h2 id="install-heading">特雷森游戏大厅</h2>
-        <p>{{ appleMobile ? '用 Safari 添加到主屏幕，全屏畅玩听音挑战。' : '全屏听音，横竖屏自由切换。' }}</p>
-        <a :href="installURL" :download="appleMobile ? null : ''">{{ appleMobile ? '添加到主屏幕' : '下载 Android 版' }}</a>
+        <h2 id="install-heading">{{ appleMobile ? '添加到主屏幕' : '特雷森游戏大厅' }}</h2>
+        <p>{{ appleMobile ? '在 Safari 打开本页，轻点“共享”，选择“添加到主屏幕”，即可全屏游戏。' : '全屏听音，横竖屏自由切换。' }}</p>
+        <a v-if="!appleMobile" :href="installURL" download>下载 Android 版</a>
         <button @click="showInstall=false">继续网页版</button>
       </div>
     </section>
@@ -484,7 +484,7 @@ export const component = {
     </div>
   </div>
 
-  <main class="bg-viewport" :class="{ 'is-room': screen === 'room' }">
+  <main class="bg-viewport" :class="{ 'is-room': screen === 'room' }" :data-shift="screen==='lobby' ? tabDirection : null">
     <div v-if="loading" class="bg-center-state">加载中…</div>
 
     <section v-else-if="screen === 'lobby' && tab === 'solo'" class="bg-lobby-grid" :class="{ 'no-stage': !hasStage }">
@@ -668,35 +668,40 @@ export const component = {
         </div>
       </div>
       <div class="bg-scroll-body standing-page structured-list" ref="rankBox">
-        <div v-if="rankLoading" role="status" aria-label="加载中..."></div>
+        <div v-if="rankLoading" class="league-wait" role="status" aria-label="正在加载排行榜"><i class="beat-symbol" aria-hidden="true"></i></div>
         <div v-else-if="rankError" class="bg-empty">{{ rankError }} <button type="button" class="bg-link-btn" @click="loadLeaderboard()">重试</button></div>
         <div v-else-if="!rankRows.length" class="bg-empty">该分组暂无上榜记录</div>
         <template v-else>
           <div class="league" :class="{overall:rankQuery.mode==='overall'}">
             <div class="league-head">
-              <span>名次</span><span>训练员</span>
+              <span>名次</span><span class="league-name">训练员</span><span class="league-oshiname">本命</span>
               <template v-if="rankQuery.mode==='overall'">
                 <span class="league-skills"><span v-for="d in ['速度','耐力','力量','根性','智力']">{{d}}</span></span>
                 <span>综合分</span>
               </template>
-              <template v-else><span>答对</span><span>得分</span><span>耗时</span></template>
+              <template v-else><span class="league-detail">答对</span><span class="league-score">得分</span><span class="league-detail">耗时</span></template>
               <span>评级</span>
             </div>
             <button v-for="(row,i) in rankRows" :key="i" class="league-row num" :class="{mine:row.mine}" :disabled="!row.card" @click="player.card(row.card)">
               <b :class="'rank-top-'+row.rank">#{{row.rank}}</b>
               <span class="league-person">
-                <span class="league-avatar-wrap">
-                  <img v-if="row.portrait" :src="row.portrait" loading="lazy" @error="fallbackPortrait($event, row.oshiPortrait || charInfo(row.card.oshi)?.av)" alt="">
-                  <img v-if="row.oshiPortrait && player.avatar(row.card)" class="league-oshi" :src="row.oshiPortrait" :alt="charName(row.card.oshi)">
+                <img v-if="row.portrait" class="league-avatar" :src="row.portrait" loading="lazy" @error="row.portrait=row.portrait===row.fallback?'':row.fallback" alt="">
+                <span v-else class="league-avatar" aria-hidden="true"><i class="hall-symbol"></i></span>
+                <strong :title="row.nickname">{{gameText(row.nickname)}}</strong>
+              </span>
+              <span class="league-favorite" :title="row.oshiName" :aria-label="row.oshiName ? '本命马娘 '+row.oshiName : '未设置本命马娘'">
+                <span v-if="row.oshiPortrait && row.oshiPortrait!==row.portrait" class="league-stand">
+                  <img class="league-oshi" :src="row.oshiPortrait" loading="lazy" @error="row.oshiPortrait=''" alt="">
                 </span>
-                <strong>{{gameText(row.nickname)}}</strong>
+                <span v-if="row.oshiName" class="league-role" :class="{ 'name-only': !row.oshiPortrait || row.oshiPortrait===row.portrait }">{{gameText(row.oshiName)}}</span>
+                <span v-else class="league-unset" aria-hidden="true">—</span>
               </span>
               <span v-if="rankQuery.mode==='overall'" class="league-skills">
                 <span v-for="d in row.card?.ability?.dimensions" :key="d.label">{{d.tested?d.value:'未测'}}<i :style="{width:d.value/15+'%'}"></i></span>
               </span>
-              <span v-else>{{row.correct}}{{rankQuery.play==='challenge'?'题':'/'+row.played}}</span>
-              <strong>{{row.score}}</strong>
-              <span v-if="rankQuery.mode!=='overall'">{{(row.elapsedMs/1000).toFixed(3)}}秒</span>
+              <span v-else class="league-hits">{{row.correct}}{{rankQuery.play==='challenge'?'题':'/'+row.played}}</span>
+              <strong class="league-score">{{row.score}}</strong>
+              <span v-if="rankQuery.mode!=='overall'" class="league-time">{{(row.elapsedMs/1000).toFixed(3)}}<span class="league-unit">秒</span></span>
               <img class="rank-emblem" :src="row.badge" :alt="row.level">
             </button>
           </div>

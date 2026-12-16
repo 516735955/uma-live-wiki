@@ -773,7 +773,7 @@ function createStore(dataDir, options = {}) {
       const actor = actors.get(row.id);
       const battleAvatar = battleAvatarFor(row.id);
       return [row.id, {
-        label: row.zh || row.ja || row.en || row.id, isUma: rosterRules.canPick(row),
+        label: row.zh || row.ja || row.en || row.id, isUma: rosterRules.canPick(row), illustration: row.img,
         roster: { id: row.id, aliases: characterAliases(row), zh: row.zh ?? '', ja: row.ja ?? '', en: row.en ?? '',
           cv_zh: row.cv_zh ?? '', cv: row.cv ?? '', av: battleAvatar || row.av || row.img || '', main: row.main ?? '', sub: row.sub ?? '' },
         voice_actor_id: actor?.id ?? null, voice_actor_name: actor?.identity?.zh || actor?.identity?.ja || row.cv_zh || row.cv || null,
@@ -1058,7 +1058,7 @@ function createStore(dataDir, options = {}) {
     const rankIcons = Object.fromEntries(ranks.map(rank => [rank, '/media/battle/ranks/' + rank.toLowerCase() + '.png']));
     const selfPickRoster = [...characterCatalog()].filter(([, row]) => row.isUma).map(([id, row]) => {
       const stand = assetPath(assetsDir, catalog.extra.portraits?.[id], {'.png':'image/png','.webp':'image/webp'})
-        ? '/api/battle/portrait?id=' + encodeURIComponent(id) : '';
+        ? '/api/battle/portrait?id=' + encodeURIComponent(id) : row.illustration;
       return stand ? {...row.roster, stand} : row.roster;
     });
     const practiceSongPool = compact && pools.song.answers

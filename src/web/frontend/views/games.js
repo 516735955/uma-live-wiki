@@ -1,5 +1,5 @@
 import { games } from '/src/shared/game-catalog.js';
-import { androidDownload, iosInstall, appleMobile } from '/src/shared/tracen-install.js';
+import { androidDownload, appleMobile } from '/src/shared/tracen-install.js';
 
 const moreGames = games.filter(game => game.id !== 'battle').map(game =>
   `<a class="games-extra" href="${game.path}"><img src="${game.mark}" alt=""><strong>${game.name}</strong><span>${game.description}</span></a>`
@@ -12,11 +12,10 @@ export const template = `
     <header class="games-install">
       <i aria-hidden="true"></i>
       <h2>特雷森游戏大厅</h2>
-      <a class="games-install-main" ${appleMobile?'':'download'} href="${appleMobile?iosInstall:androidDownload}">
+      ${appleMobile ? '' : `<a class="games-install-main" download href="${androidDownload}" aria-label="下载特雷森游戏大厅 Android 版">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
-        ${appleMobile?'添加到主屏幕':'下载 APP'}
-      </a>
-      <a class="games-install-alt" ${appleMobile?'download':''} href="${appleMobile?androidDownload:iosInstall}">${appleMobile?'Android':'iPhone'}</a>
+        下载 APP
+      </a>`}
     </header>
     <a class="games-feature" :href="routes.battle()" aria-label="进入托雷纳听音挑战">
       <div class="games-sound" aria-hidden="true">

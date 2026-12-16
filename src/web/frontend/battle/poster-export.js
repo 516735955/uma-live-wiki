@@ -274,5 +274,5 @@ export async function poster(data) {
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(code.isDark(y,x))ctx.fillRect(left+cell*x,top+cell*y,cell,cell);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob) throw new Error('image export');
-  return URL.createObjectURL(blob);
+  return new File([blob], '托雷纳听音挑战.png', {type:blob.type});
 }

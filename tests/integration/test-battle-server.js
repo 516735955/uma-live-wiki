@@ -576,8 +576,12 @@ function testModelRoster() {
   assert.deepEqual(production.umaRoster.map(row => row.id).sort(), expected);
   assert.deepEqual(production.models.map(row => row.characterId).sort(), expected);
   for (const row of production.umaRoster) {
-    assert.deepEqual(Object.keys(row), ['id', 'aliases', 'zh', 'ja', 'en', 'cv_zh', 'cv', 'av', 'main', 'sub']);
+    assert.deepEqual(Object.keys(row), ['id', 'aliases', 'zh', 'ja', 'en', 'cv_zh', 'cv', 'av', 'main', 'sub', 'stand']);
     assert.ok(row.main && row.sub && row.av && fs.existsSync(path.join(root, row.av)), row.id);
+  }
+  // This fixture has models but no battle portraits. All favorites still have official art.
+  for (const row of production.selfPickRoster) {
+    assert.ok(row.stand?.startsWith('/media/characters/') && fs.existsSync(path.join(root, row.stand)), row.id);
   }
 
   const fixture = path.join(dataDir, 'strict-roster');

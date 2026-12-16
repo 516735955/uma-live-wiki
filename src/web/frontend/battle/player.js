@@ -39,6 +39,14 @@ export function usePlayer(c, api) {
   const failed = ref(false);
   const badge = ref(null);
   const picture = ref('');
+  const shareable = ref(false);
+  let posterFile;
+  async function sendPoster() {
+    try { await navigator.share({ files: [posterFile] }); }
+    catch (error) {
+      if (error.name !== 'AbortError') shareable.value = false;
+    }
+  }
   const own = ref(false);
   const showWait = ref(false);
   let sequence = 0, timer, sharing = 0;
@@ -61,6 +69,8 @@ export function usePlayer(c, api) {
   }, { immediate:true });
   function closePreview() {
     sharing++;
+    posterFile = null;
+    shareable.value = false;
     if (picture.value.startsWith('blob:')) URL.revokeObjectURL(picture.value);
     picture.value = '';
   }
@@ -98,11 +108,12 @@ export function usePlayer(c, api) {
     return ids.map(c.charInfo).filter(Boolean);
   });
   function art(id) {
-    const role = c.charInfo(id) || c.charInfo('daringtact');
+    const role = c.charInfo(id);
     return role?.stand || role?.av || '';
   }
   function avatar(card) {
-    return card?.avatarUrl || (card?.avatarKind === 'character' && c.charInfo(card.avatarValue)?.av) || '';
+    return card?.avatarUrl || (card?.avatarKind === 'character' && c.charInfo(card.avatarValue)?.av)
+      || c.charInfo(card?.oshi)?.av || '';
   }
   watch(() => c.stageProgress.value === 100 && art(oshi.value), src => {
     if (src !== false) preparePoster(src);
@@ -197,8 +208,9 @@ export function usePlayer(c, api) {
     picture.value='wait';
     const id=type==='card' ? row.oshi : oshi.value;
     const role = c.charInfo(id);
-    const base={art:art(id), color:role?.main, role:role?.zh, name:name.value, type,
-      avatar: avatar(type === 'card' ? row : c.userIdentity.value) || role?.av};
+    const face = avatar(type === 'card' ? row : c.userIdentity.value) || role?.av;
+    const base={art:art(id) === face ? '' : art(id), color:role?.main, role:role?.zh, name:name.value, type,
+      avatar:face};
     if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, ability:row.ability, rank:row.level && c.rankIconFor(row.level),
       headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : '听力等级',
       badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score});
@@ -213,12 +225,18 @@ export function usePlayer(c, api) {
         rounds:row.rounds, note:row.dateText || date(row.finishedAt), streak:row.bestStreak, personalBest:row.personalBest});
     }
     try {
-      const url=await poster(base);
-      if(turn!==sharing) URL.revokeObjectURL(url);
-      else picture.value=url;
-    } catch { if(turn===sharing) picture.value='error'; }
+      const file = await poster(base);
+      if (turn !== sharing) return;
+      posterFile = file;
+      picture.value = URL.createObjectURL(file);
+    } catch {
+      if (turn === sharing) picture.value = 'error';
+      return;
+    }
+    try { shareable.value = !device.android && !!navigator.share && !!navigator.canShare?.({ files: [posterFile] }); }
+    catch { shareable.value = false; }
   }
   return reactive({panel, contacts, credits, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, picture, badge,
     own, name, featured, roster, showWait, close, backHistory, closePreview, art, avatar, badgeName, card, save, recent, detail,
-    place, titleOf, toggleBadge, share, headline, date, roomMatch, retry:()=>retry?.()});
+    place, titleOf, toggleBadge, share, shareable, sendPoster, headline, date, roomMatch, retry:()=>retry?.()});
 }

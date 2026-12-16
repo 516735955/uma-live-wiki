@@ -1,3 +1,4 @@
+import './anti-copy.js';
 import { games } from '/src/shared/game-catalog.js';
 import { device } from './device.js';
 
@@ -7,6 +8,7 @@ const shelf = document.getElementById('shelf');
 const shortcuts = document.getElementById('shortcuts');
 for (const game of games) {
   const tile = document.getElementById('tile').content.firstElementChild.cloneNode(true);
+  tile.dataset.game = game.id;
   tile.href = game.path;
   tile.querySelector('.record i').style.setProperty('--game-mark', 'url("' + game.mark + '")');
   tile.querySelector('h2').textContent = game.name;
@@ -18,6 +20,22 @@ for (const game of games) {
   }
 }
 shelf.classList.toggle('many', games.length > 1);
+// Keep link navigation immediate, including on a fast connection.
+let departing;
+function clearDeparture() {
+  clearTimeout(departing);
+  departing = null;
+  document.querySelector('[aria-busy="true"]')?.removeAttribute('aria-busy');
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('.game, #shortcuts a');
+  if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (departing) return event.preventDefault();
+  link.setAttribute('aria-busy', 'true');
+  device.pulse('tap');
+  departing = setTimeout(clearDeparture, 5000);
+});
+window.addEventListener('pageshow', clearDeparture);
 document.getElementById('install').hidden = device.installed || !/iPad|iPhone|iPod/.test(navigator.userAgent);
 settings.hidden = !device.android;
 settings.onclick = () => dialog.showModal();
@@ -46,14 +64,14 @@ device.connect((type, value) => {
 // Only the idle hall may refresh itself. No active game is ever reloaded.
 let checking = false;
 async function refresh() {
-  if (checking || document.hidden || dialog.open) return;
+  if (checking || departing || document.hidden || dialog.open) return;
   checking = true;
   try {
     const response = await fetch(location.pathname, { cache:'no-cache', signal:AbortSignal.timeout(8000) });
     if (!response.ok) return;
     const next = new DOMParser().parseFromString(await response.text(), 'text/html');
     const src = next.querySelector('script[type=module]')?.getAttribute('src');
-    if (src && new URL(src, location.href).href !== import.meta.url && !document.hidden && !dialog.open) location.reload();
+    if (src && new URL(src, location.href).href !== import.meta.url && !departing && !document.hidden && !dialog.open) location.reload();
   } catch {} finally { checking = false; }
 }
 document.addEventListener('visibilitychange', refresh);

@@ -1,5 +1,4 @@
 export const androidDownload = '/downloads/Tracen-1.0.1.apk';
-export const iosInstall = '/src/battle/client/hall.html';
 export const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export function mobileBrowser() {
