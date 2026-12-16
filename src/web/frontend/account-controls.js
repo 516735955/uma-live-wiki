@@ -84,8 +84,9 @@ export function registerAccountControls(app, routes) {
       return { account, canFavorite, canEdit, current, busy, error, toggleFavorite, startEdit };
     },
     template: `
-      <div v-if="entity && account.user && (canFavorite || canEdit)" class="account-actions">
-        <button v-if="canFavorite" class="account-button" type="button" :aria-pressed="!!current?.favorite" :disabled="busy" @click="toggleFavorite">
+      <div v-if="entity && (canFavorite || kind==='event' || kind==='anime' || account.user && canEdit)" class="account-actions">
+        <a v-if="canFavorite || kind==='event' || kind==='anime'" class="account-button" :href="'/zh-Hans/developers?topic='+encodeURIComponent(kind+':'+entity)">订阅动态</a>
+        <button v-if="account.user && canFavorite" class="account-button" type="button" :aria-pressed="!!current?.favorite" :disabled="busy" @click="toggleFavorite">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2.6 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.3-4.5 2.3.9-5-3.6-3.5 5-.7z"/></svg>
           <span>{{ current?.favorite ? '已收藏' : '收藏' }}</span>
         </button>
@@ -357,7 +358,7 @@ export function registerAccountControls(app, routes) {
           root.navNavigate(path);
         });
       }
-      const statusText = status => ({ cancelled: '已取消', partially_cancelled: '部分取消', postponed: '已延期' })[status] || '';
+      const statusText = status => ({ news:'订阅新闻', calendar:'订阅日程', cancelled: '已取消', partially_cancelled: '部分取消', postponed: '已延期' })[status] || '';
 
       return {
         account, accountModal, closeAccountModal, routes, pane, authMode, switchAuthMode, setPane,
@@ -542,6 +543,7 @@ export function registerAccountControls(app, routes) {
 
               <!-- Notifications -->
               <template v-else-if="pane==='notifications'">
+                <a class="account-button" href="/zh-Hans/developers#mine">管理订阅与日历</a>
                 <p v-if="accountLoading && !account.notifications.length" class="account-muted" role="status">加载中…</p>
                 <div v-else-if="!account.notifications.length" class="account-empty-state"><p>{{ placeholders.notifications }}</p></div>
                 <ul v-else class="account-notice-list">

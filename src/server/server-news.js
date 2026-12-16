@@ -571,7 +571,7 @@ exports.createService = function (deps) {
     };
   }
 
-  async function archivedTitles(items, includeSupplemental = true) {
+  async function archivedTitles(items, includeSupplemental = true, strict = false) {
     let titles = {};
     let additional = [];
     let groups = new Map();
@@ -581,7 +581,10 @@ exports.createService = function (deps) {
         deps.newsFeatureGroups?.() || groups,
       ]);
     }
-    catch (error) { console.error('[news:archive:titles]', error.message); }
+    catch (error) {
+      if (strict) throw error;
+      console.error('[news:archive:titles]', error.message);
+    }
     return [...items, ...additional].filter(item => {
       const key = articleKey(item);
       return titles[key] && !deps.newsContent.isRemoved(key) && !deps.newsContent.isListDuplicate?.(key);
@@ -1027,6 +1030,12 @@ exports.createService = function (deps) {
   return {
     start,
     archiveRequest: (operation, args) => archive.request(operation, args),
+    async publicNews() {
+      const items = await archivedTitles(newsResponseSnapshot()?.information_list || lantisNewsItems(), true, true);
+      const summaries = await archive.request('public_summaries');
+      const { information_list } = await filterNewsIndex({ information_list: items });
+      return information_list.map(item => ({ item, key: articleKey(item), ...summaries[articleKey(item)] }));
+    },
     translateArchivedNews,
     notifyOverdueTranslations,
     close() { archive.close(); },

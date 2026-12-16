@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>订阅与开放 API · 赛马娘演出综合站</title>
+<link rel="alternate" type="application/rss+xml" href="/rss.xml" title="全部新闻">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fb;color:#19264b;font:16px/1.65 system-ui,"PingFang SC",sans-serif}
+header{background:#304ad9;color:white;border-bottom:4px solid #f49439}
+nav,main{max-width:1020px;margin:auto;padding:0 24px}
+nav,.row,.actions,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{padding-block:17px;justify-content:space-between}
+nav a{color:inherit;font-weight:700}
+nav>a{font-size:19px}
+main{padding-bottom:90px}
+h1{font-size:clamp(28px,4vw,40px);margin:0}
+h2{margin:0;font-size:22px}
+.intro{padding:36px 0 24px}
+p{margin:6px 0 18px;color:#536080}
+a{color:#2546ce;text-decoration:none}
+a:hover{text-decoration:underline}
+section{background:white;margin-bottom:20px;padding:26px 32px;border:1px solid #e4e7f2;border-radius:18px;scroll-margin:16px}
+.row{justify-content:space-between;padding:14px 0;border-top:1px solid #e6e9f2}
+.row:last-child{padding-bottom:0}
+.row strong{flex:1;min-width:160px;overflow-wrap:anywhere}
+.actions{gap:8px}
+button,select,input,.button{font:inherit;background:white;color:#2546ce;border:1px solid #cbd3f3;border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover,.button:hover{background:#f1f4ff;text-decoration:none}
+button:disabled{opacity:.55}
+.primary,.primary:hover{background:#304ad9;color:white;border-color:#304ad9}
+input,select{min-width:0;color:inherit}
+input{flex:1;cursor:text}
+.tools{margin:16px 0}
+#results,#saved{max-height:380px;overflow:auto}
+#saved:not(:empty){margin-bottom:16px}
+#message:not(:empty){position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1b2852;color:white;padding:10px 18px;border-radius:12px;width:max-content;max-width:90%;z-index:2}
+code,pre{font:15px/1.6 monospace;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;padding:16px;background:#f1f4ff;border-radius:10px}
+#secret{width:100%}
+[hidden]{display:none}
+@media(max-width:640px){nav,main{padding-inline:16px}nav{gap:6px}nav>a{width:100%}section{padding:18px}button,select,input,.button{padding-inline:10px}.tools input{width:100%;flex-basis:100%}.intro{padding-block:22px 8px}.row strong{flex-basis:100%}}
+@media(max-width:640px){
+  #lookup{display:grid;grid-template-columns:auto 1fr auto;gap:6px}
+  #lookup>*{padding-inline:6px}
+  .row .actions{gap:6px}
+  .row .actions button{font-size:15px;padding-inline:7px}
+}
+</style>
+</head>
+<body>
+<header><nav><a href="/zh-Hans/">赛马娘演出综合站</a><div class="actions"><a href="#mine">我的订阅</a>　<a href="#calendar">日历</a>　<a href="#api">开放 API</a></div></nav></header>
+<main>
+<div class="intro"><h1>订阅与开放 API</h1><p>把新闻送到阅读器，把演出排进日历。登录后还可以在站内接收个人提醒。</p></div>
+<section id="feeds">
+<h2>订阅动态</h2>
+<p>复制 RSS 或 JSON Feed 地址，粘贴到阅读器。每个订阅源保留最近 50 条。</p>
+<div id="focus"></div>
+<form class="tools" id="lookup">
+<select aria-label="订阅类型" id="type">
+<option value="news">新闻分类</option><option value="characters">角色</option><option value="voice-actors">声优</option>
+<option value="events">演出与活动</option><option value="albums">专辑</option><option value="songs">歌曲</option><option value="anime">动画</option>
+</select>
+<input id="query" type="search" placeholder="按名称搜索" aria-label="按名称搜索" maxlength="120">
+<button class="primary">搜索</button>
+</form>
+<div id="results"></div>
+<button id="more" hidden>加载更多</button>
+<details><summary>音乐、演出与歌单订阅源</summary><div id="music"></div></details>
+</section>
+<section id="mine">
+<h2>我的订阅</h2>
+<p>订阅后，在「我的 → 提醒」查看最近 30 天的新消息和未来一周的相关日程。收藏与订阅独立管理。</p>
+<a class="button primary" id="login" hidden>登录主站账号</a>
+<div id="member" hidden>
+<div class="tools"><button id="import">导入收藏与自推</button><a href="/zh-Hans/account/notifications">查看提醒 →</a></div>
+<div id="saved"></div>
+<h2>个人日历</h2>
+<p>包含已订阅对象的相关演出、节目、专辑发行和生日。地址仅在生成时显示，持有者都可读取。重新生成或撤销后，旧地址失效。</p>
+<div class="actions"><button id="create" class="primary">生成地址</button><button id="revoke">撤销地址</button></div>
+<div id="link" hidden><input readonly id="secret" aria-label="个人日历地址"><button id="copy">复制地址</button></div>
+</div>
+</section>
+<section id="calendar"><h2>公共日历</h2><p>复制地址，在日历应用中选择通过网址订阅。下载文件仅导入当前日程。时间未定的场次按全天显示，日期未定的场次暂不写入。</p>
+<div id="schedules"></div></section>
+<section id="api">
+<h2>开放 API</h2>
+<p>免费、只读、免密钥，支持跨域 GET 和 HEAD。每个 IP 每分钟共 120 次请求，超限请按 Retry-After 等待。可用 ETag 和 If-None-Match 检查更新。</p>
+<div class="actions"><a class="button" href="/api/v1/">接口目录</a><a class="button" href="/api/v1/openapi.json">OpenAPI 3.0</a><a class="button" href="/api/v1/news?limit=3">查看示例</a></div>
+<pre>GET /api/v1/news?category=event&amp;limit=3
+GET /api/v1/news/3594/related
+GET /api/v1/characters/specialweek
+GET /api/v1/calendar?topic=character:specialweek
+GET /api/v1/search?q=特别周</pre>
+<p>列表返回 <code>items、total、page、limit</code>。页码从 1 开始，默认每页 20 条，最多 50 条。可用 q 搜索标题，from 和 to 按日期筛选（YYYY-MM-DD）。日期使用场次当地日期，精确时间使用 UTC。</p>
+<p>在 <code>/api/v1/</code> 后接 news、events、sessions、characters、voice-actors、anime、albums、songs、horses、calendar 或 birthdays，再加 /ID 可取详情。场次支持 /setlist，原型马支持 /races 和 /pedigree。</p>
+<p>用 <code>/api/v1/changes?cursor=0</code> 开始同步。按 type 和 id 更新本地记录，deleted 为真时删除。保存 next_cursor 供下次请求，has_more 为真时继续翻页。日历由场次、专辑与生日合并生成。</p>
+<p>仅提供公开资料与新闻摘要。音频、歌词全文、模型、用户数据及游戏内部数据均不开放。</p>
+</section>
+<div id="message" role="status"></div>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const kinds = {characters:'character','voice-actors':'voice',events:'event',songs:'song',albums:'album',anime:'anime',news:'category'};
+const topic = new URLSearchParams(location.search).get('topic');
+let member = false, saved = [], page = 1, sequence = 0, timer;
+function message(text) {
+  el('message').textContent = text;
+  clearTimeout(timer);
+  timer = setTimeout(() => el('message').textContent = '',4500);
+}
+async function request(url, method='GET', body) {
+  const r = await fetch(url,{ method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body) });
+  const value = await r.json();
+  if (!r.ok) throw Error(value.error || '请求失败，请稍后重试');
+  return value;
+}
+function run(fn) { return Promise.resolve().then(fn).catch(e => message(e.message)); }
+function node(tag,text,cls) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+}
+function button(label,fn) {
+  const b = node('button',label);
+  b.type = 'button';
+  b.onclick = () => { b.disabled = true; run(fn).finally(() => b.disabled = false); };
+  return b;
+}
+async function copy(url) {
+  try { await navigator.clipboard.writeText(url); message('地址已复制'); }
+  catch { window.prompt('复制地址',url); }
+}
+function row(target,title,buttons) {
+  const item = node('div','','row'), actions = node('div','','actions');
+  actions.append(...buttons);
+  item.append(node('strong',title),actions);
+  el(target).append(item);
+}
+function source(target,title,path,key) {
+  const buttons = [button('复制 RSS',() => copy(location.origin+path+'.xml')),button('复制 JSON',() => copy(location.origin+path+'.json'))];
+  if (key && member) {
+    const b = button('',() => toggle(key));
+    b.dataset.key = key;
+    b.className = 'primary';
+    buttons.unshift(b);
+  }
+  row(target,title,buttons);
+}
+function refresh() {
+  const selected = new Set(saved.map(x => x.kind+':'+x.entity));
+  document.querySelectorAll('[data-key]').forEach(b => b.textContent = selected.has(b.dataset.key) ? '取消订阅' : '站内订阅');
+  el('saved').replaceChildren();
+  if (!saved.length) el('saved').textContent = '还没有订阅';
+  for (const s of saved) row('saved',s.title,[button('取消订阅',() => toggle(s.kind+':'+s.entity))]);
+}
+function calendarState(active) {
+  el('create').textContent = active ? '重新生成地址' : '生成地址';
+  el('revoke').hidden = !active;
+}
+async function subscriptions(method,body) {
+  const result = await request('/api/account/subscriptions',method,body);
+  saved = result.items;
+  calendarState(result.calendar);
+  refresh();
+}
+async function toggle(key) {
+  const enabled = !saved.some(s => s.kind+':'+s.entity === key);
+  await subscriptions('PUT',{ kind:key.split(':')[0],entity:key.slice(key.indexOf(':')+1),enabled });
+  message(enabled ? '已订阅' : '已取消订阅');
+}
+async function list(next) {
+  const seq = ++sequence, type = el('type').value, q = el('query').value.trim();
+  const index = next ? page+1 : 1;
+  const url = type === 'news' ? '/api/v1/categories' : '/api/v1/'+type+'?'+new URLSearchParams({page:index,q});
+  const data = await request(url);
+  if (seq !== sequence) return;
+  page = index;
+  if (!next) el('results').replaceChildren();
+  if (type === 'news') data.items = [{ id:'all',title:'全部新闻' },...data.items].filter(x => x.title.includes(q) && 'category:'+x.id !== topic);
+  for (const x of data.items) {
+    const key = kinds[type]+':'+x.id;
+    if (el('focus').children.length && key === topic) continue;
+    source('results', x.title, '/feeds/'+type+(x.id==='all'?'':'/'+encodeURIComponent(x.id)),key);
+  }
+  el('more').hidden = !(page * data.limit < data.total);
+  if (!data.items.length && !next && !el('focus').children.length) el('results').textContent = '未找到匹配的订阅源';
+  refresh();
+}
+async function init() {
+  const session = await request('/api/account/session');
+  member = !!session.user;
+  el('login').hidden = member || !session.enabled;
+  el('login').href = '/zh-Hans/account/login?next='+encodeURIComponent(location.pathname+location.search+'#mine');
+  el('member').hidden = !member;
+  if (member) await subscriptions();
+  if (topic) {
+    const type = Object.keys(kinds).find(t => topic.startsWith(kinds[t]+':'));
+    const id = topic.slice(topic.indexOf(':')+1);
+    if (type && type !== 'news' && /^[\w.-]+$/.test(id)) {
+      const item = await request('/api/v1/'+type+'/'+id);
+      source('focus',item.title,'/feeds/'+type+'/'+id,topic);
+    } else if (type === 'news') {
+      const item = id === 'all' ? {title:'全部新闻'} : (await request('/api/v1/categories')).items.find(x => x.id === id);
+      if (item) source('focus',item.title,id === 'all' ? '/feeds/news' : '/feeds/news/'+id,topic);
+    }
+  }
+}
+el('type').onchange = () => { el('query').value='';run(() => list(false)); };
+el('lookup').onsubmit = e => { e.preventDefault();run(() => list(false)); };
+el('more').onclick = () => run(() => list(true));
+el('import').onclick = () => run(async() => { await subscriptions('POST',{importFavorites:true});message('已导入收藏与自推'); });
+async function generate(enabled) {
+  if (!el('revoke').hidden && !confirm('旧日历地址将立即失效，确定继续吗？')) return;
+  const { path } = await request('/api/account/calendar','POST',{enabled});
+  calendarState(enabled);
+  el('link').hidden = !path;
+  el('secret').value = path ? location.origin+path : '';
+  message(path ? '请复制并妥善保存地址' : '地址已撤销');
+}
+el('create').onclick = () => run(() => generate(true));
+el('revoke').onclick = () => run(() => generate(false));
+el('copy').onclick = () => copy(el('secret').value);
+for (const [id,name] of Object.entries({events:'演出与活动',programmes:'官方节目',releases:'专辑发行',birthdays:'角色与声优生日',all:'综合日历'})) {
+  const path = '/calendar/'+id+'.ics', link = node('a','下载 ICS','button');
+  link.href = path;
+  link.download = id+'.ics';
+  row('schedules',name,[button('复制地址',() => copy(location.origin+path)),link]);
+}
+for (const [id,name] of Object.entries({songs:'歌曲',albums:'专辑',events:'演出动态',setlists:'演出歌单'})) source('music',name,'/feeds/'+id);
+run(init).then(() => run(() => list(false))).then(() => {
+  if (['#mine','#calendar','#api'].includes(location.hash)) el(location.hash.slice(1)).scrollIntoView();
+});
+</script>
+</body>
+</html>

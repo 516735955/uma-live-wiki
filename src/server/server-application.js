@@ -112,6 +112,8 @@ exports.createService = function (deps) {
         return;
       }
 
+      if (deps.handleSubscriptions && /^\/(?:api\/v1(?:\/|$)|feeds\/|calendar\/|rss\.xml$|zh-Hans\/developers\/?$)/.test(urlPath))
+        return deps.handleSubscriptions(req,res,urlPath,params);
       if (urlPath === '/api/video-notification' && process.env.UMA_EXTERNAL_CATALOG_SYNC === '1')
         return dataSync.notify(deps.ROOT, req, res, params);
       if (req.method === "GET" && urlPath === "/api/release" && params.get('drain') === '1' &&

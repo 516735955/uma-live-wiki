@@ -3,7 +3,8 @@ export const template = `
                 <article class="entity-section information-document">
                 <div class="legal-section">
                     <div class="legal-sec-head"><span class="legal-sec-no">一、</span><span class="legal-sec-title">浏览与账户</span></div>
-                    <p class="legal-text">浏览公开资料无需注册或登录。启用账号功能时，您可以使用邮箱验证码或密码登录。本站保存邮箱、自定义头像、本命马娘以及您主动保存的收藏、提醒已读状态与修订记录，用于跨设备同步和反馈处理。登录验证码由 Resend 代为发送。</p>
+                    <p class="legal-text">浏览公开资料无需注册或登录。启用账号功能时，您可以使用邮箱验证码或密码登录。本站保存邮箱、自定义头像、本命马娘以及您主动保存的收藏、订阅、提醒已读状态与修订记录，用于跨设备同步和反馈处理。登录验证码由 Resend 代为发送。</p>
+                    <p class="legal-text">个人日历按订阅内容生成。持有专属地址的人或日历应用可以读取相关日程。您可以在订阅中心撤销地址，已经导入其他应用的日程需在该应用中删除。</p>
                 </div>
 
                 <div class="legal-section">

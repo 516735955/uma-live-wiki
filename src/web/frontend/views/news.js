@@ -39,6 +39,7 @@ export const template = `
                 <div v-if="!newsError" class="archive-toolbar news-toolbar">
                     <label class="ui-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" v-model.trim="newsQuery" aria-label="搜索新闻标题或已归档正文" placeholder="搜索新闻标题或正文" autocomplete="off"><button v-if="newsQuery" type="button" @click.prevent="newsQuery=''" aria-label="清空搜索">×</button></label>
                     <div class="archive-controls news-controls">
+                        <a class="account-button" :href="'/zh-Hans/developers?topic=category:'+newsType">订阅</a>
                         <ui-select v-model="newsRange" label="时间" :options="newsRangeOptions"></ui-select>
                         <ui-select v-model="newsType" label="类型" :options="newsTypeOptions"></ui-select>
                     </div>

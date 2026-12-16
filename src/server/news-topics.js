@@ -279,7 +279,11 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     matchedStore = matchedAnime = null;
   }
 
-  return { handle, update, article: articleTopics, relatedArticles, topicSearch, matchArticle, story, featureGroups, releaseCaches };
+  async function allTopics() {
+    await refreshAutomatic();
+    return makeIndex(await catalogStore.get(), await animeStore.load()).articles;
+  }
+  return { handle, update, article: articleTopics, allTopics, relatedArticles, topicSearch, matchArticle, story, featureGroups, releaseCaches };
 }
 
 module.exports = { createNewsTopics };

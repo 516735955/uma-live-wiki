@@ -378,6 +378,10 @@ class NewsDatabase:
         if operation == 'public_article':
             row = self.db.execute('SELECT revision FROM public_news_versions WHERE article_key=?', (args['key'],)).fetchone()
             return self.get(args['key'], row['revision']) if row else None
+        if operation == 'public_summaries':
+            return {r['article_key']: dict(r) for r in self.db.execute("""SELECT p.article_key, p.revision,
+                substr(v.chinese_text,1,600) AS summary FROM public_news_versions p
+                JOIN versions v USING(article_key,revision)""")}
         if operation == 'public_titles':
             return {r['article_key']: dict(r) for r in self.db.execute("""SELECT p.article_key, v.original_title AS title,
                 v.translated_title AS title_zh, (v.translator='assistant') AS reviewed FROM public_news_versions p

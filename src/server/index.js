@@ -45,6 +45,7 @@ const previewImage = previewStore(path.join(DATA_DIR, 'news_image_cache', 'previ
 const loadLocalPreview = localImageLoader(ROOT, previewImage);
 const services = {};
 services.account = createAccountService({ config: accountOptions, catalogStore, animeStore, horseStore, racingStore,
+  updates: () => services.updates,
   dataDir: DATA_DIR, loadNews: key => services.news.editorialBase(key) });
 const editorial = accountOptions ? services.account.editorial : undefined;
 racingStore.editorial = editorial;
@@ -116,12 +117,16 @@ services.scheduler = require("./server-scheduler.js").createService({
   updateNewsTopics: services.newsTopics.update,
   lantisCrawlFinished: services.news.lantisCrawlFinished,
 });
+services.updates = require('./public-updates').createUpdates({ catalogStore, animeStore, horseStore,
+  editorial, news:services.news, newsTopics:services.newsTopics, active:() => !autoCrawlDisabled() });
 let releasedDrainingCaches = false;
 services.application = require("./server-application.js").createService({
   http, path, ROOT, fs, crypto, loadNewsImage, loadRemoteImage, previewImage, loadLocalPreview, PORT, catalogStore, animeStore, releaseInfo,
   AUTO_CRAWL_DISABLED: NO_AUTO_CRAWL,
   sendJson: services.transport.sendJson,
   handleAccount: services.account.handle,
+  handleSubscriptions: require('./server-subscriptions').createHandler({ updates:services.updates,
+    horseStore, newsTopics:services.newsTopics, account:services.account, production:accountOptions?.production }),
   characterScript: editorial?.characterScript,
   albumListing: services.catalog.albumListing,
   bindHost: accountOptions?.production ? '127.0.0.1' : undefined,

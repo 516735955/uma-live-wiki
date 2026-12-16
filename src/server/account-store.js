@@ -78,6 +78,13 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       progress TEXT NOT NULL DEFAULT '', updated INTEGER NOT NULL,
       PRIMARY KEY (user_id, kind, entity)
     ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS subscriptions (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL,
+      entity TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(user_id,kind,entity)
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS calendar_links (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, digest TEXT UNIQUE NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS notice_reads (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, event TEXT NOT NULL,
       version TEXT NOT NULL, read_at INTEGER NOT NULL, PRIMARY KEY (user_id, event)
@@ -473,6 +480,28 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       });
     },
     personal(user) { return sql(queries.favorites).all(user); },
+    subscriptions(user) {
+      return sql('SELECT kind,entity,created FROM subscriptions WHERE user_id=? ORDER BY created DESC').all(user);
+    },
+    subscribe(user, items, enable) {
+      return transaction(() => {
+        for (const {kind,entity} of items) {
+          if (enable) sql('INSERT OR IGNORE INTO subscriptions VALUES (?,?,?,?)').run(user,kind,entity,clock());
+          else sql('DELETE FROM subscriptions WHERE user_id=? AND kind=? AND entity=?').run(user,kind,entity);
+        }
+      });
+    },
+    hasCalendar(user) { return !!sql('SELECT 1 FROM calendar_links WHERE user_id=?').get(user); },
+    calendarOwner(token) { return sql('SELECT user_id FROM calendar_links WHERE digest=?').get(digest(token))?.user_id; },
+    calendarLink(user, enable) {
+      if (!enable) {
+        sql('DELETE FROM calendar_links WHERE user_id=?').run(user);
+        return null;
+      }
+      const token = randomBytes(32).toString('hex');
+      sql('INSERT OR REPLACE INTO calendar_links VALUES (?,?)').run(user,digest(token));
+      return '/calendar/private/' + token + '.ics';
+    },
     reads(user) {
       return sql('SELECT event,version,read_at FROM notice_reads WHERE user_id=? AND read_at>?').all(user, clock() - 90 * day);
     },

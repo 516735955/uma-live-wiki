@@ -229,7 +229,7 @@ function accountConfig(env, root) {
   return { ...config, file: filePath, secure };
 }
 
-function createAccountService({ config, catalogStore, animeStore, horseStore, racingStore, dataDir, loadNews, sendCode,
+function createAccountService({ config, catalogStore, animeStore, horseStore, racingStore, dataDir, loadNews, sendCode, updates,
   clock = () => Math.floor(Date.now() / 1000) }) {
   const store = config ? openAccountStore(config.file, config.secret, clock) : null;
   if (store) store.seedAccounts(defaultMaintainers, config.initialMaintainerPassword);
@@ -300,11 +300,20 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
 
   async function personalState(user) {
     const rows = store.personal(user.id);
-    if (!rows.length) return { items: [], notifications: [] };
+    const subscriptions = store.subscriptions(user.id);
+    if (!rows.length && !subscriptions.length) return { items: [], notifications: [] };
     const data = await catalog.snapshot();
+    const now = new Date(clock() * 1000);
+    const reads = store.reads(user.id);
+    const notifications = data.notices(rows, reads, now);
+    if (subscriptions.length) {
+      const extra = await updates().notices(subscriptions,reads,now);
+      const existing = new Set(notifications.map(n => n.href));
+      notifications.push(...extra.filter(n => !existing.has(n.href.split('/sessions/')[0])));
+    }
     return {
       items: rows.map(row => ({ ...row, ...(data.find(row.kind, row.entity) || { title: '资料已调整', href: '', image: '', subtitle: '' }) })),
-      notifications: data.notices(rows, store.reads(user.id), new Date(clock() * 1000)),
+      notifications,
     };
   }
 
@@ -481,6 +490,26 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
         return send(200, { ok: true, hasPassword: true });
       }
       if (method === 'GET' && route === '/state') return send(200, await personalState(user));
+      if (route === '/subscriptions' && ['GET','PUT','POST'].includes(method)) {
+        const { topicsByKey } = await updates().snapshot();
+        if (method === 'PUT') {
+          const { kind, entity, enabled } = body;
+          check(typeof kind === 'string' && validEntityId(entity) && typeof enabled === 'boolean' &&
+            /^[a-z]+$/.test(kind) && (!enabled || topicsByKey.has(kind + ':' + entity)), 400, '订阅对象无效。');
+          store.subscribe(user.id, [{ kind,entity }], enabled);
+        } else if (method === 'POST') {
+          check(body.importFavorites === true, 400, '请选择导入收藏。');
+          const items = store.personal(user.id);
+          if (user.oshi_character) items.push({kind:'character',entity:user.oshi_character});
+          store.subscribe(user.id,items.filter(x => topicsByKey.has(x.kind + ':' + x.entity)),true);
+        }
+        const items = store.subscriptions(user.id).map(x => ({ ...x, title:topicsByKey.get(x.kind + ':' + x.entity) || x.entity }));
+        return send(200,{ items, calendar:store.hasCalendar(user.id) });
+      }
+      if (method === 'POST' && route === '/calendar') {
+        check(typeof body.enabled === 'boolean',400,'请选择生成或撤销。');
+        return send(200,{ path:store.calendarLink(user.id,body.enabled) });
+      }
       if (method === 'PUT' && route === '/profile') {
         const patch = {};
         const { charactersById } = await catalogStore.get();
@@ -518,7 +547,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       if (method === 'GET' && route === '/export') {
         res.setHeader('Content-Disposition', 'attachment; filename="uma-account-data.json"');
         return send(200, { schema: 1, email: user.email, created: user.created, items: store.personal(user.id),
-          readNotifications: store.reads(user.id), submissions: store.submissions(user.id) });
+          subscriptions:store.subscriptions(user.id), readNotifications: store.reads(user.id), submissions: store.submissions(user.id) });
       }
       if (method === 'PUT' && route === '/item') {
         const { kind, entity, field, value } = body;
@@ -533,7 +562,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
         check(store.updateFavorite(user.id, kind, entity, value),
           409, '个人资料已达上限，请先移除不需要的条目。');
         const item = value ? { kind, entity, favorite: 1, ...target } : null;
-        const notifications = data.notices(store.personal(user.id), store.reads(user.id), new Date(clock() * 1000));
+        const { notifications } = await personalState(user);
         return send(200, { ok: true, item, notifications });
       }
       if (method === 'POST' && route === '/notifications/read') {
@@ -589,6 +618,10 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
     }
   }
   return { handle, editorial, resolveAccount,
+    calendarSubscriptions(token) {
+      const owner = store?.calendarOwner(token);
+      return owner && store.subscriptions(owner);
+    },
     battlePlayers: store?.battlePlayers, nameTaken: store?.nameTaken, close: () => store?.close() };
 }
 

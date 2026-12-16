@@ -6,11 +6,12 @@ export function setup(view) {
   const { account, openAccountModal } = Vue.inject('umaAccount');
   const pane = decodeURIComponent(location.pathname.split('/').filter(Boolean)[2] || '');
   const next = safeReturn(new URLSearchParams(location.search).get('next'));
-  const battleLogin = pane === 'login' && view.routes.isBattlePath(new URL(next, location.origin).pathname);
+  const destination = new URL(next, location.origin).pathname;
+  const returnAfterLogin = pane === 'login' && (view.routes.isBattlePath(destination) || destination === '/zh-Hans/developers');
   Vue.onMounted(() => {
-    if (!battleLogin || !account.user) openAccountModal(pane);
+    if (!returnAfterLogin || !account.user) openAccountModal(pane);
   });
-  if (battleLogin) Vue.watch(() => account.user, user => {
+  if (returnAfterLogin) Vue.watch(() => account.user, user => {
     if (user) location.replace(next);
   }, { immediate: true });
   return { account, pane, open: () => openAccountModal(pane), goHome: (e) => view.internalLink(e, () => view.navNavigate(view.routes.home())) };

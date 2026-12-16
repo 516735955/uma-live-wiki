@@ -67,6 +67,7 @@ export const template = `
                             <span class="entity-kind">{{ eventKindLabel(eventDetail.kind) }}</span>
                             <h1>{{ eventDetail.title }}</h1><p v-if="eventDetail.title_ja && eventDetail.title_ja !== eventDetail.title" class="entity-reading">{{ eventDetail.title_ja }}</p>
                             <account-actions kind="event" :entity="eventDetail.parent_event_id || eventDetail.id" :title="eventDetail.title"></account-actions>
+                            <a v-if="selectedEventSession?.date" class="account-button" :href="'/calendar/sessions/'+encodeURIComponent(selectedEventSession.id)+'.ics'" download>添加到日历</a>
                             <div class="event-hero-facts">
                             <activity-time v-if="!selectedEventSession" :date="eventDetail.date" :date-label="eventDateLabel(eventDetail)" :end-date="eventDetail.end_date" :doors-time="eventDetail.doors_time" :start-time="eventDetail.start_time" :end-time="eventDetail.end_time" :broadcast-time="eventDetail.broadcast_time"></activity-time>
                             <dl v-if="eventVenueLinks(eventDetail, selectedEventSession).length" class="entity-meta event-venue-meta"><div><dt>地点</dt><dd><template v-for="(place,index) in eventVenueLinks(eventDetail, selectedEventSession)" :key="place.id || place.label"><span v-if="index">、</span><a v-if="place.id" class="text-link" :href="routes.venues(place.id)" @click="internalLink($event, () => {})">{{ place.label }}</a><span v-else>{{ place.label }}</span></template></dd></div></dl>

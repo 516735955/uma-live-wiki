@@ -197,7 +197,7 @@ export function acceptSession(user) {
 export function safeReturn(raw) {
   try {
     const next = new URL(raw, location.origin);
-    if (next.origin === location.origin && routes().isPagePath(next.pathname) &&
+    if (next.origin === location.origin && (routes().isPagePath(next.pathname) || next.pathname === '/zh-Hans/developers') &&
         next.pathname !== routes().account('login')) return next.pathname + next.search + next.hash;
   } catch {}
   return routes().home();
