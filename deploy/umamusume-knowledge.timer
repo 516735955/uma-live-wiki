@@ -1,0 +1,9 @@
+[Unit]
+Description=Check for due catalog sources every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:15
+AccuracySec=2s
+
+[Install]
+WantedBy=timers.target

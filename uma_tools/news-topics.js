@@ -273,7 +273,13 @@ function createNewsTopics({ DATA_DIR, catalogStore, animeStore, newsContent, sen
     return group ? Object.keys(records).filter(other => other !== key && records[other].story === group) : [];
   }
 
-  return { handle, update, article: articleTopics, relatedArticles, topicSearch, matchArticle, story, featureGroups };
+  function releaseCaches() {
+    matcherStore = matcherAnime = matcher = null;
+    indexedSnapshot = indexedAnime = index = null;
+    matchedStore = matchedAnime = null;
+  }
+
+  return { handle, update, article: articleTopics, relatedArticles, topicSearch, matchArticle, story, featureGroups, releaseCaches };
 }
 
 module.exports = { createNewsTopics };

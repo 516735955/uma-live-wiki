@@ -6,11 +6,13 @@ from contextlib import contextmanager
 import datetime as dt
 import re
 import os
+from pathlib import Path
 import subprocess
 import sys
 import time
 
 from knowledge_io import ROOT, read_json, write_json
+from catalog_publication import pending_path
 
 STATE = ROOT / 'data/auto_update/runner.json'
 DAY = 24 * 60 * 60
@@ -195,7 +197,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         return 0
     if available < BUILD_HEADROOM_MIB:
         recent = True
-    if state.pop('collecting', None) or (STATE.parent / 'catalog_pending.json').exists():
+    if state.pop('collecting', None) or pending_path(ROOT / 'data').exists():
         # A previous worker could have been interrupted after an atomic source
         # write and before it recorded the dependent catalog rebuild.
         pending_dependencies.add('catalogs')
@@ -370,10 +372,29 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
     return sum(row['status'] == 'failed' for row in results)
 
 
+def run_scheduled():
+    # The deployment lock on the source directory is held by main(). A timer
+    # that started just before cutover must not update a retired generation.
+    active = os.environ.get('UMA_ACTIVE_FILE')
+    if not active or not Path(active).is_file():
+        return 0
+    if Path(active).read_text(encoding='utf-8').strip().rsplit(':', 1)[0] != str(ROOT):
+        return 0
+    failures = run_updates(recent=True)
+    state = read_json(STATE, {'schema_version': 1, 'steps': {}})
+    if time.time() >= state.get('maintenance_due', 0) and available_memory_mib() >= BUILD_HEADROOM_MIB:
+        failures += run_updates()
+        state = read_json(STATE, {'schema_version': 1, 'steps': {}})
+        state['maintenance_due'] = time.time() + 30 * 60
+        write_json(STATE, state)
+    return failures
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--force', action='store_true', help='run selected steps without waiting for their daily deadline')
     selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--scheduled', action='store_true', help='run due sources for the active service')
     selection.add_argument('--only', nargs='+', choices=[name for name, _ in STEPS])
     selection.add_argument('--recent', action='store_true', help='check current listings and publish changed catalogs')
     parser.add_argument('--status', action='store_true', help='print the latest state without starting network requests')
@@ -402,6 +423,8 @@ def main():
         if not acquired:
             print('knowledge update already running')
             return 0
+        if args.scheduled:
+            return bool(run_scheduled())
         if args.resume_translation:
             (STATE.parent / 'translation_status.json').unlink(missing_ok=True)
         return bool(run_updates(force=args.force, only=args.only, recent=args.recent))

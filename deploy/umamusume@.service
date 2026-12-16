@@ -11,6 +11,7 @@ ExecStart=/usr/bin/node --expose-gc /var/www/umamusume/slots/%i/uma_tools/server
 Restart=on-failure
 RestartSec=3
 Environment=NODE_ENV=production
+Environment=UMA_EXTERNAL_CATALOG_SYNC=1
 Environment=UMA_ACTIVE_FILE=/var/www/umamusume/shared/active-release
 Environment=NEWS_RUNTIME_DIR=/var/www/umamusume/shared/runtime
 TimeoutStopSec=30

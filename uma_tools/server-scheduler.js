@@ -8,9 +8,21 @@ exports.createService = function (deps) {
 
   let catalogRefreshRunning = false;
   let fullRefreshPending = false;
+  let indexedAt = publishedAt();
 
   function runCatalogRefresh(reason) {
     if (deps.NO_AUTO_CRAWL) return;
+    if (process.env.UMA_EXTERNAL_CATALOG_SYNC === '1') {
+      const current = publishedAt();
+      if (catalogRefreshRunning || !current || current === indexedAt) return;
+      if (require('fs').existsSync(deps.path.join(__dirname, '..', 'data', '.catalog-pending.json'))) return;
+      catalogRefreshRunning = true;
+      deps.updateNewsTopics()
+        .then(() => { indexedAt = current; })
+        .catch(error => console.error('[news:topic-update]', error.message))
+        .finally(() => { catalogRefreshRunning = false; });
+      return;
+    }
     if (catalogRefreshRunning) {
       if (reason !== 'recent') fullRefreshPending = true;
       return;

@@ -18,6 +18,31 @@ import sync_pedigree_sources as pedigree
 
 
 class KnowledgeTests(unittest.TestCase):
+    def test_scheduler_owns_only_active_release_and_defers_maintenance(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            active = root / 'active-release'
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', root / 'runner.json'), \
+                 patch.dict(os.environ, {'UMA_ACTIVE_FILE': str(active)}), \
+                 patch.object(runner, 'available_memory_mib', return_value=400) as memory, \
+                 patch.object(runner, 'run_updates', return_value=0) as update:
+                runner.run_scheduled()
+                update.assert_not_called()
+                active.write_text(str(root / 'retired') + ':8081\n')
+                runner.run_scheduled()
+                update.assert_not_called()
+                active.write_text(str(root) + ':8080\n')
+                runner.run_scheduled()
+                update.assert_called_once_with(recent=True)
+                memory.return_value = 900
+                runner.run_scheduled()
+                self.assertEqual(update.call_count, 3)
+                update.assert_called_with()
+                self.assertEqual(json.loads(runner.STATE.read_text())['steps'], {})
+                runner.run_scheduled()
+                self.assertEqual(update.call_count, 4)
+                update.assert_called_with(recent=True)
+
     def test_retained_metadata_is_reported_as_partial(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder); (root/'data/events').mkdir(parents=True)

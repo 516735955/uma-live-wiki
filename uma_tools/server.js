@@ -140,6 +140,7 @@ services.application = require("./server-application").createService({
     if (releasedDrainingCaches || !process.env.UMA_ACTIVE_FILE || !autoCrawlDisabled()) return;
     if (catalogStore.loading || animeStore.pending || racingStore.loading) return;
     releasedDrainingCaches = true;
+    services.newsTopics.releaseCaches();
     catalogStore.snapshot = null;
     animeStore.catalog = null;
     animeStore.responses.clear();
