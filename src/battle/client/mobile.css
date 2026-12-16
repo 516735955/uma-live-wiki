@@ -1,4 +1,20 @@
 /* Installed clients only. Android already consumes cutout and keyboard insets. */
+/* Android WebView before Chromium 120 only supports prefixed masks. */
+@supports not (mask-image: linear-gradient(black, transparent)) {
+  html[data-client] .bg-multi-grid .bg-empty::before { background:url('/media/battle/mark.svg') center/contain no-repeat; opacity:.7 }
+  html[data-client] .bg-stage-loading::before,html[data-client] .bg-stage-loading::after { -webkit-mask-image:radial-gradient(#000,transparent 63%) }
+  html[data-client] .shoe-loader::after { -webkit-mask-image:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px)) }
+  html[data-client] .bg-arena-pet::after { -webkit-mask-image:radial-gradient(closest-side,transparent 91%,black 92% 98%,transparent 99%) }
+  html[data-client] .race-entry::before { -webkit-mask-image:linear-gradient(90deg,transparent,black) }
+  html[data-client] .race-entry img { -webkit-mask-image:linear-gradient(90deg,transparent,black 24%) }
+  html[data-client] .trainer-art { -webkit-mask-image:linear-gradient(0deg,transparent 16%,black 55%) }
+  html[data-client] .room-lineup::before { -webkit-mask-image:linear-gradient(180deg,transparent,black 47%,transparent 96%) }
+  html[data-client] .stage-actor>img { -webkit-mask-image:linear-gradient(#000 78%,transparent) }
+  html[data-client] .career-card::before { -webkit-mask-image:linear-gradient(90deg,black,transparent 88%) }
+  html[data-client] .career-art.portrait { -webkit-mask-image:linear-gradient(black 39%,transparent 79%) }
+  @media(max-width:620px) { html[data-client] .career-art { -webkit-mask-image:linear-gradient(black 63%,transparent) } }
+  @media(max-width:700px) and (orientation:portrait) { html[data-client] .career-art.portrait { -webkit-mask-image:linear-gradient(black 60%,transparent) } }
+}
 html[data-client] .bg-app .hall-return { display:inline-flex; align-items:center; gap:6px; min-height:40px }
 html[data-client] .bg-app .hall-return img { display:block; flex:none }
 html[data-client] .bg-app .hall-return span { display:inline; font-weight:700 }
