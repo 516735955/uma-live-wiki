@@ -1,5 +1,286 @@
 {
   "schema_version": 1,
-  "programs": [],
+  "programs": [
+    {
+      "id": "paka-live-tv-prime-009",
+      "series_id": "paka-live-tv-prime",
+      "title": "ぱかライブTV' #9",
+      "source_title": "「ぱかライブTV' #9」は11月29日20時に放送！次回のガチャ更新などゲーム最新情報をお届け！",
+      "date": "2026-11-29",
+      "broadcast_time": "19:30",
+      "broadcast_time_zone": "Asia/Tokyo",
+      "broadcast_time_kind": "metadata",
+      "time_precision": "minute",
+      "broadcast_date": "2026-11-29",
+      "time_source_url": "https://www.youtube.com/watch?v=9yqgwmWVSlI",
+      "end_date": "2026-11-29",
+      "video_id": "9yqgwmWVSlI",
+      "url": "https://www.youtube.com/watch?v=9yqgwmWVSlI",
+      "thumbnail": "https://i.ytimg.com/vi/9yqgwmWVSlI/maxresdefault.jpg",
+      "duration": null,
+      "cast_status": "verified",
+      "cast": [
+        {
+          "name": "Yuna Nemoto",
+          "role": "Air Messiah",
+          "person_type": "external_guest",
+          "source_kind": "community_archive",
+          "source_url": "https://umamusu.wiki/PakaLive_TV_Dash"
+        },
+        {
+          "name": "Haruna Fukushima",
+          "role": "Dantsu Flame",
+          "person_type": "external_guest",
+          "source_kind": "community_archive",
+          "source_url": "https://umamusu.wiki/PakaLive_TV_Dash"
+        },
+        {
+          "name": "Yuri Fujimoto",
+          "role": "Jungle Pocket",
+          "person_type": "external_guest",
+          "source_kind": "community_archive",
+          "source_url": "https://umamusu.wiki/PakaLive_TV_Dash"
+        },
+        {
+          "name": "Anju Oda",
+          "role": "Curren Bouquetd'or",
+          "person_type": "external_guest",
+          "source_kind": "community_archive",
+          "source_url": "https://umamusu.wiki/PakaLive_TV_Dash"
+        },
+        {
+          "name": "Misaki Akiyama",
+          "role": "Believe",
+          "person_type": "external_guest",
+          "source_kind": "community_archive",
+          "source_url": "https://umamusu.wiki/PakaLive_TV_Dash"
+        },
+        {
+          "name": "Yumiko Mochizuki",
+          "role": "Calstone Light O",
+          "person_type": "external_guest",
+          "source_kind": "community_archive",
+          "source_url": "https://umamusu.wiki/PakaLive_TV_Dash"
+        },
+        {
+          "name": "Kana Nogi",
+          "role": "Durandal",
+          "person_type": "external_guest",
+          "source_kind": "community_archive",
+          "source_url": "https://umamusu.wiki/PakaLive_TV_Dash"
+        },
+        {
+          "name": "根本優奈",
+          "role": "エアメサイア"
+        },
+        {
+          "name": "福嶋晴菜",
+          "role": "ダンツフレーム"
+        },
+        {
+          "name": "藤本侑里",
+          "role": "ジャングルポケット"
+        },
+        {
+          "name": "秋山実咲",
+          "role": "ビリーヴ"
+        },
+        {
+          "name": "望月ゆみこ",
+          "role": "カルストンライトオ"
+        },
+        {
+          "name": "野木奏",
+          "role": "デュランダル"
+        },
+        {
+          "name": "小田杏樹",
+          "role": "カレンブーケドール"
+        },
+        {
+          "name": "Reika Okabe",
+          "role": "Horse Racing Caster",
+          "person_type": "external_guest",
+          "source_kind": "community_archive",
+          "source_url": "https://umamusu.wiki/PakaLive_TV_Dash"
+        }
+      ],
+      "characters": [],
+      "sessions": [
+        {
+          "label": "本期节目",
+          "date": "2026-11-29",
+          "cast": [
+            {
+              "name": "根本優奈",
+              "role": "エアメサイア"
+            },
+            {
+              "name": "福嶋晴菜",
+              "role": "ダンツフレーム"
+            },
+            {
+              "name": "藤本侑里",
+              "role": "ジャングルポケット"
+            },
+            {
+              "name": "秋山実咲",
+              "role": "ビリーヴ"
+            },
+            {
+              "name": "望月ゆみこ",
+              "role": "カルストンライトオ"
+            },
+            {
+              "name": "野木奏",
+              "role": "デュランダル"
+            },
+            {
+              "name": "小田杏樹",
+              "role": "カレンブーケドール"
+            }
+          ],
+          "broadcast_time": "20:00",
+          "broadcast_time_zone": "Asia/Tokyo",
+          "broadcast_time_kind": "announced",
+          "time_precision": "minute",
+          "broadcast_date": "2026-11-29",
+          "source_time_text": "放送日時：2026年11月29日（日）20:00 ～ 予定"
+        }
+      ],
+      "summary": "次回のガチャ更新情報やストーリーイベントなど、ゲーム最新情報を発表！ さらに、「ぱか'トーク！」では、競馬関係者をお招きし、『ウマ娘』のモチーフとなっている競走⾺のビリーヴ号、カルストンライトオ号、デュランダル号を特集します。 ぜひお楽しみに！",
+      "source_kind": "official_youtube",
+      "source_url": "https://www.youtube.com/watch?v=9yqgwmWVSlI",
+      "sources": [
+        {
+          "kind": "official_announcement",
+          "label": "官方公告",
+          "url": "https://umamusume.jp/news/detail?id=3553"
+        },
+        {
+          "kind": "community_archive",
+          "label": "Umamusume Wiki 补档",
+          "url": "https://umamusu.wiki/PakaLive_TV_Dash"
+        },
+        {
+          "kind": "official_youtube",
+          "label": "官方 YouTube",
+          "url": "https://www.youtube.com/watch?v=9yqgwmWVSlI"
+        }
+      ],
+      "media": [],
+      "metadata_checked_at": 1795831395.2968612,
+      "source_time_text": "1795948200"
+    },
+    {
+      "id": "pakatube-20261128-super-bunny-man",
+      "series_id": "pakatube-character-program",
+      "title": "【Super Bunny Man】ジャーニーとステゴがゲーム実況だ！",
+      "date": "2026-11-28",
+      "video_id": "93uysY6hnww",
+      "url": "https://www.youtube.com/watch?v=93uysY6hnww",
+      "metadata_checked_at": 1796214203.542363,
+      "thumbnail": "https://i.ytimg.com/vi/93uysY6hnww/maxresdefault.jpg",
+      "duration": 1710,
+      "cast_status": "character_only",
+      "cast": [],
+      "characters": [],
+      "published_time": "19:00",
+      "published_date": "2026-11-28",
+      "publication_source_url": "https://www.youtube.com/watch?v=93uysY6hnww",
+      "time_precision": "minute",
+      "source_time_text": "2026-11-28T19:00:02+09:00",
+      "summary": "オマエら！ ジャーニーとステゴが「Super Bunny Man」をプレイするぞ！ ▼ゴルシちゃんとグラスがプレイした前回の「Super Bunny Man」も見てくれよな！ ・前編 https://youtu.be/_3MjBF4L63c ・後編 https://youtu.be/3wofhqEf4h4 ・おまけ https://youtube.com/shorts/e4IjuqtqF54 ---+-----+-----+-----+-----+-----+-----+-----+--- Superチャンネル登録！ https://www.youtube.com/@UMAMUSUME_official?sub_confirmation=1 【ウマ娘 プリティーダービー 公式ポータルサイト】 https://umamusume.jp 【ウマ娘 プリティーダービー 公式X（Twitter）】 https://x.com/uma_musu 【CyStore】 https://cystore.com/ 【ぱかチューブっ!公式サイト】 https://pakatube.umamusume.jp",
+      "source_kind": "official_youtube",
+      "source_url": "https://www.youtube.com/watch?v=93uysY6hnww",
+      "media": [
+        {
+          "url": "https://www.youtube.com/watch?v=93uysY6hnww",
+          "label": "官方视频",
+          "video_id": "93uysY6hnww",
+          "duration": 1710,
+          "image": "https://i.ytimg.com/vi/93uysY6hnww/maxresdefault.jpg"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "official_youtube",
+          "label": "官方 YouTube",
+          "url": "https://www.youtube.com/watch?v=93uysY6hnww"
+        }
+      ]
+    },
+    {
+      "id": "sokosoko-paka-live-tv-057",
+      "series_id": "sokosoko-paka-live-tv",
+      "title": "そこそこぱかライブTV Vol.57",
+      "date": "2026-12-14",
+      "broadcast_time": "19:00",
+      "broadcast_date": "2026-12-14",
+      "source_time_text": "2026-12-14T19:00:00+09:00",
+      "broadcast_time_zone": "Asia/Tokyo",
+      "broadcast_time_kind": "metadata",
+      "time_precision": "minute",
+      "time_source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+      "metadata_checked_at": 1797130838.4921992,
+      "video_id": "VRz6ccj8Rlk",
+      "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+      "thumbnail": "https://i.ytimg.com/vi/VRz6ccj8Rlk/maxresdefault.jpg",
+      "duration": null,
+      "cast_status": "verified",
+      "cast": [
+        {
+          "name": "衣川里佳",
+          "role": "ナリタブライアン"
+        },
+        {
+          "name": "近藤唯",
+          "role": "ビワハヤヒデ"
+        },
+        {
+          "name": "浅見春那",
+          "role": "ファレノプシス"
+        }
+      ],
+      "characters": [],
+      "sessions": [
+        {
+          "label": "本期节目",
+          "date": "2026-12-14",
+          "cast": [
+            {
+              "name": "衣川里佳",
+              "role": "ナリタブライアン"
+            },
+            {
+              "name": "近藤唯",
+              "role": "ビワハヤヒデ"
+            },
+            {
+              "name": "浅見春那",
+              "role": "ファレノプシス"
+            }
+          ],
+          "broadcast_time": "19:00",
+          "broadcast_time_zone": "Asia/Tokyo",
+          "broadcast_time_kind": "announced",
+          "time_precision": "minute",
+          "broadcast_date": "2026-12-14",
+          "source_time_text": "放送日時：2026年12月14日（月）19:00 ～ 予定"
+        }
+      ],
+      "source_description": "不定期配信の番組「そこそこぱかライブTV」！\n「ぱかライブTV」とは雰囲気を変えて、ウマ娘のキャストの皆さんが “そこそこ” なトークをゆるりとお届けします！\n\n今回は衣川里佳さん、近藤唯さんと、そこそこぱかライブTV初出走の浅見春那さんがそこそこウラ話をお届け！\nそれぞれが演じるウマ娘の話や「そこそこ予想外だった話」、「そこそこ出遅れた話」など、“そこそこ”なトークをゆるりとお送りします！\nさらに、ナリタブライアンの「クラシック三冠」にちなみ、「3」にフィーチャーしたクイズにも挑戦！\nぜひお楽しみに！\n\n放送日時：2026年12月14日（月）19:00 ～ 予定\n\n出走者：\n衣川里佳（ナリタブライアン役）\n近藤唯（ビワハヤヒデ役）\n浅見春那（ファレノプシス役）\n\n「ウマ娘 プリティーダービー」公式X（Twitter）：\nhttps://x.com/uma_musu\n「ウマ娘 プリティーダービー」公式サイト：\nhttps://umamusume.jp/",
+      "summary": "不定期配信の番組「そこそこぱかライブTV」！ 「ぱかライブTV」とは雰囲気を変えて、ウマ娘のキャストの皆さんが “そこそこ” なトークをゆるりとお届けします！ 今回は衣川里佳さん、近藤唯さんと、そこそこぱかライブTV初出走の浅見春那さんがそこそこウラ話をお届け！ それぞれが演じるウマ娘の話や「そこそこ予想外だった話」、「そこそこ出遅れた話」など、“そこそこ”なトークをゆるりとお送りします！ さらに、ナリタブライアンの「クラシック三冠」にちなみ、「3」にフィーチャーしたクイズにも挑戦！ ぜひお楽しみに！",
+      "source_kind": "official_youtube",
+      "source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
+      "sources": [
+        {
+          "kind": "official_youtube",
+          "label": "官方 YouTube",
+          "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
+        }
+      ]
+    }
+  ],
   "errors": 3
 }
