@@ -3,17 +3,17 @@
   "sources": {
     "images": {
       "bytes": 57,
-      "checked_at": 1797406561,
+      "checked_at": 1797406736,
       "error": "",
       "file": "images.json",
       "sha256": "988b13c19eb169ad692a7c8623d3a29c77bbec9f010fd13b5e24c76bd97123e2",
-      "success_at": 1797406561,
+      "success_at": 1797406736,
       "updated_at": 1797406561
     },
     "programs": {
       "bytes": 59,
-      "checked_at": 1797406561,
-      "error": "partial source response",
+      "checked_at": 1797406736,
+      "error": "collector did not produce a file",
       "file": "programs.json",
       "sha256": "f9b9011d60b84e425d5e5bfbb333fc0bdbe7ab8616261989ab7df19f4946575d",
       "updated_at": 1797406561
