@@ -1,4 +1,5 @@
 import { DARING_TACT_HERO_CONFIG, daringTactCharacterHref, isDaringTactHeroActive, getDaringTactCrowned } from "/src/web/frontend/hero-campaign.js";
+import { buildMagazineFallback } from "/src/web/frontend/domains/racing-fallback.js";
 
 export function createViewModel(domains, routes) {
   const daringTactHeroActive = Vue.ref(isDaringTactHeroActive());
@@ -41,6 +42,7 @@ export function createViewModel(domains, routes) {
     daringTactHref: () => daringTactCharacterHref(routes),
     daringTactCrowned: () => crowned.value,
     ...Object.fromEntries(Object.entries(domains.racing).filter(([name]) => name.startsWith('racing'))),
+    racingThumbFallback: buildMagazineFallback,
     raceDomain: Vue.markRaw(domains.racing),
     loadRacingRoute: (...args) => domains.racing.loadRacingRoute(...args),
     loadRacingPedigree: domains.racing.loadRacingPedigree,
