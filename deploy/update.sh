@@ -84,16 +84,16 @@ prepare_node_dependencies() {
   ln -s "$cache/node_modules" "$SRC/uma_tools/node_modules"
 }
 RUNNING="$(node -p 'require(process.argv[1]).commit' "$ROOT/current/release.json")"
+[[ "$RUNNING" =~ ^[a-f0-9]{40}$ ]] || { echo 'Invalid current release commit'; exit 1; }
 SOURCE_CACHE="$ROOT/deploy/source-cache"
+PREVIOUS_TREE="$SOURCE_CACHE/$RUNNING.prepared"
 mkdir -p "$SOURCE_CACHE"
 if [ -n "$ARCHIVE" ]; then
   [ -f "$ARCHIVE" ] || { echo 'Release archive not found'; exit 1; }
   require_release_memory 640 'archive preparation'
   mkdir "$WORK/source"
-  tar -xzf "$ARCHIVE" -C "$WORK/source"
+  tar --no-same-owner -xzf "$ARCHIVE" -C "$WORK/source"
   SRC="$WORK/source"
-  SOURCE_ARCHIVE="$ARCHIVE"
-  SOURCE_FORMAT=prepared
 else
   SHA="$(fetch https://api.github.com/repos/516735955/uma-live-wiki/commits/main | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).sha))')"
   [[ "$SHA" =~ ^[a-f0-9]{40}$ ]] || { echo 'Cannot resolve main commit'; exit 1; }
@@ -109,15 +109,17 @@ else
     exit 0
   fi
   require_release_memory 640 'source download' || { COMPLETE=1; exit 0; }
-  SOURCE_FORMAT=raw
   SOURCE_ARCHIVE="$SOURCE_CACHE/$SHA.partial"
   # Keep interrupted downloads resumable across runs without blocking a prepared release.
   flock -u 9
   exec 7>"$ROOT/.source-fetch.lock"
   flock -n 7 || { COMPLETE=1; exit 0; }
-  fetch_file "https://codeload.github.com/516735955/uma-live-wiki/tar.gz/$SHA" "$SOURCE_ARCHIVE"
-  mv "$SOURCE_ARCHIVE" "$WORK/source.tgz"
-  SOURCE_ARCHIVE="$WORK/source.tgz"
+  if [ -d "$PREVIOUS_TREE" ] && node "$ROOT/deploy/fetch-source.js" "$SHA" "$PREVIOUS_TREE" "$WORK/incremental"; then
+    mv "$WORK/incremental" "$WORK/source"
+  else
+    fetch_file "https://codeload.github.com/516735955/uma-live-wiki/tar.gz/$SHA" "$SOURCE_ARCHIVE"
+    mv "$SOURCE_ARCHIVE" "$WORK/source.tgz"
+  fi
   flock -u 7
   flock 9
   if [ "$(node -p 'require(process.argv[1]).commit' "$ROOT/current/release.json")" != "$RUNNING" ] ||
@@ -126,8 +128,10 @@ else
     exit 0
   fi
   require_release_memory 640 'source build'
-  mkdir "$WORK/source"
-  tar -xzf "$SOURCE_ARCHIVE" -C "$WORK/source" --strip-components=1
+  if [ -f "$WORK/source.tgz" ]; then
+    mkdir "$WORK/source"
+    tar -xzf "$WORK/source.tgz" -C "$WORK/source" --strip-components=1
+  fi
   SRC="$WORK/source"
   printf '%s\n' "$RUNNING" > "$WORK/ancestors"
   prepare_node_dependencies
@@ -158,9 +162,12 @@ if ! python3 -c 'import PIL, bs4, openpyxl, lxml, html5lib, opencc, importlib.ut
   exit 1
 fi
 PREVIOUS_SOURCE="$WORK/previous-source"
-mkdir "$PREVIOUS_SOURCE"
 PREVIOUS_PREPARED="${PREVIOUS_ARCHIVE:-$SOURCE_CACHE/$RUNNING.prepared.tgz}"
-if [ -f "$PREVIOUS_PREPARED" ]; then
+if [ -z "$PREVIOUS_ARCHIVE" ] && [ -d "$PREVIOUS_TREE" ]; then
+  PREVIOUS_SOURCE="$PREVIOUS_TREE"
+  [ "$(node -p 'require(process.argv[1]).commit' "$PREVIOUS_SOURCE/release.json")" = "$RUNNING" ] || { echo 'Cached source mismatch'; exit 1; }
+elif [ -f "$PREVIOUS_PREPARED" ]; then
+  mkdir "$PREVIOUS_SOURCE"
   tar -xzf "$PREVIOUS_PREPARED" -C "$PREVIOUS_SOURCE"
   [ "$(node -p 'require(process.argv[1]).commit' "$PREVIOUS_SOURCE/release.json")" = "$RUNNING" ] || { echo 'Previous source archive mismatch'; exit 1; }
 else
@@ -177,7 +184,12 @@ else
       exit 0
     fi
   fi
+  mkdir "$PREVIOUS_SOURCE"
   tar -xzf "$PREVIOUS_RAW" -C "$PREVIOUS_SOURCE" --strip-components=1
+fi
+if [ -f "$SRC/release-delta.json" ]; then
+  node "$SRC/deploy/release-delta.js" apply "$SRC" "$PREVIOUS_SOURCE" --base "$RUNNING"
+  mv "$SRC/release-delta.json" "$WORK/applied-delta.json"
 fi
 echo 'Waiting for source updates; the old site remains available.'
 mkdir -p "$ROOT/shared/data/auto_update"
@@ -195,11 +207,11 @@ fi
 require_release_memory 640 'data staging'
 RELEASE="$ROOT/releases/$SHA"
 [ ! -e "$RELEASE" ] || rm -rf "$RELEASE"
-cp -a "$SRC" "$RELEASE"
+mkdir "$RELEASE"
+find "$SRC" -mindepth 1 -maxdepth 1 ! -name data -exec cp -a -t "$RELEASE" -- {} +
 GENERATION="$ROOT/shared/datasets/$SHA-$(date +%s)"
 node "$SRC/deploy/data-sync.js" stage "$SRC/data" "$PREVIOUS_SOURCE/data" "$ROOT/shared/data" "$GENERATION"
 node "$SRC/deploy/deployment-state.js" prepare-data "$ROOT" "$GENERATION"
-rm -rf "$RELEASE/data"
 ln -s "$GENERATION" "$RELEASE/data"
 for name in trans_cache.json baidu.conf.json; do
   if [ ! -f "$ROOT/shared/$name" ]; then
@@ -232,7 +244,11 @@ node - "$RELEASE/uma_tools" "$GENERATION" <<'NODE'
 const [tools, data] = process.argv.slice(2);
 const { CatalogStore } = require(tools + '/catalog-store');
 const { AnimeStore } = require(tools + '/anime-store');
-Promise.all([new CatalogStore(data).home(), new AnimeStore(data).response('index')]).catch(error => { console.error(error); process.exitCode = 1; });
+const catalog = new CatalogStore(data);
+Promise.all([catalog.get(), catalog.home(), new AnimeStore(data).response('index')]).then(([snapshot]) => {
+  if (snapshot.storage_source !== 'sqlite') throw new Error('Candidate did not read the migrated SQLite catalog');
+  console.log('Verified SQLite catalog', snapshot.buildId, snapshot.eventRows.length, 'events', snapshot.songRows.length, 'songs');
+}).catch(error => { console.error(error); process.exitCode = 1; });
 NODE
 mkdir -p "$ROOT/shared/assets" "$ROOT/shared/backups"
 cp -a "$RELEASE/assets/." "$ROOT/shared/assets/"
@@ -255,6 +271,8 @@ require_release_memory 640 'candidate startup'
 install -m 0644 "$RELEASE/deploy/umamusume@.service" /etc/systemd/system/umamusume@.service
 install -m 0644 "$RELEASE/deploy/umamusume-battle-assets.service" /etc/systemd/system/umamusume-battle-assets.service
 install -m 0644 "$RELEASE/deploy/umamusume-battle-assets.timer" /etc/systemd/system/umamusume-battle-assets.timer
+install -m 0644 "$RELEASE/deploy/umamusume-knowledge.service" /etc/systemd/system/umamusume-knowledge.service
+install -m 0644 "$RELEASE/deploy/umamusume-knowledge.timer" /etc/systemd/system/umamusume-knowledge.timer
 if [ "$OLD_SERVICE" = umamusume.service ]; then
   mkdir -p /run/systemd/system/umamusume.service.d
   printf '[Service]\nRestart=no\n' > /run/systemd/system/umamusume.service.d/1016-drain.conf
@@ -308,6 +326,7 @@ systemctl is-active "$SERVICE"
 systemctl disable --now umamusume-restart.timer 2>/dev/null || true
 for name in update.sh rollback.sh drain-release.sh; do install -m 0755 "$RELEASE/deploy/$name" "$ROOT/deploy/$name"; done
 install -m 0644 "$RELEASE/deploy/deployment-state.js" "$ROOT/deploy/deployment-state.js"
+install -m 0644 "$RELEASE/deploy/fetch-source.js" "$ROOT/deploy/fetch-source.js"
 install -m 0644 "$RELEASE/uma_tools/news-content.js" "$ROOT/deploy/news-content.js"
 install -m 0644 "$RELEASE/uma_tools/check_deployment.js" "$ROOT/deploy/check_deployment.js"
 install -m 0644 "$RELEASE/deploy/nginx-uma-live-wiki.conf" "$ROOT/deploy/nginx-template.conf"
@@ -317,6 +336,7 @@ systemctl daemon-reload
 systemctl enable umamusume-update.timer
 systemctl restart umamusume-update.timer
 systemctl enable --now umamusume-battle-assets.timer
+systemctl enable --now umamusume-knowledge.timer
 if crontab -l > "$WORK/root-cron" 2>/dev/null; then
   awk '!(/\/var\/www\/umamusume(\/|[[:space:]\042\047]|$)/ && /git pull/)' "$WORK/root-cron" > "$WORK/root-cron-next"
   crontab "$WORK/root-cron-next"
@@ -328,14 +348,12 @@ systemctl disable "$OLD_SERVICE" 2>/dev/null || true
 ACTIVATED=0
 MEDIA_PUBLISHED=0
 COMPLETE=1
-CACHE_TARGET="$SOURCE_CACHE/$SHA.$SOURCE_FORMAT.tgz"
-CACHE_NEXT="$SOURCE_CACHE/.next.tgz"
-if { [ "$SOURCE_FORMAT" = raw ] && mv -f "$SOURCE_ARCHIVE" "$CACHE_NEXT"; } ||
-    { [ "$SOURCE_FORMAT" = prepared ] && cp "$SOURCE_ARCHIVE" "$CACHE_NEXT"; }; then
-  mv -f "$CACHE_NEXT" "$CACHE_TARGET"
-  find "$SOURCE_CACHE" -maxdepth 1 -type f -name '*.tgz' ! -path "$CACHE_TARGET" -delete
+# Cache the complete reconstructed input separately from mutable live files.
+CACHE_TARGET="$SOURCE_CACHE/$SHA.prepared"
+if mv -T "$SRC" "$CACHE_TARGET"; then
+  if [ -d "$PREVIOUS_TREE" ]; then rm -rf "$PREVIOUS_TREE"; fi
+  find "$SOURCE_CACHE" -maxdepth 1 -type f -name '*.tgz' -delete
 else
-  rm -f "$CACHE_NEXT"
-  echo 'Source package cache could not be saved; the current version is already published.'
+  echo 'Previous source cache retained. The next update can retrieve the committed source.'
 fi
 echo "Published $SHA on $PORT. The previous instance retires when idle. New main commits are checked every 15 minutes."

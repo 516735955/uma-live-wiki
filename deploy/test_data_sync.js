@@ -87,7 +87,15 @@ try {
   write(liveRoot, 'data/horses_details.js', horse({
     intro:['马匹简介','旧赛绩节选','后来补录的经历'], intro_ja:['馬の概要','競走の記録…'], intro_zh:['马匹简介','旧赛绩节选'],
   }));
-  data.stage(path.join(incomingRoot,'data'),path.join(previousRoot,'data'),path.join(liveRoot,'data'),path.join(candidateRoot,'data'));
+  write(liveRoot,'data/.catalog.sqlite3','live only');
+  write(liveRoot,'data/.catalog.sqlite3-wal','live only');
+  write(liveRoot,'data/.catalog-pending.json','{}');
+  const stageData = () => data.stage(path.join(incomingRoot,'data'),path.join(previousRoot,'data'),path.join(liveRoot,'data'),path.join(candidateRoot,'data'));
+  assert.throws(stageData, /publication is incomplete/);
+  fs.unlinkSync(path.join(liveRoot,'data/.catalog-pending.json'));
+  stageData();
+  assert(!fs.existsSync(path.join(candidateRoot,'data/.catalog.sqlite3')));
+  assert(!fs.existsSync(path.join(candidateRoot,'data/.catalog.sqlite3-wal')));
   const staged = fs.readFileSync(path.join(candidateRoot, 'data/horses_details.js'), 'utf8');
   const recovered = JSON.parse(staged.slice(staged.indexOf('=')+1).trim().replace(/;$/, '')).h;
   assert.deepStrictEqual(recovered.intro, ['競走の記録を復元。','马匹简介','后来补录的经历']);

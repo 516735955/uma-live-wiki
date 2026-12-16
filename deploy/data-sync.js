@@ -255,10 +255,16 @@ function write(file, document) {
 
 function stage(incomingRoot, previousRoot, liveRoot, candidateRoot) {
   const liveData = fs.realpathSync(liveRoot);
+  if (['.catalog-pending.json', 'auto_update/catalog_pending.json'].some(name => fs.existsSync(path.join(liveData, name)))) {
+    throw new Error('Catalog publication is incomplete. Retry after the active collector has recovered.');
+  }
   fs.cpSync(liveData, candidateRoot, {
     recursive: true,
     filter: file => {
       const name = path.relative(liveData, file).split(path.sep).join('/');
+      // Build the database from one consistent generation. Copying WAL sidecars
+      // independently can mix a writer's transaction with an older main file.
+      if (name === '.catalog-cache' || name.startsWith('.catalog.sqlite3')) return false;
       return !name.startsWith('racing/') || racingRuntimePath(name);
     },
   });
@@ -276,6 +282,11 @@ function stage(incomingRoot, previousRoot, liveRoot, candidateRoot) {
   }
   for (const name of new Set([...files(previousRoot), ...files(incomingRoot)])) {
     if (GENERATED.has(name) || RUNTIME.has(name) || name.startsWith('anime/source_snapshots/')) continue;
+    // Unchanged committed inputs leave the staged live copy intact. Avoid
+    // materializing three parsed copies of large reference files.
+    const nextFile = path.join(incomingRoot, name), oldFile = path.join(previousRoot, name);
+    if (fs.existsSync(path.join(liveRoot, name)) && fs.existsSync(nextFile) && fs.existsSync(oldFile) &&
+        fs.readFileSync(nextFile).equals(fs.readFileSync(oldFile))) continue;
     const incoming = read(path.join(incomingRoot, name));
     const previous = read(path.join(previousRoot, name));
     const live = read(path.join(liveRoot, name));

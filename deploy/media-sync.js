@@ -65,7 +65,9 @@ function stage(incoming, previous, live, candidate) {
     if (!fs.existsSync(target) || different(path.join(previous, name), target)) continue;
     retired[name] ||= { at: Date.now(), bytes: require('crypto').createHash('sha256').update(fs.readFileSync(target)).digest('hex') };
   }
-  const used = references(candidate, Object.keys(retired));
+  const cutoff = Date.now() - 7 * 86400000;
+  const expired = Object.keys(retired).filter(name => retired[name].at <= cutoff && !incomingImages.has(name));
+  const used = references(candidate, expired);
   for (const [name, row] of Object.entries(retired)) {
     const target = path.join(candidate, name);
     if (incomingImages.has(name) || !fs.existsSync(target) ||
@@ -74,7 +76,7 @@ function stage(incoming, previous, live, candidate) {
       continue;
     }
     if (used.has(name)) continue;
-    if (Date.now() - row.at >= 7 * 86400000) {
+    if (row.at <= cutoff) {
       fs.unlinkSync(target);
       removed.push(name);
       delete retired[name];
