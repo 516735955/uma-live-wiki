@@ -17,11 +17,15 @@
         (eventCover || (target.hostname === 'p1.music.126.net' && /^\/[A-Za-z0-9_-]{22}==\/\d+\.jpg$/.test(target.pathname)) || (remoteHosts.has(target.hostname) && /\.(?:png|jpe?g|webp|gif)$/i.test(target.pathname))) ? target : null;
     } catch (_) { return null; }
   }
+  // A saved media path always belongs to the site, even on a nested detail page.
+  function resolve(value) {
+    return new URL(value, /^(?:\.\/)?media\//.test(value) ? location.origin + '/' : location.href);
+  }
   function url(value) {
     if (!value) return value;
 
     try {
-      const target = new URL(value, location.href);
+      const target = resolve(value);
       if (target.origin !== location.origin || !/^\/(?:data|media)\//.test(target.pathname)) return value;
       if (!document.querySelector('meta[name="uma-release"]') && !target.searchParams.has('v'))
         target.searchParams.set('v', 'local');
@@ -31,7 +35,7 @@
   function preview(value, width) {
     if (!value) return value;
     try {
-      const target = new URL(value, location.href);
+      const target = resolve(value);
       if (target.origin === location.origin && ['/api/news-image', '/api/image'].includes(target.pathname)) {
         target.searchParams.set('w', width);
         return target.pathname + target.search;
@@ -90,7 +94,7 @@
 
   function original(value) {
     try {
-      const target = new URL(value, location.href);
+      const target = resolve(value);
       if (target.hostname === 'images.microcms-assets.io') {
         ['w','h','fit','fm','q'].forEach(key => target.searchParams.delete(key));
       }
@@ -116,7 +120,7 @@
     release(element);
     element.removeAttribute('srcset');
     element.removeAttribute('sizes');
-    const target = value ? new URL(value, location.href).href : '';
+    const target = value ? resolve(value).href : '';
     if (target && element.src !== target) element.src = target;
     if (!target) element.removeAttribute('src');
   }

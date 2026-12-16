@@ -82,6 +82,11 @@ async function main() {
       global.document = { querySelector: () => ({ content: 'a'.repeat(40) }) };
       const release = new URL(media.preview('/media/characters/avatars/titleholder.png', 160), location.href);
       const publishedPath = new URL(release.searchParams.get('path'), location.href);
+      global.location.href = 'http://localhost:8080/zh-Hans/events/show/sessions/day-2';
+      const relative = 'media/characters/avatars/tokaiteio.png';
+      assert.strictEqual(media.url(relative), '/' + relative);
+      assert.strictEqual(media.original('./' + relative), '/' + relative);
+      assert.strictEqual(new URL(media.preview(relative, 160), location.href).searchParams.get('path'), '/' + relative);
       assert.strictEqual(publishedPath.searchParams.get('v'), null, 'publishing unrelated code keeps mutable image URLs stable');
       const versioned = media.url('/media/characters/avatars/example.png?v=' + 'b'.repeat(40));
       assert.strictEqual(new URL(versioned, location.href).searchParams.get('v'), 'b'.repeat(40), 'content versions are retained');

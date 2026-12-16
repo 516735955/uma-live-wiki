@@ -1,6 +1,8 @@
 """Build responsibilities for the canonical catalog pipeline."""
 from __future__ import annotations
 
+import re
+
 from . import appearances as pipeline_appearances
 from . import common as pipeline_common
 from . import events as pipeline_events
@@ -70,6 +72,13 @@ def build(programs_override: dict[str, pipeline_common.Any] | None = None, detai
             if event.get("schedule_status") == "cancelled":
                 session["schedule_status"] = "cancelled"
             session["setlist_status"] = "verified" if session.get("setlist_source") else "none"
+            if session.get("setlist_html"):
+                # Historical setlists were authored at the site root. Keep the
+                # source intact and publish paths valid on every session route.
+                session["setlist_html"] = re.sub(
+                    r"""(<img\b[^>]*?\s+src\s*=\s*["'])(?:\./)?media/""",
+                    r"\1/media/", session["setlist_html"], flags=re.I,
+                )
     events, event_groups = pipeline_event_enrichment.enrich(events)
     for event in events:
         event.pop("session_patches", None)

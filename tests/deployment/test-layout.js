@@ -24,6 +24,12 @@ for (const file of tracked) {
     linked.add(match[1]);
   }
 }
+const catalog = require('../../data/generated/events-catalog.json');
+for (const event of catalog.events) {
+  for (const session of event.sessions || []) {
+    assert.doesNotMatch(session.setlist_html || '', /<img\b[^>]*?\s+src\s*=\s*["'](?:\.\/)?media\//i, session.id);
+  }
+}
 assert.equal(legacyUrl('/uma_va/va_和气杏未.jpg'), '/media/voice-actors/portraits/va-0040.jpg');
 assert.equal(legacyUrl('/uma_avatars/SpecialWeek.png'), '/media/characters/avatars/specialweek.png');
 assert.equal(legacyUrl('/uma_avatars/specialweek.png'), '/media/characters/avatars/alternate/specialweek.png');

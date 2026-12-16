@@ -721,7 +721,7 @@ export function createNavigation(deps) {
 
   function fixAvatarSrc(html) {
     return String(html || "").replace(
-      /(["'])uma_avatars\//g,
+      /(["'])(?:uma_avatars|media\/characters\/avatars)\//g,
       "$1/media/characters/avatars/",
     ).replace(/(<img\b[^>]*\bsrc=)(["'])([^"']+)\2/gi, (match, prefix, quote, source) =>
       prefix + quote + (window.UmaMedia ? window.UmaMedia.preview(source, 160) : source) + quote);
