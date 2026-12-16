@@ -1,0 +1,438 @@
+{
+  "schema_version": 1,
+  "records": {
+    "people:person-鈴木勝太郎": {
+      "kind": "people",
+      "id": "person-鈴木勝太郎",
+      "source": "https://ja.wikipedia.org/wiki/鈴木勝太郎",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "鈴木 勝太郎（すずき かつたろう、1913年1月16日 - 1999年3月4日）は、日本の騎手（東京競馬倶楽部・中山競馬倶楽部・日本競馬会）・調教師（中山競馬倶楽部・東京競馬倶楽部・日本競馬会・国営競馬・中央競馬（東京競馬場→美浦トレーニングセンター））。鈴木康弘（調教助手・調教師）は子。増沢末夫（騎手・調教師）は娘婿。神奈川県横浜市中区太田町出身。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-野平省三": {
+      "kind": "people",
+      "id": "person-野平省三",
+      "source": "https://ja.wikipedia.org/wiki/野平省三",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "野平 省三（のひら しょうぞう、1900年5月30日 - 1974年8月7日）は、日本の騎手、調教師である。宮内省下総御料牧場などの牧夫を経て騎手兼調教師に転じ、ウアルドマインで第2回横濱農林省賞典四歳呼馬（現・皐月賞）に優勝。戦後は調教師としてJRA顕彰馬スピードシンボリなどを管理した。それぞれ騎手・調教師の野平富久は長男、野平祐二（騎手顕彰者）は次男、騎手の野平幸雄は三男である。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-宗石大": {
+      "kind": "people",
+      "id": "person-宗石大",
+      "source": "https://ja.wikipedia.org/wiki/宗石大",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "宗石 大（むねいし だい、1951年1月1日 - ）は、日本の騎手（高知競馬場）、調教師（高知競馬場）。高知県香美郡土佐山田町（現・香美市）出身。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-川島正行": {
+      "kind": "people",
+      "id": "person-川島正行",
+      "source": "https://ja.wikipedia.org/wiki/%E5%B7%9D%E5%B3%B6%E6%AD%A3%E8%A1%8C",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "川島 正行（かわしま まさゆき、1947年9月27日 - 2014年9月7日）は、船橋競馬場所属の調教師・元騎手。千葉県調教師会会長。\n南関東公営競馬の調教師リーディングの常連としてその名を知られた。長男の川島正一も船橋競馬場の調教師、四男の川島正太郎は騎手、五男の川島光司は厩務員である。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-野平富久": {
+      "kind": "people",
+      "id": "person-野平富久",
+      "source": "https://ja.wikipedia.org/wiki/%E9%87%8E%E5%B9%B3%E5%AF%8C%E4%B9%85",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "野平 富久（のひら とみひさ、1926年4月29日 - ）は日本の元騎手、元調教師。日本で調教師免許を剥奪された最初の人物である。父は騎手、調教師の野平省三、弟は騎手、調教師の野平祐二、騎手の野平幸雄。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-津田昭": {
+      "kind": "people",
+      "id": "person-津田昭",
+      "source": "https://ja.wikipedia.org/wiki/%E6%B4%A5%E7%94%B0%E6%98%AD_%28%E7%AB%B6%E9%A6%AC%29",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "津田 昭（つだ あきら、1940年9月17日 - ）は、北海道出身の元騎手・元調教助手。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-o.ペリエ": {
+      "kind": "people",
+      "id": "person-o.ペリエ",
+      "source": "https://en.wikipedia.org/wiki/Olivier_Peslier",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Olivier Peslier (born 12 January 1973 in Château-Gontier) is a French thoroughbred horse racing jockey.\nPeslier competes in flat racing mainly in France but travels often around the world for the big international races. From 2003 to 2014, he was a retained jockey for the Wertheimer et Frère horse racing and breeding business partnership of brothers Alain and Gérard Wertheimer of France. In his free time, Peslier plays paintball, an unusual hobby for a jockey.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-m.キネーン": {
+      "kind": "people",
+      "id": "person-m.キネーン",
+      "source": "https://en.wikipedia.org/wiki/Michael_Kinane",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Michael J. Kinane (born 22 June 1959) is an Irish former flat racing jockey. He had a 34-year career, retiring on 8 December 2009.\nA prolific winner of the Irish, English and French Classic races over two decades, Kinane has ridden winners in the 2,000 Guineas four times, The Derby three times, the Melbourne Cup in Australia and, in the United States, the Belmont Stakes once. Kinane also has four wins in Breeders' Cup races. He has been Irish Champion Jockey on 13 occasions.\nHe first came to prominence as the stable jockey to Liam Browne winning the 1982 Irish 2000 Guineas and St James Palace Stakes at Ascot, both on Dara Monarch, and finishing 2nd in the 1983 Epsom Derby on Carlingford Castle, before moving to Dermot Weld. He was later retained by John Magnier and Aidan O'Brien as stable jockey at Ballydoyle for many years prior to joining leading Irish flat trainer John Oxx. He became one of the world's elite jockeys and excelled on the big occasions at Longchamp and Epsom, and was regarded as one of the leading professionals of his sport.\nHe retired \"on an incredible high,\" in his own words, at the end of 2009, a season which witnessed him ride Sea The Stars to six Group One wins, including an unprecedented 2000 Guineas-Derby-Arc treble. He bred the 2007 Epsom Derby winner Authorized.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-鮫島克也": {
+      "kind": "people",
+      "id": "person-鮫島克也",
+      "source": "https://ja.wikipedia.org/wiki/%E9%AE%AB%E5%B3%B6%E5%85%8B%E4%B9%9F",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "鮫島 克也（さめしま かつや、1963年1月30日 - ）は、地方競馬・佐賀競馬場の元騎手、現在は同競馬場の調教師。\n騎手時代は通算5000勝以上を挙げた、佐賀競馬を代表する騎手のひとりである。「キングシャーク」という愛称があり、場内実況でもそのように呼ばれていた。現役時の勝負服の柄は胴白、赤山形一本輪、袖紫。\n騎手の鮫島良太・克駿は実子。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-作田誠二": {
+      "kind": "people",
+      "id": "person-作田誠二",
+      "source": "https://ja.wikipedia.org/wiki/%E4%BD%9C%E7%94%B0%E8%AA%A0%E4%BA%8C",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "作田 誠二（さくた せいじ、1949年3月7日 - ）は、青森県上北郡七戸町出身の元騎手・元調教助手・元調教師。\n元調教師の武宏平と元騎手の武永祥は義理の兄、調教師（元騎手）の武英智は義理の甥にあたる。\n実兄・誠一は畠山重則厩舎所属の元厩務員で、マイヨジョンヌなどを担当していた。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-小林俊彦": {
+      "kind": "people",
+      "id": "person-小林俊彦",
+      "source": "https://ja.wikipedia.org/wiki/%E5%B0%8F%E6%9E%97%E4%BF%8A%E5%BD%A6_%28%E7%AB%B6%E9%A6%AC%29",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "小林 俊彦（こばやし としひこ、1965年3月26日 - ）は、岩手県水沢市（現奥州市）出身の現調教師、元騎手（地方・岩手所属）。\n岩手の元調教師・小林長治は実父。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-山北隆士": {
+      "kind": "people",
+      "id": "person-山北隆士",
+      "source": "https://ja.wikipedia.org/wiki/%E5%B1%B1%E5%8C%97%E9%9A%86%E5%A3%AB",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "山北 隆士（やまきた たかし、1975年9月2日 - ）は、地方競馬の高知競馬場山岡恒一厩舎所属の元騎手である。勝負服の柄は胴紫・黄星散らし、袖桃。高知県出身、血液型B型。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-宮川浩一": {
+      "kind": "people",
+      "id": "person-宮川浩一",
+      "source": "https://ja.wikipedia.org/wiki/%E5%AE%AE%E5%B7%9D%E6%B5%A9%E4%B8%80",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "宮川 浩一（みやがわ ひろかず、1980年3月14日 - ）は、地方競馬の高知競馬場田中守厩舎に所属した元騎手、現調教師。\n勝負服の柄は胴黄・緑一本輪、袖緑。高知県出身、身長164.5センチメートル、血液型O型。同じく高知競馬場に所属する宮川実騎手は実弟。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-k.デザーモ": {
+      "kind": "people",
+      "id": "person-k.デザーモ",
+      "source": "https://ja.wikipedia.org/wiki/%E3%82%B1%E3%83%B3%E3%83%88%E3%83%BB%E3%83%87%E3%82%B6%E3%83%BC%E3%83%A2",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "ケント・デザーモ（Kent Desormeaux　1970年2月27日 - ）はアメリカルイジアナ州ヴァーミリオン郡出身の競馬騎手である。香港における名前の中文表記は「戴崇謀」。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-d.オリヴァー": {
+      "kind": "people",
+      "id": "person-d.オリヴァー",
+      "source": "https://en.wikipedia.org/wiki/Damien_Oliver",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Damien Oliver (born 22 June 1972) is an Australian retired thoroughbred racing jockey. Oliver comes from a racing family; his father Ray Oliver had a successful career until his death in a race fall during the 1975 Kalgoorlie Cup in Western Australia. In 2008, Oliver was inducted into the Australian Racing Hall of Fame. In August 2023 he announced that he would retire at the end of that year's spring carnival.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-b.アヴドゥラ": {
+      "kind": "people",
+      "id": "person-b.アヴドゥラ",
+      "source": "https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AC%E3%83%B3%E3%83%88%E3%83%B3%E3%83%BB%E3%82%A2%E3%83%B4%E3%83%89%E3%82%A5%E3%83%A9",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "ブレントン・アブドゥラ（Brenton Avdulla、香港表記：艾道拿、1991年1月18日 - ）はオーストラリアの騎手である。メルボルン出身。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-a.シュタルケ": {
+      "kind": "people",
+      "id": "person-a.シュタルケ",
+      "source": "https://en.wikipedia.org/wiki/Andrasch_Starke",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Andrasch Starke (born 4 January 1974, in Germany) is a jockey in international Thoroughbred horse racing.\nStarke began racing at age fifteen as an amateur and since turning professional has won the German riding championship six times. He has competed in Canada and the United States and has won races in Dubai, France, Italy, Japan, and Singapore. In recent years Starke has also raced seasonally in Hong Kong where on two occasions he won the Cathay Pacific International Jockeys' Championship at Happy Valley Racecourse. On 2 October 2011 Starke rode German filly Danedream to victory in the 90th Prix de l'Arc de Triomphe at Longchamp and on 21 July 2012 he won in Ascot the King George VI and Queen Elizabeth Stakes with the same filly.\nHe has also been named the German flat racing Champion Jockey 10 times in his career.\nIn January 2026 Starke announced his retirement.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-今野忠成": {
+      "kind": "people",
+      "id": "person-今野忠成",
+      "source": "https://ja.wikipedia.org/wiki/%E4%BB%8A%E9%87%8E%E5%BF%A0%E6%88%90",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "今野 忠成（こんの ただなり、1977年3月4日 - ）は、地方競馬の川崎競馬場所属の調教師、元騎手である。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-d.ホワイト": {
+      "kind": "people",
+      "id": "person-d.ホワイト",
+      "source": "https://en.wikipedia.org/wiki/Douglas_Whyte",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Douglas Whyte (born 15 Nov 1971 in Johannesburg, South Africa) is a former horse racing jockey and is now a horse trainer. He became Hong Kong champion jockey in the 2000-2001 season and won 13 consecutive titles, a record in flat racing. In 2013-14, he relinquished that title to Zac Purton, finishing third with 88 wins to give him an accumulated total of more than 1,600 races in Hong Kong with career stake earnings of more than $HK 1.3 billion.\nDouglas Whyte retired as a jockey on 10 February 2019 Shatin meeting. He started as a horse trainer for the  2019/2020 season and finished with 42 Wins.\nHe has two children Sheikara and Ethan.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-m.ギュイヨン": {
+      "kind": "people",
+      "id": "person-m.ギュイヨン",
+      "source": "https://en.wikipedia.org/wiki/Maxime_Guyon",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Maxime Guyon (born 7 May 1989 in Laval, Mayenne) is a French flat racing jockey, who debuted at 2005. In 2008, he received a professional license and won first group one at the Grand Prix de Paris. In 2010, he won races in the United Kingdom, Japan and Hong Kong. Since 2015, he is a retained jockey for Wertheimer et Frère, succeeding Olivier Peslier in the role.\nIn Hong Kong, he made an immediate impact in a short stint with 15 victories that won him second place in the Most Popular Jockey of the Year in the 2010/11 season.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-u.リスポリ": {
+      "kind": "people",
+      "id": "person-u.リスポリ",
+      "source": "https://ja.wikipedia.org/wiki/%E3%82%A6%E3%83%B3%E3%83%99%E3%83%AB%E3%83%88%E3%83%BB%E3%83%AA%E3%82%B9%E3%83%9D%E3%83%AA",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "ウンベルト・リスポリ（Umberto Rispoli、1988年8月31日 - ）は、イタリア・ナポリ生まれの騎手。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-森泰斗": {
+      "kind": "people",
+      "id": "person-森泰斗",
+      "source": "https://ja.wikipedia.org/wiki/%E6%A3%AE%E6%B3%B0%E6%96%97",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "森 泰斗（もり たいと、1981年（昭和56年）1月11日 - ）は、地方競馬の船橋競馬場所属の調教師、元騎手。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-d.レーン": {
+      "kind": "people",
+      "id": "person-d.レーン",
+      "source": "https://en.wikipedia.org/wiki/Damian_Lane",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Damian Mitchell Lane (born 6 February 1994) is an Australian jockey based in Victoria. \nLane was born in Bunbury in Western Australia to Michael and Vickey Lane, who were both horse trainers. He grew up around horses, and began his career in Western Australia in 2009, and later moved to Victoria. His first Group One winner was Trust In A Gust in the 2014 Sir Rupert Clarke Stakes at Caulfield. As of early January 2026, he has ridden 1,601 winners, including 36 in Group One races.\nLane spent three months in Japan from April to July 2019, riding 37 winners, including his first Japanese Grade 1 victory at the Victoria Mile with Normcore, and spent another three months there between April and July 2020, riding 41 winners. In 2019 in the Melbourne spring racing carnival he rode the Japanese-trained horses Mer De Glace and Lys Gracieux in their respective Caulfield Cup and W. S. Cox Plate wins.\nLane returned to Japan in 2022 where he marked his 100th Japanese race win on June 19 with Rain From Heaven. In 2023, he won the Japanese Derby with Tastiera, making him the first jockey from the Southern Hemisphere to win a Japanese classic race.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-l.モリス": {
+      "kind": "people",
+      "id": "person-l.モリス",
+      "source": "https://en.wikipedia.org/wiki/Luke_Morris",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Luke Morris (born 20 October 1988) is an English jockey who competes in flat racing.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-m.バルザローナ": {
+      "kind": "people",
+      "id": "person-m.バルザローナ",
+      "source": "https://en.wikipedia.org/wiki/Mickael_Barzalona",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Mickaël Barzalona (born 3 August 1991 in Avignon, France) is a French thoroughbred horse racing jockey, who is the retained jockey in France for the Aga Khan's racing operation.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-小西喜蔵": {
+      "kind": "people",
+      "id": "person-小西喜蔵",
+      "source": "https://ja.wikipedia.org/wiki/%E5%B0%8F%E8%A5%BF%E5%96%9C%E8%94%B5",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "小西 喜蔵（こにし きぞう、1908年7月17日 - 1989年7月28日）は、日本の騎手（新潟競馬倶楽部、東京競馬倶楽部、日本競馬会、国営競馬）、調教師。（国営競馬、日本中央競馬会）。\n岩手県岩手郡米内村上田（現在の盛岡市高松）出身。日本競馬史上初のクラシック三冠達成騎手。\n仁王小学校卒業、盛岡高等小学校（現・下橋中学校）卒業。\n子息は1男4女であり、帝京大学元教授の小西厚子は長女。元調教助手と厩務員であった小西聖一は長男（厚子の弟で5人兄妹の4番目）であり、1943年9月1日生まれである。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-田中和一郎": {
+      "kind": "people",
+      "id": "person-田中和一郎",
+      "source": "https://ja.wikipedia.org/wiki/田中和一郎",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "田中 和一郎（たなか わいちろう、1895年8月25日 - 1957年1月13日）は、日本の騎手、競走馬調教師。新潟県新潟市出身。\n騎手として帝室御賞典4勝を挙げたほか、調教師として1939年の東京優駿（日本ダービー）優勝馬クモハタ、日本初のクラシック三冠馬セントライト、10戦不敗のトキノミノル（いずれもJRA顕彰馬）など数々の名馬を手掛けた。JRA調教師の田中和夫は長男である。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-岩下密政": {
+      "kind": "people",
+      "id": "person-岩下密政",
+      "source": "https://ja.wikipedia.org/wiki/%E5%B2%A9%E4%B8%8B%E5%AF%86%E6%94%BF",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "岩下 密政（いわした みつまさ、1914年1月9日 - 1972年7月8日）は、日本の騎手、競走馬調教師。東京競馬倶楽部、国営競馬、日本中央競馬会に所属。騎手時代にはトキノミノル、ゴールデンウエーブなどに騎乗した。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-c.アスムッセン": {
+      "kind": "people",
+      "id": "person-c.アスムッセン",
+      "source": "https://en.wikipedia.org/wiki/Cash_Asmussen",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Cash Asmussen (born March 15, 1962, in Agar, South Dakota) is an American thoroughbred horse racing jockey. Born Brian Keith Asmussen, in 1977 he legally changed his name to \"Cash\".\nFrom a Texas horse racing family, his parents, Keith and Marilyn \"Sis\" Asmussen, operate a ranch in Laredo in Webb County, Texas. His brother, Steve Asmussen, is a successful horse trainer in American racing. He is currently residing in Laredo, Texas, with his Wife, Erica Asmussen and three daughters.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-l.デットーリ": {
+      "kind": "people",
+      "id": "person-l.デットーリ",
+      "source": "https://en.wikipedia.org/wiki/Frankie_Dettori",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Lanfranco \"Frankie\" Dettori  (Italian pronunciation: [laɱˈfraŋko detˈtoːri]; born 15 December 1970), is a retired Italian jockey who was based in England for a career spanning over 35 years. He was British flat racing Champion Jockey three times (1994, 1995 and 2004) and rode the winners of 288 Group 1 races including 23 winners of the British Classic Races. His most celebrated achievement was riding all seven winners on British Festival of Racing Day at Ascot Racecourse on 28 September 1996.\nBorn in Milan, Dettori is the son of Italian champion jockey Gianfranco Dettori. At the age of fourteen he went to Newmarket in England to work first as a stable lad, later as apprentice jockey and stable jockey in the yard of Luca Cumani, winning the British flat racing Champion Apprentice title in 1989. He was appointed stable jockey for Sheikh Mohammed's newly founded Godolphin Racing in 1994 and during the next eighteen years rode most of his worldwide big race victories in Godolphin's royal-blue colours. In 2000 Dettori and fellow jockey Ray Cochrane survived a light aircraft crash at Newmarket.\nAt the end of 2012, Dettori split from Godolphin Racing, and was suspended from riding for six months after failing a drugs test in France. From June 2013 to July 2018, he was the retained rider in Britain for Sheikh Joaan Al Thani's Al Shaqab Racing. After that, many of his winners including Enable and Stradivarius came from the stables of John Gosden. Dettori announced in December 2022 that 2023 would be his final year of professional riding. In December 2023 he moved to California to continue to race in the United States and on the international circuit. He retired from race riding in February 2026.\nOutside racing he has worked in TV, appearing as a team captain on A Question of Sport from 2002 to 2004, and opened several Italian restaurants in partnership with chef Marco Pierre White.",
+          "language": "en"
+        }
+      ]
+    },
+    "people:person-宮浦正行": {
+      "kind": "people",
+      "id": "person-宮浦正行",
+      "source": "https://ja.wikipedia.org/wiki/%E5%AE%AE%E6%B5%A6%E6%AD%A3%E8%A1%8C",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "宮浦 正行（みやうら まさゆき、1952年11月20日 - ）とは、大井競馬場所属の元騎手、元調教師である。佐賀競馬場所属の川田孝好調教師は義弟、中央競馬の川田将雅騎手は甥。\n騎手時代の勝負服の柄は胴青・白星散、袖赤。名馬ハツシバオーやイナリワンなどの主戦騎手として活躍した。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-福永二三雄": {
+      "kind": "people",
+      "id": "person-福永二三雄",
+      "source": "https://ja.wikipedia.org/wiki/%E7%A6%8F%E6%B0%B8%E4%BA%8C%E4%B8%89%E9%9B%84",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "福永 二三雄（ふくなが ふみお、1942年6月17日 - 2005年2月14日）は、地方競馬の大井競馬場に所属していた元騎手、元調教師。地方時代にイナリワンを管理していたことでも知られる。\n兄に日本中央競馬会元騎手・元調教師の福永甲、弟は同じく元騎手の福永洋一、甥に福永祐一(洋一の息子)がいる。また、大井の調教師の福永敏は娘婿。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-鷲見昌勇": {
+      "kind": "people",
+      "id": "person-鷲見昌勇",
+      "source": "https://ja.wikipedia.org/wiki/%E9%B7%B2%E8%A6%8B%E6%98%8C%E5%8B%87",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "鷲見 昌勇（すみ まさお、1936年7月30日 - ）は、日本の騎手、調教師。\n岐阜県郡上郡奥明方村（現・郡上市）寒水出身。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-阿部正太郎": {
+      "kind": "people",
+      "id": "person-阿部正太郎",
+      "source": "https://ja.wikipedia.org/wiki/%E9%98%BF%E9%83%A8%E6%AD%A3%E5%A4%AA%E9%83%8E",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "阿部 正太郎（あべ しょうたろう、1913年3月19日 - 1978年8月10日）は、日本競馬会、国営競馬、日本中央競馬会の騎手、調教師。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-高橋三郎": {
+      "kind": "people",
+      "id": "person-高橋三郎",
+      "source": "https://ja.wikipedia.org/wiki/%E9%AB%98%E6%A9%8B%E4%B8%89%E9%83%8E_%28%E7%AB%B6%E9%A6%AC%29",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "高橋 三郎（たかはし さぶろう、1944年8月18日 - ）は大井競馬場に所属していた元騎手、元調教師である。愛称はサブちゃん。",
+          "language": "ja"
+        }
+      ]
+    },
+    "people:person-s.コーゼン": {
+      "kind": "people",
+      "id": "person-s.コーゼン",
+      "source": "https://en.wikipedia.org/wiki/Steve_Cauthen",
+      "paragraphs": [
+        {
+          "title": "资料摘要",
+          "text": "Steve Cauthen (born May 1, 1960) is a retired American jockey.\nIn 1977 he became the first jockey to win over $6 million in a year working with agent Lenny Goodman, and in 1978 he became the youngest jockey to win the U. S. Triple Crown. Cauthen is the only jockey ever named Sports Illustrated Sportsman of the Year.\nAfter riding for a few years in the United States, he began racing in Europe. He is the only jockey to have won both the Kentucky Derby and the Epsom Derby.",
+          "language": "en"
+        }
+      ]
+    }
+  },
+  "errors": 0
+}

@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "records": {
+    "天海由梨奈": {
+      "lookup_name": "天海由梨奈",
+      "name_zh": "天海由梨奈",
+      "name_ja": "天海由梨奈",
+      "aliases": [],
+      "kana": "あまみ ゆりな",
+      "birthday": "7月7日",
+      "birthplace": "神奈川県",
+      "agency": "81プロデュース",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A4%A9%E6%B5%B7%E7%94%B1%E6%A2%A8%E5%A5%88"
+        }
+      ]
+    },
+    "奥野香耶": {
+      "lookup_name": "奥野香耶",
+      "name_zh": "奥野香耶",
+      "name_ja": "奥野香耶",
+      "aliases": [],
+      "kana": "おくの かや",
+      "birthday": "3月1日",
+      "birthplace": "岩手県盛岡市",
+      "agency": "リマックス",
+      "official_profile": "https://remax-web.jp/talent/okuno-k/",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "verified"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E5%A5%A5%E9%87%8E%E9%A6%99%E8%80%B6"
+        }
+      ]
+    },
+    "小島菜々恵": {
+      "lookup_name": "小島菜々恵",
+      "name_zh": "小岛菜菜惠",
+      "name_ja": "小島菜々恵",
+      "aliases": [],
+      "kana": "こじま ななえ",
+      "birthday": "4月21日",
+      "birthplace": "北海道札幌市",
+      "agency": "CLipCLover",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E5%B0%8F%E5%B3%B6%E8%8F%9C%E3%80%85%E6%81%B5"
+        }
+      ]
+    },
+    "岭内知美": {
+      "lookup_name": "岭内知美",
+      "name_zh": "岭内知美",
+      "name_ja": "嶺内ともみ",
+      "aliases": [],
+      "kana": "みねうち ともみ",
+      "birthday": "12月22日",
+      "birthplace": "東京都",
+      "agency": "アイムエンタープライズ（最終所属）",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E5%B6%BA%E5%86%85%E3%81%A8%E3%82%82%E3%81%BF"
+        }
+      ]
+    },
+    "希水しお": {
+      "lookup_name": "希水しお",
+      "name_zh": "希水汐",
+      "name_ja": "希水しお",
+      "aliases": [],
+      "kana": "きすい しお",
+      "birthday": "3月28日",
+      "birthplace": "東京都",
+      "agency": "オスカープロモーション・青二プロダクション （2014年 - 2017年）BLACK SHIP（2021年 - 2025年 ） LINC（2025年-）",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E5%B8%8C%E6%B0%B4%E3%81%97%E3%81%8A"
+        }
+      ]
+    },
+    "日笠陽子": {
+      "lookup_name": "日笠陽子",
+      "name_zh": "日笠阳子",
+      "name_ja": "日笠陽子",
+      "aliases": [],
+      "kana": "ひかさ ようこ",
+      "birthday": "7月16日",
+      "birthplace": "神奈川県",
+      "agency": "i.nari（代表）",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E6%97%A5%E7%AC%A0%E9%99%BD%E5%AD%90"
+        }
+      ]
+    },
+    "明智璃子": {
+      "lookup_name": "明智璃子",
+      "name_zh": "明智璃子",
+      "name_ja": "明智璃子",
+      "aliases": [],
+      "kana": "あけち りこ",
+      "birthday": "12月22日",
+      "birthplace": "兵庫県",
+      "agency": "81プロデュース",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E6%98%8E%E6%99%BA%E7%92%83%E5%AD%90"
+        }
+      ]
+    },
+    "木村千咲": {
+      "lookup_name": "木村千咲",
+      "name_zh": "木村千咲",
+      "name_ja": "木村千咲",
+      "aliases": [],
+      "kana": "きむら ちさ",
+      "birthday": "8月28日",
+      "birthplace": "兵庫県",
+      "agency": "KaiJu Entertainment",
+      "official_profile": "https://kaiju-entertainment.jp7.co.jp/",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "verified"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E6%9C%A8%E6%9D%91%E5%8D%83%E5%92%B2"
+        }
+      ]
+    },
+    "本泉莉奈": {
+      "lookup_name": "本泉莉奈",
+      "name_zh": "本泉莉奈",
+      "name_ja": "本泉莉奈",
+      "aliases": [],
+      "kana": "ほんいずみ りな",
+      "birthday": "2月4日",
+      "birthplace": "福島県",
+      "agency": "81プロデュース",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E6%9C%AC%E6%B3%89%E8%8E%89%E5%A5%88"
+        }
+      ]
+    },
+    "松嵜麗": {
+      "lookup_name": "松嵜麗",
+      "name_zh": "松嵜丽",
+      "name_ja": "松嵜麗",
+      "aliases": [],
+      "kana": "まつざき れい",
+      "birthday": "5月31日",
+      "birthplace": "福岡県福岡市",
+      "agency": "マウスプロモーション",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E6%9D%BE%E5%B5%9C%E9%BA%97"
+        }
+      ]
+    },
+    "沖野晃司": {
+      "lookup_name": "沖野晃司",
+      "name_zh": "冲野晃司",
+      "name_ja": "沖野晃司",
+      "aliases": [],
+      "kana": "おきの こうじ",
+      "birthday": "11月18日",
+      "birthplace": "福岡県",
+      "agency": "アトミックモンキー",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E6%B2%96%E9%87%8E%E6%99%83%E5%8F%B8"
+        }
+      ]
+    },
+    "海野水玉": {
+      "lookup_name": "海野水玉",
+      "name_zh": "海野水玉",
+      "name_ja": "海野水玉",
+      "aliases": [],
+      "kana": "うみの みずたま",
+      "birthday": "4月24日",
+      "birthplace": "静岡県",
+      "agency": "Alibiroom、i.nari",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E6%B5%B7%E9%87%8E%E6%B0%B4%E7%8E%89"
+        }
+      ]
+    }
+  },
+  "errors": 0
+}

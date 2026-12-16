@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "records": {
+    "venue-aichi-sky-expo": {
+      "id": "venue-aichi-sky-expo",
+      "source": "https://ja.wikipedia.org/wiki/Aichi_Sky_Expo",
+      "reference": {
+        "title": "愛知県国際展示場",
+        "url": "https://ja.wikipedia.org/wiki/%E6%84%9B%E7%9F%A5%E7%9C%8C%E5%9B%BD%E9%9A%9B%E5%B1%95%E7%A4%BA%E5%A0%B4",
+        "language": "ja",
+        "extract": "愛知県国際展示場（あいちけんこくさいてんじじょう）は、愛知県常滑市セントレアの中部国際空港島内にあるコンベンション・センター。愛知国際会議展示場株式会社が管理・運営する。愛称はAichi Sky Expo（アイチ スカイ エキスポ）。",
+        "coordinates": {
+          "lat": 34.85708333,
+          "lon": 136.82138889,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-belluna-dome": {
+      "id": "venue-belluna-dome",
+      "source": "https://ja.wikipedia.org/wiki/%E3%83%99%E3%83%AB%E3%83%BC%E3%83%8A%E3%83%89%E3%83%BC%E3%83%A0",
+      "reference": {
+        "title": "西武ドーム",
+        "url": "https://ja.wikipedia.org/wiki/%E8%A5%BF%E6%AD%A6%E3%83%89%E3%83%BC%E3%83%A0",
+        "language": "ja",
+        "extract": "西武ドーム（せいぶドーム）は、埼玉県所沢市にあるドーム球場。プロ野球・パシフィック・リーグ（パ・リーグ）の埼玉西武ライオンズが専用球場（本拠地）として使用している。\n埼玉県南西部の狭山丘陵に立地し、周囲を緑に囲まれたロケーションの中に位置している。2022年3月からは埼玉県上尾市に本社を置く通信販売企業のベルーナが命名権を取得しており、名称をベルーナドームとしている。\n施設は西武不動産が所有し、株式会社西武ライオンズが運営管理を行っている（一部の施設運営・管理・警備・清掃業務は協栄などに外部委託）。\n当初は屋根が無い西武ライオンズ球場（せいぶライオンズきゅうじょう）だったが、のちに屋根を架設してドーム球場となった。ドーム架設以前は西武球場の通称表記が多用されており、最寄駅の駅名である西武球場前駅の名称はドーム架設後も変わっていない。",
+        "coordinates": {
+          "lat": 35.7685,
+          "lon": 139.4205,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-new-pier-hall": {
+      "id": "venue-new-pier-hall",
+      "source": "https://ja.wikipedia.org/wiki/NEW_PIER_HALL",
+      "reference": {
+        "title": "NEW PIER HALL",
+        "url": "https://ja.wikipedia.org/wiki/NEW_PIER_HALL",
+        "language": "ja",
+        "extract": "NEW PIER HALL（ニュー・ピア・ホール）は、東京都港区海岸1丁目（ニューピア竹芝ノースタワー内）にある多目的ホールである。",
+        "coordinates": {
+          "lat": 35.65555556,
+          "lon": 139.76361111,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-peacock-theater": {
+      "id": "venue-peacock-theater",
+      "source": "https://en.wikipedia.org/wiki/Peacock_Theater",
+      "reference": {
+        "title": "Peacock Theater",
+        "url": "https://en.wikipedia.org/wiki/Peacock_Theater",
+        "language": "en",
+        "extract": "The Peacock Theater, formerly Nokia Theatre and Microsoft Theater, is a music and theater venue at L.A. Live in the downtown core of Los Angeles, California, United States. The theater auditorium seats 7,100 and holds one of the largest indoor stages in the United States; it is best known for hosting various award shows and other special events.",
+        "coordinates": {
+          "lat": 34.0444,
+          "lon": -118.2675,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-the-grand-hall": {
+      "id": "venue-the-grand-hall",
+      "source": "https://ja.wikipedia.org/wiki/THE_GRAND_HALL",
+      "reference": {
+        "title": "品川グランドセントラルタワー",
+        "url": "https://ja.wikipedia.org/wiki/%E5%93%81%E5%B7%9D%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89%E3%82%BB%E3%83%B3%E3%83%88%E3%83%A9%E3%83%AB%E3%82%BF%E3%83%AF%E3%83%BC",
+        "language": "ja",
+        "extract": "品川グランドセントラルタワー（しながわグランドセントラルタワー、Shinagawa Grand Central Tower）は、東京都港区港南（品川駅前）にある超高層ビルである。\n本項では、同時期に建設された隣接地のNBF品川タワー（旧・三菱重工ビル）についても扱う（後節参照）。",
+        "coordinates": {}
+      }
+    },
+    "venue-tohoシネマズ六本木ヒルズ": {
+      "id": "venue-tohoシネマズ六本木ヒルズ",
+      "source": "https://ja.wikipedia.org/wiki/TOHO%E3%82%B7%E3%83%8D%E3%83%9E%E3%82%BA%E5%85%AD%E6%9C%AC%E6%9C%A8%E3%83%92%E3%83%AB%E3%82%BA",
+      "reference": {
+        "title": "六本木ヒルズ",
+        "url": "https://ja.wikipedia.org/wiki/%E5%85%AD%E6%9C%AC%E6%9C%A8%E3%83%92%E3%83%AB%E3%82%BA",
+        "language": "ja",
+        "extract": "六本木ヒルズ（ろっぽんぎヒルズ、英語: Roppongi Hills）は、東京都港区六本木六丁目に所在する、森ビルの再開発エリア・複合商業施設。\n高さ238mの高層オフィスビル（六本木ヒルズ森タワー）を中心に、集合住宅（六本木ヒルズレジデンス）、ホテル（グランドハイアット東京）、テレビ朝日本社ビル、映画館（TOHOシネマズ）をはじめとする文化施設、その他の商業施設等で構成されている。\n事業主は森ビルで、六本木6丁目地区の都市再開発として、完成までには約17年の歳月を要している。港区指定の非常災害用井戸や備蓄倉庫、特定電気事業施設などを備え防災関連施設にも充実している。",
+        "coordinates": {}
+      }
+    },
+    "venue-tohoシネマズ新宿": {
+      "id": "venue-tohoシネマズ新宿",
+      "source": "https://ja.wikipedia.org/wiki/TOHO%E3%82%B7%E3%83%8D%E3%83%9E%E3%82%BA%E6%96%B0%E5%AE%BF",
+      "reference": {
+        "title": "新宿東宝ビル",
+        "url": "https://ja.wikipedia.org/wiki/%E6%96%B0%E5%AE%BF%E6%9D%B1%E5%AE%9D%E3%83%93%E3%83%AB",
+        "language": "ja",
+        "extract": "新宿東宝ビル（しんじゅくとうほうビル、英: SHINJUKU TOHO BLDG.）は、東京都新宿区歌舞伎町1丁目の新宿コマ劇場および新宿東宝会館（新宿プラザ劇場）の跡地に、東宝が建設した複合インテリジェントビル。低層部にはキーテナントとして「TOHOシネマズ新宿」が入居している。8階に設置された実物大のゴジラヘッドが特徴で、歌舞伎町のランドマークとなっている。2015年4月17日に開業した。",
+        "coordinates": {
+          "lat": 35.69527778,
+          "lon": 139.70194444,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-tohoシネマズ日比谷": {
+      "id": "venue-tohoシネマズ日比谷",
+      "source": "https://ja.wikipedia.org/wiki/TOHO%E3%82%B7%E3%83%8D%E3%83%9E%E3%82%BA%E6%97%A5%E6%AF%94%E8%B0%B7",
+      "reference": {
+        "title": "東京ミッドタウン日比谷",
+        "url": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E4%BA%AC%E3%83%9F%E3%83%83%E3%83%89%E3%82%BF%E3%82%A6%E3%83%B3%E6%97%A5%E6%AF%94%E8%B0%B7",
+        "language": "ja",
+        "extract": "東京ミッドタウン日比谷（とうきょうミッドタウンひびや、英: Tokyo Midtown Hibiya）は、東京都千代田区有楽町一丁目（日比谷）にある複合商業ビルである。\n三井不動産が手掛ける東京都心部における複合用途型の街づくりブランド「東京ミッドタウン」の第2弾として開発され、2018年3月29日にオープンした。",
+        "coordinates": {
+          "lat": 35.67372222,
+          "lon": 139.75925,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-tokyo-dome-city-hall": {
+      "id": "venue-tokyo-dome-city-hall",
+      "source": "https://ja.wikipedia.org/wiki/TOKYO_DOME_CITY_HALL",
+      "reference": {
+        "title": "ミーツポート",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%9F%E3%83%BC%E3%83%84%E3%83%9D%E3%83%BC%E3%83%88",
+        "language": "ja",
+        "extract": "ミーツポート（MEETS PORT）は、東京都文京区の東京ドームシティ内に2008年3月19日にオープンした三井不動産の連結子会社である東京ドーム運営の複合商業施設。",
+        "coordinates": {
+          "lat": 35.70303056,
+          "lon": 139.75479722,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-zepp-divercity": {
+      "id": "venue-zepp-divercity",
+      "source": "https://ja.wikipedia.org/wiki/Zepp_DiverCity",
+      "reference": {
+        "title": "Zepp",
+        "url": "https://ja.wikipedia.org/wiki/Zepp",
+        "language": "ja",
+        "extract": "Zepp（ゼップ）は、日本及び東アジア、東南アジアで展開されているコンサートホールの名称。 かつてはコンサートの他にプロレス・ボクシング・その他格闘技の興行も打たれていた。  Zeppライブでは、橋元恵一が総合プロデューサーを務める六本木ブルーシアターの運営に参画、2015年1月より「Zeppブルーシアター六本木」として再開業したがその後2017年11月12日に閉館した。\n2012年4月1日、商号を株式会社Zeppライブエンタテインメントに変更、2014年6月2日、商号を株式会社Zeppホールネットワークに変更するとともに、ライブ企画制作部門をバックステージプロジェクトとの合弁による新会社・株式会社Zeppライブに移管した。 2020年5月8日に、Zeppライブの社名を「株式会社ライブエグザム」に変更した。2022年1月1日にZepp Tokyoが閉館した。\n日本ではソニー・ミュージックエンタテインメントの子会社であるZeppホールネットワークが運営を行う。",
+        "coordinates": {}
+      }
+    },
+    "venue-さいたまス-パ-アリ-ナ": {
+      "id": "venue-さいたまス-パ-アリ-ナ",
+      "source": "https://ja.wikipedia.org/wiki/%E3%81%95%E3%81%84%E3%81%9F%E3%81%BE%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%82%A2%E3%83%AA%E3%83%BC%E3%83%8A",
+      "reference": {
+        "title": "さいたまスーパーアリーナ",
+        "url": "https://ja.wikipedia.org/wiki/%E3%81%95%E3%81%84%E3%81%9F%E3%81%BE%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%82%A2%E3%83%AA%E3%83%BC%E3%83%8A",
+        "language": "ja",
+        "extract": "さいたまスーパーアリーナ（英: Saitama Super Arena）は、埼玉県さいたま市中央区にある多目的アリーナ。タウン情報誌などでは「さいたまアリーナ」や「SSA」「たまアリ」と略されるほか、地元住民からは「スーパーアリーナ」とも呼ばれ、国道17号の著名地点標識には「スーパーアリーナ Super Arena」と標示されている。\nGMOインターネットグループが命名権を取得し、2026年4月1日より「GMOアリーナさいたま」（英: GMO ARENA Saitama、略称: GAS）の呼称を用いる（「#命名権」参照）。",
+        "coordinates": {
+          "lat": 35.89488889,
+          "lon": 139.63072222,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-インテックス大阪-5号館": {
+      "id": "venue-インテックス大阪-5号館",
+      "source": "https://ja.wikipedia.org/wiki/%E3%82%A4%E3%83%B3%E3%83%86%E3%83%83%E3%82%AF%E3%82%B9%E5%A4%A7%E9%98%AA",
+      "reference": {
+        "title": "大阪国際見本市会場",
+        "url": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E9%98%AA%E5%9B%BD%E9%9A%9B%E8%A6%8B%E6%9C%AC%E5%B8%82%E4%BC%9A%E5%A0%B4",
+        "language": "ja",
+        "extract": "大阪国際見本市会場（おおさかこくさいみほんいちかいじょう）は、大阪市住之江区南港北一丁目にある国際展示場。一般財団法人大阪国際経済振興センターが運営する。1985年（昭和60年）に同市港区田中三丁目の八幡屋公園から移転・開場した。愛称はインテックス大阪（Intex Osaka= International Exhibition Center）。",
+        "coordinates": {
+          "lat": 34.63761111,
+          "lon": 135.41963889,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-ポ-トメッセなごや": {
+      "id": "venue-ポ-トメッセなごや",
+      "source": "https://ja.wikipedia.org/wiki/%E3%83%9D%E3%83%BC%E3%83%88%E3%83%A1%E3%83%83%E3%82%BB%E3%81%AA%E3%81%94%E3%82%84",
+      "reference": {
+        "title": "名古屋市国際展示場",
+        "url": "https://ja.wikipedia.org/wiki/%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E5%9B%BD%E9%9A%9B%E5%B1%95%E7%A4%BA%E5%A0%B4",
+        "language": "ja",
+        "extract": "名古屋市国際展示場（なごやしこくさいてんじじょう）は、愛知県名古屋市港区金城ふ頭2-2にあるコンベンション・センターである。通称は「ポートメッセなごや」。指定管理者はポートメッセなごやMICEコンソーシアム。",
+        "coordinates": {
+          "lat": 35.048558,
+          "lon": 136.844845,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-マリンメッセ福岡b館": {
+      "id": "venue-マリンメッセ福岡b館",
+      "source": "https://ja.wikipedia.org/wiki/%E3%83%9E%E3%83%AA%E3%83%B3%E3%83%A1%E3%83%83%E3%82%BB%E7%A6%8F%E5%B2%A1",
+      "reference": {
+        "title": "マリンメッセ福岡",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%9E%E3%83%AA%E3%83%B3%E3%83%A1%E3%83%83%E3%82%BB%E7%A6%8F%E5%B2%A1",
+        "language": "ja",
+        "extract": "マリンメッセ福岡（マリンメッセふくおか）は、福岡県福岡市博多区沖浜町にある福岡市立のコンサートホール・コンベンションセンター。一般財団法人福岡コンベンションセンターが指定管理者として運営している。2019年10月1日に「マリンメッセ福岡」は「マリンメッセ福岡A館」に改称し、2021年4月には「マリンメッセ福岡B館」が開館した。",
+        "coordinates": {
+          "lat": 33.60733333,
+          "lon": 130.40219444,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-中山競馬場": {
+      "id": "venue-中山競馬場",
+      "source": "https://ja.wikipedia.org/wiki/%E4%B8%AD%E5%B1%B1%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+      "reference": {
+        "title": "中山競馬場",
+        "url": "https://ja.wikipedia.org/wiki/%E4%B8%AD%E5%B1%B1%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+        "language": "ja",
+        "extract": "中山競馬場（なかやまけいばじょう、英：Nakayama Racecourse）は、千葉県船橋市（一部市川市）にある中央競馬の競馬場。日本の4大競馬主場の一つ。施行者ならびに管理者は日本中央競馬会。GI競走としては、皐月賞、スプリンターズステークス、有馬記念、ホープフルステークスが開催される他、中山大障害と中山グランドジャンプの開催地としても知られている。1996年の有馬記念の馬券売上約875億円は1レースの売上過去最高額であり、ギネス世界記録に登録されている。",
+        "coordinates": {
+          "lat": 35.72591667,
+          "lon": 139.96241667,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-台北世界貿易中心": {
+      "id": "venue-台北世界貿易中心",
+      "source": "https://ja.wikipedia.org/wiki/%E5%8F%B0%E5%8C%97%E4%B8%96%E7%95%8C%E8%B2%BF%E6%98%93%E4%B8%AD%E5%BF%83",
+      "reference": {
+        "title": "台北世界貿易中心",
+        "url": "https://ja.wikipedia.org/wiki/%E5%8F%B0%E5%8C%97%E4%B8%96%E7%95%8C%E8%B2%BF%E6%98%93%E4%B8%AD%E5%BF%83",
+        "language": "ja",
+        "extract": "台北世界貿易中心または台北世界貿易センター（タイペイせかいぼうえきセンター）は、台北市の信義開発区に位置するコンベンション・商業施設の名称。",
+        "coordinates": {}
+      }
+    },
+    "venue-園田競馬場": {
+      "id": "venue-園田競馬場",
+      "source": "https://ja.wikipedia.org/wiki/%E5%9C%92%E7%94%B0%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+      "reference": {
+        "title": "園田競馬場",
+        "url": "https://ja.wikipedia.org/wiki/%E5%9C%92%E7%94%B0%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+        "language": "ja",
+        "extract": "園田競馬場（そのだけいばじょう Sonoda Racecourse）は、兵庫県尼崎市田能にある地方競馬の競馬場である。主催者は兵庫県競馬組合。2026年4月より、阪神アーバン競馬(HANSHIN URBAN KEIBA)の愛称が命名された。",
+        "coordinates": {
+          "lat": 34.76658333,
+          "lon": 135.44519444,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-大井競馬場": {
+      "id": "venue-大井競馬場",
+      "source": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E4%BA%95%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+      "reference": {
+        "title": "大井競馬場",
+        "url": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E4%BA%95%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+        "language": "ja",
+        "extract": "大井競馬場（おおいけいばじょう、Oi Racecourse）は、東京都品川区勝島にある地方競馬の競馬場である。施設は東京都競馬株式会社の所有で、特別区競馬組合が賃借し「東京シティ競馬」（TCK）の愛称で競馬を施行している。川崎競馬場（神奈川県川崎市）、浦和競馬場（埼玉県さいたま市）、船橋競馬場（千葉県船橋市）と共に南関東公営競馬を構成する。SPAT4加盟。南関唯一の右回りコースの競馬場である。",
+        "coordinates": {
+          "lat": 35.59344444,
+          "lon": 139.74330556,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-大手町三井ホ-ル": {
+      "id": "venue-大手町三井ホ-ル",
+      "source": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E6%89%8B%E7%94%BA%E4%B8%89%E4%BA%95%E3%83%9B%E3%83%BC%E3%83%AB",
+      "reference": {
+        "title": "Otemachi One",
+        "url": "https://ja.wikipedia.org/wiki/Otemachi_One",
+        "language": "ja",
+        "extract": "Otemachi One（大手町ワン）は、東京都千代田区大手町に位置する三井物産と三井不動産が進めた複合開発で整備されたオフィス、ホテル、ホール等からなる施設。",
+        "coordinates": {
+          "lat": 35.68775,
+          "lon": 139.76225,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-帯広競馬場": {
+      "id": "venue-帯広競馬場",
+      "source": "https://ja.wikipedia.org/wiki/%E5%B8%AF%E5%BA%83%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+      "reference": {
+        "title": "帯広競馬場",
+        "url": "https://ja.wikipedia.org/wiki/%E5%B8%AF%E5%BA%83%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+        "language": "ja",
+        "extract": "帯広競馬場（おびひろけいばじょう Obihiro Racecourse）は、北海道帯広市にあるばんえい競馬の競馬場である。",
+        "coordinates": {
+          "lat": 42.921,
+          "lon": 143.18216667,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-新町橋東公園ステ-ジ": {
+      "id": "venue-新町橋東公園ステ-ジ",
+      "source": "https://ja.wikipedia.org/wiki/%E6%96%B0%E7%94%BA%E6%A9%8B%E6%9D%B1%E5%85%AC%E5%9C%92",
+      "reference": {
+        "title": "しんまちボードウォーク",
+        "url": "https://ja.wikipedia.org/wiki/%E3%81%97%E3%82%93%E3%81%BE%E3%81%A1%E3%83%9C%E3%83%BC%E3%83%89%E3%82%A6%E3%82%A9%E3%83%BC%E3%82%AF",
+        "language": "ja",
+        "extract": "しんまちボードウォークは徳島県徳島市の中心部を流れる新町川河岸に設置されたボードウォーク（木の遊歩道）である。",
+        "coordinates": {
+          "lat": 34.07051389,
+          "lon": 134.54898889,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-日テレらんらんホ-ル": {
+      "id": "venue-日テレらんらんホ-ル",
+      "source": "https://ja.wikipedia.org/wiki/%E6%97%A5%E3%83%86%E3%83%AC%E3%82%89%E3%82%93%E3%82%89%E3%82%93%E3%83%9B%E3%83%BC%E3%83%AB",
+      "reference": {
+        "title": "よみうりランド",
+        "url": "https://ja.wikipedia.org/wiki/%E3%82%88%E3%81%BF%E3%81%86%E3%82%8A%E3%83%A9%E3%83%B3%E3%83%89",
+        "language": "ja",
+        "extract": "よみうりランド（英: YOMIURILAND）は、東京都稲城市と神奈川県川崎市多摩区にまたがる場所にある遊園地。運営会社は、株式会社よみうりランド（以下、「よみうりランド社」）。よみランと略される場合もある。",
+        "coordinates": {
+          "lat": 35.62583333,
+          "lon": 139.51861111,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-東京ビッグサイト": {
+      "id": "venue-東京ビッグサイト",
+      "source": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E4%BA%AC%E3%83%93%E3%83%83%E3%82%B0%E3%82%B5%E3%82%A4%E3%83%88",
+      "reference": {
+        "title": "東京ビッグサイト",
+        "url": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E4%BA%AC%E3%83%93%E3%83%83%E3%82%B0%E3%82%B5%E3%82%A4%E3%83%88",
+        "language": "ja",
+        "extract": "株式会社東京ビッグサイト（とうきょうビッグサイト、Tokyo Big Sight Inc.）は、東京都江東区有明に本社を置き、東京国際展示場など各種施設の管理及び運営を行う企業である。社名は、同展示場の通称・愛称としても知られる。\n東京都庁と民間が共同で出資する第三セクターの一つで、有明を含む臨海副都心で事業を行なう各社を束ねる東京臨海ホールディングス（東京臨海HD）の子会社である。",
+        "coordinates": {}
+      }
+    },
+    "venue-横浜アリ-ナ": {
+      "id": "venue-横浜アリ-ナ",
+      "source": "https://ja.wikipedia.org/wiki/%E6%A8%AA%E6%B5%9C%E3%82%A2%E3%83%AA%E3%83%BC%E3%83%8A",
+      "reference": {
+        "title": "横浜アリーナ",
+        "url": "https://ja.wikipedia.org/wiki/%E6%A8%AA%E6%B5%9C%E3%82%A2%E3%83%AA%E3%83%BC%E3%83%8A",
+        "language": "ja",
+        "extract": "横浜アリーナ（よこはまアリーナ、英: Yokohama Arena）は、神奈川県横浜市港北区にある多目的ホール。1989年（平成元年）4月1日に開館した。株式会社横浜アリーナ（1986年設立、親会社：西武鉄道）が管理・運営を行う。略称「横アリ」。",
+        "coordinates": {
+          "lat": 35.51222222,
+          "lon": 139.62,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-横浜ベイホ-ル": {
+      "id": "venue-横浜ベイホ-ル",
+      "source": "https://ja.wikipedia.org/wiki/%E6%A8%AA%E6%B5%9C%E3%83%99%E3%82%A4%E3%83%9B%E3%83%BC%E3%83%AB",
+      "reference": {
+        "title": "横浜ベイホール",
+        "url": "https://ja.wikipedia.org/wiki/%E6%A8%AA%E6%B5%9C%E3%83%99%E3%82%A4%E3%83%9B%E3%83%BC%E3%83%AB",
+        "language": "ja",
+        "extract": "横浜ベイホール（Yokohama Bay Hall）は、神奈川県横浜市中区新山下にあるライブハウスである。",
+        "coordinates": {}
+      }
+    },
+    "venue-武蔵野の森総合スポ-ツプラザ-メインアリ-ナ": {
+      "id": "venue-武蔵野の森総合スポ-ツプラザ-メインアリ-ナ",
+      "source": "https://ja.wikipedia.org/wiki/%E6%AD%A6%E8%94%B5%E9%87%8E%E3%81%AE%E6%A3%AE%E7%B7%8F%E5%90%88%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%84%E3%83%97%E3%83%A9%E3%82%B6",
+      "reference": {
+        "title": "武蔵野の森総合スポーツプラザ",
+        "url": "https://ja.wikipedia.org/wiki/%E6%AD%A6%E8%94%B5%E9%87%8E%E3%81%AE%E6%A3%AE%E7%B7%8F%E5%90%88%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%84%E3%83%97%E3%83%A9%E3%82%B6",
+        "language": "ja",
+        "extract": "武蔵野の森総合スポーツプラザ（むさしののもりそうごうスポーツプラザ）は、東京都調布市に所在する屋内体育館および屋内プールである。\n最寄駅は京王線飛田給駅。\n施設命名権名称は京王アリーナTOKYO（けいおうアリーナTOKYO）。",
+        "coordinates": {
+          "lat": 35.66483333,
+          "lon": 139.524,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-科学技術館サイエンスホ-ル": {
+      "id": "venue-科学技術館サイエンスホ-ル",
+      "source": "https://ja.wikipedia.org/wiki/%E7%A7%91%E5%AD%A6%E6%8A%80%E8%A1%93%E9%A4%A8%E3%82%B5%E3%82%A4%E3%82%A8%E3%83%B3%E3%82%B9%E3%83%9B%E3%83%BC%E3%83%AB",
+      "reference": {
+        "title": "科学技術館",
+        "url": "https://ja.wikipedia.org/wiki/%E7%A7%91%E5%AD%A6%E6%8A%80%E8%A1%93%E9%A4%A8",
+        "language": "ja",
+        "extract": "科学技術館（かがくぎじゅつかん、英: Science Museum）は、東京都千代田区北の丸公園内にある博物館（科学館）である。公益財団法人日本科学技術振興財団が運営・管理を行っている。",
+        "coordinates": {
+          "lat": 35.69158333,
+          "lon": 139.75305556,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-笠松競馬場": {
+      "id": "venue-笠松競馬場",
+      "source": "https://ja.wikipedia.org/wiki/%E7%AC%A0%E6%9D%BE%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+      "reference": {
+        "title": "笠松競馬場",
+        "url": "https://ja.wikipedia.org/wiki/%E7%AC%A0%E6%9D%BE%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+        "language": "ja",
+        "extract": "笠松競馬場（かさまつけいばじょう、Kasamatsu Racecourse）は、岐阜県羽島郡笠松町（一部施設は同郡岐南町にまたがる）にある地方競馬の競馬場である。",
+        "coordinates": {
+          "lat": 35.37216667,
+          "lon": 136.76752778,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    },
+    "venue-金沢競馬場": {
+      "id": "venue-金沢競馬場",
+      "source": "https://ja.wikipedia.org/wiki/%E9%87%91%E6%B2%A2%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+      "reference": {
+        "title": "金沢競馬場",
+        "url": "https://ja.wikipedia.org/wiki/%E9%87%91%E6%B2%A2%E7%AB%B6%E9%A6%AC%E5%A0%B4",
+        "language": "ja",
+        "extract": "金沢競馬場（かなざわけいばじょう Kanazawa Racecourse）は、石川県金沢市八田町西にある地方競馬の競馬場。石川県（石川県競馬事業局）と金沢市がそれぞれ別々に主催者として開催している。通称は金沢競馬。オッズパーク、D-Net加盟競馬場。",
+        "coordinates": {
+          "lat": 36.63644444,
+          "lon": 136.67475,
+          "primary": true,
+          "globe": "earth"
+        }
+      }
+    }
+  },
+  "errors": 0
+}
