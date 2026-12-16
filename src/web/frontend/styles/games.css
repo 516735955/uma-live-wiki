@@ -1,0 +1,159 @@
+.games-hall {
+    display: grid;
+    gap: clamp(14px, 1.6vw, 24px);
+    padding-block: clamp(0px, 4vh - 26px, 38px);
+}
+.games-feature {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: clamp(42px, 8vh, 108px) 6%;
+    background: #10233e;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 14px 32px #0f224529;
+}
+.games-feature::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(100deg, #091731 1%, #0d2150dc 34%, #09274722 84%),
+                linear-gradient(0deg, #11214090, transparent 70%),
+                url('/media/interface/backgrounds/battle-stage.webp') center 55% / cover;
+    transition: transform .65s var(--ui-ease);
+}
+.games-copy h1 {
+    font-size: clamp(32px, 4vw, 58px);
+    font-weight: 900;
+    letter-spacing: .015em;
+    line-height: 1.3;
+    margin: 0;
+}
+.games-copy h1 span { color: #91f5e8; }
+.games-copy p {
+    font-size: clamp(16px, 1.4vw, 20px);
+    font-weight: 500;
+    margin: 18px 0 32px;
+    color: #e1edff;
+    line-height: 1.75;
+}
+.games-enter {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    min-height: 54px;
+    border-radius: 14px;
+    padding: 0 32px;
+    font-size: 18px;
+    font-weight: 850;
+    color: #092c38;
+    background: linear-gradient(112deg, #7ee9ce, #a4f2ff);
+    box-shadow: 0 6px 24px #44c6df38;
+}
+.games-enter svg, .games-shortcuts svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    width: 22px;
+    transition: transform .25s var(--ui-ease);
+}
+.games-sound {
+    flex: none;
+    width: 47%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: #b3fff5;
+}
+.games-sound svg {
+    position: absolute;
+    width: 100%;
+    filter: drop-shadow(0 0 10px #0e6c94);
+}
+.games-sound span {
+    display: grid;
+    place-items: center;
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(150deg, #f9ffff, #b4f4f0);
+    box-shadow: 0 0 0 10px #c2fff333, 0 0 0 28px #bcfff21f, 0 0 90px #52e4f2a1;
+}
+.games-sound img { width: 64%; }
+.games-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--surface-panel);
+    border: 1px solid var(--hairline);
+    box-shadow: 0 8px 24px #1322540c;
+    border-radius: 20px;
+    padding: 10px;
+}
+.games-shortcuts a {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 5px clamp(12px, 1.3vw, 20px);
+    padding: clamp(16px, 2vw, 30px);
+    border-radius: 14px;
+    text-decoration: none;
+    color: var(--ink-1);
+    transition: background .2s, color .2s;
+}
+.games-shortcuts a + a::before {
+    content: "";
+    position: absolute;
+    inset: 20% auto 20% 0;
+    border-left: 1px solid var(--hairline);
+}
+.games-shortcuts a::after {
+    content: "";
+    grid-area: 1/3/3;
+    width: 8px;
+    height: 8px;
+    border: solid var(--ink-3);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+}
+.games-shortcuts svg { grid-row: 1/3; width: 34px; color: var(--accent-primary); }
+.games-shortcuts strong { font-size: clamp(17px, 1.4vw, 21px); }
+.games-shortcuts span { font-size: clamp(14px, 1.05vw, 16px); color: var(--ink-2); }
+.games-hall a:focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 3px; }
+.games-shortcuts a:is(:hover,:focus-visible,:active) { background: var(--surface-hover); color: var(--accent-primary); }
+@keyframes games-beat { 50% { transform: scaleY(.68); } }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .games-feature:hover::before { transform: scale(1.04); }
+    .games-feature:hover .games-enter svg { transform: translateX(6px); }
+    .games-feature:hover .games-sound svg { animation: games-beat .65s ease-in-out infinite; }
+    .games-shortcuts a:hover svg { transform: translateY(-3px); }
+}
+@media (max-width: 960px) {
+    .games-shortcuts a { grid-template-columns: auto auto; justify-content: center; }
+    .games-shortcuts svg { width: 27px; grid-row: auto; }
+    .games-shortcuts a::after, .games-shortcuts span { display: none; }
+}
+@media (max-width: 700px) {
+    .games-feature { flex-direction: column; padding: 28px 18px 22px; border-radius: 20px; }
+    .games-feature::before {
+        background: linear-gradient(0deg, #091731 4%, #0b2043ee 36%, #0b345e42 100%),
+                    url('/media/interface/backgrounds/battle-stage.webp') center top / cover;
+    }
+    .games-sound { width: min(92%, 360px); margin: 20px 0 42px; }
+    .games-copy { width: 100%; text-align: center; }
+    .games-copy h1 { font-size: clamp(28px, 8vw, 36px); }
+    .games-copy p { margin: 12px 0 22px; line-height: 1.6; }
+    .games-enter { display: flex; gap: 12px; }
+    .games-shortcuts { padding: 6px; border-radius: 16px; }
+    .games-shortcuts a { grid-template-columns: auto; justify-items: center; padding: 12px 0; gap: 8px; }
+    .games-shortcuts strong { font-size: 15px; }
+}

@@ -1,0 +1,536 @@
+/* ===== DARING TACT 7-DAY CAMPAIGN ARTWORK & CONSTELLATION =====
+ * Shared dark surfaces, controls, tabs, audio dock & footer live in theme-night.css.
+ */
+
+@font-face {
+    font-family: "CinzelEditorial";
+    src: url("/media/interface/fonts/cinzel-editorial.woff2") format("woff2");
+    font-weight: 700 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Homepage Campaign Shell Overrides */
+body.dt-home-theme .home-layout {
+    background: #060a16;
+}
+
+body.dt-home-theme .home-nav {
+    background-image: none;
+    background: linear-gradient(180deg, #070d1e 0%, #091228 54%, #060b18 100%);
+    box-shadow: inset -1px 0 0 rgba(121, 198, 219, 0.18);
+    transition: background 0.85s var(--ease-uma), box-shadow 0.85s var(--ease-uma);
+}
+
+body.dt-home-theme.dt-crowned-theme .home-nav {
+    background: linear-gradient(180deg, #0b1636 0%, #101f48 54%, #081026 100%);
+    box-shadow: inset -1px 0 0 rgba(248, 212, 120, 0.34);
+}
+
+body.dt-home-theme .home-brand .hl-zh {
+    letter-spacing: 0.16em;
+    color: #f5fbff;
+}
+
+body.dt-home-theme .home-brand .hl-en,
+body.dt-home-theme .site-footer .footer-brand-en,
+body.dt-detail-theme .site-footer .footer-brand-en {
+    font-family: "CinzelEditorial", Georgia, serif;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    color: var(--accent-primary-deep);
+    transition: color 0.8s var(--ease-uma);
+}
+
+body.dt-home-theme .site-nav-home .site-nav-trigger {
+    color: rgba(232, 245, 255, 0.86);
+    transition: color 0.22s ease, background 0.22s ease;
+}
+
+body.dt-home-theme .site-nav-home .site-nav-trigger:hover,
+body.dt-home-theme .site-nav-home .site-nav-item.open > .site-nav-trigger {
+    color: #ffffff;
+    background: var(--accent-primary-soft);
+}
+
+body.dt-home-theme .home-stats {
+    background: rgba(7, 13, 30, 0.56);
+    border-color: var(--hairline-strong);
+    box-shadow: 0 14px 36px rgba(3, 6, 16, 0.45);
+    transition: border-color 0.8s var(--ease-uma), background 0.8s var(--ease-uma);
+}
+
+body.dt-home-theme.dt-crowned-theme .home-stats {
+    background: rgba(13, 24, 56, 0.62);
+}
+
+body.dt-home-theme .home-stat + .home-stat {
+    border-left-color: var(--hairline-strong);
+}
+
+/* Editorial WebGL Stage */
+.home-hero.home-hero-daring-tact {
+    background: #060a16;
+    overflow: hidden;
+}
+
+.dt-hero-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    background: radial-gradient(ellipse 66% 62% at 54% 48%, rgba(121, 198, 219, 0.16) 0%, #070d1e 60%, #050814 100%);
+    isolation: isolate;
+    font-family: inherit;
+    transition: background 0.9s var(--ease-uma);
+}
+
+.dt-hero-stage.is-banner {
+    cursor: default;
+    border-radius: 0;
+}
+
+.dt-hero-gl,
+.dt-hero-particles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.dt-hero-gl { z-index: 1; }
+.dt-hero-particles { z-index: 2; pointer-events: none; }
+
+.dt-hero-stage:not(.is-banner)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 190px;
+    z-index: 3;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(5, 8, 20, 0.88) 0%, rgba(5, 8, 20, 0.44) 52%, rgba(5, 8, 20, 0) 100%);
+    transition: background 0.9s var(--ease-uma);
+}
+
+.dt-hero-stage.is-crowned:not(.is-banner)::after {
+    background: linear-gradient(to top, rgba(10, 19, 48, 0.86) 0%, rgba(16, 28, 66, 0.36) 52%, rgba(16, 28, 66, 0) 100%);
+}
+
+/* Magazine Cover Typography */
+.dt-magazine-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.dt-mag-en {
+    position: absolute;
+    left: 3.5%;
+    top: 16%;
+    font-family: "CinzelEditorial", Georgia, serif;
+    font-size: clamp(4.2rem, 10.6vw, 10.8rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 0.92;
+    color: transparent;
+    -webkit-text-stroke: 1.4px rgba(121, 198, 219, 0.28);
+    white-space: nowrap;
+    transform: translate3d(var(--dt-px, 0px), var(--dt-py, 0px), 0);
+    transition: -webkit-text-stroke-color 0.8s var(--ease-uma), color 0.8s var(--ease-uma);
+}
+
+.dt-hero-stage.is-crowned .dt-mag-en {
+    -webkit-text-stroke-color: rgba(248, 212, 120, 0.62);
+    color: rgba(248, 212, 120, 0.07);
+}
+
+.dt-mag-year {
+    position: absolute;
+    left: 3.9%;
+    top: calc(16% + clamp(4.2rem, 10.2vw, 10.4rem));
+    font-family: "CinzelEditorial", Georgia, serif;
+    font-size: clamp(2.0rem, 4.2vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    line-height: 1;
+    color: rgba(121, 198, 219, 0.28);
+    transition: color 0.8s var(--ease-uma);
+}
+
+.dt-hero-stage.is-crowned .dt-mag-year {
+    color: rgba(248, 212, 120, 0.54);
+}
+
+.dt-mag-vertical {
+    position: absolute;
+    right: 34px;
+    top: 152px;
+    writing-mode: vertical-rl;
+    font-size: clamp(2.2rem, 3.6vw, 3.6rem);
+    font-weight: 900;
+    letter-spacing: 0.28em;
+    line-height: 1;
+    color: rgba(245, 251, 255, 0.16);
+    transition: color 0.8s var(--ease-uma), text-shadow 0.8s var(--ease-uma);
+}
+
+.dt-hero-stage.is-crowned .dt-mag-vertical {
+    color: rgba(255, 232, 168, 0.38);
+    text-shadow: 0 0 28px rgba(245, 197, 86, 0.34);
+}
+
+.dt-editorial-title {
+    position: absolute;
+    left: 36px;
+    bottom: 32px;
+    z-index: 5;
+    pointer-events: none;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    color: #f5fbff;
+}
+
+.dt-ed-zh {
+    font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    text-shadow: 0 4px 22px rgba(4, 8, 20, 0.8);
+}
+
+.dt-ed-sub {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--accent-primary);
+    transition: color 0.7s var(--ease-uma);
+}
+
+.dt-audio-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 14px;
+    margin-left: 4px;
+}
+
+.dt-audio-eq span {
+    width: 2.5px;
+    height: 100%;
+    background: var(--accent-primary);
+    border-radius: 1px;
+    transform-origin: bottom center;
+    animation: dt-eq-pulse 0.85s ease-in-out infinite;
+}
+
+.dt-audio-eq span:nth-child(2) { animation-delay: 0.18s; }
+.dt-audio-eq span:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes dt-eq-pulse {
+    0%, 100% { transform: scaleY(0.28); opacity: 0.55; }
+    50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* Sequential Triple Tiara Constellation */
+.dt-constellation {
+    position: absolute;
+    right: 36px;
+    bottom: 30px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    cursor: default;
+}
+
+.dt-stars-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 4px 2px;
+}
+
+.dt-stars-row::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 50%;
+    height: 1.5px;
+    background: rgba(121, 198, 219, 0.26);
+    pointer-events: none;
+    transition: background 0.7s var(--ease-uma);
+}
+
+.dt-hero-stage.is-crowned .dt-stars-row::before {
+    background: rgba(248, 212, 120, 0.78);
+    box-shadow: 0 0 12px rgba(248, 212, 120, 0.55);
+}
+
+.dt-star-node {
+    position: relative;
+    z-index: 1;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1.5px solid rgba(121, 198, 219, 0.34);
+    border-radius: 999px;
+    background: rgba(6, 12, 28, 0.76);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: rgba(166, 227, 245, 0.75);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.28s var(--ease-uma), border-color 0.28s ease, color 0.28s ease, box-shadow 0.35s ease, opacity 0.28s ease, background 0.28s ease;
+}
+
+.dt-star-node.is-next {
+    border-color: rgba(121, 198, 219, 0.92);
+    color: #f5fbff;
+    box-shadow: 0 0 18px rgba(121, 198, 219, 0.42);
+    animation: dt-star-invite 2.1s ease-in-out infinite;
+}
+
+.dt-star-node.is-locked { opacity: 0.38; cursor: not-allowed; }
+.dt-star-node:not(.is-locked):hover,
+.dt-star-node:not(.is-locked):focus-visible {
+    transform: translateY(-2px) scale(1.1);
+    border-color: #f5fbff;
+    color: #ffffff;
+    outline: none;
+}
+
+.dt-star-node.is-lit {
+    opacity: 1;
+    border-color: #f8d478;
+    background: rgba(44, 34, 14, 0.84);
+    color: #ffe8a3;
+    box-shadow: 0 0 24px rgba(245, 197, 86, 0.62), inset 0 0 10px rgba(248, 212, 120, 0.32);
+    animation: none;
+}
+
+.dt-star-node.is-shake { animation: dt-star-shake 0.36s ease; }
+.dt-star-node svg { width: 18px; height: 18px; fill: currentColor; transition: transform 0.5s var(--ease-uma); }
+.dt-star-node.is-lit svg { transform: rotate(90deg) scale(1.14); }
+
+.dt-constellation-label {
+    min-height: 22px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #eaf7ff;
+    text-align: right;
+    text-shadow: 0 2px 14px rgba(4, 8, 20, 0.9);
+    transition: color 0.6s var(--ease-uma);
+}
+
+.dt-hero-stage.is-crowned .dt-constellation-label {
+    color: #ffe49c;
+    text-shadow: 0 0 20px rgba(245, 197, 86, 0.55);
+}
+
+.dt-constellation-label.is-resettable { cursor: pointer; }
+.dt-constellation-label.is-resettable:hover { color: #ffffff; }
+
+@keyframes dt-star-invite {
+    0%, 100% { box-shadow: 0 0 12px rgba(121, 198, 219, 0.34); }
+    50% { box-shadow: 0 0 24px rgba(121, 198, 219, 0.78); }
+}
+
+@keyframes dt-star-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    60% { transform: translateX(4px); }
+}
+
+/* Cinematic Prism Curtain Transition */
+.dt-transition-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        repeating-linear-gradient(90deg, rgba(121, 198, 219, 0.06) 0 18px, transparent 18px 36px),
+        radial-gradient(circle at 50% 50%, #102046 0%, #060b19 68%);
+    opacity: 0;
+    transform: scale(1.04);
+    transition: opacity 0.24s var(--ease-uma), transform 0.45s var(--ease-uma);
+}
+
+.dt-transition-curtain.is-crowned {
+    background:
+        repeating-linear-gradient(90deg, rgba(248, 212, 120, 0.08) 0 18px, transparent 18px 36px),
+        radial-gradient(circle at 50% 50%, #1a2d62 0%, #081129 68%);
+}
+
+.dt-transition-curtain.is-entering { opacity: 1; transform: scale(1); }
+.dt-transition-curtain.is-leaving { opacity: 0; transform: scale(0.98); transition: opacity 0.48s var(--ease-uma), transform 0.48s var(--ease-uma); }
+
+.dt-curtain-mark {
+    font-family: "CinzelEditorial", Georgia, serif;
+    font-size: clamp(2.2rem, 6vw, 5.2rem);
+    font-weight: 900;
+    letter-spacing: 0.24em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(154, 224, 244, 0.72);
+    text-shadow: 0 0 38px rgba(121, 198, 219, 0.32);
+}
+
+.dt-transition-curtain.is-crowned .dt-curtain-mark {
+    -webkit-text-stroke-color: rgba(255, 228, 156, 0.88);
+    text-shadow: 0 0 42px rgba(245, 197, 86, 0.42);
+}
+
+/* Character Detail Frameless Campaign Hero Continuation */
+.character-entity-detail.dt-celebration-detail .entity-hero {
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: none;
+    color: #f5fbff;
+    padding: 36px 38px 40px;
+}
+
+.character-entity-detail.dt-celebration-detail .entity-hero::before,
+.character-entity-detail.dt-celebration-detail .entity-hero::after {
+    display: none;
+}
+
+.character-entity-detail.dt-celebration-detail .dt-detail-hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.character-entity-detail.dt-celebration-detail .entity-hero > :not(.dt-detail-hero-bg) {
+    position: relative;
+    z-index: 2;
+}
+
+.character-entity-detail.dt-celebration-detail .entity-cover.character-cover {
+    background: rgba(6, 11, 24, 0.35);
+    border: 0;
+    box-shadow: 0 22px 48px rgba(2, 5, 14, 0.62);
+}
+
+.character-entity-detail.dt-celebration-detail .entity-kind {
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary-deep);
+}
+
+.character-entity-detail.dt-celebration-detail .entity-intro h1 {
+    color: #ffffff;
+    text-shadow: 0 6px 24px rgba(4, 8, 20, 0.65);
+}
+
+.character-entity-detail.dt-celebration-detail .entity-reading {
+    color: rgba(214, 238, 250, 0.84);
+}
+
+.character-entity-detail.dt-celebration-detail .hero-video-aside {
+    background: rgba(6, 11, 24, 0.42);
+    border: 0;
+    box-shadow: none;
+    color: #e6f5ff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.character-entity-detail.dt-celebration-detail .hero-video-aside b {
+    color: var(--accent-primary-deep);
+}
+
+.character-entity-detail.dt-celebration-detail .performer-chip.voice-chip {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: #f5fbff;
+}
+
+.character-entity-detail.dt-celebration-detail .performer-chip.voice-chip:hover {
+    color: var(--accent-primary-deep);
+}
+
+.character-entity-detail.dt-celebration-detail .horse-link-chip {
+    background: rgba(8, 15, 34, 0.44);
+    border: 0;
+    border-radius: 999px;
+    padding: 7px 14px;
+    color: #f5fbff;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.character-entity-detail.dt-celebration-detail .horse-link-chip:hover {
+    background: var(--accent-primary-soft);
+    color: #ffffff;
+}
+
+/* Mobile Campaign Adaptations */
+@media (max-width: 900px) {
+    .dt-editorial-title { left: 22px; bottom: 24px; }
+    .dt-constellation { right: 22px; bottom: 22px; }
+}
+
+@media (max-width: 768px) {
+    body.dt-home-theme .home-brand {
+        background: linear-gradient(180deg, #070d1e 0%, #091228 100%);
+        border-bottom: 1px solid var(--hairline);
+    }
+    body.dt-home-theme.dt-crowned-theme .home-brand {
+        background: linear-gradient(180deg, #0b1636 0%, #101f48 100%);
+    }
+    .home-hero.home-hero-daring-tact {
+        height: min(62vh, 460px);
+        min-height: 360px;
+    }
+    body.dt-home-theme .home-nav {
+        box-shadow: none;
+        border-top: 1px solid var(--hairline);
+    }
+    .dt-mag-en { top: 6%; left: 4%; font-size: clamp(2.5rem, 12vw, 3.8rem); -webkit-text-stroke-width: 1px; }
+    .dt-mag-year { top: calc(6% + clamp(2.4rem, 11vw, 3.6rem)); left: 4.5%; font-size: 1.55rem; }
+    .dt-mag-vertical { right: 14px; top: 16%; font-size: 1.65rem; }
+    .dt-editorial-title { left: 16px; bottom: 16px; flex-direction: column; gap: 4px; }
+    .dt-ed-zh { font-size: 1.45rem; }
+    .dt-ed-sub { font-size: 0.76rem; letter-spacing: 0.16em; }
+    .dt-constellation { right: 16px; bottom: 14px; gap: 6px; }
+    .dt-stars-row { gap: 12px; }
+    .dt-star-node { width: 32px; height: 32px; }
+    .dt-star-node svg { width: 15px; height: 15px; }
+    .dt-constellation-label { font-size: 0.78rem; }
+    .character-entity-detail.dt-celebration-detail .entity-hero { padding: 20px 16px 26px; }
+    body.dt-detail-theme .character-entity-detail .entity-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    body.dt-detail-theme .character-entity-detail .entity-tabs::-webkit-scrollbar { display: none; }
+    body.dt-detail-theme .character-entity-detail .entity-tabs button { flex: 0 0 auto; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dt-audio-eq span,
+    .dt-star-node.is-next { animation: none; }
+}

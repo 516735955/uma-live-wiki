@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm ci --prefix uma_tools --include=dev --no-audit --no-fund
+      - run: npm ci --include=dev --no-audit --no-fund
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -37,23 +37,24 @@ jobs:
           ffmpeg -version
       - name: Core catalog, server, and release checks
         run: |
-          node uma_tools/test_catalog_store.js
-          npm --prefix uma_tools run test:routes
-          node uma_tools/test_frontend_regressions.js
-          node uma_tools/test_api_regressions.js
-          node uma_tools/test_server_regressions.js
-          node uma_tools/test_accounts.js
-          node uma_tools/test_battle_server.js
-          node uma_tools/test_battle_rooms_flow.js
-          python3 -m unittest discover -s uma_tools -p 'test_*.py'
-          node uma_tools/test_brand_tokens.js
-          node uma_tools/test_deployment_checker.js
-          node deploy/test_release.js
-          node deploy/test_data_sync.js
-          node deploy/test_release_delta.js
-          node deploy/test_deployment_state.js
-          bash -n deploy/update.sh
-      - run: ./uma_tools/node_modules/.bin/playwright install --with-deps webkit
+          node tests/integration/test-catalog-store.js
+          npm run test:routes
+          node tests/integration/test-frontend-regressions.js
+          node tests/integration/test-api-regressions.js
+          node tests/integration/test-server-regressions.js
+          node tests/integration/test-accounts.js
+          node tests/integration/test-battle-server.js
+          node tests/integration/test-battle-rooms-flow.js
+          python3 -m unittest discover -s tests/python -p 'test_*.py'
+          node tests/integration/test-brand-tokens.js
+          node tests/integration/test-deployment-checker.js
+          node tests/deployment/test-release.js
+          node tests/deployment/test-data-sync.js
+          node tests/deployment/test-layout.js
+          node tests/deployment/test-release-delta.js
+          node tests/deployment/test-deployment-state.js
+          bash -n deploy/scripts/update.sh
+      - run: ./node_modules/.bin/playwright install --with-deps webkit
       - name: Muted desktop and mobile battle checks
         env:
           BROWSER_CHANNEL: chrome
@@ -74,13 +75,13 @@ jobs:
           glb.writeUInt32LE(length, 12);
           glb.write('JSON', 16);
           glb.write(scene, 20);
-          for (const {variants} of require('./data/battle/model_manifest.json').models.slice(0, 2)) {
+          for (const {variants} of require('./data/sources/battle/model-manifest.json').models.slice(0, 2)) {
             const file = root + '/' + variants[0].path;
             fs.mkdirSync(require('node:path').dirname(file), {recursive:true});
             fs.writeFileSync(file, glb);
           }
           const tracks = {};
-          for (const {track_id: id, duration_sec: seconds} of require('./data/battle/song_pool.json').songs.slice(0, 8)) {
+          for (const {track_id: id, duration_sec: seconds} of require('./data/sources/battle/song-pool.json').songs.slice(0, 8)) {
             const file = 'song/full/' + id + '.mp3';
             execFileSync('ffmpeg', ['-v','error','-f','lavfi','-i','sine=frequency=440:sample_rate=44100',
               '-t',String(seconds),'-b:a','128k',root+'/'+file]);
@@ -89,8 +90,8 @@ jobs:
           }
           fs.writeFileSync(root+'/song/full/index.json',JSON.stringify({schema_version:2,tracks}));
           NODE
-          node uma_tools/server.js 49262 . --no-crawl &
+          node src/server/index.js 49262 . --no-crawl &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://localhost:49262/battle >/dev/null
-          node uma_tools/test_battle_browser.js 49262 --room
+          node tests/browser/test-battle-browser.js 49262 --room

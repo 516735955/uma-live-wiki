@@ -1,0 +1,28 @@
+{
+  "name": "uma-live-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website, catalog and data pipelines for Uma Live Wiki",
+  "devDependencies": {
+    "esbuild": "0.25.5",
+    "kuromoji": "^0.1.2",
+    "pinyin-pro": "3.29.5",
+    "playwright": "1.62.1"
+  },
+  "scripts": {
+    "serve": "node src/server/index.js --no-crawl",
+    "serve:auto": "node src/server/index.js",
+    "check:deployment": "node deploy/release/check-deployment.js",
+    "check:music": "python3 pipelines/synchronization/sync_music_metadata.py --check",
+    "check:anime": "python3 pipelines/builders/build_anime_catalog.py --check && python3 pipelines/synchronization/sync_anime_assets.py --check && python3 pipelines/synchronization/apply_cingray_character_additions.py --check",
+    "build:search-pronunciations": "node pipelines/builders/build-search-pronunciations.js",
+    "test:music": "python3 -m unittest discover -s tests/python -p test_sync_music_metadata.py",
+    "test:catalog": "node tests/integration/test-catalog-store.js && node tests/integration/test-scoped-catalogs.js",
+    "test:routes": "node tests/integration/test-routes.js",
+    "test:brand": "node tests/integration/test-brand-tokens.js",
+    "test:player": "node tests/integration/test-player-controller.js",
+    "test:regressions": "node tests/integration/test-content-state.js && node tests/integration/test-frontend-regressions.js && node tests/integration/test-server-regressions.js && node tests/integration/test-translation-html.js && node tests/integration/test-translation-persistence.js && node tests/integration/test-localize-entities.js && node tests/integration/test-api-regressions.js && node tests/integration/test-news-content.js && node tests/integration/test-news-archive.js && node tests/integration/test-resource-recovery.js",
+    "scrape": "node pipelines/collectors/scrape.js",
+    "apply": "node pipelines/maintenance/apply.js"
+  }
+}

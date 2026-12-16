@@ -1,0 +1,25 @@
+/* Compatibility entry follows the same stylesheet order as the main page. */
+@import url("/src/web/frontend/styles/foundation.css");
+@import url("/src/web/frontend/styles/home-shell.css");
+@import url("/src/web/frontend/styles/catalog-base.css");
+@import url("/src/web/frontend/styles/album-base.css");
+@import url("/src/web/frontend/styles/news-base.css");
+@import url("/src/web/frontend/styles/information.css");
+@import url("/src/web/frontend/styles/archive-components.css");
+@import url("/src/web/frontend/styles/entity-components.css");
+@import url("/src/web/frontend/styles/shell.css");
+@import url("/src/web/frontend/styles/controls.css");
+@import url("/src/web/frontend/styles/relations.css");
+@import url("/src/web/frontend/styles/entity-responsive.css");
+@import url("/src/web/frontend/styles/audio-player.css");
+@import url("/src/web/frontend/styles/footer.css");
+@import url("/src/web/frontend/styles/shell-responsive.css");
+@import url("/src/web/frontend/styles/small-screen.css");
+@import url("/src/web/frontend/styles/horses.css");
+@import url("/src/web/frontend/styles/racing.css");
+@import url("/src/web/music-components.css");
+@import url("/src/web/anime.css");
+@import url("/src/web/vendor/photoswipe/photoswipe.css");
+@import url("/src/web/image-viewer.css");
+@import url("/src/web/context-navigation.css");
+@import url("/src/web/frontend/styles/theme-components.css");

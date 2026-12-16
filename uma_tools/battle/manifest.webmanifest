@@ -1,9 +1,0 @@
-{
-  "name": "托雷纳听音挑战",
-  "lang": "zh-Hans",
-  "start_url": "/zh-Hans/music/battle",
-  "display": "standalone",
-  "icons": [
-    { "src": "/uma_tools/img/battle/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
-  ]
-}

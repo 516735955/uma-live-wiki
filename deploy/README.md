@@ -1,16 +1,20 @@
 # 部署
 
+`scripts/` 存放发布、排空与回滚入口，`release/` 存放打包和数据合并工具，`nginx/` 和 `systemd/` 存放服务配置。构建命令从仓库根目录执行。线上运维入口继续安装到 `/var/www/umamusume/deploy/`。
+
+首次切换目录结构时，更新程序在独立目录转换上一版输入和线上增量，再合并新版本。原实例保持运行，候选实例通过自检后才切换流量。`shared/media/` 保留已发布的图片，旧实例继续使用原路径。旧链接由 `release/legacy-paths.json` 解析。回滚和排空完成前保留旧资源。
+
 站点使用 `/var/www/umamusume`，Node 实例交替监听 8080、8081。`current` 指向正式代码，`shared/data` 指向当前完整资料目录；新闻数据库、翻译缓存和来源进度位于 `shared/runtime`，跨发布及代码回滚保留。
 
-运行时翻译缓存保存在 `data/auto_update/trans_cache.json`。仓库的 `uma_tools/trans_cache.json` 和旧发布共享缓存作为初始翻译种子，只读取；新译文写入运行时目录。本机 `.impeccable/config.json` 属于设计工具状态，不参与代码发布。
+运行时翻译缓存保存在 `data/auto_update/trans_cache.json`。仓库的 `src/server/trans-cache.json` 和旧发布共享缓存作为初始翻译种子，只读取；新译文写入运行时目录。本机 `.impeccable/config.json` 属于设计工具状态，不参与代码发布。
 
 ## 听音挑战资源
 
-游戏只出题 138 位有模型的马娘；可设为自推的是 155 位马娘，36 位人物/未分类已移出自推。名单冻结在 `data/battle/allowlists.json`。每日北京时间 03:35 由 `umamusume-battle-assets.timer` 执行：`ingest-battle-assets.js` 只补 138 位的新独有服装、缺图立绘和动作库，`update-catalog.js` 校验后原子发布。公共设计、新角色、17 位缺模型角色只写报告，不自动进游戏。
+游戏只出题 138 位有模型的马娘；可设为自推的是 155 位马娘，36 位人物/未分类已移出自推。名单冻结在 `data/sources/battle/allowlists.json`。每日北京时间 03:35 由 `umamusume-battle-assets.timer` 执行：`ingest-battle-assets.js` 只补 138 位的新独有服装、缺图立绘和动作库，`update-catalog.js` 校验后原子发布。公共设计、新角色、17 位缺模型角色只写报告，不自动进游戏。
 
 服务器素材保留 276 套可玩独有模型（138 决胜服 + 138 签名服装）、138 张立绘、52 首 Live、542 个动作（13 个 active）、250 首整曲和 70,600 条语音。骏川手纲的模型不再进入游戏；旧公共服装和骏川手纲模型在发布排空后移入 `_retired`（骏川手纲直接删除），7 天后由每日任务清理。
 
-`bash deploy/check-battle-server.sh --verify` 检查已发布的曲库和服务。`node uma_tools/battle_assets/measure-tempo.js <素材目录>` 从整曲和 Live 伴奏分析节拍，结果存入 `_manifests/tempo.json`。更新后重载曲库。
+`bash deploy/scripts/check-battle-server.sh --verify` 检查已发布的曲库和服务。`node pipelines/battle_assets/measure-tempo.js <素材目录>` 从整曲和 Live 伴奏分析节拍，结果存入 `_manifests/tempo.json`。更新后重载曲库。
 
 猜歌曲使用 `song/full/index.json` 和 `song/full/音轨编号.mp3`。发布时按编号核对完整录音，已验证的文件直接复用。缺失项记录在索引的 `missing` 中。单人、联机、练习与复盘共用本站 128 kbps 录音。
 
@@ -20,13 +24,13 @@
 
 ### 听音挑战恢复检查
 
-在服务器项目目录下运行 `sudo bash deploy/check-battle-server.sh`，查看实例、内存、内核告警和线上版本。运行 `sudo bash deploy/check-battle-server.sh --verify`，逐首核对整曲的码率和时长，按四档试听时长和两种作答方式出题，并比对服务实际返回的可用曲数。`--refresh` 手动处理导入清单并执行相同检查。
+在服务器项目目录下运行 `sudo bash deploy/scripts/check-battle-server.sh`，查看实例、内存、内核告警和线上版本。运行 `sudo bash deploy/scripts/check-battle-server.sh --verify`，逐首核对整曲的码率和时长，按四档试听时长和两种作答方式出题，并比对服务实际返回的可用曲数。`--refresh` 手动处理导入清单并执行相同检查。
 
 从装有 Playwright 的本地仓库依次执行以下两条命令。第一条使用匿名访客实际答题、重听并核对请求来源，第二条检查四个大厅的布局。测试在后台静音运行。
 
 ```bash
-UMA_LAYOUT_BASE=https://umamusumelivewiki.top BROWSER_CHANNEL=chrome node uma_tools/test_battle_browser.js 49262 --library
-UMA_LAYOUT_BASE=https://umamusumelivewiki.top BROWSER_CHANNEL=chrome node uma_tools/test_battle_browser.js 49262 --layouts
+UMA_LAYOUT_BASE=https://umamusumelivewiki.top BROWSER_CHANNEL=chrome node tests/browser/test-battle-browser.js 49262 --library
+UMA_LAYOUT_BASE=https://umamusumelivewiki.top BROWSER_CHANNEL=chrome node tests/browser/test-battle-browser.js 49262 --layouts
 ```
 
 ## 更新
@@ -42,13 +46,13 @@ journalctl -u umamusume-update.service -n 80 --no-pager
 本机发布已提交的确定版本：
 
 ```bash
-npm ci --prefix uma_tools --include=dev --no-audit --no-fund
-node deploy/package-release.js HEAD /tmp/uma-release.tgz
+npm ci --include=dev --no-audit --no-fund
+node deploy/release/package-release.js HEAD /tmp/uma-release.tgz
 ```
 
 自动发布遇到旧实例正在排空时，保留当前站点并等待下一轮。准备源码、构建资料和启动备用实例前各检查一次可用内存，至少保留 640 MiB。备用实例验收后，发布媒体前需要 384 MiB，切换流量前需要 256 MiB。任一步余量不足时保持原站服务，撤销本次媒体变动并停止本次启动的备用实例。
 
-本地已有线上版本的提交时，可用 `node deploy/package-release.js --base <线上提交号> HEAD /tmp/uma-release.tgz` 打增量包。增量包保留完整代码和有变动的资料、图片。服务器从上次发布的原始输入补齐未变动的文件，再与线上资料合并。基准提交不符或缺文件时中止，改用完整包。自动发布按提交读取 Git 文件树，按 Git 对象 ID 校验复用文件和下载内容。文件树不完整、变更过多或下载失败时回退到完整归档。
+本地已有线上版本的提交时，可用 `node deploy/release/package-release.js --base <线上提交号> HEAD /tmp/uma-release.tgz` 打增量包。增量包保留完整代码和有变动的资料、图片。服务器从上次发布的原始输入补齐未变动的文件，再与线上资料合并。基准提交不符或缺文件时中止，改用完整包。自动发布按提交读取 Git 文件树，按 Git 对象 ID 校验复用文件和下载内容。文件树不完整、变更过多或下载失败时回退到完整归档。
 
 上传压缩包和 update.sh 后：
 
@@ -56,7 +60,7 @@ node deploy/package-release.js HEAD /tmp/uma-release.tgz
 sudo bash update.sh /var/www/umamusume /tmp/uma-release.tgz
 ```
 
-服务器在 `deploy/source-cache/<提交号>.prepared` 保留当前发布的完整输入，独立于在线写入的资料和图片。首次发布或缓存缺失时，可用 `node deploy/package-release.js <线上提交号> /tmp/uma-previous-release.tgz` 打包上一版，将旧包作为更新脚本的第三个参数。脚本核对上一版的提交号与运行版本一致。发布成功后可删除手动上传的临时包。完整包下载中断时最多尝试三次并续传。服务器按 Node 版本和锁文件复用构建依赖。
+服务器在 `deploy/source-cache/<提交号>.prepared` 保留当前发布的完整输入，独立于在线写入的资料和图片。首次发布或缓存缺失时，可用 `node deploy/release/package-release.js <线上提交号> /tmp/uma-previous-release.tgz` 打包上一版，将旧包作为更新脚本的第三个参数。脚本核对上一版的提交号与运行版本一致。发布成功后可删除手动上传的临时包。完整包下载中断时最多尝试三次并续传。服务器按 Node 版本和锁文件复用构建依赖。
 
 发布串行执行，旧提交不能覆盖已上线的新提交。GitHub compare 判断完整提交关系，不局限于最近 100 个提交。发布器等待已有来源采集结束，最长六小时，期间旧站正常服务。它将 Git 真正改动的字段应用到独立的完整资料副本，保留线上新增记录与未改动字段，重建目录后启动备用实例。候选 API、入口和资源检查通过后，原子切换资料指针、代码指针和后台任务所有者，再平滑重载 nginx。来源、构建或检查失败时旧站继续服务；切换后公网验收失败，恢复旧站并保留运行时新闻和译文。
 
@@ -86,7 +90,7 @@ Full Gate新增剧集按官方CMS视频ID匹配官方频道订阅源或观看页
 
 已有完整双语归档的新闻若来源返回404或410，复核间隔从七天逐步延长至三十天；原文、中文和历史版本保留。其他临时来源错误继续重试。原型马、声优来源错误保存具体对象及URL并退避，不覆盖已接受资料。拼音字典由GitHub构建生成，生产发布复用随包字典，后台来源更新不改写已发布的代码资源。
 
-生产机的 `umamusume-knowledge.timer` 每分钟调用独立采集服务 `python3 uma_tools/sync_knowledge.py --scheduled`。采集服务取得资料锁、核对当前发布版本后，优先检查近期活动、官方节目和歌单，各来源默认每 5 分钟到期。完整维护每 30 分钟检查一次。单个来源失败会保留已有内容，其余来源照常更新。未启用外部调度的本地实例仍支持原有采集方式。浏览器在活动页可见时每分钟核对版本，返回前台时也会检查。
+生产机的 `umamusume-knowledge.timer` 每分钟调用独立采集服务 `python3 pipelines/synchronization/sync_knowledge.py --scheduled`。采集服务取得资料锁、核对当前发布版本后，优先检查近期活动、官方节目和歌单，各来源默认每 5 分钟到期。完整维护每 30 分钟检查一次。单个来源失败会保留已有内容，其余来源照常更新。未启用外部调度的本地实例仍支持原有采集方式。浏览器在活动页可见时每分钟核对版本，返回前台时也会检查。
 
 Google 表格、YouTube 节目和新增缩略图由 GitHub 的 `verified-data-sync` 每 10 分钟尝试更新。每日 UTC 02:23 检查声优、血统、场馆和赛马人物资料。GitHub 排队可能延迟。可用 `gh workflow run event-sync.yml --ref main` 立即运行快速采集，增加 `-f deep=true` 单独运行资料回补。两个任务只向独立的 `data-sync` 分支提交变更，成功来源可以单独发布。来源不变时至多每半小时提交一次检查时间，失败保留原有快照。代码发布仍只跟随通过 Code checks 的 main。
 
@@ -94,13 +98,13 @@ Google 表格、YouTube 节目和新增缩略图由 GitHub 的 `verified-data-sy
 
 访问 `/api/release?data=1` 查看上游检查、收到的版本、各步骤状态和待发布任务。接口只返回时间与状态。若配置了仓库专用的 Actions 写权限凭据，服务从可选的 `/etc/umamusume/data-sync.env` 读取 `UMA_DISPATCH_TOKEN`。快速来源超过 45 分钟、低频来源超过 30 小时无检查时可以补触发，间隔至少 15 分钟。缺少凭据时定时采集和接收继续运行。
 
-每个发布目录的 `data/.catalog.sqlite3` 在一次 WAL 事务中保存活动、场次、会场、歌单、歌曲、出演、声优与创作者索引及六份目录导出。候选版本从合并后的资料重建库，校验关联和实际 API 读取后切换。页面服务优先读取同一事务的导出，保留 JSON 兼容读取。发布中断时沿用上一份完整快照，由下一轮任务补建。可通过 `/api/release?data=1` 的 `catalog_storage` 查看读取方式。离线重建可用 `python3 uma_tools/catalog_database.py data`，不要分开复制运行中的数据库及 WAL 文件。
+每个发布目录的 `data/.catalog.sqlite3` 在一次 WAL 事务中保存活动、场次、会场、歌单、歌曲、出演、声优与创作者索引及六份目录导出。候选版本从合并后的资料重建库，校验关联和实际 API 读取后切换。页面服务优先读取同一事务的导出，保留 JSON 兼容读取。发布中断时沿用上一份完整快照，由下一轮任务补建。可通过 `/api/release?data=1` 的 `catalog_storage` 查看读取方式。离线重建可用 `python3 pipelines/builders/catalog_database.py data`，不要分开复制运行中的数据库及 WAL 文件。
 
 官方频道通知地址为 `/api/video-notification`。低频任务负责申请续订。通知仅提前一次常规节目检查，五分钟内合并重复提示。服务不保存通知正文，不采纳其中的节目、链接或日期，也不使用通知调用有写权限的接口。节目资料仍须经过官方渠道核实。
 
 官方节目先复用有效的频道目录，同时读取校验频道 ID 的官方 RSS 补充新视频；完整目录读取失败时也可由 RSS 提供近期条目。历史视频元数据每批最多十二项，新视频优先；重复失败按记录延长复核间隔，历史记录最长三十天，新增待核对视频最长一天。原有资料和失败原因继续保留，来源暂不可访问不会改写已确认日期或标成重新验证成功。
 
-已核实的公开视频时刻、日期及来源保存在 `official_programs.json`，丢失下载缓存后仍可正确重建。旧元数据不覆盖更新的记录，同一视频的低清缩略图不替换已有高清图；显式人工字段及逐场修正保持优先。活动译文按字段保存人工、百度、原文复用或术语表归属，复用中文不记为百度翻译。人工译文对应的日文原文改变时保留旧归档并列入人工复核，不自动改写人工译文。
+已核实的公开视频时刻、日期及来源保存在 `official-programs.json`，丢失下载缓存后仍可正确重建。旧元数据不覆盖更新的记录，同一视频的低清缩略图不替换已有高清图；显式人工字段及逐场修正保持优先。活动译文按字段保存人工、百度、原文复用或术语表归属，复用中文不记为百度翻译。人工译文对应的日文原文改变时保留旧归档并列入人工复核，不自动改写人工译文。
 
 公开视频先复用已验证元数据缓存；详情提取失败时有限重试不同公开客户端，再读取同一官方观看页中的公开视频JSON。已录制的游戏实况还可从官方频道订阅源读取精确发布时间，核对视频及频道ID；直播、预告与预约首播不使用该日期作为播出时间。每条都核对视频ID、官方频道和实际日期，不使用近似日期冒充播出日期。仍失败的来源保留上一次有效资料与失败原因，后续重试。翻译只使用百度；余额不足时保留原文与待译状态，维护者或助手后续维护main时主动人工补译并归档，不接入其他翻译提供方。
 
@@ -110,9 +114,9 @@ Google 表格、YouTube 节目和新增缩略图由 GitHub 的 `verified-data-sy
 
 百度54004会持久暂停自动翻译，原文与待译任务继续保存；资料采集、已完成译文和网站读取继续运行。补充余额后，生产端可执行 `sync_knowledge.py --resume-translation --force --only event-localization entity-localization`。该操作仅清除额度暂停标记，保留全部译文缓存；现有服务会读取恢复状态，无需为此重启。定时任务不会自动反复试探余额。标题与正文片段共用原文缓存，同文段在一次正文处理中去重，已接受的归档片段继续复用。数字、星级或专名保护标记校验失败的成功返回保存在缓存的 `rejected:` 项中供订正，不会对相同内容与术语版本反复付费；网络错误仍可重试。翻译请求数与请求字符数在维护任务中输出，访客读取不发起翻译。日文原文变化时只处理变化的字段或段落。
 
-人工中文活动资料在 `data/events/localizations.json` 维护，原始文本改变后旧译文不会套用。机器译文写入共享运行状态。无需翻译的既有内容复用已存译文。服务端沿用既有环境变量或本地配置。来源或翻译暂时失败会保留已有资料、记录失败并重试。成功来源仍可发布，失败运行不会被报告成全量完成。
+人工中文活动资料在 `data/sources/events/localizations.json` 维护，原始文本改变后旧译文不会套用。机器译文写入共享运行状态。无需翻译的既有内容复用已存译文。服务端沿用既有环境变量或本地配置。来源或翻译暂时失败会保留已有资料、记录失败并重试。成功来源仍可发布，失败运行不会被报告成全量完成。
 
-活动封面缓存于 `uma_tools/img/event-cache`，映射位于 `data/auto_update/event_images.json`。快速更新只补齐缺图或来源已改变的图片，常规维护另外检查旧图。列表读取 480 像素预览，详情读取 960 像素预览，查看原图时读取原图。更新时验证新图及两种预览后原子替换，失败保留旧图。无有效缓存时使用本地系列或类型默认封面。发布在旧站运行时预热新目录封面，媒体与映射跨发布保留。
+活动封面缓存于 `media/events/cache`，映射位于 `data/auto_update/event-images.json`。快速更新只补齐缺图或来源已改变的图片，常规维护另外检查旧图。列表读取 480 像素预览，详情读取 960 像素预览，查看原图时读取原图。更新时验证新图及两种预览后原子替换，失败保留旧图。无有效缓存时使用本地系列或类型默认封面。发布在旧站运行时预热新目录封面，媒体与映射跨发布保留。
 
 旧实例等待对局结束且没有其他连接时，释放可从磁盘重载的资料缓存，保留对局和复盘。生产机可用内存低于 512 MiB 时，自动采集只串行检查近期来源，暂缓目录构建和完整维护。低于 256 MiB 时暂停本轮采集。待发布的变化保留在原有任务记录中，可用内存恢复后按原调度继续。
 
@@ -120,19 +124,19 @@ Google 表格、YouTube 节目和新增缩略图由 GitHub 的 `verified-data-sy
 
 新闻详情只读取 SQLite 中的日文原文和中文译文；页面中日切换不改变 URL，每次打开默认中文。历史文章由助手翻译后通过 `archive_news.py --import-translations` 导入。后续新增、修改的文章在后台翻译成功后固化，未变内容、同文段和仅图片或版式变化复用已完成译文。百度余额不足会持久暂停，其他临时错误按退避状态重试；访客访问不会调用百度。来源暂时不可达时保留已有完整归档。
 
-新闻补充源由现有 news 调度器调用 `uma_tools/sync_news_sources.py`，复用新闻 SQLite 和翻译队列。常规运行增量采集，`--backfill` 沿各来源的公开归档读到末页。使用 `python3 uma_tools/sync_news_sources.py --database /tmp/uma-news.sqlite --backfill` 回补全部已配置来源，可用 `--source` 重跑指定来源。使用同一数据库和 `--report` 核对覆盖日期、条数、失败项和待判定候选。来源配置见 `data/news_sources.json`，确认的同文关系见 `data/news_source_curation.json`，已维护的话题见 `data/news_topics.json`。
+新闻补充源由现有 news 调度器调用 `pipelines/synchronization/sync_news_sources.py`，复用新闻 SQLite 和翻译队列。常规运行增量采集，`--backfill` 沿各来源的公开归档读到末页。使用 `python3 pipelines/synchronization/sync_news_sources.py --database /tmp/uma-news.sqlite --backfill` 回补全部已配置来源，可用 `--source` 重跑指定来源。使用同一数据库和 `--report` 核对覆盖日期、条数、失败项和待判定候选。来源配置见 `data/sources/news/news-sources.json`，确认的同文关系见 `data/overrides/news-source-curation.json`，已维护的话题见 `data/sources/news/news-topics.json`。
 
-六个固定来源（动画第三季、《芦毛灰姑娘》、Sprinters’ Story、Animate Times、GAME Watch、CGWORLD）通过同一调度器更新。其他媒体经过逐篇核对的历史新闻使用 `python3 uma_tools/sync_news_sources.py --import-history data/news_historical_articles.json` 导入对应新闻库；可重复执行。该文件保存各稿的原发布地址、日期、正文与译文，发布者不加入定时采集。
+六个固定来源（动画第三季、《芦毛灰姑娘》、Sprinters’ Story、Animate Times、GAME Watch、CGWORLD）通过同一调度器更新。其他媒体经过逐篇核对的历史新闻使用 `python3 pipelines/synchronization/sync_news_sources.py --import-history data/sources/news/news-historical-articles.json` 导入对应新闻库；可重复执行。该文件保存各稿的原发布地址、日期、正文与译文，发布者不加入定时采集。
 
-百度凭据从环境变量 `BAIDU_APPID`、`BAIDU_SECRET` 或服务器本地 `uma_tools/baidu.conf.json` 读取；合作者在本地配置，或经 SSH 执行服务器更新命令。配置文件、SQLite、WAL/SHM 和运行状态不提供 HTTP 下载。`smoke_translation.js` 默认使用离线检查，只有显式传入 `--live` 才调用百度。
+百度凭据从环境变量 `BAIDU_APPID`、`BAIDU_SECRET` 或服务器本地 `src/server/baidu.conf.json` 读取；合作者在本地配置，或经 SSH 执行服务器更新命令。配置文件、SQLite、WAL/SHM 和运行状态不提供 HTTP 下载。`smoke_translation.js` 默认使用离线检查，只有显式传入 `--live` 才调用百度。
 
 `shared/data/auto_update` 保存最近一次执行状态和来源进度，跨发布保留；它不是审阅台。全流程只使用免费公开来源与本地解析，不调用付费模型。已有非空资料与人工订正保留，无法确定的字段留空；来源未披露的内容、无法唯一匹配的身份和未解析的新网站结构不编造补齐。图片只保存页面需要的本地版本，视频与音频保留来源链接。
 
 服务器检查状态或立即执行某一项：
 
 ```bash
-python3 uma_tools/sync_knowledge.py --status
-python3 uma_tools/sync_knowledge.py --force --only characters pedigree-source pedigree-build
+python3 pipelines/synchronization/sync_knowledge.py --status
+python3 pipelines/synchronization/sync_knowledge.py --force --only characters pedigree-source pedigree-build
 ```
 
 主机运行依赖包括 Python 的 Pillow、beautifulsoup4、openpyxl、lxml、html5lib、OpenCC，以及 `pdftotext` 或 pypdf。另需 FFmpeg、Tesseract（片尾识别使用日文模型）及支持 `--js-runtimes` 的 yt-dlp。由部署维护者预装和更新这些依赖，发布脚本检查就绪状态。普通本地预览用 `--no-crawl`，不会后台修改源数据。
@@ -152,16 +156,16 @@ GitHub 检查 Google 表格时以上一份已接受的 CSV 为基准，生产端
 
 Nginx 对 `/api/account/` 禁用代理缓存，头像上传代理上限为 6 MiB，应用将原始图片限制在 3 MiB。账号 JSON 响应返回 `Cache-Control: private, no-store`，各实例从同一账户库读取会话。发布和代码回滚沿用已有流程，先验证公开页，再验证登录会话、收藏和订正状态仍可读取。
 
-在线备份可用 `node deploy/backup-accounts.js <在线账户库> <新备份路径>`。脚本验证 SQLite 快照并拒绝覆盖已有备份。备份目录采用与在线库相同的访问限制，备份与站点发布包分开保存。恢复前先把备份复制到新的数据库路径，用隔离实例验证数据，再停止所有正在访问需恢复文件的实例并切换到已验证路径。
+在线备份可用 `node deploy/release/backup-accounts.js <在线账户库> <新备份路径>`。脚本验证 SQLite 快照并拒绝覆盖已有备份。备份目录采用与在线库相同的访问限制，备份与站点发布包分开保存。恢复前先把备份复制到新的数据库路径，用隔离实例验证数据，再停止所有正在访问需恢复文件的实例并切换到已验证路径。
 
 ## 验证
 
 ```bash
-node deploy/test_release.js
-node deploy/test_data_sync.js
-node deploy/test_deployment_state.js
-node uma_tools/test_accounts.js
-node uma_tools/check_deployment.js https://umamusumelivewiki.top <完整提交号>
+node tests/deployment/test-release.js
+node tests/deployment/test-data-sync.js
+node tests/deployment/test-deployment-state.js
+node tests/integration/test-accounts.js
+node deploy/release/check-deployment.js https://umamusumelivewiki.top <完整提交号>
 systemctl is-active umamusume@8080 umamusume@8081
 ```
 

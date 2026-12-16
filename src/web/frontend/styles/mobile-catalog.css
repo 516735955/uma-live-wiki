@@ -1,0 +1,57 @@
+/* Detail views retain the existing layout; catalogs and forms adapt to phone widths. */
+@media (min-width: 701px) and (max-width: 1100px) {
+    .site-nav-sub .site-nav-item { min-width: 0; }
+    .site-nav-sub .site-nav-trigger { padding-inline: 4px; gap: 4px; font-size: 14px; }
+    .site-nav-sub .site-nav-chevron { display: none; }
+}
+@media (min-width: 701px) and (max-width: 844px) {
+    .site-nav-sub .site-nav-icon { display: none; }
+}
+@media (max-width: 700px) {
+    .site-nav-sub .site-nav-chevron { display: none; }
+    :where(body:not(:has(#app .entity-hero))) {
+        .sub-header .site-nav-sub .site-nav-item .site-nav-trigger {
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 14px;
+            min-height: 46px;
+        }
+        .sub-header .account-nav-pill { min-height: 36px; padding-inline: 12px; }
+        .sub-header .sub-brand { font-size: 18px; letter-spacing: .04em; }
+        .home-stats { gap: 0; padding-block: 16px; }
+        .home-stats > * { min-width: 0; font-variant-numeric: tabular-nums; }
+        .home-upcoming { padding: 14px; border-radius: 16px; line-height: 1.55; }
+        #app .route-breadcrumb { min-height: 40px; font-size: 14px; }
+        #app .archive-toolbar, #app .archive-controls {
+            gap: 10px; align-items: stretch; margin-bottom: 16px;
+        }
+        #app .ui-search { min-height: 48px; border-radius: 16px; }
+        #app .ui-search input, .contribute-grid input, .account-modal-dialog input { font-size: 16px; }
+        #app .ui-select-trigger,
+        #app .ui-filter-group button, .account-modal-dialog button:not([aria-label]) { min-height: 44px; }
+        #app .ui-select-trigger { border-radius: 12px; font-size: 14px; }
+        #app :is(.event-catalog-row,.creator-catalog-row) { gap: 12px; padding: 14px 10px; }
+        #app :is(.music-card,.anime-catalog-grid > *, .links-grid > *) { border-radius: 16px; }
+        #app :is(.music-card, .creator-catalog-row, .event-catalog-row) :is(h3,strong) {
+            font-size: 15px; line-height: 1.4; overflow-wrap: anywhere;
+        }
+        #app :is(.archive-controls, .archive-toolbar) .ui-filter-group { max-width: 100%; }
+        #app .contribute-grid { grid-template-columns: minmax(0,1fr); row-gap: 16px; }
+        #app .contribute-grid .ui-filter-group.fix-chips { display: block; width: 100%; }
+        #app .contribute-grid .fix-chips > div {
+            display: grid; width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;
+        }
+        .contribute-grid .fix-chips > div button { width: 100%; white-space: nowrap; padding: 0 4px; }
+        .contribute-contact-row { flex-wrap: wrap; gap: 12px; }
+    }
+}
+@media (max-width: 560px) {
+    .sub-header .site-nav-sub .site-nav-item .site-nav-trigger {
+        flex-direction: column; gap: 2px; font-size: 13px; padding-inline: 2px;
+    }
+    .site-nav-sub .site-nav-icon { width: 18px; height: 18px; }
+    .home-features .home-upcoming { padding: 12px; }
+    .home-features .hu-title { font-size: 15px; overflow-wrap: anywhere; }
+}

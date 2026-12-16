@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f3f5fa">
+  <title>托雷纳听音挑战</title>
+  <link rel="icon" href="/media/battle/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/media/battle/mark.svg">
+  <link rel="manifest" href="/src/battle/client/manifest.webmanifest">
+  <link rel="modulepreload" href="/src/web/frontend/battle/asset-cache.js">
+  <link rel="modulepreload" href="/src/web/frontend/battle/api-client.js">
+  <script id="uma-battle-entry" type="application/json">null</script>
+  <script defer src="/src/battle/client/companion-roster.js"></script>
+  <script>
+    const rankOnly = new URLSearchParams(location.search).get('tab') === 'rank';
+    let entry = null;
+    try { entry = JSON.parse(document.getElementById('uma-battle-entry')?.textContent || 'null'); } catch (_) {}
+    window.umaLobbyCompanion = entry?.companionCharacterId;
+    let preferred;
+    try { preferred = JSON.parse(localStorage.getItem('uma.battle.profile.v1'))?.guestFavorite; } catch {}
+    if (!rankOnly && entry?.modelUrl && (!preferred || preferred === entry.companionCharacterId)) {
+      import('/src/web/frontend/battle/asset-cache.js')
+        .then(({ prefetchBattleAsset }) => prefetchBattleAsset(entry.modelUrl, {
+          priority: 'high', signal: AbortSignal.timeout(35000)
+        })).catch(() => {});
+    }
+    window.umaBattleBoot = import('/src/web/frontend/battle/api-client.js')
+      .then(({ BattleApiClient }) => new BattleApiClient().bootstrap())
+      .catch(() => null);
+    window.umaStageBoot = rankOnly ? null : import('/src/web/frontend/battle/stage-3d.js').catch(() => null);
+    (function () {
+      try {
+        var t = localStorage.getItem('uma.battle.theme');
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#060b18' : '#f3f5fa');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/web/frontend/styles/tokens.css">
+  <link rel="stylesheet" href="/src/web/frontend/styles/account.css">
+  <link rel="stylesheet" href="/src/battle/client/battle.css">
+  <link rel="stylesheet" href="/src/web/frontend/styles/battle.css">
+  <link rel="stylesheet" href="/src/web/frontend/styles/battle-views.css">
+  <link rel="stylesheet" href="/src/web/frontend/styles/challenge.css">
+  <script defer src="/src/web/vendor/vue.global.prod.js"></script>
+  <script defer src="/src/shared/search-text.js"></script>
+  <script defer src="/src/shared/album-work-filters.js"></script>
+  <script defer src="/src/shared/route-utils.js"></script>
+  <script type="module" src="/src/battle/client/boot.js"></script>
+</head>
+<body>
+  <div id="battle-app"><div class="bg-stage-loading" role="status">
+    <div class="shoe-loader" aria-hidden="true"><img src="/media/battle/mark.svg" alt=""></div>
+    <strong>托雷纳听音挑战</strong>
+  </div></div>
+  <noscript>请启用JavaScript进入托雷纳听音挑战。</noscript>
+</body>
+</html>

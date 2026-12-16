@@ -1,14 +1,14 @@
-## 目标与变化
+## Objective and changes
 
-<!-- 描述具体问题与最终行为；复杂批次可补聚焦提交分工。 -->
+<!-- Describe the issue and resulting behavior. Summarize individual commits if useful. -->
 
-## 验证
+## Verification
 
-<!-- 写实际执行及结果，说明必要的兼容性、资料或发布限制。 -->
+<!-- List checks and results, including any compatibility, data or release constraints. -->
 
-## ROADMAP 与剩余工作
+## Roadmap and remaining work
 
-<!-- 开始和准备 PR 时读取 docs/ROADMAP.md，并在本批更新对应主题。 -->
-<!-- 写对应主题、本批已验证范围、新增后续项、仍待合并／发布的动作。 -->
-<!-- 不涉及路线图状态变化时写“不涉及”；不为此制造文档差异。 -->
-<!-- 合并及必要发布验证后删除交付收口，不把本地完成写成线上完成。 -->
+<!-- Read docs/roadmap.md at the start and before opening a PR. Update the affected topic. -->
+<!-- Identify the topic, verified scope, follow-ups and outstanding merge or release actions. -->
+<!-- Write “Not applicable” when roadmap status is unchanged. Avoid unrelated edits. -->
+<!-- Remove delivery notes after merge and release verification. Distinguish local results from production. -->

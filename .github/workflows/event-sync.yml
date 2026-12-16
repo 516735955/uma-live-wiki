@@ -30,17 +30,17 @@ jobs:
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /uma_tools/*.py
-            /uma_tools/events_pipeline/
-            /uma_tools/horses_pipeline/
-            /uma_tools/racing_pipeline/
-            /data/events/
-            /data/character_index_data.js
-            /data/events_catalog.json
-            /data/events_data.json
-            /data/voice_actor_profiles.json
-            /data/pedigree_source.json
-            ${{ env.DEEP == 'true' && '/data/racing/catalog.json' || '' }}
+            /pipelines/
+            /data/overrides/
+            /data/sources/music/
+            /data/sources/anime/
+            /data/sources/events/
+            /data/sources/characters/character-index-data.js
+            /data/generated/events-catalog.json
+            /data/sources/events/events-data.json
+            /data/generated/voice-actor-profiles.json
+            /data/sources/horses/pedigree-source.json
+            ${{ env.DEEP == 'true' && '/data/generated/racing/catalog.json' || '' }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -57,8 +57,8 @@ jobs:
         run: |
           if [ "$DEEP" = true ]; then
             python -m pip install Pillow beautifulsoup4 lxml
-            python uma_tools/publish_snapshot.py --deep
+            python pipelines/synchronization/publish_snapshot.py --deep
           else
             python -m pip install openpyxl Pillow beautifulsoup4 yt-dlp
-            python uma_tools/publish_snapshot.py
+            python pipelines/synchronization/publish_snapshot.py
           fi

@@ -1,0 +1,19 @@
+[Unit]
+Description=Uma Musume Live Wiki
+After=network.target
+
+[Service]
+Type=simple
+User=alaemiryoung
+Group=alaemiryoung
+WorkingDirectory=/var/www/umamusume/current
+# Legacy migration unit. New deployments use umamusume@8080/8081.service.
+# The active instance checks knowledge sources hourly and news every 30 minutes.
+# umamusume-update.timer checks for new main commits every 15 minutes.
+ExecStart=/usr/bin/node /var/www/umamusume/current/src/server/index.js 8080 /var/www/umamusume/current
+Restart=on-failure
+RestartSec=3
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=Check listening challenge source catalogs and publish verified site assets
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/var/www/umamusume/current
+Environment=UMA_BATTLE_ASSETS_DIR=/var/www/umamusume/shared/assets/battle
+ExecStart=/bin/bash -ec 'if test -f deploy/scripts/refresh-battle-assets.sh; then exec /bin/bash deploy/scripts/refresh-battle-assets.sh; else exec /bin/bash deploy/refresh-battle-assets.sh; fi'
+Nice=12
+MemoryHigh=384M
+MemoryMax=512M
+OOMScoreAdjust=500
+TimeoutStartSec=100min
