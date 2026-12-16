@@ -109,8 +109,6 @@ def publish(directory, sources):
                      'chore(data): refresh public sources', env=env).decode().strip()
         git('push', 'origin', commit + ':' + BRANCH)
         print('published', commit)
-    if unhealthy:
-        print('::warning::Incomplete sources: ' + ', '.join(unhealthy))
     return unhealthy
 
 
@@ -128,6 +126,8 @@ def main():
         for group in groups:
             candidates = [(name, collect(directory, name)) for name in group]
             failed.extend(publish(directory, candidates))
+        if failed:
+            print('::warning::Incomplete sources: ' + ', '.join(failed))
         return len(failed) == len(names)
 
 

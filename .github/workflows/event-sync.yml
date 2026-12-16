@@ -40,6 +40,7 @@ jobs:
             /data/events_data.json
             /data/voice_actor_profiles.json
             /data/pedigree_source.json
+            ${{ env.DEEP == 'true' && '/data/racing/catalog.json' || '' }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -55,7 +56,6 @@ jobs:
       - name: Collect and publish changed inputs
         run: |
           if [ "$DEEP" = true ]; then
-            git sparse-checkout add --no-cone /data/racing/catalog.json
             python -m pip install Pillow beautifulsoup4 lxml
             python uma_tools/publish_snapshot.py --deep
           else
