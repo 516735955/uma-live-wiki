@@ -26,7 +26,11 @@ def export_programs(path):
     observed = refresh_programs(recent=True, video_only=True)
     if not observed['channel_available']:
         raise RuntimeError('official video feeds unavailable')
+    for issue in observed['errors'][:6]:
+        print('video source:', str(issue).split(': ', 2)[0][:90])
     videos = [row for row in observed['programs'] if trusted_video(row)]
+    if not videos and observed['errors'] and not old['programs']:
+        raise RuntimeError('no independently verified program observations')
     merged, _ = apply_additive_program_refresh(old, {'programs': videos})
     rows = merged['programs']
     if source_content(rows) == source_content(old['programs']):

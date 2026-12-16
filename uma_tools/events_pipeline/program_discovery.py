@@ -682,6 +682,28 @@ def character_program_media(metadata: dict, names: dict[str, str]) -> dict:
     }
 
 
+def video_observation(row, existing):
+    """Prefer a channel-verified feed with a separately established broadcast date."""
+    video = row['id']
+    channel = row.get('source_channel_id') or row.get('channel_id') or pipeline_common.OFFICIAL_CHANNEL_ID
+    if channel in _CHANNEL_FEEDS:
+        try:
+            data = public_official_feed_metadata(video, channel)
+            confirmed = pipeline_program_text.parse_program_date(data.get('description', ''))
+            if not confirmed and existing and video in _video_ids(existing):
+                confirmed = existing.get('date')
+            if confirmed:
+                # Upload time can precede a live premiere by days.
+                for field in ('release_timestamp', 'release_raw', 'release_precision'):
+                    data.pop(field, None)
+                data['release_date'] = confirmed
+                return data
+            return public_prerecorded_feed_metadata(video, channel)
+        except (ValueError, OSError, _xml.ParseError):
+            pass
+    return fetch_video_metadata(video, _metadata_ttl(existing or row), channel)
+
+
 def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> dict[str, pipeline_common.Any]:
     existing_doc = pipeline_common.read_json(pipeline_common.EVENTS_DIR / "official_programs.json") if (pipeline_common.EVENTS_DIR / "official_programs.json").exists() else {"programs": []}
     existing_programs = list(existing_doc.get("programs") or [])
@@ -804,12 +826,12 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
     candidate_rows = [*fresh_rows, *network_rows[:batch_size]]
     fetched_video_ids: set[str] = set()
     with pipeline_common.concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-        futures = {executor.submit(
+        futures = {(executor.submit(video_observation, row, existing_by_video.get(row['id'])) if video_only else executor.submit(
             fetch_video_metadata,
             row["id"],
             _metadata_ttl(existing_by_video.get(row["id"], row)),
             row.get("source_channel_id") or row.get("channel_id") or pipeline_common.OFFICIAL_CHANNEL_ID,
-        ): row["id"] for row in candidate_rows}
+        )): row["id"] for row in candidate_rows}
         for future in pipeline_common.concurrent.futures.as_completed(futures):
             metadata = future.result()
             source_row = next((row for row in candidate_rows if row.get("id") == futures[future]), {})

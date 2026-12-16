@@ -11,6 +11,17 @@ import receive_snapshot
 
 
 class PublishSnapshotTests(unittest.TestCase):
+    def test_feed_time_never_replaces_a_confirmed_premiere(self):
+        from events_pipeline import program_discovery as discovery
+        item = {'id': 'abcde123456', 'channel_id': 'channel'}
+        previous = {'video_id': item['id'], 'date': '2026-12-12'}
+        feed = {'id': item['id'], 'release_timestamp': 100, 'title': 'Live', 'description': ''}
+        with patch.dict(discovery._CHANNEL_FEEDS, {'channel': b'present'}), \
+             patch.object(discovery, 'public_official_feed_metadata', return_value=feed):
+            result = discovery.video_observation(item, previous)
+            self.assertNotIn('release_timestamp', result)
+            self.assertEqual(result['release_date'], previous['date'])
+
     def test_only_verified_new_inputs_are_queued_and_bad_bodies_retry(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
