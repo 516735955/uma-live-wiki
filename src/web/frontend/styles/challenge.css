@@ -48,6 +48,14 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 .bg-app .bg-blind .blind-focus {cursor:text}
 .blind-focus svg {width:min(76%,360px);height:78%;min-height:0;stroke:var(--accent-ink);stroke-width:3.5;fill:none;stroke-linecap:round;opacity:.68}
 .blind-focus :is(g,use,circle:first-of-type) {opacity:.58;stroke-width:2.5}
+@container battle (min-width:620px) and (min-height:255px) and (max-height:410px) {
+  .bg-app .bg-viewport .bg-arena-shell.is-blind .bg-stage-deck:not(.is-reveal) .bg-disc-ring {
+    width:clamp(70px,29cqh,110px);height:auto;aspect-ratio:1
+  }
+  .bg-app .bg-viewport .bg-arena-shell.is-blind .bg-stage-deck .bg-listen-tools {
+    justify-content:center;
+  }
+}
 .bg-app .player-sheet[data-page="outfit"]:has(.player-outfits) {height:auto;max-height:85dvh}
 .bg-app .player-sheet[data-page="outfit"] .battle-pages {flex:0 1 auto;min-height:0;grid-template-rows:minmax(0,auto)}
 .bg-app .player-sheet[data-page="outfit"] .player-outfits {height:auto;max-height:58dvh;align-content:start}
