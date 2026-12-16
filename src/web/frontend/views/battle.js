@@ -559,7 +559,7 @@ export const component = {
             <span class="bg-set-label">房间</span>
             <div class="bg-seg">
               <button type="button" :class="{active:roomCreate.listed}" @click="roomCreate.listed=true">公开</button>
-              <button type="button" :class="{active:!roomCreate.listed}" @click="roomCreate.listed=false">私人（凭码加入）</button>
+              <button type="button" :class="{active:!roomCreate.listed}" @click="roomCreate.listed=false">{{ device.installed ? '凭码加入' : '私人（凭码加入）' }}</button>
             </div>
           </div>
           <div class="bg-set-row">

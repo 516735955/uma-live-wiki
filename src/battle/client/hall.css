@@ -13,6 +13,7 @@ a,button { color:inherit; font:inherit; font-weight:650; text-decoration:none; c
 button { border:0; padding:0; background:#ffffff10; border-radius:50%; width:46px; height:46px; display:grid; place-items:center }
 a:active,button:active { filter:brightness(1.16); transform:scale(.987) }
 header,form { display:flex; align-items:center; gap:12px }
+#install { color:#bdeadd; font-size:16px; text-wrap:balance }
 header img { width:44px; filter:brightness(1.4) }
 h1,h2,p { margin:0 }
 h1 { flex:1; font-size:clamp(21px,5.6vmin,30px); letter-spacing:.04em }

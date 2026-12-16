@@ -18,6 +18,7 @@ for (const game of games) {
   }
 }
 shelf.classList.toggle('many', games.length > 1);
+document.getElementById('install').hidden = device.installed || !/iPad|iPhone|iPod/.test(navigator.userAgent);
 settings.hidden = !device.android;
 settings.onclick = () => dialog.showModal();
 for (const field of dialog.querySelectorAll('fieldset')) {
