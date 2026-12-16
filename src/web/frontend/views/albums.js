@@ -2,11 +2,21 @@ export const bindings = ["albumSection","setAlbumSection","albumTrackCredits","c
 bindings.push("musicPeopleError", "loadMusicPeople");
 bindings.push("relSeries", "relSeriesList");
 bindings.push("albumHeading");
+const ALBUM_PREFIX_RE = /^((?:TVアニメ|アニメ|动画)?\s*[『「《](?:ウマ娘\s*プリティーダービー|赛马娘\s*Pretty Derby|うまゆる[^』」》]*|摇曳马娘[^』」》]*)[』」》]\s*)/i;
+export function setup() {
+    function albumParts(name) {
+        const raw = String(name || '').trim();
+        const match = raw.match(ALBUM_PREFIX_RE);
+        if (!match || match[1].length >= raw.length - 1) return { prefix: '', title: raw };
+        return { prefix: match[1].trim(), title: raw.slice(match[1].length).trim() };
+    }
+    return { albumParts };
+}
 export const template = `
             <content-state v-if="albumsError" state="error" subject="专辑资料" :retry="true" @retry="loadAlbums()"></content-state>
             <template v-if="!albumDetail">
                 <div class="archive-toolbar">
-                    <label class="ui-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" v-model.trim="relQuery" aria-label="搜索专辑、歌曲、歌手或商品编号" placeholder="搜索专辑、歌曲、歌手或商品编号" autocomplete="off"><button v-if="relQuery" type="button" @click.prevent="relQuery=''" aria-label="清空搜索">×</button></label>
+                    <label class="ui-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" v-model.trim="relQuery" aria-label="搜索专辑、歌曲、歌手或商品编号" placeholder="搜索专辑、歌曲、歌手或编号" autocomplete="off"><button v-if="relQuery" type="button" @click.prevent="relQuery=''" aria-label="清空搜索">×</button></label>
                     <div class="archive-controls">
                         <ui-select v-model="relFilter" label="类型" :options="[{value:'',label:'全部'},...relTypeList.map(type=>({value:type,label:type}))]"></ui-select>
                         <ui-select v-model="relWork" label="作品" :options="[{value:'',label:'全部'},...relWorkList.map(item=>({value:item.key,label:item.label}))]"></ui-select>
@@ -22,7 +32,7 @@ export const template = `
                     <a v-for="(album,index) in relPaged" :key="album.name" class="album-card" :style="coverStyle(album)" :href="routes.albums(album.id)" @click="internalLink($event, () => openAlbumFromDb(album))">
                             <img class="album-cover" :src="album.cover_previews?.['320'] || coverThumb(album.cover,320)" :srcset="albumCoverSet(album)" :sizes="routes.albumCoverSizes" :data-media-original="album.cover" :alt="album.name" :loading="index < 2 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'auto'" decoding="async" @error="onCatalogImageError($event)">
                         <div class="album-info">
-                            <div class="album-name">{{ album.name }}</div>
+                            <div class="album-name"><span v-if="albumParts(album.name).prefix" class="album-name-prefix">{{ albumParts(album.name).prefix }}</span><span class="album-name-main">{{ albumParts(album.name).title }}</span></div>
                             <div class="album-count">{{ album.release || '日期待补' }}　{{ album.type }}</div>
                         </div>
                     </a>

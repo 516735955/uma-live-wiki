@@ -1,23 +1,93 @@
-/* ===== MULTI-SIZE MOBILE RESPONSIVE SYSTEM =====
- * Dedicated phone adaptation across compact (<=375px), standard (376-430px),
- * and large mobile (431-767px) screens for every standalone page type.
+/* ===== UNIFIED MOBILE RESPONSIVE SYSTEM =====
+ * Single authoritative phone adaptation layer (<= 767px / <= 430px / <= 375px).
+ * Desktop (> 767px) remains completely untouched except clean shared micro-helpers.
  */
 
-/* --- Tier 1: All Mobile Phones (<= 767px) --- */
+/* --- Shared Cross-Viewport Helpers (Zero Desktop Layout Drift) --- */
+.mobile-filter-toggle,
+.mobile-cast-toggle {
+    display: none;
+}
+
+.album-name-prefix {
+    display: block;
+    font-size: 0.74em;
+    font-weight: 600;
+    color: var(--ink-3);
+    line-height: 1.3;
+    margin-bottom: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.album-name-main {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.35;
+}
+
+.anime-catalog-grid .album-count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+}
+
+.anime-meta-token {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.song-cover-fallback {
+    display: inline-grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--accent-primary-soft);
+    color: var(--accent-primary-deep);
+}
+
+.song-cover-fallback svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.other-roommate-frame {
+    position: relative;
+}
+
+.roommate-zoom-hint {
+    display: none;
+}
+
+/* ===================================================================
+ * TIER 1: ALL MOBILE PHONES (<= 767px)
+ * =================================================================== */
 @media (max-width: 767px) {
     html,
     body {
         overflow-x: clip;
     }
 
-    /* Safe bottom clearance when audio dock is present */
+    /* Safe bottom clearance when global audio dock is visible */
     body:has(.audio-dock) .site-footer,
-    body:has(.audio-dock) .main-wrap {
-        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    body:has(.audio-dock) .main-wrap,
+    body.audio-dock-active .site-footer {
+        padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Hide native scrollbars on ALL horizontal scroll rails (prevents white Android scrollbar tracks) */
+    /* Hide native scrollbar tracks on all horizontal touch rails */
     .context-sections,
+    .entity-tabs,
+    .racing-decade-bar,
     .ui-filter-group > div {
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -25,270 +95,129 @@
     }
 
     .context-sections::-webkit-scrollbar,
+    .entity-tabs::-webkit-scrollbar,
+    .racing-decade-bar::-webkit-scrollbar,
     .ui-filter-group > div::-webkit-scrollbar {
         display: none;
     }
 
-    /* Main container breathing room */
+    /* Main container & surface horizontal rhythm */
+    .container {
+        padding: 14px max(12px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    }
+
     .main-wrap,
     .archive-surface,
     .entity-detail {
-        padding-inline: 12px;
-    }
-
-    /* Unified horizontal-scroll kinetic tabs (keeps sliding ink-bar silky on mobile!) */
-    .entity-tabs,
-    .character-entity-detail .entity-tabs,
-    .voice-entity-detail .entity-tabs,
-    .song-entity-detail .entity-tabs,
-    .anime-entity-detail .entity-tabs,
-    .horse-entity-detail .entity-tabs {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        justify-content: flex-start !important;
-        overflow-x: auto !important;
-        overflow-y: hidden;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        gap: 6px;
-        padding: 4px 4px 12px;
-        margin-inline: -4px;
-        scroll-snap-type: x proximity;
-    }
-
-    .entity-tabs::-webkit-scrollbar {
-        display: none;
-    }
-
-    .entity-tabs button,
-    .character-entity-detail .entity-tabs button,
-    .voice-entity-detail .entity-tabs button,
-    .song-entity-detail .entity-tabs button,
-    .anime-entity-detail .entity-tabs button,
-    .horse-entity-detail .entity-tabs button {
-        flex: 0 0 auto !important;
-        min-height: 40px;
-        padding: 8px 14px !important;
-        font-size: 0.84rem !important;
-        white-space: nowrap;
-        scroll-snap-align: start;
-    }
-
-    /* Entity Detail Mastheads (Character / Voice / Song / Album / Event / Horse / Venue / Anime) */
-    .character-entity-detail > .entity-hero,
-    .voice-entity-detail > .entity-hero,
-    .horse-entity-detail > .entity-hero,
-    .music-archive-hero,
-    .event-entity-detail > .entity-hero {
-        border-radius: 16px;
-        padding: 16px;
-        gap: 14px;
-    }
-
-    .character-entity-detail > .entity-hero,
-    .voice-entity-detail > .entity-hero,
-    .horse-entity-detail > .entity-hero {
-        grid-template-columns: 96px minmax(0, 1fr);
-        align-items: start;
-    }
-
-    .character-entity-detail > .entity-hero > .hero-video-aside,
-    .horse-entity-detail > .entity-hero > .hero-video-aside {
-        grid-column: 1 / -1;
-        max-width: none;
-        min-width: 0;
-        width: 100%;
-    }
-
-    .entity-hero h1,
-    .music-archive-hero h1 {
-        font-size: clamp(1.24rem, 5.4vw, 1.65rem);
-        line-height: 1.25;
-        overflow-wrap: anywhere;
-    }
-
-    .entity-reading {
-        font-size: 0.82rem;
-        line-height: 1.45;
-    }
-
-    /* Profile facts & detail metadata: clean borderless tonal cards */
-    .profile-facts,
-    .detail-meta {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .profile-facts > div,
-    .detail-meta > div {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
-        padding: 12px 14px;
-    }
-
-    #tab-characters .character-description {
-        padding: 14px 16px;
-        font-size: 0.9rem;
-        line-height: 1.75;
-    }
-
-    /* Entity Sections & Tables */
-    .entity-section {
-        border-radius: 16px;
-        padding: 14px;
-    }
-
-    .data-table,
-    .setlist-frame .setlist-table,
-    .horse-table {
-        font-size: 0.84rem;
-    }
-
-    .setlist-frame,
-    .horse-table-wrap {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        margin-inline: -4px;
-        padding-inline: 4px;
-    }
-
-    /* Relation song disclosure detail: remove desktop 69px left indent on mobile */
-    .relation-song-detail {
-        padding: 8px 10px 14px;
-    }
-
-    .relation-release {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-    }
-
-    /* Archive toolbars & filters */
-    .archive-toolbar {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .archive-toolbar > .ui-search,
-    .archive-toolbar > .filter-pill-group,
-    .archive-toolbar > .archive-controls {
-        grid-column: 1 / -1;
-        width: 100%;
-    }
-
-    .archive-controls {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .archive-toolbar > .ui-select-control,
-    .archive-controls > .ui-select-control {
-        width: 100%;
-        min-width: 0;
-        position: relative;
-        z-index: 1;
-    }
-
-    .archive-toolbar > .ui-select-control.open,
-    .archive-controls > .ui-select-control.open {
-        z-index: 300 !important;
-    }
-
-    .archive-controls > .ui-select-control:nth-child(even) .ui-select-menu {
-        left: auto;
-        right: 0;
-    }
-
-    .ui-select-menu {
-        max-height: min(300px, 50vh);
-        min-width: max(100%, 172px);
-        max-width: calc(100vw - 24px);
-        z-index: 400 !important;
-    }
-
-    /* Catalog grids */
-    .album-database-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    #tab-characters .cio-list ul.cio-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .anime-catalog-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .horse-row {
-        grid-template-columns: 64px minmax(0, 1fr);
-        gap: 10px 12px;
-        padding: 12px 10px;
-    }
-
-    .horse-row-badges {
-        grid-column: 2;
-        justify-content: flex-start;
-    }
-
-    /* Legal, Contact, Fix Form & Links pages */
-    .legal-page,
-    .contribute-page,
-    .links-page {
-        padding: 18px 14px;
-        border-radius: 16px;
-    }
-
-    .fix-input,
-    .fix-textarea,
-    .ui-search input {
-        font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
-    }
-
-    .fix-submit {
-        width: 100%;
-        min-height: 46px;
-        justify-content: center;
-    }
-
-    .links-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    /* Footer clean mobile stack */
-    .footer-inner {
-        padding: 28px 16px 22px;
-        gap: 20px;
-    }
-
-    .footer-copy {
-        font-size: 0.76rem;
-        line-height: 1.6;
-        gap: 8px 14px !important;
-    }
-}
-
-/* --- Mobile Nav Drawer (<= 700px — matches shell-responsive.css 5-column mobile bar) --- */
-@media (max-width: 700px) {
-    .sub-header {
         padding-inline: 0;
     }
 
-    .sub-brand,
-    .sub-brand > span,
-    .site-nav-sub .site-nav-item,
-    .site-nav-sub .site-nav-item.active,
-    body.ui-theme-dark .site-nav-sub .site-nav-item.active,
-    .site-nav-sub .site-nav-trigger > * {
-        transform: none !important;
+    /* ---------------------------------------------------------------
+     * 1. GLOBAL SUB-HEADER & UNIFIED 5-COLUMN MOBILE NAVIGATION
+     * --------------------------------------------------------------- */
+    .sub-header {
+        display: block;
+        padding-top: env(safe-area-inset-top);
+        padding-inline: 0;
+        overflow: visible;
     }
 
-    .site-nav-sub .site-nav-item {
-        position: static !important;
+    .sub-brand {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        justify-content: flex-start;
+        align-items: center;
+        padding: 0 112px 0 14px;
+        border: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+        font-size: 1rem;
+        letter-spacing: 0.03em;
+        transform: none;
+    }
+
+    .sub-brand > span {
+        transform: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Smoothly reclaim 44px brand strip when detail sticky context-bar takes over */
+    body.has-context-nav .sub-brand { display: none; }
+    body.has-context-nav .account-nav.account-nav-sub {
+        top: calc(100% + 3px);
+        z-index: 1;
+    }
+    body.has-context-nav .account-nav-pill {
+        color: var(--accent-primary);
+        border-color: var(--hairline);
+        background: var(--surface-subtle);
+        height: 28px;
+    }
+    body.has-context-nav .context-identity {
+        max-width: calc(100% - 88px);
+    }
+
+    .site-nav-sub {
+        display: grid;
+        width: 100%;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-template-columns: none;
+        overflow: visible;
+    }
+
+    .site-nav-sub .site-nav-item,
+    .site-nav-sub .site-nav-item.active,
+    body.ui-theme-dark .site-nav-sub .site-nav-item.active {
+        position: static;
+        min-width: 0;
+        transform: none;
+        box-shadow: none;
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .site-nav-sub .site-nav-item:last-child {
+        border-right: 0;
+    }
+
+    .site-nav-sub .site-nav-trigger,
+    .site-nav-sub .site-nav-item.active .site-nav-trigger {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 48px;
+        padding: 4px 2px;
+        gap: 2px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+    }
+
+    .site-nav-sub .site-nav-trigger > * {
+        transform: none;
+    }
+
+    .site-nav-sub .site-nav-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .site-nav-sub .site-nav-chevron {
+        display: none;
+    }
+
+    /* Dropdown overlay menu + subtle backdrop */
+    body.mobile-nav-open::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 990;
+        background: rgba(16, 24, 48, 0.34);
+        pointer-events: none;
     }
 
     .site-nav-sub .site-nav-menu {
@@ -300,9 +229,10 @@
         max-width: none;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 2px 6px;
+        gap: 4px 6px;
         padding: 8px;
-        border-radius: 0 0 var(--radius-card) var(--radius-card);
+        border-radius: 0 0 14px 14px;
+        box-shadow: 0 18px 38px rgba(16, 26, 66, 0.32);
         transform: translateY(-6px);
         transition: opacity 180ms ease, transform 220ms var(--spring-drag);
     }
@@ -314,77 +244,1955 @@
     .site-nav-sub .site-nav-menu :is(button, a) {
         min-height: 44px;
         padding: 0 14px;
-        border-radius: var(--radius-control);
+        border-radius: 10px;
+        font-size: 0.875rem;
         white-space: nowrap;
     }
-}
 
-/* --- Tier 2: Standard Phones (<= 430px — iPhone 14/15/16 Pro / Pro Max) --- */
-@media (max-width: 430px) {
-    .main-wrap,
-    .archive-surface,
-    .entity-detail {
-        padding-inline: 10px;
+    /* Compact sticky context bar on detail pages */
+    .context-navigation {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        padding: 4px 12px 2px;
     }
 
-    .character-entity-detail > .entity-hero,
-    .voice-entity-detail > .entity-hero,
-    .horse-entity-detail > .entity-hero {
-        grid-template-columns: 82px minmax(0, 1fr);
-        padding: 14px;
-        gap: 12px;
+    .context-identity {
+        max-width: 100%;
+        width: 100%;
+        min-height: 26px;
+        gap: 8px;
+        font-size: 0.8rem;
     }
 
-    .profile-facts,
-    .detail-meta {
+    .context-identity img {
+        width: 20px;
+        height: 22px;
+        border-radius: 4px;
+        object-fit: cover;
+    }
+
+    .context-sections {
+        width: 100%;
+        margin: 0;
+        gap: 2px;
+    }
+
+    .context-sections button {
+        min-height: 36px;
+        padding: 6px 11px;
+        font-size: 0.8rem;
+    }
+
+    /* ---------------------------------------------------------------
+     * 2. BREADCRUMBS (ZERO MID-WORD PARENT TRUNCATION)
+     * --------------------------------------------------------------- */
+    .route-breadcrumb {
+        min-height: 32px;
+        gap: 6px;
+        margin: 0 0 10px;
+        font-size: 0.78rem;
+        overflow: hidden;
+    }
+
+    .route-breadcrumb a,
+    .route-breadcrumb > span {
+        flex: 0 0 auto;
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    .route-breadcrumb em {
+        flex: 0 0 auto;
+        overflow: visible;
+        text-overflow: clip;
+    }
+
+    .route-breadcrumb em:last-child {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* ---------------------------------------------------------------
+     * 3. HOMEPAGE (ZERO HEADER COLLISION, BALANCED HERO, 2+3 NAV GRID)
+     * --------------------------------------------------------------- */
+    .home-layout {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        min-height: 100svh;
+        background: #141a29;
+        overflow: visible;
+    }
+
+    .home-brand {
+        position: static;
+        order: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 3px;
+        width: 100%;
+        min-height: calc(58px + env(safe-area-inset-top));
+        padding: calc(env(safe-area-inset-top) + 10px) 108px 10px 16px;
+        background: var(--accent-primary-deep) url('/media/interface/backgrounds/bg-blue.webp') center / cover;
+        box-shadow: 0 4px 16px rgba(10, 16, 40, 0.3);
+        pointer-events: auto;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .home-brand .hl-zh {
+        font-size: clamp(1.12rem, 4.7vw, 1.38rem);
+        letter-spacing: 0.05em;
+        line-height: 1.18;
+    }
+
+    .home-brand .hl-en {
+        font-size: 0.66rem;
+        letter-spacing: 0.16em;
+        opacity: 0.88;
+    }
+
+    .home-hero {
+        order: 2;
+        flex: 0 0 auto;
+        width: 100%;
+        height: clamp(210px, 31svh, 285px);
+        min-height: 210px;
+        background-position: center 22%;
+    }
+
+    .home-hero::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 44%;
+        background: linear-gradient(180deg, rgba(20, 26, 41, 0) 0%, rgba(20, 26, 41, 0.86) 76%, #141a29 100%);
+        pointer-events: none;
+    }
+
+    .home-stats {
+        position: static;
+        order: 3;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        width: 100%;
+        padding: 10px 6px 12px;
+        border: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0;
+        background: #141a29;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    .home-stat {
+        min-width: 0;
+        padding: 2px 4px;
+    }
+
+    .home-stat-number {
+        font-size: 1.3rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .home-stat-label {
+        margin-top: 3px;
+        font-size: 0.7rem;
+        letter-spacing: 0.04em;
+    }
+
+    /* Full-width horizontal banner feature cards (eliminates cramped 2-col truncation) */
+    .home-features {
+        position: static;
+        inset: auto;
+        order: 4;
+        display: grid;
         grid-template-columns: 1fr;
         gap: 8px;
+        max-width: none;
+        width: 100%;
+        margin: 0;
+        padding: 12px 14px 4px;
+        box-sizing: border-box;
+        background: #141a29;
     }
 
-    .event-catalog-row {
-        grid-template-columns: 72px minmax(0, 1fr) 16px;
-        gap: 6px 10px;
-        padding: 12px 8px;
-    }
-
-    .event-catalog-cover {
-        width: 72px;
-    }
-
-    .music-card {
+    .home-upcoming {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "badge link"
+            "title link"
+            "meta link";
+        align-items: center;
+        column-gap: 12px;
+        row-gap: 4px;
+        width: 100%;
+        padding: 12px 14px;
         border-radius: 14px;
-    }
-}
-
-/* --- Tier 3: Compact Phones (<= 375px — iPhone SE / Mini / 360px Android) --- */
-@media (max-width: 375px) {
-    .archive-toolbar,
-    .archive-controls {
-        grid-template-columns: 1fr;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        box-shadow: none;
+        backdrop-filter: none;
     }
 
-    #tab-characters .cio-list ul.cio-grid {
+    .home-upcoming .hu-badge {
+        grid-area: badge;
+        justify-self: start;
+        width: fit-content;
+        font-size: 0.7rem;
+        padding: 2px 9px;
+    }
+
+    .home-upcoming .hu-title {
+        grid-area: title;
+        font-size: 0.94rem;
+        line-height: 1.38;
+        -webkit-line-clamp: 2;
+        overflow-wrap: anywhere;
+    }
+
+    .home-upcoming .hu-meta {
+        grid-area: meta;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 10px;
+        margin-top: 1px;
+        font-size: 0.76rem;
+        opacity: 0.78;
+    }
+
+    .home-upcoming .hu-link {
+        grid-area: link;
+        align-self: center;
+        margin: 0;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 198, 87, 0.14);
+        font-size: 0.76rem;
+        white-space: nowrap;
+    }
+
+    .home-game .hu-link {
+        background: rgba(133, 241, 226, 0.14);
+    }
+
+    /* 2+3 Blue-Textured Entry Tile Grid on Homepage */
+    .home-nav {
+        order: 5;
+        flex: 0 0 auto;
+        width: 100%;
+        max-width: none;
+        padding: 10px 14px 18px;
+        background: #141a29;
+        box-shadow: none;
+    }
+
+    .site-nav-home {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
+        overflow: visible;
     }
 
-    .anime-catalog-grid {
-        grid-template-columns: 1fr;
+    .site-nav-home .site-nav-item {
+        border: 1px solid rgba(114, 150, 255, 0.24);
+        border-radius: 12px;
+        background: linear-gradient(145deg, rgba(49, 87, 237, 0.22), rgba(24, 38, 92, 0.56));
+        overflow: hidden;
+        transition: border-color 180ms ease, background 180ms ease;
     }
 
+    .site-nav-home .site-nav-item:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .site-nav-home .site-nav-item.open {
+        grid-column: 1 / -1;
+        border-color: var(--accent-secondary);
+        background: linear-gradient(145deg, rgba(49, 87, 237, 0.34), rgba(20, 32, 76, 0.85));
+    }
+
+    .site-nav-home .site-nav-trigger {
+        min-height: 50px;
+        padding: 0 14px;
+        gap: 8px;
+        font-size: 0.94rem;
+        letter-spacing: 0.03em;
+    }
+
+    .site-nav-home .site-nav-chevron {
+        margin-left: auto;
+    }
+
+    .site-nav-home .site-nav-menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        padding: 4px 10px 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .site-nav-home .site-nav-menu :is(button, a) {
+        min-height: 42px;
+        padding: 0 12px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.08);
+        font-size: 0.86rem;
+        gap: 6px;
+    }
+
+    .site-nav-home .site-nav-menu :is(button, a):last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    /* ---------------------------------------------------------------
+     * 4. DIRECTORY TOOLBARS, COLLAPSIBLE FILTER DRAWER & UNIFIED PAGER
+     * --------------------------------------------------------------- */
+    .archive-surface:not(:has(.entity-detail)) .archive-toolbar {
+        padding-block: 8px;
+        margin-bottom: 10px;
+    }
+
+    .archive-toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .archive-toolbar > .ui-search,
+    .archive-toolbar > .filter-pill-group,
+    .archive-toolbar > .archive-controls,
+    .archive-toolbar > .entity-actions {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    /* Single-row sticky bar when >= 3 selects collapse into Filter Toggle */
+    .archive-toolbar.has-mobile-filter-drawer {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .archive-toolbar.has-mobile-filter-drawer > .ui-search {
+        grid-column: 1;
+    }
+
+    .mobile-filter-toggle {
+        grid-column: 2;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 12px;
+        background: var(--surface-panel);
+        color: var(--ink-1);
+        font: inherit;
+        font-size: 0.84rem;
+        font-weight: 800;
+        white-space: nowrap;
+        cursor: pointer;
+        touch-action: manipulation;
+        box-shadow: var(--shadow-control);
+        transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    .mobile-filter-toggle svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+    }
+
+    .mobile-filter-toggle.has-active,
+    .archive-toolbar.mobile-filters-open > .mobile-filter-toggle {
+        border-color: var(--accent-primary);
+        background: linear-gradient(110deg, var(--accent-primary-deep), var(--accent-primary));
+        color: #fff;
+    }
+
+    .mobile-filter-badge[hidden] { display: none; }
+    .mobile-filter-badge {
+        display: inline-grid;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        place-items: center;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.24);
+        color: #fff;
+        font-size: 0.72rem;
+        font-style: normal;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .archive-toolbar.has-mobile-filter-drawer > .archive-controls {
+        display: none;
+    }
+
+    .archive-toolbar.has-mobile-filter-drawer.mobile-filters-open > .archive-controls {
+        display: grid;
+        grid-column: 1 / -1;
+        padding: 10px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 14px;
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+    }
+
+    .archive-controls,
+    .archive-controls.event-filter-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+    }
+
+    .archive-controls > .ui-select-control,
+    .archive-toolbar > .ui-select-control {
+        width: 100%;
+        min-width: 0;
+        flex: none;
+        position: relative;
+        z-index: 1;
+        flex-direction: row;
+        align-items: center;
+        min-height: 42px;
+        border-radius: 10px;
+    }
+
+    /* Zero orphan half-width selects when odd count (3 or 5) */
+    .archive-controls:not(.event-filter-controls) > .ui-select-control:last-child:nth-child(odd),
+    .archive-controls > .ui-select-control.event-type-select,
+    .archive-controls > .horse-link-chip {
+        grid-column: 1 / -1;
+    }
+
+    /* Fix VA & Character event history & single-select toolbars */
+    .archive-toolbar.compact > .ui-select-control,
+    .archive-toolbar:not(.has-mobile-filter-drawer) > .ui-select-control:last-child:nth-of-type(odd) {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .archive-controls .ui-select-label,
+    .archive-toolbar > .ui-select-control .ui-select-label {
+        min-width: auto;
+        padding: 0 4px 0 10px;
+        font-size: 0.76rem;
+    }
+
+    .archive-controls .ui-select-trigger,
+    .archive-toolbar > .ui-select-control .ui-select-trigger {
+        height: 40px;
+        min-height: 40px;
+        padding: 0 8px 0 4px;
+        font-size: 0.82rem;
+    }
+
+    .archive-toolbar .ui-select-trigger > svg,
+    .event-hero-controls .ui-select-trigger > svg,
+    .event-catalog-row > svg {
+        display: none;
+    }
+
+    .archive-toolbar > .ui-select-control.open,
+    .archive-controls > .ui-select-control.open {
+        z-index: 300;
+    }
+
+    .archive-controls > .ui-select-control:nth-child(even) .ui-select-menu {
+        left: auto;
+        right: 0;
+    }
+
+    .ui-search {
+        min-height: 44px;
+        border-radius: 12px;
+    }
+
+    .ui-search > svg {
+        width: 18px;
+        height: 18px;
+        margin-left: 11px;
+    }
+
+    .archive-toolbar.has-mobile-filter-drawer .ui-search input {
+        padding: 0 28px 0 8px;
+    }
+
+    .ui-search input::placeholder {
+        font-size: 0.82rem;
+    }
+
+    .ui-search input,
+    .fix-input,
+    .fix-textarea,
+    .contribute-grid input,
+    .account-modal-dialog input {
+        font-size: 16px;
+    }
+
+    .ui-select-menu {
+        max-height: min(300px, 50dvh);
+        min-width: max(100%, 172px);
+        max-width: calc(100vw - 24px);
+        z-index: 400;
+    }
+
+    /* Unified Single-Row Centered Pagination */
+    .ui-pager,
+    .news-pager {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 14px;
+    }
+
+    .ui-pager > div,
+    .news-pager-btns {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .ui-pager button,
+    .news-pager-btn,
+    .news-pager-ellipsis {
+        min-width: 34px;
+        min-height: 36px;
+        height: 36px;
+        padding: 0 8px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        border-radius: 999px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 5. UNIFIED ENTITY DETAIL HEROES (P0 RESCUE)
+     * Replace full-height left stripe with crisp 6px top blue-orange crown;
+     * zero contrast collision, full unclipped H1, compact 2-col facts.
+     * --------------------------------------------------------------- */
+    .entity-detail > .entity-hero,
+    .song-entity-detail > .music-archive-hero,
+    .album-entity-detail > .music-archive-hero,
+    .creator-entity-detail > .music-archive-hero,
+    .horse-entity-detail > .entity-hero,
+    .event-entity-detail > .entity-hero,
     .character-entity-detail > .entity-hero,
     .voice-entity-detail > .entity-hero,
-    .horse-entity-detail > .entity-hero {
-        grid-template-columns: 72px minmax(0, 1fr);
-        padding: 12px;
-        gap: 10px;
+    .venue-entity-detail > .venue-hero,
+    .racing-detail .entity-hero.racing-horse-hero:not(.entity-hero-text),
+    .racing-detail .entity-hero.racing-horse-hero.racing-has-video:not(.entity-hero-text) {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr);
+        align-items: start;
+        gap: 12px 14px;
+        min-height: 0;
+        margin-bottom: 14px;
+        padding: 20px 14px 16px;
+        border-radius: 16px;
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+    }
+
+    .entity-detail > .entity-hero.entity-hero-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Signature 6px Blue-Orange / Character-Pair Crown (Zero Text Collision!) */
+    .entity-detail > .entity-hero::before,
+    .music-archive-hero::before,
+    .horse-entity-detail > .entity-hero::before,
+    .racing-detail > .entity-hero::before,
+    .racing-detail.horse-entity-detail > .entity-hero.entity-hero-text::before,
+    .event-entity-detail > .entity-hero::before,
+    .character-entity-detail > .entity-hero::before,
+    .voice-entity-detail > .entity-hero::before,
+    .venue-entity-detail > .venue-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto 0;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 6px;
+        opacity: 1;
+        background: linear-gradient(
+            115deg,
+            var(--hero-primary, var(--accent-primary)) 0 64%,
+            var(--hero-secondary, var(--accent-secondary)) 64.5% 100%
+        );
+    }
+
+    .entity-detail > .entity-hero::after {
+        display: none;
+    }
+
+    .entity-detail .entity-cover,
+    .music-archive-hero .entity-cover,
+    .horse-entity-detail .entity-cover,
+    .event-entity-detail .entity-cover,
+    .character-entity-detail .entity-cover,
+    .voice-entity-detail .entity-cover,
+    .venue-entity-detail .venue-hero > .entity-cover,
+    .racing-detail .entity-hero.racing-horse-hero .horse-cover {
+        width: 88px;
+        max-width: 88px;
+        border: 2px solid color-mix(in srgb, var(--hero-primary, var(--accent-primary)) 22%, #fff);
+        border-radius: 10px;
+        box-shadow: 0 6px 16px rgba(22, 36, 92, 0.14);
+    }
+
+    .entity-detail .entity-intro {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .entity-detail .entity-kind,
+    .music-archive-hero .entity-kind {
+        align-self: flex-start;
+        margin-bottom: 0;
+        padding: 3px 9px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+    }
+
+    /* NEVER truncate the page's primary H1 on mobile */
+    .entity-detail .entity-intro h1,
+    .music-archive-hero .entity-intro h1,
+    .creator-intro h1,
+    :is(.event-entity-detail, .character-entity-detail, .voice-entity-detail, .horse-entity-detail) .entity-intro h1 {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+        font-size: clamp(1.18rem, 5vw, 1.48rem);
+        line-height: 1.28;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+    }
+
+    .entity-reading {
+        margin-top: 0;
+        font-size: 0.8rem;
+        line-height: 1.42;
+    }
+
+    /* Event Hero: full-width session bar + 2-col facts on pure white paper */
+    .event-entity-detail > .entity-hero {
+        grid-template-columns: 88px minmax(0, 1fr);
+    }
+
+    .event-hero-controls {
+        grid-column: 1 / -1;
+        margin: 0 0 2px;
+        width: 100%;
+    }
+
+    .event-hero-controls .event-session-select {
+        width: 100%;
+        max-width: none;
+    }
+
+    .event-hero-facts {
+        display: grid;
+        gap: 6px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--hairline);
+    }
+
+    .album-entity-detail .entity-hero .entity-meta,
+    .venue-entity-detail .entity-hero .entity-meta,
+    .racing-detail .entity-hero .entity-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 12px;
+        margin-top: 8px;
+    }
+
+    .event-entity-detail .event-venue-meta {
+        grid-template-columns: 1fr;
+        margin-top: 2px;
+    }
+
+    .entity-detail .entity-meta > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--surface-subtle);
+    }
+
+    .entity-detail .entity-meta dt {
+        padding: 0;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--ink-3);
+    }
+
+    .entity-detail .entity-meta dd {
+        padding: 0;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink-1);
+        line-height: 1.38;
+    }
+
+    .entity-detail .entity-meta > div:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    /* Prevent horse birthdate & record from awkward mid-date wraps */
+    .racing-detail .entity-hero .entity-meta dd {
+        overflow-wrap: break-word;
+    }
+
+    /* Venue Hero links: wrap horizontally as tidy pills instead of 3 stacked bars */
+    .venue-hero-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+    }
+
+    .venue-hero-links .horse-link-chip {
+        min-height: 36px;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+    }
+
+    /* Character / Horse video aside: clean divider row (no nested bordered card!) */
+    .character-entity-detail > .entity-hero > .hero-video-aside,
+    .horse-entity-detail > .entity-hero > .hero-video-aside,
+    .racing-detail .entity-hero.racing-horse-hero > .hero-video-aside {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        margin: 4px 0 0;
+        padding: 10px 0 0;
+        border: 0;
+        border-top: 1px solid var(--hairline);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+    }
+
+    .hero-video-aside > b {
+        font-size: 0.76rem;
+        color: var(--ink-3);
+        margin: 0;
+    }
+
+    .hero-video-aside .horse-link-chip {
+        min-height: 36px;
+        padding: 5px 11px;
+        font-size: 0.8rem;
+        background: var(--surface-subtle);
+    }
+
+    /* Anime Work Hero: compact movie-card 2-col header + full-width synopsis & watch links */
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-hero {
+        grid-template-columns: 104px minmax(0, 1fr);
+        align-items: start;
+        gap: 8px 14px;
+        padding: 20px 14px 16px;
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-cover {
+        grid-column: 1;
+        grid-row: 1 / span 5;
+        width: 104px;
+        max-width: 104px;
+        justify-self: start;
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-cover img {
+        max-height: 158px;
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-intro {
+        display: contents;
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-intro > * {
+        grid-column: 2;
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-intro > :is(.anime-summary, .anime-version-switch, .anime-watch-links, .anime-hero-relations, .entity-meta) {
+        grid-column: 1 / -1;
+    }
+
+    .anime-entity-detail .anime-summary {
+        margin: 6px 0 2px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
+        font-size: 0.85rem;
+        line-height: 1.65;
+    }
+
+    .anime-entity-detail .anime-watch-links {
+        margin-top: 6px;
+        gap: 6px;
+    }
+
+    .anime-entity-detail .anime-watch-links .horse-link-chip {
+        width: 100%;
+        justify-content: flex-start;
+        min-height: 42px;
+        padding: 6px 12px;
+        font-size: 0.84rem;
+        white-space: nowrap;
+    }
+
+    .anime-entity-detail .anime-watch-links .horse-link-chip small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .anime-entity-detail .anime-watch-links .horse-link-chip > svg:last-child {
+        margin-left: auto;
+        flex: none;
+    }
+
+    .anime-entity-detail:has(.episode-artwork) .entity-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        padding: 20px 14px 16px;
+    }
+
+    .anime-entity-detail .entity-cover.episode-artwork {
+        width: 100%;
+        max-width: none;
+    }
+
+    /* ---------------------------------------------------------------
+     * 6. HORIZONTAL ENTITY TABS WITH SCROLL-EDGE FADE INDICATORS
+     * --------------------------------------------------------------- */
+    .entity-tabs,
+    .character-entity-detail .entity-tabs,
+    .voice-entity-detail .entity-tabs,
+    .song-entity-detail .entity-tabs,
+    .anime-entity-detail .entity-tabs,
+    .horse-entity-detail .entity-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 4px;
+        margin: 0 -2px 14px;
+        padding: 2px 2px 8px;
+        scroll-snap-type: x proximity;
+    }
+
+    .entity-tabs[data-fade="right"],
+    .context-sections[data-fade="right"] {
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 30px), transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 30px), transparent 100%);
+    }
+
+    .entity-tabs[data-fade="left"],
+    .context-sections[data-fade="left"] {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30px, #000 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 30px, #000 100%);
+    }
+
+    .entity-tabs[data-fade="both"],
+    .context-sections[data-fade="both"] {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
     }
 
     .entity-tabs button,
     .character-entity-detail .entity-tabs button,
     .voice-entity-detail .entity-tabs button,
-    .song-entity-detail .entity-tabs button {
-        padding: 8px 11px !important;
-        font-size: 0.8rem !important;
+    .song-entity-detail .entity-tabs button,
+    .anime-entity-detail .entity-tabs button,
+    .horse-entity-detail .entity-tabs button {
+        flex: 0 0 auto;
+        min-height: 40px;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        scroll-snap-align: center;
+    }
+
+    .entity-section {
+        border-radius: 16px;
+        padding: 14px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 7. PROFILE FACTS & DETAIL METADATA (2-COLUMN CLEAN GRID)
+     * --------------------------------------------------------------- */
+    .profile-facts,
+    .detail-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .profile-facts > div,
+    .detail-meta > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--surface-subtle);
+    }
+
+    .profile-facts > .venue-fact-wide,
+    .venue-travel-copy .profile-facts > div {
+        grid-column: 1 / -1;
+    }
+
+    #tab-characters .character-description {
+        padding: 14px 16px;
+        font-size: 0.9rem;
+        line-height: 1.75;
+    }
+
+    /* ---------------------------------------------------------------
+     * 8. MUSIC SYSTEM: SONGS, ALBUMS, CREATORS & 2-COL CAST GRIDS
+     * --------------------------------------------------------------- */
+    /* Songs Catalog: unified clean paper list, no bottom-right orange bar clash */
+    .song-card-grid.music-card-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+        border-radius: 16px;
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+        overflow: hidden;
+    }
+
+    .song-card.music-card {
+        border: 0;
+        border-bottom: 1px solid var(--hairline);
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .song-card.music-card:last-child {
+        border-bottom: 0;
+    }
+
+    .song-card.music-card::after {
+        display: none;
+    }
+
+    .song-card .music-card-main {
+        grid-template-columns: 56px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        gap: 2px 12px;
+        padding: 11px 96px 11px 12px;
+        align-items: center;
+    }
+
+    .song-card .music-card-main > img {
+        grid-row: 1 / 3;
+        width: 56px;
+        height: 56px;
+        border-radius: 8px;
+    }
+
+    .song-card .music-card-copy b {
+        font-size: 0.9rem;
+        line-height: 1.32;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .song-card .music-card-copy small {
+        margin-top: 2px;
+        font-size: 0.76rem;
+    }
+
+    .song-card .music-card-meta {
+        padding-right: 0;
+        gap: 4px 8px;
+    }
+
+    .song-card > .entity-actions {
+        top: 50%;
+        bottom: auto;
+        right: 10px;
+        transform: translateY(-50%);
+        gap: 6px;
+    }
+
+    .song-card > .entity-actions .entity-action {
+        width: 38px;
+        height: 38px;
+    }
+
+    /* Albums Catalog: clear 2-column grid with prominent non-truncated volume name */
+    .album-database-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .album-database-grid .album-card {
+        border-radius: 14px;
+    }
+
+    .album-database-grid .album-info {
+        padding: 10px 10px 12px;
+    }
+
+    .album-database-grid .album-name {
+        font-size: 0.86rem;
+        line-height: 1.32;
+        margin-bottom: 4px;
+    }
+
+    .album-name-prefix {
+        font-size: 0.68rem;
+    }
+
+    .album-database-grid .album-count {
+        font-size: 0.74rem;
+    }
+
+    /* Album Detail Tracks: top-aligned row + 2-column performer grid (fixes 1100px stack!) */
+    .album-track-list > div {
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 6px 8px;
+        padding: 12px 0;
+    }
+
+    .album-track-list > div > span:first-child {
+        padding-top: 3px;
+        font-size: 0.78rem;
+        color: var(--ink-3);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .album-track-list > div > .entity-actions {
+        margin-top: -2px;
+    }
+
+    .album-track-main .performer-chip-list.compact {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 8px;
+        margin-top: 8px;
+    }
+
+    /* Song Detail Releases & Performances: full-width 2-col singers (eliminates 76px gutter!) */
+    .song-version-list .data-table td,
+    .song-entity-detail .entity-section > .data-table td {
+        grid-template-columns: 56px minmax(0, 1fr);
+    }
+
+    .song-version-list .data-table td[data-label="歌手"],
+    .song-version-list .data-table td[data-label="专辑"],
+    .song-entity-detail .entity-section > .data-table td[data-label="赛马娘角色"] {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    .song-version-list .data-table td[data-label="歌手"] .performer-chip-list,
+    .song-entity-detail .entity-section > .data-table td[data-label="赛马娘角色"] .performer-chip-list,
+    .relation-release .performer-chip-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 8px;
+        width: 100%;
+    }
+
+    .song-version-list .data-table td[data-label="歌手"] .performer-chip,
+    .song-entity-detail .entity-section > .data-table td[data-label="赛马娘角色"] .performer-chip,
+    .album-track-main .performer-chip,
+    .relation-release .performer-chip {
+        min-width: 0;
+        margin: 0;
+        white-space: normal;
+        text-align: left;
+    }
+
+    .performer-chip img,
+    .perf-item img {
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+    }
+
+    .performer-chip span,
+    .perf-item .perf-name {
+        min-width: 0;
+        font-size: 0.8rem;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+    }
+
+    /* Ensemble Cast Mobile Disclosure (> 8 performers fold smoothly on mobile) */
+    .mobile-cast-collapsible:not(.is-expanded) > :is(.performer-chip, .perf-item, .setlist-performer-link):nth-child(n + 7) {
+        display: none;
+    }
+
+    .mobile-cast-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        margin-top: 8px;
+        padding: 4px 12px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--accent-primary-deep);
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    /* Relation song disclosure detail: remove desktop indent */
+    .relation-song-detail {
+        padding: 6px 2px 10px;
+    }
+
+    .relation-release {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 9. EVENTS CATALOG, SETLIST & CAST
+     * --------------------------------------------------------------- */
+    .event-catalog-row {
+        grid-template-columns: 78px minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        gap: 3px 10px;
+        padding: 11px 10px;
+    }
+
+    .event-catalog-cover {
+        width: 78px;
+        grid-row: 1 / 4;
+    }
+
+    .event-catalog-row > time {
+        font-size: 0.74rem;
+    }
+
+    .event-catalog-main b {
+        font-size: 0.9rem;
+        line-height: 1.38;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .event-catalog-main > span {
+        font-size: 0.74rem;
+        margin-top: 2px;
+    }
+
+    .event-catalog-facts {
+        gap: 5px;
+    }
+
+    .event-catalog-facts i {
+        padding: 2px 8px;
+        font-size: 0.7rem;
+    }
+
+    /* Event Setlist: track # + title + play/+ cleanly on top, full-width 2-col cast */
+    .event-entity-detail .setlist-table tbody tr {
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 10px 0 12px;
+    }
+
+    .event-entity-detail .setlist-frame .setlist-table td.setlist-no,
+    .event-entity-detail .data-table.setlist-table td.setlist-no {
+        grid-column: 1;
+        grid-row: 1;
+        padding-top: 0;
+        text-align: center;
+    }
+
+    .event-entity-detail .setlist-frame .setlist-table td.setlist-song,
+    .event-entity-detail .data-table.setlist-table td.setlist-song {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 0.9rem;
+        font-weight: 800;
+    }
+
+    .event-entity-detail .setlist-song-link,
+    .event-entity-detail button.setlist-song-link {
+        min-height: 36px;
+    }
+
+    .event-entity-detail .setlist-table td.setlist-actions {
+        grid-column: 3;
+        grid-row: 1;
+        margin: 0;
+    }
+
+    .event-entity-detail .setlist-frame .setlist-table td.setlist-perf,
+    .event-entity-detail .data-table.setlist-table td.setlist-perf,
+    .event-entity-detail .setlist-frame .setlist-table td.setlist-src,
+    .event-entity-detail .data-table.setlist-table td.setlist-src {
+        grid-column: 1 / -1;
+        margin: 4px 0 0;
+        padding: 0;
+    }
+
+    .event-entity-detail td.setlist-perf .perf-list,
+    .event-entity-detail td.setlist-perf .performer-chip-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 8px;
+        margin-top: 4px;
+    }
+
+    /* Event Cast: crisp non-wrapping role tags & clean 2-col alignment */
+    .event-entity-detail .performer-cast-groups .performer-chip-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 10px;
+    }
+
+    .event-entity-detail .performer-cast-groups .identity-group-label {
+        grid-column: 1 / -1;
+    }
+
+    .event-entity-detail .performer-cast-groups .performer-chip {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .event-entity-detail .performer-cast-groups .performer-chip > span {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .event-entity-detail .performer-cast-groups .performer-chip > em.credit-role-tag {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 20px;
+        padding: 1px 6px;
+        font-size: 0.68rem;
+    }
+
+    /* ---------------------------------------------------------------
+     * 10. CHARACTERS, VOICE ACTORS & ANIME
+     * --------------------------------------------------------------- */
+    /* Characters: sleek 3-col catalog with slim 4px sub-color offset & crisp names */
+    #tab-characters .cio-list ul.cio-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    #tab-characters .cio-card {
+        padding: 0 4px 4px 0;
+        border-radius: 6px;
+    }
+
+    #tab-characters .cio-bg p {
+        display: none;
+    }
+
+    #tab-characters .cio-card dd {
+        padding: 7px 6px 7px 9px;
+        min-height: 46px;
+    }
+
+    #tab-characters .cio-card dd::before {
+        width: 3px;
+    }
+
+    #tab-characters .cio-name {
+        font-size: 13px;
+        line-height: 1.28;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #tab-characters .cio-cv {
+        font-size: 10.5px;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #tab-characters .cio-cv span {
+        display: none;
+    }
+
+    /* Voice Catalog: compact horizontal dossier rows */
+    #tab-db-voice ul.va-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    #tab-db-voice .va-card {
+        grid-template-columns: 56px minmax(0, 1fr);
+        min-height: 82px;
+        padding: 9px 12px 9px 9px;
+        gap: 11px;
+        border-radius: 12px;
+    }
+
+    #tab-db-voice .va-card-img,
+    #tab-db-voice .va-ph-fb {
+        width: 56px;
+        height: 70px;
+    }
+
+    #tab-db-voice .va-name {
+        font-size: 0.94rem;
+    }
+
+    #tab-db-voice .va-card-roles {
+        margin-top: 6px;
+    }
+
+    /* Activity history (VA / Character / Venue): clean 2-line mobile rows without broken dates */
+    .history-list > a,
+    .history-years section > a {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 3px 8px;
+        padding: 11px 4px;
+    }
+
+    .history-list > a > time,
+    .history-years section > a > time {
+        flex: 0 0 auto;
+        font-size: 0.76rem;
+        white-space: nowrap;
+        color: var(--ink-3);
+    }
+
+    .history-list > a > em,
+    .history-years section > a > em {
+        order: 2;
+        margin: 0;
+        font-size: 0.72rem;
+    }
+
+    .history-list > a > b,
+    .history-list > a > span,
+    .history-years section > a > b,
+    .history-years section > a > span {
+        order: 3;
+        flex: 1 1 100%;
+        min-width: 0;
+        font-size: 0.9rem;
+        line-height: 1.42;
+    }
+
+    .history-list .session-tag,
+    .history-years .session-tag {
+        margin-left: 6px;
+    }
+
+    /* Anime Single Episode Cast: razor-straight equal 2-col alignment */
+    .anime-cast-list {
+        grid-template-columns: 1fr;
+    }
+
+    .anime-cast-list .anime-cast-pair {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        overflow: visible;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--hairline);
+    }
+
+    .anime-cast-list .anime-cast-pair:last-child {
+        border-bottom: 0;
+    }
+
+    /* ---------------------------------------------------------------
+     * 11. NEWS CATALOG & DETAIL
+     * --------------------------------------------------------------- */
+    .feature-carousel-caption {
+        padding: 16px 14px 28px;
+        background: linear-gradient(180deg, rgba(12, 18, 38, 0.05) 0%, rgba(12, 18, 38, 0.56) 46%, rgba(12, 18, 38, 0.94) 100%);
+    }
+
+    .feature-carousel-caption strong {
+        font-size: 1.04rem;
+        line-height: 1.38;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .news-rows {
+        border-radius: 16px;
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+        padding: 4px 12px;
+    }
+
+    .news-row {
+        padding: 12px 4px;
+    }
+
+    .news-detail-body :is(h2, h3, h4),
+    .news-detail-body h2 > span[id] {
+        scroll-margin-top: calc(var(--context-header-height, 96px) + 14px);
+    }
+
+    .news-detail-body a {
+        overflow-wrap: anywhere;
+    }
+
+    /* ---------------------------------------------------------------
+     * 12. REAL RACING ARCHIVE, HORSES & AWARDS
+     * --------------------------------------------------------------- */
+    /* Racing Hub: replace giant empty gray-fog banners with clean paper tiles */
+    .racing-hub-masthead,
+    .racing-awards-masthead {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .racing-awards-masthead .racing-hub-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .racing-portal-primary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .racing-portal-card {
+        background: linear-gradient(135deg, var(--accent-primary-deep) 0%, #152254 100%);
+        border-radius: 14px;
+    }
+
+    .racing-portal-card > .album-cover {
+        background: transparent;
+    }
+
+    .racing-portal-primary .racing-portal-card.is-feature {
+        aspect-ratio: 4 / 3;
+        min-height: 128px;
+    }
+
+    .racing-portal-primary .racing-portal-card.is-feature:first-child {
+        grid-column: 1 / -1;
+        aspect-ratio: 16 / 8;
+        min-height: 0;
+    }
+
+    .racing-portal-card .racing-portal-overlay {
+        padding: 12px 12px 10px;
+        gap: 6px;
+    }
+
+    .racing-portal-primary .racing-portal-card.is-feature:not(:first-child) .racing-portal-title {
+        font-size: 0.96rem;
+        line-height: 1.25;
+    }
+
+    .racing-portal-card .racing-portal-sub {
+        font-size: 0.72rem;
+        line-height: 1.3;
+    }
+
+    .racing-portal-secondary {
+        gap: 10px;
+    }
+
+    .racing-portal-secondary .racing-portal-card {
+        aspect-ratio: 16 / 10;
+    }
+
+    .racing-portal-secondary > .racing-portal-card:last-child:nth-child(odd) {
+        aspect-ratio: 16 / 6;
+    }
+
+    .racing-portal-card.is-no-cover,
+    .racing-portal-primary .racing-portal-card.is-feature.is-no-cover,
+    .racing-portal-secondary > .racing-portal-card.is-no-cover:last-child:nth-child(odd) {
+        aspect-ratio: auto;
+        min-height: 82px;
+        display: flex;
+        align-items: center;
+        border-radius: 14px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+    }
+
+    .racing-portal-card.is-no-cover > .album-cover,
+    .racing-portal-card.is-no-cover > .card-veil {
+        display: none;
+    }
+
+    .racing-portal-card.is-no-cover > .racing-portal-overlay {
+        position: static;
+        width: 100%;
+        padding: 14px;
+        background: none;
+        color: var(--ink-1);
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .racing-portal-card.is-no-cover .racing-portal-title {
+        color: var(--ink-1);
+        font-size: 0.96rem;
+        font-weight: 800;
+        text-shadow: none;
+    }
+
+    .racing-portal-card.is-no-cover .racing-portal-sub {
+        color: var(--ink-3);
+        font-size: 0.74rem;
+        text-shadow: none;
+    }
+
+    .racing-portal-card.is-no-cover .racing-portal-count {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--accent-primary-soft);
+        color: var(--accent-primary-deep);
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-shadow: none;
+    }
+
+    /* Racing Photo-less Cards (Jockeys / Trainers / Farms): hide 140px blank gray box! */
+    .racing-visual-grid .racing-visual-card.is-no-photo {
+        aspect-ratio: auto;
+        border-radius: 14px;
+    }
+
+    .racing-visual-grid .racing-visual-card.is-no-photo .racing-card-art {
+        display: none;
+    }
+
+    .racing-visual-grid .racing-visual-card.is-no-photo .album-info {
+        position: relative;
+        padding: 12px 12px 12px 50px;
+        min-height: 66px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .racing-visual-grid .racing-visual-card.is-no-photo .album-info::before {
+        content: attr(data-monogram);
+        position: absolute;
+        left: 10px;
+        top: 12px;
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--accent-primary-soft);
+        color: var(--accent-primary-deep);
+        font-size: 0.88rem;
+        font-weight: 800;
+    }
+
+    /* Race Series Directory: fix L-shaped indent bug -> flush-left 2-row flow */
+    .racing-list-catalog .racing-event-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 12px 10px;
+    }
+
+    .racing-event-row .racing-row-grade-slot {
+        flex: 0 0 auto;
+        width: auto;
+    }
+
+    .racing-event-row .horse-grade {
+        margin: 0;
+    }
+
+    .racing-event-row .horse-grade:not([class*="horse-grade-g"]):not(.horse-grade-op):not(.horse-grade-listed):not(.horse-grade-cond) {
+        padding-inline: 0;
+    }
+
+    .racing-event-row .event-catalog-main {
+        flex: 1 1 calc(100% - 88px);
+        min-width: 140px;
+    }
+
+    .racing-event-row .racing-event-facts {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        gap: 6px;
+        margin-top: 2px;
+    }
+
+    /* Awards Decade Bar: crisp single-row horizontal scroll */
+    .racing-decade-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .racing-decade-bar button {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    /* ---------------------------------------------------------------
+     * 13. OTHER HUB, CONTRIBUTE FIX & LEGAL PAGES
+     * --------------------------------------------------------------- */
+    .roommate-zoom-hint {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(20, 26, 41, 0.8);
+        color: #fff;
+        font-size: 0.74rem;
+        font-weight: 700;
+        pointer-events: none;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+    }
+
+    .roommate-zoom-hint svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+    }
+
+    .contribute-grid .fix-chips > div {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+    }
+
+    .contribute-grid .fix-chips > div button {
+        width: 100%;
+        padding: 0 4px;
+        white-space: nowrap;
+        justify-content: center;
+    }
+
+    .contribute-submit,
+    .fix-submit {
+        width: 100%;
+        min-height: 46px;
+        justify-content: center;
+    }
+
+    .legal-page,
+    .contribute-page,
+    .links-page {
+        padding: 16px 14px;
+        border-radius: 16px;
+    }
+
+    /* Legal clauses: clean flat reading stream (no nested cards inside panel) */
+    .legal-section {
+        border: 0;
+        border-bottom: 1px solid var(--hairline);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: 0 0 16px;
+        margin-bottom: 16px;
+    }
+
+    .legal-section:last-of-type {
+        border-bottom: 0;
+    }
+
+    .links-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 14. GLOBAL AUDIO DOCK (CLEAN 2-ROW, ZERO TITLE CRUSH)
+     * --------------------------------------------------------------- */
+    :root {
+        --audio-dock-height: 96px;
+    }
+
+    .audio-dock-inner {
+        position: relative;
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) 34px;
+        grid-template-rows: auto auto;
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 4px;
+        padding: 10px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+    }
+
+    .audio-cover {
+        grid-column: 1;
+        grid-row: 1;
+        width: 42px;
+        height: 42px;
+    }
+
+    .audio-dock-copy {
+        grid-column: 2;
+        grid-row: 1;
+        padding-right: 0;
+        min-width: 0;
+    }
+
+    .audio-title {
+        font-size: 0.84rem;
+    }
+
+    .audio-dock-vocalists,
+    .audio-dock-artist {
+        font-size: 0.74rem;
+    }
+
+    .audio-dismiss {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+    }
+
+    .audio-dock-controls {
+        grid-column: 1 / 3;
+        grid-row: 2;
+        justify-self: start;
+        gap: 2px;
+    }
+
+    .audio-dock-controls .audio-skip {
+        display: none;
+    }
+
+    .audio-control {
+        width: 38px;
+        height: 38px;
+    }
+
+    .audio-control-primary {
+        width: 42px;
+        height: 42px;
+    }
+
+    .audio-output-controls {
+        position: static;
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .audio-quality .ui-select-trigger {
+        height: 32px;
+        padding: 0 8px;
+        font-size: 0.72rem;
+    }
+
+    .audio-volume {
+        display: none;
+    }
+
+    .audio-queue-toggle {
+        grid-column: 3;
+        grid-row: 2;
+        width: 38px;
+        height: 38px;
+        justify-self: end;
+    }
+
+    .audio-dock-progress {
+        position: absolute;
+        top: -11px;
+        right: max(8px, env(safe-area-inset-right));
+        left: max(8px, env(safe-area-inset-left));
+        height: 22px;
+    }
+
+    /* Footer */
+    .footer-inner {
+        padding: 24px 14px 20px;
+        gap: 18px;
+    }
+
+    .footer-copy {
+        font-size: 0.76rem;
+        line-height: 1.6;
+        gap: 6px 12px;
+    }
+}
+
+/* ===================================================================
+ * TIER 2: STANDARD PHONES (<= 430px — iPhone 14/15/16 / Pro Max)
+ * =================================================================== */
+@media (max-width: 430px) {
+    .container {
+        padding-inline: max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-left));
+    }
+
+    .entity-detail > .entity-hero,
+    .song-entity-detail > .music-archive-hero,
+    .album-entity-detail > .music-archive-hero,
+    .creator-entity-detail > .music-archive-hero,
+    .horse-entity-detail > .entity-hero,
+    .event-entity-detail > .entity-hero,
+    .character-entity-detail > .entity-hero,
+    .voice-entity-detail > .entity-hero,
+    .venue-entity-detail > .venue-hero,
+    .racing-detail .entity-hero.racing-horse-hero:not(.entity-hero-text) {
+        grid-template-columns: 80px minmax(0, 1fr);
+        padding: 18px 12px 14px;
+        gap: 10px 12px;
+    }
+
+    .entity-detail .entity-cover,
+    .music-archive-hero .entity-cover,
+    .horse-entity-detail .entity-cover,
+    .event-entity-detail .entity-cover,
+    .character-entity-detail .entity-cover,
+    .voice-entity-detail .entity-cover,
+    .venue-entity-detail .venue-hero > .entity-cover,
+    .racing-detail .entity-hero.racing-horse-hero .horse-cover {
+        width: 80px;
+        max-width: 80px;
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-hero {
+        grid-template-columns: 96px minmax(0, 1fr);
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-cover {
+        width: 96px;
+        max-width: 96px;
+    }
+}
+
+/* ===================================================================
+ * TIER 3: COMPACT PHONES (<= 375px — 360px Android / iPhone SE)
+ * =================================================================== */
+@media (max-width: 375px) {
+    .sub-brand {
+        font-size: 0.94rem;
+        padding: 0 98px 0 12px;
+    }
+
+    .site-nav-sub .site-nav-trigger,
+    .site-nav-sub .site-nav-item.active .site-nav-trigger {
+        font-size: 0.7rem;
+    }
+
+    .entity-detail > .entity-hero,
+    .song-entity-detail > .music-archive-hero,
+    .album-entity-detail > .music-archive-hero,
+    .creator-entity-detail > .music-archive-hero,
+    .horse-entity-detail > .entity-hero,
+    .event-entity-detail > .entity-hero,
+    .character-entity-detail > .entity-hero,
+    .voice-entity-detail > .entity-hero,
+    .venue-entity-detail > .venue-hero {
+        grid-template-columns: 72px minmax(0, 1fr);
+        padding: 16px 11px 13px;
+        gap: 10px;
+    }
+
+    .entity-detail .entity-cover,
+    .music-archive-hero .entity-cover,
+    .horse-entity-detail .entity-cover,
+    .event-entity-detail .entity-cover,
+    .character-entity-detail .entity-cover,
+    .voice-entity-detail .entity-cover,
+    .venue-entity-detail .venue-hero > .entity-cover {
+        width: 72px;
+        max-width: 72px;
+    }
+
+    .entity-tabs button,
+    .character-entity-detail .entity-tabs button,
+    .voice-entity-detail .entity-tabs button,
+    .song-entity-detail .entity-tabs button,
+    .anime-entity-detail .entity-tabs button {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+    }
+
+    #tab-characters .cio-list ul.cio-grid {
+        gap: 6px;
+    }
+
+    #tab-characters .cio-name {
+        font-size: 12px;
+    }
+
+    .ui-pager button,
+    .news-pager-btn {
+        min-width: 30px;
+        padding: 0 6px;
+        font-size: 0.74rem;
     }
 }

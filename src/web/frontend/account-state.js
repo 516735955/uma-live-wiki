@@ -1,5 +1,19 @@
 const prefix = '/api/account';
-export const accountKinds = { character: '角色', voice: '声优', song: '歌曲', album: '专辑' };
+export const accountKinds = { character: '角色', voice: '声优', event: '活动', song: '歌曲', album: '专辑' };
+export const subscriptionKinds = new Set(['character','voice','event']);
+export const accountQuestion = Vue.shallowRef(null);
+export function askAccount(title, description, action) {
+  if (accountQuestion.value) return Promise.resolve(false);
+  return new Promise(resolve => {
+    const origin = document.activeElement;
+    accountQuestion.value = { title, description, action, answer(ok) {
+      accountQuestion.value = null;
+      origin?.focus({ preventScroll: true });
+      resolve(ok);
+    }};
+    Vue.nextTick(() => document.querySelector('.account-question button')?.focus());
+  });
+}
 export const submissionStatuses = { received: '已收到', checking: '核实中', needs_info: '待补资料', accepted: '已采纳', closed: '已关闭' };
 const keyOf = (kind, entity) => kind + ':' + entity;
 const routes = () => window.UmaRoutes;
@@ -12,7 +26,7 @@ function savedEditMode() {
 
 export const account = Vue.reactive({
   enabled: false, emailLogin: false, user: null, ready: false, sessionError: '',
-  items: [], notifications: [],
+  items: [], notifications: [], newsSubscribed: false,
   loading: false, dataError: '', message: '', turnstileSiteKey: '',
   editMode: savedEditMode(),
   characters: [], charactersLoaded: false,
@@ -78,6 +92,7 @@ function setUser(user) {
     identityRevision++;
     stateRevision += 1;
     account.items = [];
+    account.newsSubscribed = false;
     account.notifications = [];
     account.loading = false;
     account.dataError = '';
@@ -150,6 +165,7 @@ export async function refreshAccount() {
     const data = await accountRequest('/state');
     if (ticket !== stateRevision) return;
     account.items = data.items;
+    account.newsSubscribed = !!data.newsSubscribed;
     account.notifications = data.notifications;
   } catch (error) {
     if (ticket === stateRevision) account.dataError = error.message;

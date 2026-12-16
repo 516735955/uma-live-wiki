@@ -15,6 +15,7 @@ export const template = `
                     <div class="section-toolbar"><span class="credit-role-tag">宿舍室友关系</span></div>
                     <div class="other-roommate-frame">
                         <img v-media-src="'/media/interface/backgrounds/character-roommates.jpg'" alt="宿舍室友关系图" class="roommate-image image-view-trigger" data-original="/media/interface/backgrounds/character-roommates.jpg" loading="lazy">
+                        <span class="roommate-zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2M11 8v6M8 11h6"/></svg>点击放大查看高清图</span>
                     </div>
                 </div>
             </section>

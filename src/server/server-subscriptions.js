@@ -1,7 +1,5 @@
 'use strict';
 
-const { readFile } = require('node:fs/promises');
-const { join } = require('node:path');
 const { createHash } = require('node:crypto');
 const { isIP } = require('node:net');
 const { categories, kinds, topicKeys } = require('./public-catalog');
@@ -50,7 +48,9 @@ function createHandler(deps) {
     counts.set(peer,count);
     try {
       if (path === '/zh-Hans/developers' || path === '/zh-Hans/developers/') {
-        return respond(200,await readFile(join(__dirname,'../web/subscriptions.html'),'utf8'),'text/html');
+        res.writeHead(302, { Location:'/zh-Hans/news?subscriptions=' + encodeURIComponent(params.get('topic') || 'api'),
+          'Cache-Control':'no-store' });
+        return res.end();
       }
       if (path.startsWith('/api/')) {
         const result = await api(path.replace(/^\/api\/v1\/?/,'').replace(/\/$/,''),params,deps);
@@ -89,7 +89,7 @@ function createHandler(deps) {
       const { data } = await deps.updates.snapshot();
       let rows = data.calendar, label = calendars[id];
       if (scope === 'sessions') {
-        rows = rows.filter(x => x.id === id || x.aliases?.includes(id));
+        rows = rows.filter(x => x.event_id && (x.id === id || x.aliases?.includes(id)));
         if (!rows.length) return missing();
         label = rows[0].title;
       } else if (scope === 'private') {
@@ -101,7 +101,9 @@ function createHandler(deps) {
         if (id !== 'all') rows = rows.filter(r => r.collection === id);
       }
       headers['Content-Disposition'] = 'inline; filename="uma-calendar.ics"';
-      return respond(200,calendar(rows,label),'text/calendar');
+      // Start yearly recurrences with the archive so a refreshed feed keeps past birthdays.
+      const firstYear = data.calendar.find(row => !row.month_day)?.date.slice(0,4);
+      return respond(200,calendar(rows,label,firstYear),'text/calendar');
     } catch (error) {
       console.error('[subscriptions]',error.message);
       return respond(503,{ error:'资料暂不可用，请稍后重试' });

@@ -128,19 +128,26 @@
 @media (max-width: 640px) {
   .anime-unit-context { grid-template-columns: 1fr; }
   .anime-unit-context-art { max-width: 220px; }
+}
+@media (max-width: 767px) {
   .event-entity-detail > .entity-hero > .event-hero-controls { position: static; grid-column: 1 / -1; grid-row: 1; }
   .event-entity-detail > .entity-hero > .entity-intro { display: contents; }
   .event-entity-detail > .entity-hero > .entity-cover { grid-row: 1 / 4; }
   .event-entity-detail > .entity-hero:has(.event-hero-controls) > .entity-cover { grid-row: 2 / 5; }
+  .event-entity-detail > .entity-hero .entity-intro h1 { display: block; overflow-wrap: anywhere; -webkit-line-clamp: unset; }
+  .event-entity-detail .entity-intro > .account-actions,
   .event-entity-detail .entity-intro > .entity-kind,
   .event-entity-detail .entity-intro > h1,
   .event-entity-detail .entity-intro > .entity-reading { grid-column: 2; margin: 0; }
   .event-entity-detail .entity-intro > .entity-kind { justify-self: start; }
-  .event-entity-detail .entity-intro > .event-hero-facts { grid-column: 1 / -1; }
+  .event-entity-detail .entity-intro > .event-hero-facts { grid-column: 1 / -1; margin-top: 0; }
+  .event-entity-detail .event-hero-facts > dl > div { align-content: start; gap: 2px; }
+  .event-entity-detail .event-hero-facts > dl > div:last-child:nth-child(odd) { grid-column: auto; }
+  .event-entity-detail .event-hero-facts > .event-venue-meta > div:only-child { grid-column: 1 / -1; }
   .event-entity-detail > .entity-hero:has(.event-hero-controls) .entity-kind { margin-right: 0; }
   .event-hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
 }
-@media (max-width: 400px) { .event-hero-facts { grid-template-columns: 1fr; } }
+@media (max-width: 350px) { .event-hero-facts { column-gap: 6px; } }
 .character-entity-detail .entity-hero .performer-chip,
 .voice-entity-detail .entity-hero .performer-chip { color: var(--ui-navy); }
 .character-entity-detail .entity-tabs button.active,

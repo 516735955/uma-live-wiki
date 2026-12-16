@@ -9,7 +9,7 @@ const day = 86_400;
 const sessionSeconds = 30 * day;
 const codeSeconds = 10 * 60;
 const dummyPassword = 'scrypt:' + randomBytes(16).toString('hex') + ':' + '0'.repeat(128);
-const favoriteFilter = "favorite=1 AND kind IN ('character','voice','song','album')";
+const favoriteFilter = "favorite=1 AND kind IN ('character','voice','song','album','event')";
 const profileColumns = ['nickname', 'game_nickname', 'oshi_character', 'avatar_kind', 'avatar_value'];
 const submissionStatuses = ['received', 'checking', 'needs_info', 'accepted', 'closed'];
 const queries = {
@@ -81,6 +81,10 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     CREATE TABLE IF NOT EXISTS subscriptions (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL,
       entity TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(user_id,kind,entity)
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS subscription_settings (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      enabled INTEGER NOT NULL DEFAULT 0
     ) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS calendar_links (
       user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, digest TEXT UNIQUE NOT NULL
@@ -336,16 +340,19 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     });
   }
 
+  function addFavorite(user, kind, entity) {
+    if (sql('SELECT 1 FROM personal WHERE user_id=? AND kind=? AND entity=? AND favorite=1').get(user, kind, entity)) return true;
+    if (sql('SELECT count(*) AS count FROM personal WHERE user_id=? AND ' + favoriteFilter).get(user).count >= 2000) return false;
+    sql(`INSERT INTO personal(user_id,kind,entity,favorite,updated) VALUES (?,?,?,1,?)
+      ON CONFLICT(user_id,kind,entity) DO UPDATE SET favorite=1, updated=excluded.updated`).run(user, kind, entity, clock());
+    return true;
+  }
+
   function updateFavorite(user, kind, entity, value) {
     return transaction(() => {
-      if (!value) {
-        sql('DELETE FROM personal WHERE user_id=? AND kind=? AND entity=?').run(user, kind, entity);
-        return true;
-      }
-      const existing = sql('SELECT favorite FROM personal WHERE user_id=? AND kind=? AND entity=?').get(user, kind, entity);
-      if (!existing?.favorite && sql('SELECT count(*) AS count FROM personal WHERE user_id=? AND ' + favoriteFilter).get(user).count >= 2000) return false;
-      sql(`INSERT INTO personal(user_id,kind,entity,favorite,updated) VALUES (?,?,?,1,?)
-        ON CONFLICT(user_id,kind,entity) DO UPDATE SET favorite=1, updated=excluded.updated`).run(user, kind, entity, clock());
+      if (value) return addFavorite(user, kind, entity);
+      sql('DELETE FROM personal WHERE user_id=? AND kind=? AND entity=?').run(user, kind, entity);
+      sql('DELETE FROM subscriptions WHERE user_id=? AND kind=? AND entity=?').run(user, kind, entity);
       return true;
     });
   }
@@ -483,16 +490,38 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     subscriptions(user) {
       return sql('SELECT kind,entity,created FROM subscriptions WHERE user_id=? ORDER BY created DESC').all(user);
     },
+    activeSubscriptions(user) {
+      return sql(`SELECT s.kind,s.entity,s.created FROM subscriptions s
+        JOIN subscription_settings flags ON flags.user_id=s.user_id AND flags.enabled=1
+        LEFT JOIN personal p ON p.user_id=s.user_id AND p.kind=s.kind AND p.entity=s.entity
+        WHERE s.user_id=? AND ((s.kind='category' AND s.entity='all')
+          OR (s.kind IN ('character','voice','event') AND p.favorite=1))
+        ORDER BY s.created DESC`).all(user);
+    },
+    subscriptionsEnabled(user) {
+      return !!sql('SELECT enabled FROM subscription_settings WHERE user_id=?').get(user)?.enabled;
+    },
+    setSubscriptionsEnabled(user, enabled) {
+      transaction(() => {
+        sql('INSERT INTO subscription_settings(user_id,enabled) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET enabled=excluded.enabled')
+          .run(user, enabled ? 1 : 0);
+        if (!enabled) sql('DELETE FROM calendar_links WHERE user_id=?').run(user);
+      });
+    },
     subscribe(user, items, enable) {
       return transaction(() => {
         for (const {kind,entity} of items) {
-          if (enable) sql('INSERT OR IGNORE INTO subscriptions VALUES (?,?,?,?)').run(user,kind,entity,clock());
+          if (enable) {
+            if (kind !== 'category' && !addFavorite(user, kind, entity)) return false;
+            sql('INSERT OR IGNORE INTO subscriptions VALUES (?,?,?,?)').run(user,kind,entity,clock());
+          }
           else sql('DELETE FROM subscriptions WHERE user_id=? AND kind=? AND entity=?').run(user,kind,entity);
         }
+        return true;
       });
     },
     hasCalendar(user) { return !!sql('SELECT 1 FROM calendar_links WHERE user_id=?').get(user); },
-    calendarOwner(token) { return sql('SELECT user_id FROM calendar_links WHERE digest=?').get(digest(token))?.user_id; },
+    calendarOwner(token) { return sql('SELECT user_id FROM calendar_links JOIN subscription_settings USING(user_id) WHERE digest=? AND enabled=1').get(digest(token))?.user_id; },
     calendarLink(user, enable) {
       if (!enable) {
         sql('DELETE FROM calendar_links WHERE user_id=?').run(user);

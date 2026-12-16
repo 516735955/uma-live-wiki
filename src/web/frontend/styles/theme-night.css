@@ -611,3 +611,39 @@ body.ui-theme-dark .account-status {
 body.ui-theme-dark .account-danger {
     color: var(--accent-secondary-end);
 }
+
+/* Mobile dark-mode polish for unified mobile components */
+@media (max-width: 767px) {
+    body.ui-theme-dark .mobile-filter-toggle {
+        background: var(--surface-panel);
+        border-color: var(--hairline-strong);
+        color: var(--ink-1);
+    }
+    body.ui-theme-dark .mobile-filter-toggle.has-active,
+    body.ui-theme-dark .archive-toolbar.mobile-filters-open > .mobile-filter-toggle {
+        background: var(--accent-primary);
+        border-color: var(--accent-primary);
+        color: #060b18;
+    }
+    body.ui-theme-dark .mobile-filter-badge {
+        background: rgba(6, 11, 24, 0.22);
+        color: #060b18;
+    }
+    body.ui-theme-dark .mobile-cast-toggle {
+        background: var(--surface-raised);
+        border-color: var(--hairline-strong);
+        color: var(--accent-primary-deep);
+    }
+    body.ui-theme-dark .racing-portal-card.is-no-cover {
+        background: var(--surface-panel);
+        border-color: var(--hairline-strong);
+    }
+    body.ui-theme-dark .entity-detail .entity-cover,
+    body.ui-theme-dark .music-archive-hero .entity-cover {
+        border-color: var(--hairline-strong);
+    }
+    body.ui-theme-dark .song-cover-fallback {
+        background: var(--accent-primary-soft);
+        color: var(--accent-primary-deep);
+    }
+}

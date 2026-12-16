@@ -1,14 +1,15 @@
 import {
-  acceptSession, account, accountItem, accountKinds, accountModal, accountRequest,
+  acceptSession, account, accountItem, accountKinds, accountModal, accountRequest, accountQuestion, askAccount,
   closeAccountModal, editorialState, openAccountModal, refreshAccount, refreshSession,
-  setEditMode, submissionStatuses, unreadNotices, updateItem,
+  setEditMode, subscriptionKinds, submissionStatuses, unreadNotices, updateItem,
 } from '/src/web/frontend/account-state.js';
 import { openEditorial, registerEditorialDock } from '/src/web/frontend/account-editorial.js';
 import { AccountSettingsPanel } from '/src/web/frontend/account-settings-view.js';
 
-const favoriteKinds = new Set(['character', 'voice', 'song', 'album']);
+const favoriteKinds = new Set(Object.keys(accountKinds));
 const panes = [
   ['', '收藏'],
+  ['subscriptions', '订阅'],
   ['notifications', '提醒'],
   ['submissions', '修订记录'],
   ['settings', '账号设置'],
@@ -19,11 +20,69 @@ const placeholders = {
   submissions: '暂无修订记录',
   review: '暂无待处理订正',
 };
-const titles = { ...Object.fromEntries(panes), review: '订正处理' };
+const titles = { api: '开放 API', ...Object.fromEntries(panes), review: '订正处理' };
 const dateTime = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Shanghai' });
 
 export function registerAccountControls(app, routes) {
   registerEditorialDock(app);
+  const interestFeedback = Vue.ref('');
+  let feedbackTimer;
+  function showInterestFeedback(text) {
+    clearTimeout(feedbackTimer);
+    interestFeedback.value = text;
+    feedbackTimer = setTimeout(() => interestFeedback.value='',1900);
+  }
+
+  app.component('interest-buttons', {
+    props: { kind:String, entity:String, title:String },
+    setup(props) {
+      const news = Vue.computed(() => props.kind==='news');
+      const item = Vue.computed(() => accountItem(props.kind,props.entity));
+      const canSubscribe = Vue.computed(() => account.user?.subscriptionsEnabled &&
+        (news.value || subscriptionKinds.has(props.kind)));
+      const subscribed = Vue.computed(() => news.value ? account.newsSubscribed : !!item.value?.subscribed);
+      const busy = Vue.ref(false);
+      async function toggle(favorite) {
+        if (busy.value || account.loading) return;
+        const enabled = favorite ? !item.value?.favorite : !subscribed.value;
+        const removingBoth = favorite && !enabled && subscribed.value;
+        if (removingBoth && !await askAccount('取消收藏', '也将取消对「'+props.title+'」的订阅。', '取消收藏和订阅')) return;
+        const autoFavorite = !favorite && enabled && !news.value && !item.value?.favorite;
+        const id = account.user?.id;
+        busy.value = true;
+        try {
+          if (favorite) await updateItem(props.kind, props.entity, props.title, 'favorite', enabled);
+          else {
+            const kind = news.value ? 'category' : props.kind;
+            const entity = news.value ? 'all' : props.entity;
+            await accountRequest('/subscriptions',{method:'PUT',body:{kind,entity,enabled}});
+            if (id!==account.user?.id) return;
+            await refreshAccount();
+            if (account.dataError) throw Error(account.dataError);
+          }
+          if (id!==account.user?.id) return;
+          const action = favorite ? '收藏' : news.value ? '订阅全部新闻' : '订阅';
+          showInterestFeedback(removingBoth ? '已取消收藏和订阅' : autoFavorite ? '已收藏并订阅' : (enabled ? '已' : '已取消') + action);
+        } catch (e) { showInterestFeedback(e.message); }
+        finally { busy.value = false; }
+      }
+      return {account,news,item,subscribed,canSubscribe,busy,toggle};
+    },
+    template: `
+      <div v-if="account.user && (!news || canSubscribe)" class="interest-buttons">
+        <button v-if="!news" type="button" class="interest-icon is-favorite" :disabled="busy || account.loading"
+          :aria-label="(item?.favorite?'取消收藏':'收藏')+title" :aria-pressed="!!item?.favorite" @click="toggle(true)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5.95-4.7 4.6 1.1 6.45-5.8-3.05-5.8 3.05 1.1-6.45-4.7-4.6 6.5-.95Z"/></svg>
+        </button>
+        <button v-if="canSubscribe" type="button" class="interest-icon is-subscription" :disabled="busy || account.loading"
+          :aria-label="(subscribed?'取消订阅':'订阅')+(news?'全部新闻':title)" :aria-pressed="subscribed" @click="toggle(false)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5.5" cy="18.5" r="2.2" stroke="none" fill="currentColor"/>
+            <path d="M4.5 11a8.5 8.5 0 0 1 8.5 8.5M4.5 4a15.5 15.5 0 0 1 15.5 15.5"/>
+          </svg>
+        </button>
+      </div>`,
+  });
 
   app.component('account-nav', {
     props: { routeReady: Boolean },
@@ -52,18 +111,6 @@ export function registerAccountControls(app, routes) {
       const root = Vue.getCurrentInstance().proxy.$root;
       const canFavorite = Vue.computed(() => favoriteKinds.has(props.kind));
       const canEdit = Vue.computed(() => Boolean(account.user?.maintainer && account.editMode));
-      const current = Vue.computed(() => canFavorite.value ? accountItem(props.kind, props.entity) : null);
-      const busy = Vue.ref(false);
-      const error = Vue.ref('');
-
-      async function toggleFavorite() {
-        if (busy.value || !canFavorite.value) return;
-        busy.value = true;
-        error.value = '';
-        try { await updateItem(props.kind, props.entity, props.title, 'favorite', !current.value?.favorite); }
-        catch (failure) { error.value = failure.message; }
-        finally { busy.value = false; }
-      }
       function startEdit() {
         void openEditorial(props.kind, props.entity, props.title);
       }
@@ -80,26 +127,22 @@ export function registerAccountControls(app, routes) {
         }
       }
       Vue.onMounted(checkPendingEdit);
-      Vue.watch(() => [props.kind, props.entity], () => { error.value = ''; checkPendingEdit(); });
-      return { account, canFavorite, canEdit, current, busy, error, toggleFavorite, startEdit };
+      Vue.watch(() => [props.kind, props.entity], checkPendingEdit);
+      return { account, canFavorite, canEdit, startEdit };
     },
     template: `
-      <div v-if="entity && (canFavorite || kind==='event' || kind==='anime' || account.user && canEdit)" class="account-actions">
-        <a v-if="canFavorite || kind==='event' || kind==='anime'" class="account-button" :href="'/zh-Hans/developers?topic='+encodeURIComponent(kind+':'+entity)">订阅动态</a>
-        <button v-if="account.user && canFavorite" class="account-button" type="button" :aria-pressed="!!current?.favorite" :disabled="busy" @click="toggleFavorite">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2.6 2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.3-4.5 2.3.9-5-3.6-3.5 5-.7z"/></svg>
-          <span>{{ current?.favorite ? '已收藏' : '收藏' }}</span>
-        </button>
+      <div v-if="entity && account.user && (canFavorite || (kind==='news' && account.user.subscriptionsEnabled) || canEdit)" class="account-actions">
+        <interest-buttons v-if="canFavorite || kind==='news'" :kind="kind" :entity="entity" :title="title"></interest-buttons>
         <button v-if="canEdit" class="account-button account-edit-trigger" type="button" @click="startEdit">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.6 3.4a2.1 2.1 0 0 1 3 3L7.5 15.5l-4 1 1-4 9.1-9.1z"/></svg>
           <span>编辑</span>
         </button>
-        <p v-if="error" class="account-inline-error" role="alert">{{ error }}</p>
       </div>`,
   });
 
   app.component('account-modal', {
-    components: { AccountSettingsPanel },
+    components: { AccountSettingsPanel, SubscriptionPanel:Vue.defineAsyncComponent(() =>
+      import('/src/web/frontend/subscription-panel.js').then(module => module.SubscriptionPanel)) },
     setup() {
       const root = Vue.getCurrentInstance().proxy.$root;
       const authMode = Vue.ref('password');
@@ -124,12 +167,15 @@ export function registerAccountControls(app, routes) {
       let turnstileWidgetId = null;
       let requestRevision = 0;
 
-      const pane = Vue.computed(() => {
-        if (!account.user) return 'login';
-        const valid = new Set([...panes.map(([id]) => id), ...(account.user.maintainer ? ['review'] : [])]);
-        return valid.has(accountModal.pane) ? accountModal.pane : '';
+      const tabs = Vue.computed(() => {
+        const visible = panes.filter(([id]) => id !== 'subscriptions' || (account.user?.subscriptionsEnabled && !accountModal.battle));
+        return account.user?.maintainer ? [...visible, ['review', '订正处理']] : visible;
       });
-      const tabs = Vue.computed(() => account.user?.maintainer ? [...panes, ['review', '订正处理']] : panes);
+      const pane = Vue.computed(() => {
+        if (accountModal.pane === 'api') return 'api';
+        if (!account.user) return 'login';
+        return tabs.value.some(([id]) => id === accountModal.pane) ? accountModal.pane : '';
+      });
       const favorites = Vue.computed(() => (account.user ? account.items : []).filter(row => row.favorite && favoriteKinds.has(row.kind)));
       const collection = Vue.computed(() => favorites.value.filter(row => !kindFilter.value || row.kind === kindFilter.value));
       const kindCounts = Vue.computed(() => {
@@ -140,6 +186,20 @@ export function registerAccountControls(app, routes) {
         return counts;
       });
       const paneError = Vue.computed(() => ['submissions', 'review'].includes(pane.value) ? '' : account.dataError);
+      Vue.onMounted(() => {
+        const url = new URL(location.href);
+        const topic = url.searchParams.get('subscriptions');
+        if (!topic) return;
+        url.searchParams.delete('subscriptions');
+        history.replaceState(history.state, '', url);
+        function showPanel() {
+          if (topic === 'api' || topic === 'all') openAccountModal('api');
+          else if (account.user?.subscriptionsEnabled) openAccountModal('subscriptions');
+          else openAccountModal('settings');
+        }
+        if (account.ready) showPanel();
+        else Vue.watch(() => account.ready, showPanel, { once:true });
+      });
       const accountLoading = Vue.computed(() => account.loading && !['submissions', 'review', 'settings'].includes(pane.value));
 
       async function mountTurnstile() {
@@ -206,7 +266,11 @@ export function registerAccountControls(app, routes) {
       }
 
       function onKeydown(event) {
-        if (event.key === 'Escape' && accountModal.open) closeAccountModal();
+        if (event.key !== 'Escape' || !accountModal.open) return;
+        if (accountQuestion.value) return accountQuestion.value.answer(false);
+        const overlay = document.querySelector('.sub-panel .sub-overlay');
+        if (overlay) return overlay.click();
+        closeAccountModal();
       }
 
       Vue.watch(() => accountModal.open, (isOpen) => {
@@ -233,7 +297,8 @@ export function registerAccountControls(app, routes) {
         edit.value = null;
         error.value = '';
         message.value = '';
-        accountModal.settingsSub = '';
+        if (pane.value !== 'subscriptions') accountModal.settingsSub = '';
+        if (accountModal.open && pane.value === 'login') void mountTurnstile();
         if (accountModal.open && account.user && ['submissions', 'review'].includes(pane.value)) {
           reloadRows();
         }
@@ -302,7 +367,6 @@ export function registerAccountControls(app, routes) {
         closeAccountModal();
       });
 
-      const removeFavorite = (row) => run(() => updateItem(row.kind, row.entity, row.title, 'favorite', false));
       const markRead = (item) => run(async () => {
         await accountRequest('/notifications/read', { method: 'POST', body: item ? { id: item.id, version: item.version } : { all: true } });
         await refreshAccount();
@@ -361,21 +425,35 @@ export function registerAccountControls(app, routes) {
       const statusText = status => ({ news:'订阅新闻', calendar:'订阅日程', cancelled: '已取消', partially_cancelled: '部分取消', postponed: '已延期' })[status] || '';
 
       return {
-        account, accountModal, closeAccountModal, routes, pane, authMode, switchAuthMode, setPane,
+        interestFeedback, accountQuestion, account, accountModal, closeAccountModal, routes, pane, authMode, switchAuthMode, setPane,
         titles, placeholders, tabs, favorites, collection, kindCounts, accountKinds, kindFilter, paneError, accountLoading,
         unreadNotices, statusText, submissionStatuses, go, goEditTarget,
         email, password, showPassword, code, registerPassword, codeInput, codeSent, turnstileMount,
         busy, error, message, rows, edit, cursor, queueStatus, queueCounts,
-        loginWithPassword, sendCode, verify, logout, removeFavorite, markRead, beginEdit, saveEdit, changeQueue, retry,
+        loginWithPassword, sendCode, verify, logout, markRead, beginEdit, saveEdit, changeQueue, retry,
         nextPage: () => run(() => loadRows(true)),
         formatDate: value => dateTime.format(new Date(value * 1000)),
         editEmail: () => { codeSent.value = false; code.value = ''; error.value = ''; message.value = ''; },
       };
     },
     template: `
+      <teleport to="body">
+        <div v-if="interestFeedback" class="interest-feedback" role="status">{{interestFeedback}}</div>
+        <div v-if="accountQuestion" class="account-modal-backdrop account-question" @click.self="accountQuestion.answer(false)"
+          @keydown.esc.stop.prevent="accountQuestion.answer(false)">
+          <div role="alertdialog" aria-modal="true" :aria-label="accountQuestion.title" class="account-modal-dialog">
+            <strong>{{accountQuestion.title}}</strong>
+            <p>{{accountQuestion.description}}</p>
+            <div>
+              <button class="settings-action-btn" @click="accountQuestion.answer(false)" @keydown.tab.prevent="$event.target.nextElementSibling.focus()">返回</button>
+              <button class="settings-action-btn is-accent" @click="accountQuestion.answer(true)" @keydown.tab.prevent="$event.target.previousElementSibling.focus()">{{accountQuestion.action}}</button>
+            </div>
+          </div>
+        </div>
+      </teleport>
       <div v-if="accountModal.open" class="account-modal-backdrop" role="presentation" @click.self="closeAccountModal">
         <!-- Fixed-size Auth Modal -->
-        <div v-if="!account.user" class="account-modal-dialog is-auth" role="dialog" aria-modal="true" aria-label="登录">
+        <div v-if="pane==='login'" class="account-modal-dialog is-auth" role="dialog" aria-modal="true" aria-label="登录">
           <div class="account-sheet-handle" aria-hidden="true"><span></span></div>
           <header class="auth-head">
             <div class="auth-title-row">
@@ -449,10 +527,10 @@ export function registerAccountControls(app, routes) {
         </div>
 
         <!-- Fixed-size Split-Rail Logged-in Modal -->
-        <div v-else class="account-modal-dialog is-hub" role="dialog" aria-modal="true" aria-label="我的账号">
+        <div v-else class="account-modal-dialog is-hub" :class="{'subscription-guest':pane==='api'}" role="dialog" aria-modal="true" :aria-label="pane==='api'?'开放 API':'我的账号'">
           <div class="account-sheet-handle" aria-hidden="true"><span></span></div>
 
-          <aside class="hub-sidebar">
+          <aside v-if="pane!=='api'" class="hub-sidebar">
             <div class="hub-identity">
               <button type="button" class="hub-avatar-btn" aria-label="更换头像" @click="setPane('settings'); accountModal.settingsSub='avatar'"
                 :style="account.user.oshi?.color ? { '--oshi-ring': account.user.oshi.color } : null">
@@ -477,6 +555,7 @@ export function registerAccountControls(app, routes) {
                 <svg v-else-if="id==='notifications'" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15 8a5 5 0 0 0-10 0c0 4-2 5.5-2 5.5h14S15 12 15 8M8.5 16.5a1.8 1.8 0 0 0 3 0"/></svg>
                 <svg v-else-if="id==='submissions'" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h7l3 3v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/><path d="M7.5 10h5M7.5 13h3.5"/></svg>
                 <svg v-else-if="id==='settings'" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.7"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5 5l1.4 1.4M13.6 13.6 15 15M15 5l-1.4 1.4M6.4 13.6 5 15"/></svg>
+                <svg v-else-if="id==='subscriptions'" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="15.5" r="1.25" fill="currentColor"/><path d="M3.5 9a7.5 7.5 0 0 1 7.5 7.5M3.5 3.5a13 13 0 0 1 13 13"/></svg>
                 <svg v-else class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h8M4 14.5h6M13.5 13l1.6 1.6 3-3.2"/></svg>
                 <span class="hub-nav-label">{{ label }}</span>
                 <span v-if="id==='' && favorites.length" class="account-tab-muted-count">{{ favorites.length }}</span>
@@ -486,7 +565,7 @@ export function registerAccountControls(app, routes) {
 
             <div class="hub-sidebar-foot">
               <button type="button" class="hub-logout-btn" :disabled="busy" @click="logout">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H5a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 5 16h3M13 6.5 16.5 10 13 13.5M16.5 10H8"/></svg>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v8M5.5 5a7 7 0 1 0 9 0"/></svg>
                 <span>退出登录</span>
               </button>
             </div>
@@ -504,7 +583,8 @@ export function registerAccountControls(app, routes) {
               </div>
             </header>
 
-            <div class="hub-main-body" :aria-busy="busy || accountLoading">
+            <div class="hub-main-body" :class="{'has-subs':pane==='subscriptions' || pane==='api'}" :aria-busy="busy || accountLoading">
+              <subscription-panel v-if="pane==='subscriptions' || pane==='api'" :key="pane+account.user?.id" :api-only="pane==='api'" @navigate="go"></subscription-panel>
               <div v-if="error || paneError || account.sessionError" class="fix-feedback error" role="alert">
                 {{ error || paneError || account.sessionError }}
                 <button v-if="paneError || account.sessionError || ['submissions','review'].includes(pane)" type="button" class="info-inline-action" @click="retry">重试</button>
@@ -513,7 +593,7 @@ export function registerAccountControls(app, routes) {
 
               <!-- Favorites -->
               <template v-if="pane===''">
-                <div class="account-filter-pills" role="group" aria-label="按类型筛选收藏">
+                <div class="account-filter-pills account-favorite-types" role="group" aria-label="按类型筛选收藏">
                   <button type="button" class="account-pill-chip" :class="{active: kindFilter===''}" @click="kindFilter=''">全部<span>{{ kindCounts[''] }}</span></button>
                   <button v-for="(label, kind) in accountKinds" :key="kind" type="button" class="account-pill-chip" :class="{active: kindFilter===kind}" @click="kindFilter=kind">{{ label }}<span>{{ kindCounts[kind] }}</span></button>
                 </div>
@@ -534,16 +614,13 @@ export function registerAccountControls(app, routes) {
                         </span>
                       </span>
                     </a>
-                    <button type="button" class="account-fav-remove" :disabled="busy" aria-label="移除收藏" title="移除收藏" @click="removeFavorite(row)">
-                      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5"/></svg>
-                    </button>
+                    <interest-buttons :kind="row.kind" :entity="row.entity" :title="row.title"></interest-buttons>
                   </li>
                 </ul>
               </template>
 
               <!-- Notifications -->
               <template v-else-if="pane==='notifications'">
-                <a class="account-button" href="/zh-Hans/developers#mine">管理订阅与日历</a>
                 <p v-if="accountLoading && !account.notifications.length" class="account-muted" role="status">加载中…</p>
                 <div v-else-if="!account.notifications.length" class="account-empty-state"><p>{{ placeholders.notifications }}</p></div>
                 <ul v-else class="account-notice-list">
@@ -596,10 +673,11 @@ export function registerAccountControls(app, routes) {
                     <form v-if="edit?.id===row.id" class="account-form account-edit" @submit.prevent="saveEdit">
                       <template v-if="pane==='review'">
                         <div class="account-field">
-                          <label class="account-label" for="account-review-status">状态</label>
-                          <select id="account-review-status" class="account-select-full" v-model="edit.status">
-                            <option v-for="(label,status) in submissionStatuses" :key="status" :value="status">{{ label }}</option>
-                          </select>
+                          <span class="account-label">状态</span>
+                          <div class="account-filter-pills" role="group" aria-label="修订状态">
+                            <button v-for="(label,status) in submissionStatuses" :key="status" type="button" class="account-pill-chip"
+                              :class="{active:edit.status===status}" :aria-pressed="edit.status===status" @click="edit.status=status">{{ label }}</button>
+                          </div>
                         </div>
                         <label class="account-field">
                           <span class="account-label">回复</span>

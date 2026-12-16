@@ -58,7 +58,7 @@ export const template = `
                     <content-state v-else-if="appearanceError('character',charDetail.id)" state="error" subject="歌曲信息" :retry="true" @retry="retryAppearance('character',charDetail.id)"></content-state>
                     <div v-else-if="charAppearance.songs.length" class="relation-song-list">
                         <ui-disclosure v-for="song in charAppearance.songs" :key="song.song_id" class="relation-song-row" :open="expandedRelationSongId===song.song_id" @toggle="toggleRelationSong(song.song_id)">
-                            <template #leading><img v-media-src="coverThumb((relationSong(song)||{}).cover,112)" alt=""></template><template #title><b>{{ song.name }}</b></template>
+                            <template #leading><img v-if="(relationSong(song)||{}).cover" v-media-src="coverThumb((relationSong(song)||{}).cover,112)" alt=""><span v-else class="song-cover-fallback" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 10l10-2"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg></span></template><template #title><b>{{ song.name }}</b></template>
                             <div class="relation-song-detail">
                                 <section v-for="version in relationSongVersions(song,'character',charDetail.id)" :key="version.id" class="relation-version">
                                     <header><a class="text-link" :href="routes.songs(song.song_id)" @click="animeLink($event,$event.currentTarget.href)">{{ version.title }}</a><span>{{ version.version_label || '原始版本' }}</span></header>

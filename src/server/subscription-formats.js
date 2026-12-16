@@ -39,7 +39,7 @@ function fold(line) {
   return out;
 }
 const timestamp = value => value.replace(/[-:]/g,'').replace(/\.\d+Z$/, 'Z');
-function calendar(rows, name) {
+function calendar(rows, name, firstYear) {
   const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Uma Live Wiki//Subscriptions//ZH',
     'CALSCALE:GREGORIAN','X-WR-CALNAME:' + escapeText(name)];
   for (const row of rows) {
@@ -48,7 +48,17 @@ function calendar(rows, name) {
       'DTSTAMP:' + timestamp(row.updated_at), 'SEQUENCE:' + row.version,
       'SUMMARY:' + escapeText(row.title), 'URL:' + row.url);
     if (row.start_at) lines.push('DTSTART:' + timestamp(row.start_at));
-    else lines.push('DTSTART;VALUE=DATE:' + row.date.replaceAll('-',''));
+    else {
+      let day = row.date;
+      if (row.month_day && firstYear) {
+        let year = Number(firstYear);
+        day = year + '-' + row.month_day;
+        if (row.month_day === '02-29') {
+          while (new Date(day).toISOString().slice(0,10) !== day) day = ++year + '-02-29';
+        }
+      }
+      lines.push('DTSTART;VALUE=DATE:' + day.replaceAll('-',''));
+    }
     if (row.end_at) lines.push('DTEND:' + timestamp(row.end_at));
     if (row.month_day) lines.push('RRULE:FREQ=YEARLY');
     if (row.venue) lines.push('LOCATION:' + escapeText(row.venue));

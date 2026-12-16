@@ -666,7 +666,11 @@ class CatalogStore {
       const scheduledCover = !String(event.image || '').startsWith('/') && remoteImage(original);
       // The scheduled image sync validates remote video and event artwork before publication.
       const syncOnly = ['eventernote.s3.amazonaws.com', 'i.ytimg.com'].includes(scheduledCover?.hostname);
-      const image = mapped.image_url || (!syncOnly && scheduledCover?.href) || fallback;
+      const jacket = scheduledCover?.hostname === 'umamusume.lantis.jp' &&
+        scheduledCover.pathname.match(/\/discography\/(LACA-\d+)_JK\.(?:jpeg|jpg|png)$/i);
+      const album = jacket && Array.isArray(albums) && albums.find(row => row.catalog === jacket[1]);
+      const preview = album?.cover_previews?.['320'] || album?.cover;
+      const image = mapped.image_url || preview || (!syncOnly && scheduledCover?.href) || fallback;
       return { ...event, image, image_preview: image, image_original: mapped.original_url || original,
         image_fallback: fallback, source_image: original };
     });

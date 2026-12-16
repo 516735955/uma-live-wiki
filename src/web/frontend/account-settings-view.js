@@ -1,7 +1,7 @@
 import { CharacterPicker } from './character-picker.js';
 import { nicknamePattern as pattern } from './nickname.js';
 import {
-  saveAccountChange, account, accountModal, accountRequest, loadAccountCharacters, setEditMode,
+  saveAccountChange, account, accountModal, accountRequest, askAccount, loadAccountCharacters, setEditMode,
 } from '/src/web/frontend/account-state.js';
 
 let cropperReady = null;
@@ -150,6 +150,21 @@ export const AccountSettingsPanel = {
       }
     }
 
+    async function toggleSubscriptions() {
+      if (saving.value || !account.user) return;
+      const enabled = !account.user.subscriptionsEnabled;
+      if (!enabled && !await askAccount('关闭动态订阅', '订阅提醒将暂停，私人日历地址将失效。已选的订阅和收藏会保留。', '确认关闭')) return;
+      saving.value = true;
+      error.value = '';
+      try {
+        await saveAccountChange('/subscription-settings', { method: 'PUT', body: { enabled } });
+      } catch (err) {
+        error.value = err.message;
+      } finally {
+        saving.value = false;
+      }
+    }
+
     async function saveNames() {
       if (saving.value) return;
       if (!pattern.test(accountNickname.value)) { error.value = '名称需为 1 到 8 个中文、字母或数字。'; return; }
@@ -269,7 +284,7 @@ export const AccountSettingsPanel = {
       accountNickname, accountModal,
       currentPassword, newPassword, confirmPassword, showCurrent, showNew,
       fileInput, cropImg, previewUrl, cropReady,
-      openSub, back, setEditMode, selectCharacterAvatar, selectOshi, saveNames,
+      openSub, back, setEditMode, selectCharacterAvatar, selectOshi, saveNames, toggleSubscriptions,
       onFilePicked, zoom, resetCrop, saveCroppedAvatar, savePassword,
       emitLogout: () => emit('logout'),
     };
@@ -282,6 +297,7 @@ export const AccountSettingsPanel = {
           <button class="account-button" type="button" @click="accountModal.battle('card')">我的名片</button>
           <button class="account-button" type="button" @click="accountModal.battle('recent')">历史战绩</button>
         </div>
+        <p v-if="error" class="account-inline-error" role="alert">{{error}}</p>
         <div class="settings-list">
           <div class="settings-row">
             <div class="settings-row-lead">
@@ -320,6 +336,22 @@ export const AccountSettingsPanel = {
             <button type="button" class="settings-action-btn" @click="openSub('oshi')">{{ account.user.oshi ? '更换' : '选择' }}</button>
           </div>
 
+          <div v-if="!accountModal.battle" class="settings-row">
+            <div class="settings-row-lead">
+              <span class="settings-icon-box" aria-hidden="true">
+                <svg viewBox="0 0 20 20"><circle cx="4.5" cy="15.5" r="1.25" fill="currentColor"/><path d="M3.5 9a7.5 7.5 0 0 1 7.5 7.5M3.5 3.5a13 13 0 0 1 13 13"/></svg>
+              </span>
+              <div class="settings-row-text">
+                <span class="settings-row-label">动态订阅</span>
+                <span class="settings-row-val">新闻、活动和生日提醒</span>
+              </div>
+            </div>
+            <button type="button" class="account-switch" role="switch" aria-label="动态订阅" :aria-checked="!!account.user.subscriptionsEnabled"
+              :class="{'is-on': account.user.subscriptionsEnabled}" :disabled="busy || saving" @click="toggleSubscriptions">
+              <span class="account-switch-knob" aria-hidden="true"></span>
+            </button>
+          </div>
+
           <div class="settings-row">
             <div class="settings-row-lead">
               <span class="settings-icon-box" aria-hidden="true">
@@ -356,7 +388,7 @@ export const AccountSettingsPanel = {
 
       <!-- Sub-panel: Avatar Picker & Cropper.js Upload -->
       <template v-else-if="sub === 'names'">
-        <div class="settings-sub-head"><button type="button" class="settings-back-btn" @click="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg><span>编辑名称</span></button></div>
+        <div class="settings-sub-head"><button type="button" class="settings-back-btn" @click="back"><span class="settings-return">返回</span><span>编辑名称</span></button></div>
         <form class="settings-password-form" @submit.prevent="saveNames">
           <div class="account-field"><label class="account-label" for="account-nickname">名称</label><input id="account-nickname" class="account-input" v-model="accountNickname" maxlength="16" autocomplete="nickname" required></div>
           <p v-if="error" class="account-inline-error" role="alert">{{ error }}</p><p v-if="message" class="account-status" role="status">{{ message }}</p>
@@ -368,7 +400,7 @@ export const AccountSettingsPanel = {
       <template v-else-if="sub === 'avatar'">
         <div class="settings-sub-head">
           <button type="button" class="settings-back-btn" @click="back">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg>
+            <span class="settings-return">返回</span>
             <span>更换头像</span>
           </button>
           <button v-if="account.user.avatar" type="button" class="settings-link-btn" :disabled="saving" @click="selectCharacterAvatar(null)">恢复默认</button>
@@ -391,7 +423,7 @@ export const AccountSettingsPanel = {
           <p v-if="uploadError" class="account-inline-error" role="alert">{{ uploadError }}</p>
           <div v-if="!previewUrl" class="avatar-dropzone" @click="fileInput?.click()">
             <span class="avatar-drop-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M12 16V6M8 10l4-4 4 4"/><path d="M4 17v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></svg>
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18q5-6 9-3t8-2"/></svg>
             </span>
             <span class="avatar-drop-title">选择图片</span>
             <span class="avatar-drop-formats">PNG / JPG / WebP / GIF / AVIF / HEIC</span>
@@ -417,7 +449,7 @@ export const AccountSettingsPanel = {
       <template v-else-if="sub === 'oshi'">
         <div class="settings-sub-head">
           <button type="button" class="settings-back-btn" @click="back">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg>
+            <span class="settings-return">返回</span>
             <span>选择本命马娘</span>
           </button>
           <button v-if="account.user.oshi" type="button" class="settings-link-btn" :disabled="saving" @click="selectOshi(null)">清除</button>
@@ -430,7 +462,7 @@ export const AccountSettingsPanel = {
       <template v-else-if="sub === 'password'">
         <div class="settings-sub-head">
           <button type="button" class="settings-back-btn" @click="back">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5 7.5 10l5 5"/></svg>
+            <span class="settings-return">返回</span>
             <span>{{ account.user.hasPassword ? '修改密码' : '设置密码' }}</span>
           </button>
         </div>

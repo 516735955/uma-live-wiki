@@ -7,6 +7,7 @@ const businessDate = require('../shared/business-date.js');
 const kinds = {
   character: routes.characters,
   voice: routes.voiceActors,
+  event: routes.events,
   song: routes.songs,
   album: routes.albums,
 };
@@ -56,6 +57,7 @@ function createAccountCatalog({ catalogStore, editorial }) {
       const castKeys = new Map();
       for (const event of byId.values()) {
         const keys = new Set();
+        keys.add('event:' + event.id);
         for (const member of [event, ...(event.sessions || [])]) {
           for (const id of member.character_ids || []) keys.add('character:' + id);
           for (const id of member.voice_actor_ids || []) keys.add('voice:' + id);
@@ -77,6 +79,7 @@ function createAccountCatalog({ catalogStore, editorial }) {
         case 'voice': row = voices.get(id); break;
         case 'song': row = catalog.songsById.get(id); break;
         case 'album': row = catalog.albumsById?.get(id); break;
+        case 'event': row = byId.get(id); break;
       }
       return row ? applyEditorial(kind, row, id) : null;
     }

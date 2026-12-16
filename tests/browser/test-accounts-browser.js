@@ -55,8 +55,9 @@ async function browserTest(dir, startServer) {
     await regular.getByRole('heading', { name: '登录', exact: true }).waitFor();
     await login(regular, first, userEmail);
     await regular.waitForURL(first.base + characterPath);
-    await regular.getByRole('button', { name: '收藏', exact: true }).click();
-    await regular.getByRole('button', { name: '已收藏', exact: true }).waitFor();
+    assert.equal(await regular.locator('.is-subscription').count(), 0);
+    await regular.locator('.account-actions .is-favorite[aria-pressed="false"]').click();
+    await regular.locator('.account-actions .is-favorite[aria-pressed="true"]').waitFor();
 
     for (const [url,title] of [
       ['/zh-Hans/database/voice-actors/va-0001', 'Lynn'],
@@ -64,8 +65,8 @@ async function browserTest(dir, startServer) {
     ]) {
       await visit(regular, first, url);
       assert.ok((await regular.locator('.container h1').first().textContent()).trim(), title);
-      await regular.getByRole('button', { name: '收藏', exact: true }).click();
-      await regular.getByRole('button', { name: '已收藏', exact: true }).waitFor();
+      await regular.locator('.account-actions .is-favorite[aria-pressed="false"]').click();
+      await regular.locator('.account-actions .is-favorite[aria-pressed="true"]').waitFor();
     }
     await visit(regular, first, eventPath);
     assert.ok((await regular.locator('.container h1').first().textContent()).trim());
@@ -78,7 +79,7 @@ async function browserTest(dir, startServer) {
     assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'mobile account fits viewport');
 
     await visit(regular, first, characterPath, '特别周');
-    await regular.getByRole('button', { name: '已收藏', exact: true }).waitFor();
+    await regular.locator('.account-actions .is-favorite[aria-pressed="true"]').waitFor();
     await shot(regular, '15-角色收藏-桌面.png');
     await visit(regular, first, '/zh-Hans/contribute/fix');
     await regular.locator('#fixPage').waitFor();

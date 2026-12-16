@@ -7,7 +7,8 @@ const { CatalogStore } = require('../../src/server/catalog-store.js');
 const base = process.env.UMA_TEST_URL || 'http://localhost:18083';
 
 async function main() {
-  const catalog = await new CatalogStore(path.join(__dirname,'..','data')).get();
+  const dataDir = path.join(__dirname, '..', '..', 'data');
+  const catalog = await new CatalogStore(dataDir).get();
   const browser = await chromium.launch({headless:true, ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {})});
   const errors = [];
   async function page(width) {
@@ -22,6 +23,7 @@ async function main() {
       const current = await page(width);
       await current.goto(base+'/zh-Hans/music/albums',{waitUntil:'domcontentloaded'});
       await current.locator('.album-card').first().waitFor();
+      if (width <= 767) await current.locator('.mobile-filter-toggle').click();
       assert.strictEqual(await current.locator('.ui-select-trigger').count(),5);
       for (const trigger of await current.locator('.ui-select-trigger').all()) {
         await trigger.click();
@@ -76,7 +78,7 @@ async function main() {
 
     const atomic = await page(1440);
     const routes = [
-      '/zh-Hans/database/staff/'+JSON.parse(fs.readFileSync(path.join(__dirname,'../data/sources/anime/people.json'))).people[0].id,
+      '/zh-Hans/database/staff/'+JSON.parse(fs.readFileSync(path.join(dataDir,'sources/anime/people.json'))).people[0].id,
       '/zh-Hans/database/voice-actors/va-0142/events',
       '/zh-Hans/music/songs/'+catalog.songsById.keys().next().value,
       '/zh-Hans/music/albums/'+catalog.albumsById.keys().next().value,

@@ -1,13 +1,14 @@
 'use strict';
 
 const { categories, origin, kinds, topicKeys } = require('./public-catalog');
+const { calendarBetween, calendarKeys } = require('./public-updates');
 const { today } = require('../shared/business-date');
 const collections = ['news',...Object.keys(kinds),'sessions','horses','birthdays','calendar'];
 const extras = ['news/{id}/related','sessions/{id}/setlist','horses/{id}/pedigree','horses/{id}/races'];
 const resources = [...collections,...collections.map(name => name + '/{id}'), ...extras,'categories','search','changes'];
 const parameters = {
   page:'页码，从 1 开始', limit:'每页 1 到 50 条', q:'名称或标题关键词', category:'新闻分类 ID',
-  topic:'类型:ID，例如 character:specialweek', from:'日期下限 YYYY-MM-DD', to:'日期上限 YYYY-MM-DD',
+  topic:'类型:ID，例如 character:specialweek', from:'日期下限 YYYY-MM-DD', to:'日期上限 YYYY-MM-DD，日程和生日按区间逐年展开，单次最多 100 个自然年',
   cursor:'上次同步返回的 next_cursor，首次为 0', id:'资源 ID',
 };
 function schema() {
@@ -43,8 +44,11 @@ async function api(route, params, { updates, horseStore, newsTopics }) {
   const q = (params.get('q') || '').trim().toLowerCase();
   const category = params.get('category'), topic = params.get('topic');
   const from = params.get('from'), to = params.get('to');
+  const recurring = !id && (type === 'calendar' || type === 'birthdays') && from && to;
   if (limit < 1 || limit > 50 || page < 1 || cursor < 0 || q.length > 120 ||
-    [from,to].some(d => d !== null && !/^\d{4}-\d\d-\d\d$/.test(d)) || (from && to && from > to) ||
+    [from,to].some(d => d !== null && (!/^\d{4}-\d\d-\d\d$/.test(d) || !Number.isFinite(Date.parse(d)) ||
+      new Date(d).toISOString().slice(0,10) !== d)) || (from && to && from > to) ||
+    (recurring && Number(to.slice(0,4)) - Number(from.slice(0,4)) >= 100) ||
     (category && (type !== 'news' || !categories.some(c => c.value === category)))) return bad();
   const { data, changes } = await updates.snapshot();
   if (type === 'changes') {
@@ -75,14 +79,14 @@ async function api(route, params, { updates, horseStore, newsTopics }) {
   const result = [];
   for (const group of types) for (const row of data[group]) {
     if (category && row.category !== category) continue;
-    if (topic && !topicKeys(group === 'calendar' ? ({releases:'albums',birthdays:'birthdays'})[row.collection] || 'sessions' : group,row).includes(topic)) continue;
+    if (topic && !(group === 'calendar' ? calendarKeys(row) : topicKeys(group,row)).includes(topic)) continue;
     if (q && ![row.title,row.ja,row.en,row.summary,row.id].some(x => x?.toLowerCase().includes(q))) continue;
-    if (from || to) {
+    if (!recurring && (from || to)) {
       const day = row.source_at ? today(new Date(row.source_at)) : row.date || row.birthdate;
       if (!day || from && day < from || to && day > to) continue;
     }
     result.push(type === 'search' ? { type:group, id:row.id, title:row.title, url:row.url, cover:row.cover } : row);
   }
-  return pageOf(result,page,limit);
+  return pageOf(recurring ? calendarBetween(result,from,to) : result,page,limit);
 }
 module.exports = { api };

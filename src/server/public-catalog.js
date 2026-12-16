@@ -58,19 +58,22 @@ function sessionRows(store, apply) {
     for (const s of standalone ? [e] : e.sessions) {
       const parent = store.parentForChild.get(e.id)?.parent || e;
       const title = e.title_zh || e.title;
+      const label = ['本场','本期节目','本公演'].includes(s.label) ? '' : s.label;
       const timezone = s.timezone || e.timezone || ({ '台湾':'Asia/Taipei', '英国':'Europe/London',
         '韩国':'Asia/Seoul', '日本':'Asia/Tokyo' })[e.venue_country] ||
         (e.venue_city === '洛杉矶' ? 'America/Los_Angeles' : !e.venue_country ? 'Asia/Tokyo' : undefined);
       const cast = s.cast?.length ? s.cast : e.cast || [];
       const start = s.start_time_estimated ? undefined : startUTC(s.date, s.start_time || s.broadcast_time, timezone);
       const end = s.end_time_estimated ? undefined : startUTC(s.end_date || s.date,s.end_time,timezone);
-      const row = { id:s.id, event_id:parent.id, aliases:s.id_aliases || [], title:title + (s.label && s.label !== '本场' ? ' · ' + s.label : ''),
+      const row = { id:s.id, event_id:parent.id, aliases:s.id_aliases || [], title:title + (label ? ' · ' + label : ''),
         url:origin + routes.events(parent.id, standalone ? undefined : s.id), date:eventDate(s.date), kind:e.kind, timezone,
-        venue:e.venue_zh || e.venue, status:s.schedule_status || s.status || e.schedule_status || 'scheduled',
+        venue:s.venue_zh || s.venue || e.venue_zh || e.venue,
+        status:s.schedule_status || s.status || (e.schedule_status === 'partially_cancelled' && !standalone ? 'scheduled' : e.schedule_status) || 'scheduled',
         start_at:start, end_at:start && end > start ? end : undefined,
         character_ids:unique([...(s.character_ids || []), ...cast.map(x => x.character_id),
           ...(!s.cast?.length && !s.character_ids?.length ? e.character_ids || [] : [])]),
-        voice_actor_ids:unique(cast.map(x => x.voice_actor_id)),
+        voice_actor_ids:unique([...(s.voice_actor_ids || []), ...cast.map(x => x.voice_actor_id),
+          ...(!s.cast?.length && !s.voice_actor_ids?.length ? e.voice_actor_ids || [] : [])]),
         setlist:(s.songs || []).map(x => typeof x === 'string' ? x : x.title || x.name).filter(Boolean) };
       if (row.date || !sessions.has(row.id)) sessions.set(row.id,row);
     }

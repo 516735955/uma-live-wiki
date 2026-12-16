@@ -9,7 +9,8 @@
     lockedItem: null,
     lockedKey: '',
     resizeTimer: null,
-    returnFocus: null
+    returnFocus: null,
+    zoom: 1
   };
   var byId = {};
   var charById = {};
@@ -1119,7 +1120,32 @@
     }
   }
 
+  var mobileControls = null;
+  function ensureMobileControls() {
+    if (mobileControls || !workspace) return;
+    var body = workspace.querySelector('.workspace-body');
+    if (!body) return;
+    mobileControls = document.createElement('div');
+    mobileControls.className = 'ped-mobile-controls';
+    mobileControls.setAttribute('aria-label', '血统图缩放控制');
+    mobileControls.innerHTML =
+      '<button type="button" data-ped-zoom="out" aria-label="缩小">−</button>' +
+      '<button type="button" data-ped-zoom="fit" aria-label="重置视图">居中</button>' +
+      '<button type="button" data-ped-zoom="in" aria-label="放大">+</button>';
+    mobileControls.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-ped-zoom]');
+      if (!btn) return;
+      var action = btn.dataset.pedZoom;
+      if (action === 'in') state.zoom = Math.min(1.45, Math.round((state.zoom + 0.2) * 100) / 100);
+      else if (action === 'out') state.zoom = Math.max(0.55, Math.round((state.zoom - 0.2) * 100) / 100);
+      else state.zoom = 1;
+      layoutStage();
+    });
+    body.appendChild(mobileControls);
+  }
+
   function layoutStage() {
+    ensureMobileControls();
     var width = parseFloat(stage.style.width) || 1;
     var height = parseFloat(stage.style.height) || 1;
     var mobile = window.innerWidth <= 760;
@@ -1128,7 +1154,8 @@
       (viewport.clientWidth - padding * 2) / width,
       (viewport.clientHeight - padding * 2) / height
     );
-    var scale = mobile ? Math.max(0.62, fitScale) : Math.max(0.5, fitScale);
+    var baseScale = mobile ? Math.max(0.58, fitScale) : Math.max(0.5, fitScale);
+    var scale = mobile ? Math.min(1.15, Math.max(0.32, baseScale * state.zoom)) : baseScale;
     var scaledW = width * scale;
     var scaledH = height * scale;
     var tx = scaledW < viewport.clientWidth ? (viewport.clientWidth - scaledW) / 2 : padding;
@@ -1137,7 +1164,13 @@
     if (mobile && scaledW > viewport.clientWidth) {
       viewport.style.overflowX = 'auto';
       viewport.style.overflowY = 'auto';
-      viewport.scrollLeft = Math.max(0, (scaledW + padding * 2 - viewport.clientWidth) / 2);
+      var rootEl = stage.querySelector('.ped-node.is-root, .is-root');
+      if (rootEl) {
+        var rootCenter = (parseFloat(rootEl.style.left) || width / 2) * scale + tx;
+        viewport.scrollLeft = Math.max(0, rootCenter - viewport.clientWidth / 2);
+      } else {
+        viewport.scrollLeft = Math.max(0, (scaledW + padding * 2 - viewport.clientWidth) / 2);
+      }
     } else {
       viewport.scrollLeft = 0;
     }

@@ -564,14 +564,6 @@ body.ui-theme-dark .ui-retry:hover {
     font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 767px) {
-    .entity-detail .entity-meta,
-    .horse-meta {
-        grid-template-columns: 1fr;
-        gap: 8px;
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .audio-dock,
     .audio-panel,

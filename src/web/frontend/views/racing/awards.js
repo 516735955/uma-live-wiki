@@ -5,7 +5,6 @@ export const awardsTemplate = `
   <!-- Editorial Honors Masthead -->
   <header class="racing-awards-masthead">
     <div class="racing-awards-masthead-copy">
-      <span class="racing-hub-eyebrow">JAPANESE RACING HONORS</span>
       <h1>日本赛马年度表彰与殿堂</h1>
     </div>
     <dl v-if="racingAwardsData.counts" class="racing-hub-kpis">

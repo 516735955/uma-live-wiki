@@ -362,6 +362,61 @@ async function apiTest(dir) {
     const admin = await signIn(first, adminEmail);
     assert.equal(admin.data.user.maintainer, true);
     const secondDevice = await signIn(other, 'device@example.invalid');
+    const toggle = enabled => other.request('/subscription-settings', {
+      method: 'PUT', cookie: secondDevice.cookie, body: { enabled }
+    });
+    const subscribe = (kind, entity, enabled, code = 200) => other.request('/subscriptions', {
+      method: 'PUT', cookie: secondDevice.cookie, body: { kind, entity, enabled }, code
+    });
+    assert.equal((await other.request('/session', secondDevice)).data.user.subscriptionsEnabled, false);
+    await subscribe('character','specialweek',true,409);
+    assert.equal((await toggle(true)).data.user.subscriptionsEnabled, true);
+    await subscribe('category','event',true,400);
+    await subscribe('song','song-special-record-088b617bc8',true,400);
+    await subscribe('event',eventId,true);
+    const concertId = 'live-numbered-7th-event-2027-01-19';
+    await subscribe('event',concertId,true);
+    assert.equal((await other.request('/state',secondDevice)).data.items[0].subscribed,true);
+    await other.request('/item', {method:'PUT',cookie:secondDevice.cookie,body:{kind:'event',entity:concertId,field:'favorite',value:false}});
+    await subscribe('category','all',true);
+    await subscribe('character','specialweek',true);
+    const followed = (await other.request('/state', secondDevice)).data;
+    assert.equal(followed.newsSubscribed, true);
+    assert.deepEqual(followed.items.map(x => [x.kind,x.entity,x.favorite,x.subscribed]).sort(),
+      [['character','specialweek',1,true], ['event',eventId,1,true]].sort());
+    const agenda = (await other.request('/subscription-updates', secondDevice)).data;
+    assert.ok(agenda.calendar.some(x => x.id === 'character-specialweek'));
+    const month = async ym => (await other.request('/calendar?month=' + ym, secondDevice)).data.items;
+    await other.request('/calendar?month=2026-13', { ...secondDevice, code:400 });
+    const history = (await month('2017-05')).filter(x => x.subscribed);
+    assert.ok(history.some(x => x.collection === 'events'));
+    assert.ok(history.some(x => x.id === 'character-specialweek' && x.date === '2017-05-02'));
+    assert.ok(agenda.calendar.every(row => row.date >= '2026-12-08'));
+    assert.ok(followed.notifications.every(row => row.date >= '2026-12-08' || row.status === 'news'));
+    const birthdayRange = await other.requestPublic('/api/v1/calendar?topic=character:specialweek&from=2024-05-02&to=2025-05-02&limit=50');
+    assert.deepEqual((await birthdayRange.json()).items.filter(x => x.collection === 'birthdays').map(x => x.date),
+      ['2024-05-02','2025-05-02']);
+    const sessions = (await month('2026-12')).filter(x => x.id.startsWith(eventId));
+    assert.equal(sessions.length,1);
+    assert.equal(sessions[0].subscribed,true);
+    const privateCalendar = (await other.request('/calendar', { method:'POST', cookie:secondDevice.cookie, body:{enabled:true} })).data.path;
+    const ics = await (await other.requestPublic(privateCalendar)).text();
+    assert.ok(ics.includes('UID:' + sessions[0].id + '@'));
+    assert.match(ics,/DTSTART;VALUE=DATE:20160502\r\nRRULE:FREQ=YEARLY/);
+    await toggle(false);
+    await other.request('/calendar?month=2026-12',{ ...secondDevice, code:409 });
+    assert.equal((await other.requestPublic(privateCalendar)).status,404);
+    assert.equal((await other.request('/state',secondDevice)).data.items[0].subscribed,false);
+    await toggle(true);
+    assert.equal((await other.request('/state',secondDevice)).data.items[0].subscribed,true);
+    await subscribe('character','specialweek',false);
+    assert.equal((await other.request('/state',secondDevice)).data.items[0].favorite,1);
+    await subscribe('character','specialweek',true);
+    await other.request('/item', {method:'PUT',cookie:secondDevice.cookie,body:{kind:'character',entity:'specialweek',field:'favorite',value:false}});
+    await subscribe('category','all',false);
+    await subscribe('event',eventId,false);
+    assert.equal((await other.request('/subscriptions',secondDevice)).data.items.length,0);
+    await toggle(false);
     await profileTest(first, other, fan, secondDevice, dir);
 
     const legacy = new DatabaseSync(db);
@@ -371,7 +426,10 @@ async function apiTest(dir) {
       insert.run(id, 'character', 'specialweek', 0, 1, '', 1);
       insert.run(id, 'event', eventId, 1, 1, 'planned', 1);
     } finally { legacy.close(); }
-    assert.deepEqual((await other.request('/state', fan)).data, { items: [], notifications: [] });
+    const legacyState = (await other.request('/state', fan)).data;
+    assert.equal(legacyState.newsSubscribed, false);
+    assert.deepEqual(legacyState.items.map(row => row.kind), ['event']);
+    assert.deepEqual(legacyState.notifications.map(row => row.kind), ['event']);
 
     const songId = 'song-special-record-088b617bc8';
     const albumId = 'album-laca-15859';
@@ -384,11 +442,13 @@ async function apiTest(dir) {
       set(first, 'song', songId, 'favorite', true),
       set(other, 'album', albumId, 'favorite', true),
     ]);
-    for (const kind of ['anime', 'event', 'horse']) await set(first, kind, eventId, 'favorite', true, 400);
+    await set(first, 'event', eventId, 'favorite', true);
+    await set(first, 'event', concertId, 'favorite', true);
+    for (const kind of ['anime', 'horse']) await set(first, kind, eventId, 'favorite', true, 400);
     await set(first, 'character', 'espoircity', 'follow', true, 400);
     await set(first, 'character', 'espoircity', 'progress', 'planned', 400);
     const state = (await other.request('/state', fan)).data;
-    assert.deepEqual(state.items.map(row => row.kind).sort(), ['album', 'character', 'song', 'voice']);
+    assert.deepEqual(state.items.map(row => row.kind).sort(), ['album', 'character', 'event', 'event', 'song', 'voice']);
     for (const row of state.items) {
       assert.equal(row.favorite, 1);
       assert.equal(typeof row.image, 'string');
@@ -402,7 +462,7 @@ async function apiTest(dir) {
     await first.request('/notifications/read', { cookie: fan.cookie, method: 'POST',
       body: { id: state.notifications[0].id, version: state.notifications[0].version } });
     assert.equal((await other.request('/state', fan)).data.notifications[0].read, true);
-    assert.deepEqual((await first.request('/state', secondDevice)).data.items, []);
+    assert.deepEqual((await first.request('/state', secondDevice)).data.items.map(row => row.kind), ['event']);
     await other.request('/merge-favorites', { method: 'POST', cookie: fan.cookie, body: { items: [] }, code: 404 });
     await set(other, 'song', songId, 'favorite', false);
     assert.equal((await first.request('/state', fan)).data.items.some(row => row.entity === songId), false);

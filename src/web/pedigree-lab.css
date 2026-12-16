@@ -536,7 +536,45 @@ button:focus-visible, a:focus-visible {
   .sheet-panel { width: min(760px, calc(100% - 36px)); }
 }
 
+.ped-mobile-controls { display: none; }
+
 @media (max-width: 760px) {
+  .workspace-body { position: relative; }
+  .ped-mobile-controls {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid rgba(33, 58, 168, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 6px 18px rgba(20, 26, 41, 0.14);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .ped-mobile-controls button {
+    min-width: 34px;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #20283b;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .ped-mobile-controls button[data-ped-zoom="fit"] {
+    font-size: 13px;
+    color: #213aa8;
+    background: rgba(49, 87, 237, 0.08);
+  }
   .lab-header { position: relative; min-height: 64px; }
   .lab-brand { flex-basis: auto; padding: 0 19px; transform: none; }
   .lab-brand span { font-size: 14px; transform: none; }

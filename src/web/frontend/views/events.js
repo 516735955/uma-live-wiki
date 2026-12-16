@@ -7,7 +7,7 @@ export const template = `
                 <div class="archive-toolbar">
                     <label class="ui-search">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-                        <input type="search" v-model.trim="eventsQuery" aria-label="搜索活动、系列、出演者、角色或歌曲" placeholder="搜索活动、系列、出演者、角色或歌曲" autocomplete="off">
+                        <input type="search" v-model.trim="eventsQuery" aria-label="搜索活动、系列、出演者、角色或歌曲" placeholder="活动、系列、出演者、角色或歌曲" autocomplete="off">
                         <button v-if="eventsQuery" type="button" @click.prevent="eventsQuery=''" aria-label="清空搜索">×</button>
                     </label>
                     <div class="archive-controls event-filter-controls">
@@ -61,13 +61,12 @@ export const template = `
                             <ui-select v-if="eventSessionOptions.length > 1" class="event-session-select" :floating="true" :menu-min-width="260" menu-class="event-session-menu" :model-value="selectedEventSessionId" :label="eventDetail.unit_kind || '场次'" :options="eventSessionOptions" @change="selectEventSession"></ui-select>
                         </div>
                         <div class="entity-cover event-cover">
-                            <img :key="selectedEventSessionId || eventDetail.id" v-media-src="eventSessionImage" :data-original="(selectedEventSession && (selectedEventSession.image_original || selectedEventSession.image)) || eventDetail.image_original || eventDetail.image" :alt="eventDetail.title" fetchpriority="high" @error="onEventImageError($event,selectedEventSession || eventDetail)">
+                            <img :key="selectedEventSessionId || eventDetail.id" v-media-src="eventSessionImage || eventDetail.image_fallback || '/media/events/covers/onsite.svg'" :data-original="(selectedEventSession && (selectedEventSession.image_original || selectedEventSession.image)) || eventDetail.image_original || eventDetail.image" :alt="eventDetail.title" fetchpriority="high" @error="onEventImageError($event,selectedEventSession || eventDetail)">
                         </div>
                         <div class="entity-intro">
                             <span class="entity-kind">{{ eventKindLabel(eventDetail.kind) }}</span>
                             <h1>{{ eventDetail.title }}</h1><p v-if="eventDetail.title_ja && eventDetail.title_ja !== eventDetail.title" class="entity-reading">{{ eventDetail.title_ja }}</p>
                             <account-actions kind="event" :entity="eventDetail.parent_event_id || eventDetail.id" :title="eventDetail.title"></account-actions>
-                            <a v-if="selectedEventSession?.date" class="account-button" :href="'/calendar/sessions/'+encodeURIComponent(selectedEventSession.id)+'.ics'" download>添加到日历</a>
                             <div class="event-hero-facts">
                             <activity-time v-if="!selectedEventSession" :date="eventDetail.date" :date-label="eventDateLabel(eventDetail)" :end-date="eventDetail.end_date" :doors-time="eventDetail.doors_time" :start-time="eventDetail.start_time" :end-time="eventDetail.end_time" :broadcast-time="eventDetail.broadcast_time"></activity-time>
                             <dl v-if="eventVenueLinks(eventDetail, selectedEventSession).length" class="entity-meta event-venue-meta"><div><dt>地点</dt><dd><template v-for="(place,index) in eventVenueLinks(eventDetail, selectedEventSession)" :key="place.id || place.label"><span v-if="index">、</span><a v-if="place.id" class="text-link" :href="routes.venues(place.id)" @click="internalLink($event, () => {})">{{ place.label }}</a><span v-else>{{ place.label }}</span></template></dd></div></dl>
