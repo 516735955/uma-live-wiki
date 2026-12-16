@@ -1,0 +1,8 @@
+[{
+  "relation": [ "delegate_permission/common.handle_all_urls" ],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "top.umamusumelivewiki.tracen",
+    "sha256_cert_fingerprints": ["41:89:7B:C8:67:1B:C7:FD:ED:E7:06:94:8F:CE:A9:AA:2B:84:30:9E:FA:E6:A8:F2:BD:26:E3:46:DB:03:FB:58"]
+  }
+}]

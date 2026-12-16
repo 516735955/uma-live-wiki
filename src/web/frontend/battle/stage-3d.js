@@ -655,7 +655,10 @@ export class BattleStage3D {
     const viewport = this.container.ownerDocument.documentElement;
     const stageHeight = Math.min(h, w / (this.mode === 'room' ? Math.max(1, this.seats) * .75 : count > 1 ? 1.36 : .78),
       viewport.clientWidth <= 820 ? 202 : 306, viewport.clientHeight * 0.42);
-    this.camera.zoom = stageHeight / h;
+    const installedLobby = viewport.dataset?.client && this.container.closest('.bg-oshi-stage');
+    const installedTrophy = viewport.dataset?.client && this.container.closest('.bg-trophy-canvas');
+    this.camera.zoom = installedLobby ? Math.min(1.04, w / (h * .78))
+      : installedTrophy ? Math.min(.95, w / (h * .88)) : stageHeight / h;
     if (this.finishState.active) {
       this.camera.zoom = 1;
     } else {

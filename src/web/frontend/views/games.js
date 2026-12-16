@@ -1,3 +1,8 @@
+import { games } from '/src/shared/game-catalog.js';
+
+const moreGames = games.filter(game => game.id !== 'battle').map(game =>
+  `<a class="games-extra" href="${game.path}"><img src="${game.mark}" alt=""><strong>${game.name}</strong><span>${game.description}</span></a>`
+).join('');
 export const bindings = ['routes'];
 
 export const template = `
@@ -30,5 +35,12 @@ export const template = `
         <strong>荣誉展台</strong><span>查看徽章和解锁条件</span>
       </a>
     </nav>
+    ${moreGames}
+    <section class="games-install">
+      <img src="/media/battle/hall.svg" alt="">
+      <h2>特雷森游戏大厅</h2>
+      <a download href="/downloads/Tracen-1.0.0.apk">下载安卓版</a>
+      <a href="/src/battle/client/hall.html">iPhone 添加到主屏幕</a>
+    </section>
   </section>
 `;

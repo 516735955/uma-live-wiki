@@ -1,0 +1,288 @@
+package top.umamusumelivewiki.tracen
+
+import android.annotation.SuppressLint
+import android.content.*
+import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
+import android.graphics.Color
+import android.media.*
+import android.net.Uri
+import android.os.Bundle
+import android.view.*
+import android.webkit.*
+import android.widget.*
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.core.view.*
+import org.json.JSONObject
+
+private const val HALL = "/src/battle/client/hall.html"
+private const val GAME = "/zh-Hans/music/battle"
+
+class GameActivity : ComponentActivity() {
+    private lateinit var stage: FrameLayout
+    private lateinit var game: WebView
+    private val origin by lazy { getString(R.string.origin) }
+    private val debug by lazy { applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 }
+    private var port: WebMessagePort? = null
+    private var pendingRoom: String? = null
+    private var playing = false
+    private var focused = false
+    private var foreground = false
+    private var failed = false
+    private val manager by lazy { getSystemService(AudioManager::class.java) }
+    private val audioRequest by lazy {
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            .setWillPauseWhenDucked(true)
+            .setOnAudioFocusChangeListener { change ->
+                if (change == AudioManager.AUDIOFOCUS_LOSS) focused = false
+                send("audio", if (change == AudioManager.AUDIOFOCUS_GAIN && foreground) "ready" else "pause")
+            }.build()
+    }
+    private val unplugged = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) send("audio", "unplugged")
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        volumeControlStream = AudioManager.STREAM_MUSIC
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        stage = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.jade)) }
+        setContentView(stage)
+        // In immersive mode the system bars are transient. Reserve fixed cutouts and the keyboard once.
+        ViewCompat.setOnApplyWindowInsetsListener(stage) { view, insets ->
+            val cut = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            view.setPadding(cut.left, cut.top, cut.right, maxOf(ime.bottom, cut.bottom))
+            WindowInsetsCompat.CONSUMED
+        }
+        immerse()
+        pendingRoom = room(intent)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (failed || port == null) moveTaskToBack(true) else send("back")
+            }
+        })
+        androidx.core.content.ContextCompat.registerReceiver(this, unplugged,
+            IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        startGame()
+    }
+
+    private fun immerse() {
+        WindowCompat.getInsetsController(window, stage).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::stage.isInitialized) immerse()
+    }
+
+    private fun allowed(uri: Uri) = uri.isHierarchical && uri.scheme + "://" + uri.encodedAuthority == origin &&
+        (uri.encodedPath in setOf(HALL, GAME, "/battle") ||
+            uri.encodedPath?.matches(Regex("/zh-Hans/games/[a-z0-9-]+")) == true)
+
+    private fun room(intent: Intent?) = intent?.data?.takeIf(::allowed)?.getQueryParameter("room")
+        ?.takeIf { it.matches(Regex("[A-Za-z0-9]{6}")) }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        room(intent)?.let {
+            if (port == null) pendingRoom = it else send("room", it)
+        }
+    }
+
+    private fun openOutside(uri: Uri) {
+        if (allowed(uri) || uri.scheme !in setOf("https", "http", "mailto")) return
+        val action = if (uri.scheme == "mailto") Intent.ACTION_SENDTO else Intent.ACTION_VIEW
+        try { startActivity(Intent(action, uri).addCategory(Intent.CATEGORY_BROWSABLE)) }
+        catch (_: ActivityNotFoundException) { notifyUser("未找到可打开此链接的应用") }
+    }
+
+    private fun send(type: String, value: String = "") {
+        val message = JSONObject().put("type", type).put("value", value)
+        port?.postMessage(WebMessage(message.toString()))
+    }
+
+    private fun sound(active: Boolean) {
+        if (active && !focused && foreground) {
+            focused = manager.requestAudioFocus(audioRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+            if (!focused) send("audio", "pause")
+        } else if (!active && focused) {
+            manager.abandonAudioFocusRequest(audioRequest)
+            focused = false
+        }
+    }
+
+    private fun handle(message: JSONObject) {
+        val value = message.optString("value")
+        when (message.optString("type")) {
+            "edge" -> if (value.matches(Regex("#[0-9a-fA-F]{6}"))) stage.setBackgroundColor(Color.parseColor(value))
+            "background" -> moveTaskToBack(true)
+            "external" -> openOutside(Uri.parse(value))
+            "match" -> {
+                playing = value == "active"
+                stage.keepScreenOn = playing
+                sound(playing)
+            }
+            "audio" -> sound(playing || value == "active")
+            "orientation" -> requestedOrientation = when(value) {
+                "vertical" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                "horizontal" -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
+            "haptic" -> game.performHapticFeedback(when (value) {
+                "award" -> HapticFeedbackConstants.LONG_PRESS
+                "hit" -> HapticFeedbackConstants.VIRTUAL_KEY
+                "miss" -> HapticFeedbackConstants.CONTEXT_CLICK
+                else -> HapticFeedbackConstants.CLOCK_TICK
+            })
+            "save", "share" -> exportPoster(value, message.getString("type") == "share")
+            "ready" -> {
+                pendingRoom?.let { send("room", it) }
+                pendingRoom = null
+            }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun startGame() {
+        failed = false
+        if (::game.isInitialized) {
+            port?.close()
+            port = null
+            stage.removeAllViews()
+            game.destroy()
+        }
+        WebView.setWebContentsDebuggingEnabled(debug)
+        game = WebView(this).apply {
+            setBackgroundColor(getColor(R.color.jade))
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                allowFileAccess = false
+                allowContentAccess = false
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                userAgentString += " TracenMobile/1"
+                setSupportMultipleWindows(false)
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                    picking?.onReceiveValue(null)
+                    picking = callback
+                    chooseImage.launch("image/*")
+                    return true
+                }
+            }
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    if (!request.isForMainFrame || allowed(request.url)) return false
+                    if (request.hasGesture()) openOutside(request.url)
+                    return true
+                }
+
+                override fun onPageFinished(view: WebView, url: String) {
+                    if (failed || view !== game || !allowed(Uri.parse(url)) || port != null) return
+                    // Only the main game document at our exact origin receives the message port.
+                    val ports = view.createWebMessageChannel()
+                    port = ports[0]
+                    ports[0].setWebMessageCallback(object : WebMessagePort.WebMessageCallback() {
+                        override fun onMessage(channel: WebMessagePort, msg: WebMessage) {
+                            if (port !== ports[0]) return
+                            val payload = runCatching { JSONObject(msg.data ?: "") }.getOrNull() ?: return
+                            handle(payload)
+                        }
+                    })
+                    view.postWebMessage(WebMessage("tracen", arrayOf(ports[1])), Uri.parse(origin))
+                }
+                override fun onPageStarted(view: WebView, url: String, icon: android.graphics.Bitmap?) {
+                    port?.close()
+                    port = null
+                    stage.setBackgroundColor(getColor(R.color.jade))
+                    playing = false
+                    stage.keepScreenOn = false
+                    sound(false)
+                }
+                override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
+                    if (req.isForMainFrame) offline()
+                }
+                override fun onReceivedHttpError(view: WebView, req: WebResourceRequest, res: WebResourceResponse) {
+                    if (req.isForMainFrame) offline()
+                }
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    if (view === game) { stage.removeView(view); offline() }
+                    return true
+                }
+            }
+        }
+        stage.addView(game, FrameLayout.LayoutParams(-1, -1))
+        val target = if (pendingRoom != null) GAME else intent.data?.takeIf(::allowed)?.let {
+            if (it.path == GAME && it.getQueryParameter("tab") in listOf("rank", "achievements", "multi"))
+                GAME + "?tab=" + it.getQueryParameter("tab") else HALL
+        } ?: HALL
+        game.loadUrl(origin + target)
+        // Keep the window insets in sync after a renderer recovery.
+        ViewCompat.requestApplyInsets(stage)
+    }
+
+    private fun offline() {
+        if (failed) return
+        failed = true
+        playing = false
+        sound(false)
+        stage.keepScreenOn = false
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(getColor(R.color.jade))
+            addView(TextView(context).apply {
+                text = "暂时无法连接游戏"
+                textSize = 20f
+                setTextColor(Color.WHITE)
+                setPadding(0, 0, 0, 36)
+            })
+            addView(Button(context).apply { text = "重新连接"; setOnClickListener { startGame() } })
+        }
+        stage.addView(panel, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    private var picking: ValueCallback<Array<Uri>>? = null
+    private val chooseImage = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetContent()) {
+        picking?.onReceiveValue(it?.let { uri -> arrayOf(uri) })
+        picking = null
+    }
+
+    override fun onResume() {
+        super.onResume()
+        foreground = true
+        if (::game.isInitialized && !failed) {
+            game.onResume()
+            if (playing) sound(true)
+            if (!playing || focused) send("audio", "ready")
+        }
+    }
+
+    override fun onPause() {
+        foreground = false
+        if (!failed) { send("audio", "pause"); game.onPause() }
+        sound(false)
+        CookieManager.getInstance().flush()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        unregisterReceiver(unplugged)
+        picking?.onReceiveValue(null)
+        port?.close()
+        stage.removeAllViews()
+        game.destroy()
+        super.onDestroy()
+    }
+}

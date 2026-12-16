@@ -1,4 +1,11 @@
 # Local builds and backups
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/**/*.jks
+/android/**/*.keystore
 .DS_Store
 .impeccable/review/
 .impeccable/surfaces/

@@ -3,6 +3,15 @@
     gap: clamp(14px, 1.6vw, 24px);
     padding-block: clamp(0px, 4vh - 26px, 38px);
 }
+.games-install,.games-extra { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:18px; border-radius:20px; background:#10233e; color:white }
+.games-install img,.games-extra img { width:44px }
+.games-install h2 { font-size:21px; margin:0 auto 0 0 }
+.games-install a { padding:12px 18px; border-radius:14px; color:#e8fdff; background:#234159; font-weight:700; text-align:center; text-decoration:none }
+.games-install a[download] { background:#95eed6; color:#063541 }
+@media (max-width:700px) {
+    .games-install { display:grid; grid-template-columns:44px 1fr }
+    .games-install a { grid-column:1/-1 }
+}
 .games-feature {
     position: relative;
     isolation: isolate;

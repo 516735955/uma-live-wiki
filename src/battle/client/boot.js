@@ -2,12 +2,14 @@ import { account, openAccountModal, startAccount } from '/src/web/frontend/accou
 import { registerAccountControls } from '/src/web/frontend/account-controls.js';
 import { component } from '/src/web/frontend/views/battle.js';
 
+import { installed, external } from './device.js';
+
 const root = Vue.createApp({
   components: { BattlePage: component },
   setup() {
     return {
       routes: window.UmaRoutes,
-      navNavigate: path => location.assign(path),
+      navNavigate: path => installed ? external(path) : location.assign(path),
       internalLink(event, navigate) {
         if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();

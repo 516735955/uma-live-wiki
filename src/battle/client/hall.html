@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071f37">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>特雷森游戏大厅</title>
+  <link rel="manifest" href="/src/battle/client/hall.webmanifest">
+  <link rel="apple-touch-icon" href="/media/battle/hall-192.png">
+  <link rel="icon" href="/media/battle/hall.svg">
+  <script src="/src/battle/client/connect.js"></script>
+  <link rel="stylesheet" href="/src/battle/client/hall.css">
+  <script type="module" src="/src/battle/client/hall.js"></script>
+</head>
+<body>
+  <header>
+    <img src="/media/battle/hall.svg" alt="">
+    <h1>特雷森游戏大厅</h1>
+    <button id="settings" hidden aria-label="设备设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 7h4m6 0h10M2 17h10m6 0h4"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+    </button>
+  </header>
+  <main id="shelf" aria-label="游戏"></main>
+  <template id="tile">
+    <a class="game">
+      <div class="sound" aria-hidden="true">
+        <div class="ripples"></div><div class="record"><img alt=""></div>
+      </div>
+      <div class="title"><h2></h2><p></p><strong>进入游戏</strong></div>
+    </a>
+  </template>
+  <nav id="shortcuts" aria-label="听音挑战快捷入口" hidden>
+    <a data-tab="multi"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 2a7 7 0 0 1 4 6v1"/></svg>联机对战</a>
+    <a data-tab="rank"><svg viewBox="0 0 24 24"><path d="M3 21V10h6v11m0 0V4h6v17m0 0v-7h6v7M2 21h20"/></svg>排行榜</a>
+    <a data-tab="achievements"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m7 14-2 8 7-3 7 3-2-8M9 9l2 2 4-4"/></svg>荣誉展台</a>
+  </nav>
+  <dialog>
+    <form method="dialog"><h2>设备设置</h2><button aria-label="关闭">×</button></form>
+    <fieldset data-pref="orientation"><legend>屏幕方向</legend>
+      <button value="auto">自动</button><button value="vertical">竖屏</button><button value="horizontal">横屏</button>
+    </fieldset>
+    <fieldset data-pref="haptic"><legend>触感反馈</legend>
+      <button value="true">开启</button><button value="false">关闭</button>
+    </fieldset>
+  </dialog>
+</body>
+</html>

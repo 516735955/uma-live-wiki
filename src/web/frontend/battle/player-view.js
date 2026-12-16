@@ -124,7 +124,11 @@ export const playerPanels = `
   <span v-else-if="player.picture==='error'">请重新分享</span>
   <template v-else>
     <img :src="player.picture" alt="托雷纳听音挑战分享海报">
-    <span class="on-touch">长按图片保存或分享</span><span class="on-pointer">右键图片保存</span>
+    <div v-if="device.android" class="poster-actions">
+      <button class="bg-btn-soft" @click="device.poster(player.picture,'save')">保存图片</button>
+      <button class="bg-btn-soft" @click="device.poster(player.picture,'share')">分享</button>
+    </div>
+    <template v-else><span class="on-touch">长按图片保存或分享</span><span class="on-pointer">右键图片保存</span></template>
   </template>
 </div>
 <div v-if="player.showWait" class="slow-pulse" role="status"><img src="/media/battle/mark.svg" alt="">加载中...</div>

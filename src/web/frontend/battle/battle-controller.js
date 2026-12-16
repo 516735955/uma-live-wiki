@@ -1,3 +1,5 @@
+import { device, external } from '/src/battle/client/device.js';
+import { accountModal, closeAccountModal } from '../account-state.js';
 import { createSelectionSearch } from '../selection-search.js';
 import { BattleApiClient, retryDelay } from '/src/web/frontend/battle/api-client.js';
 import { gameText } from '/src/web/frontend/battle/relations.js';
@@ -415,12 +417,18 @@ export function useBattleController(root) {
       if (state.umaBattle === 'layer') writeEntry('lobby', tab.value, true);
       return;
     }
+    goBack();
+  }
+  function goBack() {
+    if (accountModal.open) return closeAccountModal();
     if (confirmAction.value || hasPanel.value) closeBattleOverlay();
     else if (roomFinishIntro.value) skipRoomFinish();
     else if (screen.value === 'arena' && phase.value === 'finish') showFinishedResult();
     else if (locked.value) showToast('请等待本局结算完成');
     else if (screen.value === 'room' && roomState.value?.status === 'finished') void sendRoomAction('leave');
-    else requestAction('leave');
+    else if (screen.value !== 'lobby') requestAction('leave');
+    else if (tab.value !== 'solo') tab.value = 'solo';
+    else if (device.installed) return location.replace(device.hallPath);
     syncBattleHistory();
   }
   watch([displayQuestion, () => roomState.value?.round], () => { choiceCursor.value = -1; });
@@ -1848,6 +1856,7 @@ export function useBattleController(root) {
 
       if (!data.practice) currentStreak.value = res.correct ? currentStreak.value + 1 : 0;
       triggerJudgeBurst(res, currentStreak.value);
+      device.pulse(res.correct ? 'hit' : 'miss');
 
       roundHistory.value.push({
         index: roundHistory.value.length + 1,
@@ -2116,7 +2125,7 @@ export function useBattleController(root) {
       voice: () => r?.voiceActors?.(id) || `/zh-Hans/database/voice-actors/${encodeURIComponent(id)}`,
     };
     const path = Object.hasOwn(map, kind) ? map[kind]() : '';
-    if (path) window.open(path, '_blank', 'noopener');
+    if (path) external(path);
   }
 
   // ---- Leaderboard & Export ----
@@ -2279,6 +2288,44 @@ export function useBattleController(root) {
     const viewport = window.visualViewport;
     viewportHeight.value = viewport && viewport.scale === 1 ? Math.round(viewport.height) + 'px' : null;
   }
+  let disconnectDevice;
+  if (device.android) {
+    let interrupted = false;
+    const syncDevice = () => device.post('match', ['room','arena'].includes(screen.value) ? 'active' : 'idle');
+    const paintEdge = () => device.post('edge', theme.value === 'dark' ? '#0c1426' : '#f3f5fa');
+    watch(theme, paintEdge);
+    watch(screen, next => {
+      syncDevice();
+      if (next === 'result') device.pulse('award');
+    });
+    watch(roomReveal, round => {
+      const outcome = round?.outcomes?.find(o => o.id === roomState.value?.clientId);
+      if (outcome) device.pulse(outcome.correct ? 'hit' : 'miss');
+    });
+    disconnectDevice = device.connect((type, value) => {
+      if (type === 'connected') { syncDevice(); paintEdge(); }
+      if (type === 'back') goBack();
+      if (type === 'room' && /^[A-Z0-9]{6}$/i.test(value)) {
+        if (screen.value !== 'lobby' || hasPanel.value || accountModal.open) return showToast('请先返回大厅再加入房间');
+        tab.value = 'multi';
+        multiPanel.value = 'join';
+        roomJoinCode.value = value.toUpperCase();
+      }
+      if (type !== 'audio' || !audio.context) return;
+      if (value === 'unplugged') {
+        interrupted = false;
+        audio.stop({ keepPrefetch:true });
+        showToast('耳机已断开，播放已停止');
+      } else if (value === 'pause' && audio.context.state === 'running') {
+        interrupted = true;
+        void audio.context.suspend().catch(() => {});
+      } else if (value === 'ready' && interrupted) {
+        interrupted = false;
+        checkActiveSolo();
+        void audio.resume().catch(() => {});
+      }
+    });
+  }
   onMounted(() => {
     measureViewport();
     window.visualViewport?.addEventListener('resize', measureViewport);
@@ -2300,6 +2347,7 @@ export function useBattleController(root) {
   });
 
   onBeforeUnmount(() => {
+    disconnectDevice?.();
     startTicket++;
     metadataRequest++;
     rankRequest++;
@@ -2340,7 +2388,7 @@ export function useBattleController(root) {
     choose, fallbackPortrait, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,
-    player, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
+    device, player, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
     hasStage: computed(() => !stageError.value && (screen.value === 'lobby' ? outfits(lobbyCompanion.value).length > 0 : modelCatalog.value.length > 0)),
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
     splitClock, viewportHeight, theme, tab, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,

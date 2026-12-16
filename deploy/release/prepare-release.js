@@ -108,6 +108,8 @@ function prepareRelease(root, commit, ancestors = [], compiler, modules = path.j
     fs.writeFileSync(battleEntry, rewrite(battleHtml).replace('</head>',
       '<meta name="uma-release" content="' + commit + '">\n</head>'));
   }
+  const hall = path.join(root, 'src/battle/client/hall.html');
+  if (fs.existsSync(hall)) fs.writeFileSync(hall, rewrite(fs.readFileSync(hall, 'utf8')));
   // The runtime release does not carry the build machine's node_modules.
   const names = path.join(root, 'src/shared/display-name.js');
   if (fs.existsSync(names)) {

@@ -104,7 +104,7 @@ exports.createService = function (deps) {
         }
       }
       if (/(?:^|\/)(?:\.[^/]+|baidu\.conf\.json)(?:\/|$)/i.test(urlPath) ||
-          /^\/(?:data\/sources\/battle|deploy|pipelines|tests|src\/(?:server|battle\/server|shared\/tool-data))(?:\/|$)/i.test(urlPath) ||
+          /^\/(?:data\/sources\/battle|android|deploy|pipelines|tests|src\/(?:server|battle\/server|shared\/tool-data))(?:\/|$)/i.test(urlPath) ||
           /^\/data\/(?:auto_update|horses_cache|news_image_cache|battle|battle_assets|sources\/battle)(?:\/|$)/i.test(urlPath) ||
           /\.(?:sqlite3?|db)(?:-wal|-shm)?$/i.test(urlPath)) {
         res.writeHead(404, { "Cache-Control": "no-store" });

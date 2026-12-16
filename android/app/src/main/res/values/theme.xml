@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">特雷森游戏大厅</string>
+    <color name="jade">#07182C</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/jade</item>
+        <item name="android:colorAccent">#52DEC8</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+</resources>
