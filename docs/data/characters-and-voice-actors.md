@@ -121,10 +121,10 @@ Stable voice-actor IDs, canonical names, and aliases are maintained together in 
 
 | Task | Method |
 |---|---|
-| Unified catalog refresh | At `server.js` startup and every 6 hours, refresh characters, Eventernote, albums, and official programs in sequence, then atomically publish the unified catalog; maintain voice-actor profiles separately rather than recrawling them in the automatic chain |
+| Unified catalog refresh | The production timer runs `python3 pipelines/synchronization/sync_knowledge.py --scheduled` every minute. It processes due sources, consumes updates from `data-sync` and publishes the affected catalogs together. |
 | Official program catalog | Part of the automatic chain; can also be run manually with `python3 pipelines/builders/update_events.py --refresh-programs` |
 | Character/voice-actor pipeline | The automatic chain detects and fetches; after a new character is found, manually verify translation, identity registration, pedigree, and other items according to this workflow |
 | Lantis news | Decoupled from the archive and using the same mechanism as official news: on-demand background backfill with a 30-minute TTL, merging results into the `sources/news/news-snapshot.json` snapshot |
-| Deploy to server | Sync changed files to `/var/www/umamusume/` (nginx → node:8080 reads static files directly; changes take effect immediately) |
+| Deploy to server | Use [the production updater](../../deploy/README.md) after Code checks pass. It validates the candidate before switching traffic and lets the previous instance finish active games. |
 
 ---

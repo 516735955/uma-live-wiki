@@ -164,7 +164,7 @@ class KnowledgeTests(unittest.TestCase):
             for name in ['search-pronunciations.json','search-pronunciations-ui.js']:
                 (root/('src/shared/tool-data' if name.endswith('.json') else 'src/web')/name).write_text('existing dictionary')
             with patch.object(runner,'ROOT',root),patch.object(runner,'STATE',root/'state.json'), \
-                 patch.object(runner,'STEPS',[('search-pronunciations',['build_search_pronunciations.js'])]), \
+                 patch.object(runner,'STEPS',[('search-pronunciations',['build-search-pronunciations.js'])]), \
                  patch.dict(os.environ,{'GITHUB_ACTIONS':'false'}):
                 self.assertEqual(runner.run_updates(force=True,run=lambda *args,**kwargs:self.fail('published assets must not be regenerated online')),0)
                 self.assertIn('reused',json.loads(runner.STATE.read_text())['steps']['search-pronunciations']['message'])
@@ -227,7 +227,7 @@ class KnowledgeTests(unittest.TestCase):
         self.assertIn('new:en', missing)
 
     def test_automatic_translation_has_one_owner_for_each_data_domain(self):
-        with tempfile.TemporaryDirectory() as folder, patch.object(runner, 'ROOT', Path(folder)), patch.object(runner, 'STATE', Path(folder) / 'state.json'), patch.object(runner, 'STEPS', [('event-localization', ['localize_events.js']), ('entity-localization', ['localize_entities.js'])]):
+        with tempfile.TemporaryDirectory() as folder, patch.object(runner, 'ROOT', Path(folder)), patch.object(runner, 'STATE', Path(folder) / 'state.json'), patch.object(runner, 'STEPS', [('event-localization', ['localize-events.js']), ('entity-localization', ['localize-entities.js'])]):
             for github in ('true', 'false'):
                 calls = []
                 def execute(command, **kwargs):

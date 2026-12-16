@@ -173,7 +173,7 @@ function main() {
     return;
   }
   const targets = args.filter(arg => arg.endsWith('.glb'));
-  if (!targets.length) throw new Error('usage: node prepare_stage_models.js <model.glb> [more.glb]');
+  if (!targets.length) throw new Error('usage: node pipelines/battle_assets/prepare-stage-models.js <model.glb> [more.glb]');
   for (const source of targets) {
     if (source.includes('.stage.glb')) continue;
     const target = source.slice(0, -4) + '.stage.glb';

@@ -7,7 +7,7 @@
 游戏只出题 138 位有模型的马娘；可设为自推的是 155 位马娘（138 + 17 位缺模型角色），36 位人物/未分类不再出现在自推。名单在`data/sources/battle/allowlists.json`，是冻结名单：上游新增角色或 17 位突然有模型时只写`outside-allowlist.json`，不自动进游戏。
 
 - `build_playable_manifest.py` 生成 `model-inventory.json`（上游 4,140 个 variant 的完整清单）和 `model-manifest.json`（138 位、276 套独有：138 决胜服 + 138 签名服装）。
-- `prepare_stage_models.js` 生成去掉 NORMAL、重打包的 `.stage.glb` 与 Brotli `.br`。
+- `prepare-stage-models.js` 生成去掉 NORMAL、重打包的 `.stage.glb` 与 Brotli `.br`。
 - `fill-assets.js` 首次补齐 276 套模型、138 张立绘、542 个动作；只下载独有内容。
 - `ingest-battle-assets.js` 每日对账：只补 138 位的新独有服装、缺图立绘、新动作库；公共设计、新角色、17 位新模型只报告。账本为 `_manifests/catalog-state.json`，报告为 `last-run.json`、`gap-report.json`、`outside-allowlist.json`。
 - `sync_solo_and_voice.py` 的 Live 同步支持 1151 只有 `bgm_02`、1157/1181 无歌词、1195 目录缺 detail 的四种来源情况，统一产出伴奏 + 每位演唱者人声 + 可听区间。

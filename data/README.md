@@ -26,6 +26,6 @@ python3 pipelines/builders/update_events.py --check
 
 `sources/news/news-snapshot.json` 是最近一次完整新闻结果，`sources/news/lantis-news.json` 是 CD 新闻抓取快照。服务热加载并增量更新；缺失条目和空字段不删除已有内容。新闻、CD 新闻使用同一合并逻辑。人工订正放在 `src/shared/tool-data/news-overrides.json`，机器缓存不能覆盖它。
 
-生产数据保存在部署目录的 `shared/data`，代码发布补入缺失的文件并关联这份数据，不用仓库底库替换线上精调。人工资料通过上述维护入口增量更新；每日自动更新由 `sync_knowledge.py` 执行，新增资料和空白字段根据免费公开来源补齐，既有人工值保留。`data/auto_update` 只保存运行期限和进度，不参与知识资料展示，不提交 Git。
+`shared/data` 指向当前发布的数据目录。候选版本合并线上资料和仓库变更，保留人工订正。生产机每分钟运行 `sync_knowledge.py --scheduled`，按来源的更新周期拉取变更，重建并发布相关目录。`data/auto_update/` 保存进度、来源快照和缓存，不提交 Git。详见[部署与同步说明](../deploy/README.md)。
 
 图片、日志、抓取状态的分工见 [工具说明](../src/README.md)。

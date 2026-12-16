@@ -1,7 +1,7 @@
 # Unified event sources
 
 This directory contains maintainable source records for the unified event catalog.
-Generated files live one directory above and must not be edited by hand.
+Use the builders to update the [generated catalogs](../../generated/README.md). Run the commands below from the repository root.
 
 ## Files
 
@@ -24,14 +24,15 @@ live, character, and voice sources, then atomically writes:
 
 - `data/generated/events-catalog.json`
 - `data/generated/song-catalog.json`
+- `data/generated/creator-catalog.json`
 - `data/generated/appearance-index.json`
 - `data/generated/voice-actor-profiles.json`
 - `data/generated/catalog-manifest.json`
 
-`generated/song-catalog.json` is the shared music relationship index. It groups explicit
+`data/generated/song-catalog.json` is the shared music relationship index. It groups explicit
 song versions under one work while retaining every original title, album track,
 audio URL, live performance, character, and verified voice-actor relationship.
-Setlist spellings and version annotations remain intact in `generated/events-catalog.json`.
+Setlist spellings and version annotations remain intact in `data/generated/events-catalog.json`.
 All user-facing relationship pages read these generated indexes; no parallel
 statistics or compatibility indexes are generated.
 
@@ -40,8 +41,8 @@ memory, validates dates, evidence, episode continuity, identities, cast status,
 profile-field accounting, stable IDs, and references, and checks that the generated files
 match the source inputs without writing anything.
 
-The command records SHA-256 digests of `sources/events/live-data.json` and
-`sources/events/live-cat-data.json` before and after every build and fails if either changes.
+The command records SHA-256 digests of `data/sources/events/live-data.json` and
+`data/sources/events/live-cat-data.json` before and after every build and fails if either changes.
 Their hand-tuned setlist HTML is never normalized or rewritten.
 
 Run `python3 pipelines/collectors/crawl_official_programs.py --dry-run` before an official
@@ -86,6 +87,6 @@ record so the official source is added without duplicating or replacing the
 setlist.
 
 `setlists.csv` supplies song and performer credits for uniquely
-matched sessions. `sources/events/live-data.json` and `sources/events/live-cat-data.json` supply curated
+matched sessions. `data/sources/events/live-data.json` and `data/sources/events/live-cat-data.json` supply curated
 tables, roles and annotations. Unmatched or ambiguous sessions are recorded in
 `sheet_apply_report.json`. The builder never infers a song from cast or media.

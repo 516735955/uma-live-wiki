@@ -35,7 +35,7 @@ UMA_LAYOUT_BASE=https://umamusumelivewiki.top BROWSER_CHANNEL=chrome node tests/
 
 ## 更新
 
-`umamusume-update.timer` 每小时北京时间第 07、22、37、52 分钟检查 main。作业解析完整提交号，确认对应的 GitHub Code checks 已通过，再用双实例流程发布。自动采集推送后的检查由采集工作流触发。服务器通过确定提交的来源包发布。立即执行相同流程：
+`umamusume-update.timer` 每小时北京时间第 07、22、37、52 分钟检查 main。作业解析完整提交号，确认对应的 GitHub Code checks 已通过，再用双实例流程发布。外部采集独立写入 `data-sync` 分支，生产机收到更新后直接处理。服务器通过确定提交的来源包发布。立即执行相同流程：
 
 ```bash
 sudo systemctl start umamusume-update.service
@@ -110,7 +110,7 @@ Google 表格、YouTube 节目和新增缩略图由 GitHub 的 `verified-data-sy
 
 完整的历史节目先比较官方列表标题；未变化且核对时间未到期时复用归档。新增、改标题、未来播出或资料不完整的节目优先补元数据，历史元数据每七天复核。旧记录复核失败进入 `metadata_recheck_pending`，继续保留已有记录；新增候选无法取得真实日期、频道等关键字段时保留待处理并报告失败，不生成估算条目。
 
-生产端先发布原始资料及已有翻译，在后续维护周期内处理活动、角色、动画和原型马的新增译文。新闻继续使用新闻队列。`localize_entities.js` 首次运行只为已有历史日文建立人工待译队列。之后新增或改变的说明按字段、按段翻译，成功后同时写实体中文字段和原文/译文归档。已有中文、规范姓名、歌名、专辑名与歌词保持各自资料规则。`entity_localizations.json`、`event_localizations.json` 和通用翻译缓存均随共享运行目录保留。
+生产端先发布原始资料及已有翻译，在后续维护周期内处理活动、角色、动画和原型马的新增译文。新闻继续使用新闻队列。`pipelines/localization/localize-entities.js` 首次运行只为已有历史日文建立人工待译队列。之后新增或改变的说明按字段、按段翻译，成功后同时写实体中文字段和原文/译文归档。已有中文、规范姓名、歌名、专辑名与歌词保持各自资料规则。`entity_localizations.json`、`event_localizations.json` 和通用翻译缓存均随共享运行目录保留。
 
 百度54004会持久暂停自动翻译，原文与待译任务继续保存；资料采集、已完成译文和网站读取继续运行。补充余额后，生产端可执行 `sync_knowledge.py --resume-translation --force --only event-localization entity-localization`。该操作仅清除额度暂停标记，保留全部译文缓存；现有服务会读取恢复状态，无需为此重启。定时任务不会自动反复试探余额。标题与正文片段共用原文缓存，同文段在一次正文处理中去重，已接受的归档片段继续复用。数字、星级或专名保护标记校验失败的成功返回保存在缓存的 `rejected:` 项中供订正，不会对相同内容与术语版本反复付费；网络错误仍可重试。翻译请求数与请求字符数在维护任务中输出，访客读取不发起翻译。日文原文变化时只处理变化的字段或段落。
 
@@ -128,7 +128,7 @@ Google 表格、YouTube 节目和新增缩略图由 GitHub 的 `verified-data-sy
 
 六个固定来源（动画第三季、《芦毛灰姑娘》、Sprinters’ Story、Animate Times、GAME Watch、CGWORLD）通过同一调度器更新。其他媒体经过逐篇核对的历史新闻使用 `python3 pipelines/synchronization/sync_news_sources.py --import-history data/sources/news/news-historical-articles.json` 导入对应新闻库；可重复执行。该文件保存各稿的原发布地址、日期、正文与译文，发布者不加入定时采集。
 
-百度凭据从环境变量 `BAIDU_APPID`、`BAIDU_SECRET` 或服务器本地 `src/server/baidu.conf.json` 读取；合作者在本地配置，或经 SSH 执行服务器更新命令。配置文件、SQLite、WAL/SHM 和运行状态不提供 HTTP 下载。`smoke_translation.js` 默认使用离线检查，只有显式传入 `--live` 才调用百度。
+百度凭据从环境变量 `BAIDU_APPID`、`BAIDU_SECRET` 或服务器本地 `src/server/baidu.conf.json` 读取；合作者在本地配置，或经 SSH 执行服务器更新命令。配置文件、SQLite、WAL/SHM 和运行状态不提供 HTTP 下载。`pipelines/maintenance/smoke-translation.js` 默认使用离线检查，只有显式传入 `--live` 才调用百度。
 
 `shared/data/auto_update` 保存最近一次执行状态和来源进度，跨发布保留；它不是审阅台。全流程只使用免费公开来源与本地解析，不调用付费模型。已有非空资料与人工订正保留，无法确定的字段留空；来源未披露的内容、无法唯一匹配的身份和未解析的新网站结构不编造补齐。图片只保存页面需要的本地版本，视频与音频保留来源链接。
 
