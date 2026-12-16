@@ -33,7 +33,8 @@ def refresh_recent():
             archive = read_json(snapshot) if snapshot.is_file() else json.loads(event_archive('official_programs.json'))
             known = {row['id']: row for row in current['programs']}
             videos = [row for row in archive['programs'] if trusted_video(row)
-                      and (row['id'] not in known or (row.get('metadata_checked_at') or 0)
+                      and (row['id'] not in known or row.get('source_kind') == 'official_announcement'
+                           or (row.get('metadata_checked_at') or 0)
                            > (known[row['id']].get('metadata_checked_at') or 0))]
             observed['programs'][:0] = videos
             if archive.get('errors'):

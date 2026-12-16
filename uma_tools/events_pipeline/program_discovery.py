@@ -717,6 +717,7 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
     youtube_available = not portal_only and bool(pipeline_common.shutil_which("yt-dlp"))
     channel_entries = (recent_channel_feed('videos') if recent else discover_official_channel()) if youtube_available else []
     source_errors = list(getattr(channel_entries, 'errors', []))
+    portal_videos = set()
     if video_only:
         # The PakaTube index can still list a new programme during a feed
         # outage. Each candidate must pass the usual channel and date checks.
@@ -725,6 +726,8 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
             known = {row['id'] for row in channel_entries}
             for movie in index.get('latest', []):
                 video = movie.get('url', '')
+                if pipeline_common.re.fullmatch(r'[A-Za-z0-9_-]{11}', video):
+                    portal_videos.add(video)
                 if pipeline_common.re.fullmatch(r'[A-Za-z0-9_-]{11}', video) and video not in known:
                     channel_entries.append({'id': video, 'title': movie.get('title', '')})
         except (ValueError, OSError, TypeError, AttributeError):
@@ -1031,8 +1034,11 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
     if recent:
         # Resolve duplicate announcement/video identities before merging into
         # the accepted archive. Historical coverage belongs to full discovery.
-        return {"programs": list(by_id.values()), "errors": source_errors + metadata_rechecks,
-                "channel_available": bool(channel_entries)}
+        result = {"programs": list(by_id.values()), "errors": source_errors + metadata_rechecks,
+                  "channel_available": bool(channel_entries)}
+        if video_only:
+            result['portal_videos'] = portal_videos
+        return result
 
     # Keep all known episode identities visible even when a retired archive and
     # expired announcement leave metadata incomplete. These records never create

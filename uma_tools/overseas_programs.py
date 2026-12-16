@@ -14,9 +14,26 @@ from publish_event_sources import source_content
 
 def trusted_video(row):
     video = row.get('video_id', '')
-    return (bool(row.get('id') and row.get('date') and re.fullmatch(r'[\w-]{11}', video or '', re.ASCII))
-            and row.get('source_kind') in {'official_youtube', 'official_external'}
-            and (row.get('source_url') or row.get('url')) == 'https://www.youtube.com/watch?v=' + video)
+    if not row.get('id') or not row.get('date') or not re.fullmatch(r'[\w-]{11}', video or '', re.ASCII):
+        return False
+    watch = 'https://www.youtube.com/watch?v=' + video
+    if row.get('source_kind') == 'official_announcement':
+        return row.get('url') == watch and bool(re.fullmatch(
+            r'https://umamusume\.jp/news/detail\?id=\d+', row.get('source_url') or ''))
+    return (row.get('source_kind') in {'official_youtube', 'official_external'}
+            and (row.get('source_url') or row.get('url')) == watch)
+
+
+def portal_matches(ids):
+    from events_pipeline.program_discovery import official_news_programs
+    archived = read_json(ROOT / 'data/events/official_programs.json')['programs']
+    # A PakaTube listing confirms the video ID, never its air time. Require a
+    # matching dated announcement or an already verified archive entry.
+    try:
+        announced = official_news_programs(recent=True)
+    except (OSError, ValueError):
+        announced = []
+    return [row for row in [*archived, *announced] if row.get('video_id') in ids and trusted_video(row)]
 
 
 def export_programs(path):
@@ -29,6 +46,11 @@ def export_programs(path):
     for issue in observed['errors'][:6]:
         print('video source:', str(issue).split(': ', 2)[0][:90])
     videos = [row for row in observed['programs'] if trusted_video(row)]
+    if observed['errors'] and observed['portal_videos']:
+        missing = observed['portal_videos'] - {row['video_id'] for row in videos}
+        matches = portal_matches(missing)
+        videos.extend(matches)
+        print('verified by PakaTube and dated sources:', len(matches))
     if not videos and observed['errors'] and not old['programs']:
         raise RuntimeError('no independently verified program observations')
     merged, _ = apply_additive_program_refresh(old, {'programs': videos})
