@@ -46,6 +46,8 @@ npm ci --prefix uma_tools --include=dev --no-audit --no-fund
 node deploy/package-release.js HEAD /tmp/uma-release.tgz
 ```
 
+自动发布遇到旧实例正在排空时，保留当前站点并等待下一轮。准备源码、构建资料和启动备用实例前各检查一次可用内存，至少保留 640 MiB。备用实例验收后，发布媒体前需要 384 MiB，切换流量前需要 256 MiB。任一步余量不足时保持原站服务，撤销本次媒体变动并停止本次启动的备用实例。
+
 上传压缩包和 update.sh 后：
 
 ```bash

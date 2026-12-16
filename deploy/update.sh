@@ -39,6 +39,14 @@ recover() {
 }
 trap recover ERR
 trap 'recover; exit 1' INT TERM
+require_release_memory() {
+  local minimum="$1" available
+  available="$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)"
+  if [[ ! "$available" =~ ^[0-9]+$ ]] || (( available < minimum )); then
+    echo "Deployment deferred before $2: ${available:-unknown} MiB available, need $minimum MiB. Keeping the current site." >&2
+    return 1
+  fi
+}
 fetch() { curl -fsSL --retry 2 --connect-timeout 15 --max-time 180 "$@"; }
 fetch_file() {
   local url="$1" target="$2" attempt status
@@ -80,6 +88,7 @@ SOURCE_CACHE="$ROOT/deploy/source-cache"
 mkdir -p "$SOURCE_CACHE"
 if [ -n "$ARCHIVE" ]; then
   [ -f "$ARCHIVE" ] || { echo 'Release archive not found'; exit 1; }
+  require_release_memory 640 'archive preparation'
   mkdir "$WORK/source"
   tar -xzf "$ARCHIVE" -C "$WORK/source"
   SRC="$WORK/source"
@@ -93,6 +102,13 @@ else
   verify_checks "$SHA" || { COMPLETE=1; exit 0; }
   STATUS="$(fetch "https://api.github.com/repos/516735955/uma-live-wiki/compare/$RUNNING...$SHA" | node -e 'let s="";process.stdin.on("data",c=>s+=c).on("end",()=>console.log(JSON.parse(s).status))')"
   [ "$STATUS" = ahead ] || { echo 'Refusing an older or unrelated main commit'; exit 1; }
+  # Let the outgoing process finish its games before downloading and building.
+  if systemctl is-active --quiet umamusume@8080.service && systemctl is-active --quiet umamusume@8081.service; then
+    echo 'Previous slot is still draining. The next update will retry.'
+    COMPLETE=1
+    exit 0
+  fi
+  require_release_memory 640 'source download' || { COMPLETE=1; exit 0; }
   SOURCE_FORMAT=raw
   SOURCE_ARCHIVE="$SOURCE_CACHE/$SHA.partial"
   # Keep interrupted downloads resumable across runs without blocking a prepared release.
@@ -109,6 +125,7 @@ else
     COMPLETE=1
     exit 0
   fi
+  require_release_memory 640 'source build'
   mkdir "$WORK/source"
   tar -xzf "$SOURCE_ARCHIVE" -C "$WORK/source" --strip-components=1
   SRC="$WORK/source"
@@ -175,6 +192,7 @@ if systemctl is-active --quiet "$SERVICE"; then
   echo "Slot $PORT is still draining. The current release remains active until the next update."
   exit 1
 fi
+require_release_memory 640 'data staging'
 RELEASE="$ROOT/releases/$SHA"
 [ ! -e "$RELEASE" ] || rm -rf "$RELEASE"
 cp -a "$SRC" "$RELEASE"
@@ -233,6 +251,7 @@ find "$GENERATION" -type d -exec chmod 0755 {} +
 find "$GENERATION" -type f \( -name '*.json' -o -name '*.js' \) -exec chmod 0644 {} +
 runuser -u "$UMA_USER" -- env NEWS_RUNTIME_DIR="$ROOT/shared/runtime" python3 "$RELEASE/uma_tools/sync_news_sources.py" --restore-reviewed --database "$ROOT/shared/runtime/auto_update/news.sqlite"
 node --check "$RELEASE/uma_tools/server.js"
+require_release_memory 640 'candidate startup'
 install -m 0644 "$RELEASE/deploy/umamusume@.service" /etc/systemd/system/umamusume@.service
 install -m 0644 "$RELEASE/deploy/umamusume-battle-assets.service" /etc/systemd/system/umamusume-battle-assets.service
 install -m 0644 "$RELEASE/deploy/umamusume-battle-assets.timer" /etc/systemd/system/umamusume-battle-assets.timer
@@ -255,6 +274,7 @@ done
 runuser -u "$UMA_USER" -- python3 "$RELEASE/uma_tools/battle_assets/prepare_song_audio.py" \
   "$RELEASE/data/battle/song_pool.json" "$ROOT/shared/assets/battle" --origin "http://127.0.0.1:$PORT"
 node "$RELEASE/uma_tools/check_deployment.js" "http://127.0.0.1:$PORT" "$SHA"
+require_release_memory 384 'media publication'
 MEDIA_PUBLISHED=1
 node "$SRC/deploy/media-sync.js" publish "$RELEASE" "$ROOT/shared" "$WORK/media-backup"
 for name in album_covers uma_avatars uma_moe uma_official uma_va video_thumbs uma_tools/img; do
@@ -262,6 +282,7 @@ for name in album_covers uma_avatars uma_moe uma_official uma_va video_thumbs um
   mkdir -p "$(dirname "$RELEASE/$name")"
   ln -s "$ROOT/shared/$name" "$RELEASE/$name"
 done
+require_release_memory 256 'traffic switch'
 cp "$ROOT/deploy/nginx-uma-live-wiki.conf" "$WORK/previous-nginx.conf"
 sed -e "s|root /var/www/umamusume/current;|root $RELEASE;|" \
     -e "s|127.0.0.1:8080|127.0.0.1:$PORT|" \
