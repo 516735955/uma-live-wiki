@@ -1,16 +1,13 @@
-import { account, accountKinds, accountRequest, subscriptionKinds } from '/src/web/frontend/account-state.js';
 import { SubscriptionApi } from '/src/web/frontend/subscription-api.js';
 import { SubscriptionCalendar } from '/src/web/frontend/subscription-calendar.js';
 import { newsTypeOptions } from '/src/web/frontend/news-taxonomy.js';
 
 const feeds = {character:'characters',voice:'voice-actors',event:'events'};
 const icons = {
-  search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
   rss:'M4 4a16 16 0 0 1 16 16M4 10a10 10 0 0 1 10 10M5 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2',
   copy:'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM4 16q-1 0-1-2V5q0-2 2-2h9q2 0 2 1',
   more:'M5 12a.8.8 0 1 1 0 .1M12 12a.8.8 0 1 1 0 .1M19 12a.8.8 0 1 1 0 .1',
   close:'M6 6l12 12M18 6 6 18',
-  news:'M5 4h13v16H5zM9 8h5M9 12h5M9 16h3',
 };
 const SymbolIcon = {
   props:['name'], setup:() => ({icons}),
@@ -27,33 +24,28 @@ function displayDate(value) {
   return (year.format(date)===year.format(new Date()) ? dateLabel : fullDate).format(date);
 }
 const label = id => newsTypeOptions.find(c => c.value===id)?.label || '新闻';
-const allNews = { kind:'news',title:'全部新闻',url:'/feeds/news' };
 
 export const SubscriptionPanel = {
-  components:{ SymbolIcon, SubscriptionCalendar, SubscriptionApi }, props:{ apiOnly:Boolean },
+  components:{ SymbolIcon, SubscriptionCalendar, SubscriptionApi }, props:{ apiOnly:Boolean, items:Array },
   emits:['navigate'],
   setup(props,context) {
     const { ref,computed,watch,onUnmounted } = Vue;
-    const query = ref(''), sheet = ref(null), feedback = ref(''), manualCopy = ref('');
+    const { account, accountRequest } = Vue.inject('umaAccount');
+    const sheet = ref(null), feedback = ref(''), manualCopy = ref('');
     const sync = Vue.reactive({path:'',enabled:false});
-    const favorites = computed(() => account.items.filter(row => row.favorite && subscriptionKinds.has(row.kind)));
-    const topics = computed(() => favorites.value.filter(row => row.subscribed)
+    const topics = computed(() => props.items.filter(row => row.kind!=='news')
       .map(row => row.kind+':'+row.entity).sort().join('|'));
     const hasTopics = computed(() => !!topics.value);
-    const hasSubscriptions = computed(() => account.newsSubscribed || hasTopics.value);
-    const view = Vue.reactive({scope:'', month:'', day:''});
+    const hasSubscriptions = computed(() => props.items.length > 0);
+    const view = Vue.reactive({month:'', day:''});
     function showUpcoming() {
       const date = upcoming.value.date;
-      Object.assign(view,{scope:'mine',month:date.slice(0,7),day:date});
+      Object.assign(view,{month:date.slice(0,7),day:date});
       active.value='calendar';
     }
     const active = ref(props.apiOnly ? 'api' : 'updates');
-    const entries = computed(() => favorites.value.filter(row => [row.title,row.subtitle].some(value =>
-      value?.toLowerCase().includes(query.value.trim().toLowerCase()))));
     const updating = ref(true), updateError = ref('');
     const news = ref([]), upcoming = ref(null);
-    const paths = window.UmaRoutes;
-    const browse = [['活动',paths.events()],['角色',paths.characters()],['声优',paths.voiceActors()]];
     let timer, request;
     function notify(text) {
       clearTimeout(timer);
@@ -61,7 +53,8 @@ export const SubscriptionPanel = {
       timer = setTimeout(() => feedback.value = '',2000);
     }
     function feedFor(row) {
-      sheet.value = {title:row.title,url:'/feeds/'+feeds[row.kind]+'/'+encodeURIComponent(row.entity)};
+      const url = row.kind==='news' ? '/feeds/news' : '/feeds/'+feeds[row.kind]+'/'+encodeURIComponent(row.entity);
+      sheet.value = {title:row.title,url};
     }
     async function updateFeed() {
       request?.abort();
@@ -81,8 +74,7 @@ export const SubscriptionPanel = {
       finally { if (!signal.aborted) updating.value = false; }
     }
     watch(active,() => { sheet.value = null; feedback.value = manualCopy.value = ''; });
-    watch(() => favorites.value.length, count => { if (count<=6) query.value=''; });
-    watch(hasTopics,has => { view.scope=has?'mine':'all'; view.day=''; });
+    watch(topics,() => { view.day=''; });
     async function copy(path) {
       const url = new URL(path,location.origin).href;
       try { await navigator.clipboard.writeText(url); notify('订阅地址已复制'); }
@@ -104,8 +96,8 @@ export const SubscriptionPanel = {
         });
       }
     }
-    return {accountKinds,active,query,entries,sheet,manualCopy,tabs,sync,feedback,copy,browse,
-      favorites,allNews,topics,hasTopics,hasSubscriptions,feedFor,updateFeed,updating,updateError,news,
+    return {active,sheet,manualCopy,tabs,sync,feedback,copy,
+      topics,hasTopics,hasSubscriptions,feedFor,updateFeed,updating,updateError,news,
       upcoming,showUpcoming,view,displayDate,label,local,fallback,openLink};
   },
   template:`
@@ -117,32 +109,11 @@ export const SubscriptionPanel = {
       <subscription-api v-if="active==='api'"/>
       <subscription-calendar v-else-if="active==='calendar'" :key="topics" :view="view" :sync="sync" :has-topics="hasTopics"
         @manage="active='manage'" @copy="copy" @navigate="openLink"/>
-      <template v-else-if="active==='manage'">
-        <div class="sub-item all-news">
-          <span class="sub-symbol"><symbol-icon name="news"/></span>
-          <strong class="sub-label">全部新闻</strong>
-          <interest-buttons kind="news"/>
-          <button class="sub-feed" @click="sheet=allNews" aria-label="全部新闻订阅源"><symbol-icon name="more"/></button>
-        </div>
-        <div v-if="favorites.length>6" class="sub-search">
-          <symbol-icon name="search"/><input v-model="query" type="text" inputmode="search" placeholder="搜索收藏" aria-label="搜索收藏">
-        </div>
-        <div v-for="item in entries" :key="item.kind+item.entity" class="sub-item">
-          <img v-if="item.image" :class="{round:item.kind!=='event'}" :src="item.image" loading="lazy" alt="">
-          <span v-else class="sub-symbol">{{item.title.slice(0,1)}}</span>
-          <a v-if="item.href" class="sub-label" :href="item.href" @click="openLink($event,item.href)">
-            <strong>{{item.title}}</strong><span>{{accountKinds[item.kind]}}</span>
-          </a>
-          <strong v-else class="sub-label">{{item.title}}</strong>
-          <interest-buttons :kind="item.kind" :entity="item.entity" :title="item.title"/>
-          <button class="sub-feed" @click="feedFor(item)" :aria-label="item.title+'订阅源'"><symbol-icon name="more"/></button>
-        </div>
-        <p v-if="query && !entries.length">没有匹配的收藏</p>
-        <div v-if="!favorites.length" class="sub-browse">
-          <p>订阅活动、角色或声优后，可查看相关新闻和日程。订阅的条目会自动加入收藏。</p>
-          <a v-for="[name,href] in browse" class="settings-action-btn" :href="href" @click="openLink($event,href)">{{name}}</a>
-        </div>
-      </template>
+      <account-collection v-else-if="active==='manage'" :items="items" subscriptions @navigate="openLink">
+        <template #extra="{row}">
+          <button type="button" class="sub-feed" @click="feedFor(row)" :aria-label="row.title+'订阅源'"><symbol-icon name="more"/></button>
+        </template>
+      </account-collection>
       <div v-else-if="updateError" role="alert">{{updateError}} <button @click="updateFeed">重试</button></div>
       <p v-else-if="updating" role="status">正在更新…</p>
       <template v-else>
@@ -154,7 +125,7 @@ export const SubscriptionPanel = {
         <div class="sub-heading"><strong>最新动态</strong><button @click="updateFeed">刷新</button></div>
         <template v-if="!news.length">
           <p v-if="hasSubscriptions">暂无相关新闻</p>
-          <button v-else @click="active='manage'">选择订阅内容</button>
+          <p v-else>暂无订阅</p>
         </template>
         <a class="sub-news" v-for="(row,index) in news" :key="row.id" :href="local(row.url)" @click="openLink($event,local(row.url))">
           <img :style="{backgroundImage:'url('+fallback+')'}" :src="local(row.cover)||fallback" :loading="index<3?'eager':'lazy'" @error.once="$event.target.src=fallback" alt="">

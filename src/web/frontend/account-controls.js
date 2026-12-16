@@ -7,6 +7,10 @@ import { openEditorial, registerEditorialDock } from '/src/web/frontend/account-
 import { AccountSettingsPanel } from '/src/web/frontend/account-settings-view.js';
 
 const favoriteKinds = new Set(Object.keys(accountKinds));
+const subscriptionLabels = {
+  ...Object.fromEntries([...subscriptionKinds].map(kind => [kind, accountKinds[kind]])),
+  news: '新闻',
+};
 const panes = [
   ['', '收藏'],
   ['subscriptions', '订阅'],
@@ -15,7 +19,6 @@ const panes = [
   ['settings', '账号设置'],
 ];
 const placeholders = {
-  '': '暂无收藏',
   notifications: '暂无近期提醒',
   submissions: '暂无修订记录',
   review: '暂无待处理订正',
@@ -82,6 +85,65 @@ export function registerAccountControls(app, routes) {
           </svg>
         </button>
       </div>`,
+  });
+
+  app.component('account-collection', {
+    props: { items: Array, subscriptions: Boolean },
+    emits: ['navigate'],
+    setup(props) {
+      const kindFilter = Vue.ref('');
+      const query = Vue.ref('');
+      const labels = props.subscriptions ? subscriptionLabels : accountKinds;
+      const name = props.subscriptions ? '订阅' : '收藏';
+      const searchable = Vue.computed(() => props.subscriptions && props.items.length > 6);
+      const matching = Vue.computed(() => {
+        const text = searchable.value && query.value.trim().toLowerCase();
+        return text ? props.items.filter(row => [row.title,row.subtitle].some(s => s?.toLowerCase().includes(text))) : props.items;
+      });
+      const counts = Vue.computed(() => {
+        const result = { '': matching.value.length };
+        for (const kind of Object.keys(labels)) result[kind] = 0;
+        for (const row of matching.value) result[row.kind]++;
+        return result;
+      });
+      const rows = Vue.computed(() => matching.value.filter(row => !kindFilter.value || row.kind === kindFilter.value));
+      Vue.watch(searchable, enabled => { if (!enabled) query.value = ''; });
+      return { account, name, labels, kindFilter, counts, rows, searchable, query };
+    },
+    template: `
+      <div class="account-filter-pills account-favorite-types" role="group" :aria-label="'按类型筛选'+name">
+        <button type="button" class="account-pill-chip" :class="{active: !kindFilter}" :aria-pressed="!kindFilter" @click="kindFilter=''">全部<span>{{ counts[''] }}</span></button>
+        <button v-for="(label,kind) in labels" :key="kind" type="button" class="account-pill-chip"
+          :class="{active:kindFilter===kind}" :aria-pressed="kindFilter===kind" @click="kindFilter=kind">{{ label }}<span>{{ counts[kind] }}</span></button>
+      </div>
+      <div v-if="searchable" class="sub-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input v-model="query" type="text" inputmode="search" placeholder="搜索订阅" aria-label="搜索订阅">
+      </div>
+      <p v-if="!rows.length && account.loading" class="account-muted" role="status">加载中…</p>
+      <div v-else-if="!rows.length && !account.dataError" class="account-empty-state">
+        <p>{{ query.trim() ? '没有匹配的订阅' : '暂无'+(labels[kindFilter] || '')+name }}</p>
+      </div>
+      <ul v-else-if="rows.length" class="account-fav-grid">
+        <li v-for="row in rows" :key="row.kind+':'+row.entity" class="account-fav-card">
+          <a class="account-fav-main" :href="row.href || undefined" @click="row.href && $emit('navigate',$event,row.href)">
+            <span class="account-fav-thumb" :class="'is-' + row.kind">
+              <img v-if="row.image" :src="row.image" :alt="row.title" loading="lazy" decoding="async">
+              <svg v-else-if="row.kind==='news'" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/></svg>
+              <span v-else class="account-fav-fallback">{{ row.title.slice(0, 1) }}</span>
+            </span>
+            <span class="account-fav-copy">
+              <span class="account-fav-title">{{ row.title }}</span>
+              <span class="account-fav-meta">
+                <span class="account-type" :class="'kind-' + row.kind">{{ labels[row.kind] }}</span>
+                <span v-if="row.subtitle" class="account-fav-sub">{{ row.subtitle }}</span>
+              </span>
+            </span>
+          </a>
+          <interest-buttons :kind="row.kind" :entity="row.entity" :title="row.title"></interest-buttons>
+          <slot name="extra" :row="row"></slot>
+        </li>
+      </ul>`,
   });
 
   app.component('account-nav', {
@@ -153,7 +215,6 @@ export function registerAccountControls(app, routes) {
       const registerPassword = Vue.ref('');
       const codeInput = Vue.ref(null);
       const codeSent = Vue.ref(false);
-      const kindFilter = Vue.ref('');
       const queueStatus = Vue.ref('received');
       const queueCounts = Vue.ref({ all: 0, received: 0, checking: 0, needs_info: 0, accepted: 0, closed: 0 });
       const rows = Vue.ref([]);
@@ -177,13 +238,11 @@ export function registerAccountControls(app, routes) {
         return tabs.value.some(([id]) => id === accountModal.pane) ? accountModal.pane : '';
       });
       const favorites = Vue.computed(() => (account.user ? account.items : []).filter(row => row.favorite && favoriteKinds.has(row.kind)));
-      const collection = Vue.computed(() => favorites.value.filter(row => !kindFilter.value || row.kind === kindFilter.value));
-      const kindCounts = Vue.computed(() => {
-        const counts = { '': favorites.value.length };
-        for (const kind of Object.keys(accountKinds)) {
-          counts[kind] = favorites.value.filter(row => row.kind === kind).length;
-        }
-        return counts;
+      const subscriptions = Vue.computed(() => {
+        if (!account.user?.subscriptionsEnabled) return [];
+        const rows = favorites.value.filter(row => row.subscribed && subscriptionKinds.has(row.kind));
+        if (account.newsSubscribed) rows.push({ kind:'news', entity:'all', title:'全部新闻', href:routes.news() });
+        return rows;
       });
       const paneError = Vue.computed(() => ['submissions', 'review'].includes(pane.value) ? '' : account.dataError);
       Vue.onMounted(() => {
@@ -426,7 +485,7 @@ export function registerAccountControls(app, routes) {
 
       return {
         interestFeedback, accountQuestion, account, accountModal, closeAccountModal, routes, pane, authMode, switchAuthMode, setPane,
-        titles, placeholders, tabs, favorites, collection, kindCounts, accountKinds, kindFilter, paneError, accountLoading,
+        titles, placeholders, tabs, favorites, subscriptions, paneError, accountLoading,
         unreadNotices, statusText, submissionStatuses, go, goEditTarget,
         email, password, showPassword, code, registerPassword, codeInput, codeSent, turnstileMount,
         busy, error, message, rows, edit, cursor, queueStatus, queueCounts,
@@ -559,6 +618,7 @@ export function registerAccountControls(app, routes) {
                 <svg v-else class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5.5h12M4 10h8M4 14.5h6M13.5 13l1.6 1.6 3-3.2"/></svg>
                 <span class="hub-nav-label">{{ label }}</span>
                 <span v-if="id==='' && favorites.length" class="account-tab-muted-count">{{ favorites.length }}</span>
+                <span v-if="id==='subscriptions' && subscriptions.length" class="account-tab-muted-count">{{ subscriptions.length }}</span>
                 <span v-if="id==='notifications' && unreadNotices" class="account-tab-count">{{ unreadNotices }}</span>
               </button>
             </nav>
@@ -584,7 +644,7 @@ export function registerAccountControls(app, routes) {
             </header>
 
             <div class="hub-main-body" :class="{'has-subs':pane==='subscriptions' || pane==='api'}" :aria-busy="busy || accountLoading">
-              <subscription-panel v-if="pane==='subscriptions' || pane==='api'" :key="pane+account.user?.id" :api-only="pane==='api'" @navigate="go"></subscription-panel>
+              <subscription-panel v-if="pane==='subscriptions' || pane==='api'" :key="pane+account.user?.id" :api-only="pane==='api'" :items="subscriptions" @navigate="go"></subscription-panel>
               <div v-if="error || paneError || account.sessionError" class="fix-feedback error" role="alert">
                 {{ error || paneError || account.sessionError }}
                 <button v-if="paneError || account.sessionError || ['submissions','review'].includes(pane)" type="button" class="info-inline-action" @click="retry">重试</button>
@@ -592,32 +652,7 @@ export function registerAccountControls(app, routes) {
               <p v-if="message" class="account-status" role="status">{{ message }}</p>
 
               <!-- Favorites -->
-              <template v-if="pane===''">
-                <div class="account-filter-pills account-favorite-types" role="group" aria-label="按类型筛选收藏">
-                  <button type="button" class="account-pill-chip" :class="{active: kindFilter===''}" @click="kindFilter=''">全部<span>{{ kindCounts[''] }}</span></button>
-                  <button v-for="(label, kind) in accountKinds" :key="kind" type="button" class="account-pill-chip" :class="{active: kindFilter===kind}" @click="kindFilter=kind">{{ label }}<span>{{ kindCounts[kind] }}</span></button>
-                </div>
-                <p v-if="!collection.length && accountLoading" class="account-muted" role="status">加载中…</p>
-                <div v-else-if="!collection.length" class="account-empty-state"><p>{{ placeholders[''] }}</p></div>
-                <ul v-else class="account-fav-grid">
-                  <li v-for="row in collection" :key="row.kind+':'+row.entity" class="account-fav-card">
-                    <a v-if="row.href" class="account-fav-main" :href="row.href" @click="go($event,row.href)">
-                      <span class="account-fav-thumb" :class="'is-' + row.kind">
-                        <img v-if="row.image" :src="row.image" :alt="row.title" loading="lazy" decoding="async">
-                        <span v-else class="account-fav-fallback">{{ row.title.slice(0, 1) }}</span>
-                      </span>
-                      <span class="account-fav-copy">
-                        <span class="account-fav-title">{{ row.title }}</span>
-                        <span class="account-fav-meta">
-                          <span class="account-type" :class="'kind-' + row.kind">{{ accountKinds[row.kind] }}</span>
-                          <span v-if="row.subtitle" class="account-fav-sub">{{ row.subtitle }}</span>
-                        </span>
-                      </span>
-                    </a>
-                    <interest-buttons :kind="row.kind" :entity="row.entity" :title="row.title"></interest-buttons>
-                  </li>
-                </ul>
-              </template>
+              <account-collection v-if="pane===''" :items="favorites" @navigate="go"></account-collection>
 
               <!-- Notifications -->
               <template v-else-if="pane==='notifications'">

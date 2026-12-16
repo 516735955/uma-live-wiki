@@ -371,6 +371,16 @@ async function apiTest(dir) {
     assert.equal((await other.request('/session', secondDevice)).data.user.subscriptionsEnabled, false);
     await subscribe('character','specialweek',true,409);
     assert.equal((await toggle(true)).data.user.subscriptionsEnabled, true);
+    const month = async ym => (await other.request('/calendar?month=' + ym, secondDevice)).data.items;
+    assert.deepEqual(await month('2026-12'), []);
+    await subscribe('category','all',true);
+    assert.deepEqual(await month('2026-12'), [], 'all news does not include a calendar');
+    await subscribe('category','all',false);
+    await subscribe('character','tmoperao',true);
+    const birthdays = async ym => (await month(ym)).filter(row => row.collection === 'birthdays').map(row => row.id);
+    assert.deepEqual(await birthdays('2026-12'), []);
+    assert.deepEqual(await birthdays('2025-03'), ['character-tmoperao']);
+    await other.request('/item', {method:'PUT',cookie:secondDevice.cookie,body:{kind:'character',entity:'tmoperao',field:'favorite',value:false}});
     await subscribe('category','event',true,400);
     await subscribe('song','song-special-record-088b617bc8',true,400);
     await subscribe('event',eventId,true);
@@ -386,9 +396,9 @@ async function apiTest(dir) {
       [['character','specialweek',1,true], ['event',eventId,1,true]].sort());
     const agenda = (await other.request('/subscription-updates', secondDevice)).data;
     assert.ok(agenda.calendar.some(x => x.id === 'character-specialweek'));
-    const month = async ym => (await other.request('/calendar?month=' + ym, secondDevice)).data.items;
+    assert.ok((await month('2026-12')).every(x => x.subscribed));
     await other.request('/calendar?month=2026-13', { ...secondDevice, code:400 });
-    const history = (await month('2017-05')).filter(x => x.subscribed);
+    const history = await month('2017-05');
     assert.ok(history.some(x => x.collection === 'events'));
     assert.ok(history.some(x => x.id === 'character-specialweek' && x.date === '2017-05-02'));
     assert.ok(agenda.calendar.every(row => row.date >= '2026-12-08'));

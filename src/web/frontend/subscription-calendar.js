@@ -1,6 +1,3 @@
-import { accountRequest, askAccount } from '/src/web/frontend/account-state.js';
-
-const calendars = { mine:'我的订阅', all:'全部日程', events:'演出与活动', programmes:'官方节目', releases:'专辑发行', birthdays:'角色与声优生日' };
 const pad = n => String(n).padStart(2,'0');
 const dayInChina = new Intl.DateTimeFormat('sv-SE', { timeZone:'Asia/Shanghai' });
 const localPath = url => new URL(url,location.origin).pathname;
@@ -19,15 +16,14 @@ export const SubscriptionCalendar = {
   emits: ['navigate','manage','copy'],
   setup(props) {
     const { ref,computed,watch,toRefs } = Vue;
+    const { accountRequest, askAccount } = Vue.inject('umaAccount');
     const today = dayInChina.format(new Date());
-    const { scope,month,day } = toRefs(props.view);
-    if (!scope.value) scope.value = props.hasTopics ? 'mine' : 'all';
+    const { month,day } = toRefs(props.view);
     if (!month.value) month.value = today.slice(0,7);
     const rows = ref([]), loading = ref(false), error = ref(''), retry = ref(0);
-    const choosing = ref(false), syncOpen = ref(false), saving = ref(false), syncError = ref('');
+    const syncOpen = ref(false), saving = ref(false), syncError = ref('');
     const pickYear = ref(0), list = ref(null);
-    const isMine = computed(() => scope.value === 'mine');
-    const link = computed(() => isMine.value ? props.sync.path : '/calendar/'+scope.value+'.ics');
+    const link = computed(() => props.sync.path);
     const first = computed(() => new Date(month.value+'-01T00:00:00'));
     const monthName = computed(() => first.value.getFullYear()+' 年 '+(first.value.getMonth()+1)+' 月');
     function jump(ym) {
@@ -57,12 +53,10 @@ export const SubscriptionCalendar = {
       const year = first.value.getFullYear(), m = first.value.getMonth();
       return Array.from({length:new Date(year,m+1,0).getDate()}, (_,i) => month.value+'-'+pad(i+1));
     });
-    const monthly = computed(() => rows.value.filter(row => isMine.value ? row.subscribed :
-      scope.value==='all' || scope.value===row.collection));
+    const monthly = computed(() => props.hasTopics ? rows.value.filter(row => row.subscribed === true) : []);
     const marked = computed(() => new Set(monthly.value.map(row => row.date)));
     const agenda = computed(() => day.value ? monthly.value.filter(row => row.date === day.value) : monthly.value);
-    watch(scope,() => { syncOpen.value=false; pickYear.value=0; });
-    watch([scope,day,month,pickYear],() => {
+    watch([day,month,pickYear],() => {
       if (!list.value) return;
       list.value.scrollTop=0;
       const scroller = list.value.closest('.sub-scroll');
@@ -111,27 +105,19 @@ export const SubscriptionCalendar = {
       } catch (e) { syncError.value=e.message; }
       finally { saving.value=false; }
     }
-    return { scope,calendars,month,monthName,day,days,first,today,move,jump,pickYear,pad,list,
-      swipe,startSwipe,marked,agenda,time,localPath,loading,error,retry,isMine,link,
-      choosing,syncOpen,saving,syncError,setSync };
+    return { month,monthName,day,days,first,today,move,jump,pickYear,pad,list,
+      swipe,startSwipe,marked,agenda,time,localPath,loading,error,retry,link,
+      syncOpen,saving,syncError,setSync };
   },
   template:`
     <div class="sub-calendar">
       <div class="sub-heading cal-actions">
-        <button class="cal-choose" @click="choosing=true" aria-label="切换日历">
+        <strong class="cal-title">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg>
-          {{calendars[scope]}}
-        </button>
-        <button v-if="!isMine || hasTopics || sync.enabled" class="cal-sync" :disabled="loading || !!error"
+          我的订阅
+        </strong>
+        <button v-if="hasTopics || sync.enabled" class="cal-sync" :disabled="loading || !!error"
           @click="syncError='';syncOpen=true">同步日历</button>
-      </div>
-      <div v-if="choosing" class="sub-overlay" @click.self="choosing=false" @keydown.esc.stop="choosing=false">
-        <div class="sub-sheet" role="dialog" aria-label="日历范围">
-          <div class="sub-heading"><strong>切换日历</strong><button @click="choosing=false">关闭</button></div>
-          <button v-for="(name,key) in calendars" :key="key" :aria-pressed="scope===key" @click="scope=key;choosing=false">
-            {{name}}<svg v-if="scope===key" viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-9"/></svg>
-          </button>
-        </div>
       </div>
       <div class="cal-layout">
         <div class="cal-book" @touchstart.passive="startSwipe" @touchend.passive="swipe">
@@ -161,11 +147,11 @@ export const SubscriptionCalendar = {
           </div>
           <p v-if="loading" role="status">正在加载日程…</p>
           <p v-else-if="error" role="alert">{{error}} <button @click="retry++">重试</button></p>
-          <template v-else-if="isMine && !hasTopics">
+          <template v-else-if="!hasTopics">
             <p>订阅活动、角色或声优后，这里会显示相关日程。</p>
             <button @click="$emit('manage')">管理订阅</button>
           </template>
-          <p v-else-if="!agenda.length">{{day?'当天':'本月'}}暂无{{isMine?'订阅':''}}日程</p>
+          <p v-else-if="!agenda.length">{{day?'当天':'本月'}}暂无订阅日程</p>
           <div v-for="(item,i) in agenda" :key="item.collection+item.id" class="cal-row"
             :class="{'same-day':i>0 && agenda[i-1].date===item.date}">
             <a :href="localPath(item.url)" @click="$emit('navigate',$event,localPath(item.url))">
@@ -188,15 +174,13 @@ export const SubscriptionCalendar = {
       <div v-if="syncOpen" class="sub-overlay" @click.self="syncOpen=false">
         <div class="sub-sheet" role="dialog" aria-label="同步日历">
           <div class="sub-heading"><strong>同步到设备</strong><button aria-label="关闭同步" @click="syncOpen=false">关闭</button></div>
-          <p>将「{{calendars[scope]}}」的地址粘贴到系统日历的订阅栏，日程会自动更新。下载文件只导入一次。</p>
-          <template v-if="isMine">
-            <p v-if="syncError" role="alert">{{syncError}}</p>
-            <p v-if="sync.enabled">{{link?'私人地址请勿转发。':'已有私人地址。重新生成后，原地址将失效。'}}</p>
-            <button v-if="!link" :disabled="saving" @click="setSync(true)">{{sync.enabled?'重新生成私人地址':'生成私人地址'}}</button>
-          </template>
+          <p>将私人地址粘贴到系统日历的订阅栏，日程会自动更新。下载文件只导入一次。</p>
+          <p v-if="syncError" role="alert">{{syncError}}</p>
+          <p v-if="sync.enabled">{{link?'私人地址请勿转发。':'已有私人地址。重新生成后，原地址将失效。'}}</p>
+          <button v-if="!link" :disabled="saving" @click="setSync(true)">{{sync.enabled?'重新生成私人地址':'生成私人地址'}}</button>
           <button v-if="link" @click="$emit('copy',link); syncOpen=false">复制日历地址</button>
           <a v-if="link" :href="link" download>下载日历文件</a>
-          <button v-if="isMine && sync.enabled" :disabled="saving" @click="setSync(false)">撤销私人地址</button>
+          <button v-if="sync.enabled" :disabled="saving" @click="setSync(false)">撤销私人地址</button>
         </div>
       </div>
     </div>`,

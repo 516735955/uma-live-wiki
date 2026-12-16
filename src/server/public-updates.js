@@ -133,11 +133,12 @@ function createUpdates({ catalogStore, animeStore, horseStore, editorial, news, 
     return [...upcoming,...recent];
   }
   async function calendarMonth(subscriptions, month) {
+    if (!subscriptions.length) return [];
     const { data } = await snapshot();
     const selected = new Set(subscriptions.map(s => s.kind + ':' + s.entity));
-    return calendarBetween(data.calendar, month + '-01', month + '-31').map(row => ({
-      ...agendaItem(row), subscribed:calendarKeys(row).some(key => selected.has(key)),
-    }));
+    return calendarBetween(data.calendar, month + '-01', month + '-31')
+      .filter(row => calendarKeys(row).some(key => selected.has(key)))
+      .map(row => ({ ...agendaItem(row), subscribed:true }));
   }
   async function subscriptionUpdates(subscriptions, date = new Date()) {
     if (!subscriptions.length) return { news: [], calendar: [] };

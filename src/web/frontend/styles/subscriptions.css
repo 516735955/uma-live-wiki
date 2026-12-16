@@ -6,7 +6,7 @@
   position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0;
   color: var(--ink-1); font-size: var(--text-meta); line-height: 1.5;
 }
-.sub-panel :where(button:not(.settings-action-btn,.account-pill-chip,.interest-icon),a:not(.settings-action-btn)) {
+.sub-panel :where(button:not(.settings-action-btn,.account-pill-chip,.interest-icon),a:not(.settings-action-btn,.account-fav-main)) {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 0;
   border: 0; background: none; color: var(--accent-primary); text-decoration: none; cursor: pointer;
   font: inherit; font-weight: 550;
@@ -21,27 +21,18 @@
   padding: 14px var(--pad) calc(18px + env(safe-area-inset-bottom));
 }
 .sub-scroll p, .sub-sheet p { line-height: 1.6; color: var(--ink-2); margin: 6px 0 12px; }
-.sub-heading, .sub-item, .sub-search { display: flex; align-items: center; gap: 10px; }
+.sub-heading, .sub-search { display: flex; align-items: center; gap: 10px; }
 .sub-heading { justify-content: space-between; min-height: 32px; }
 .sub-heading strong, .api-console-result-head strong { font-weight: 600; font-size: .88rem; }
 .sub-panel .sub-feed { width: 32px; height: 32px; color: var(--ink-2); border-radius: 50%; }
 .sub-panel .sub-feed:hover { background: var(--surface-hover); color: var(--accent-primary); }
 .sub-feed svg { stroke-width: 3; }
-.sub-browse a { margin-right: 8px; }
 .sub-search { min-height: 38px; background: var(--surface-subtle); border-radius: 9px; padding: 0 12px; color: var(--ink-2); margin: 9px 0; }
 .sub-search input { min-width: 0; flex: 1; padding: 0; font: inherit; color: var(--ink-1); outline: 0; background: none; border: 0; }
-.sub-item { padding: 10px 0; min-height: 62px; }
-.sub-item .interest-buttons + .sub-feed { margin-left: -6px; }
-.sub-item + .sub-item { border-top: 1px solid var(--hairline); }
-.sub-item > img, .sub-symbol { width: 42px; height: 42px; flex: none; object-fit: cover; object-position: top center; border-radius: 10px; background: var(--surface-subtle); }
-.sub-item > img.round, .sub-symbol { border-radius: 50%; }
-.sub-symbol { display: grid; place-items: center; color: var(--accent-primary); background: var(--accent-primary-soft); }
-.sub-symbol svg { width: 21px; height: 21px; }
-.sub-label { min-width: 0; flex: 1; line-height: 1.45; overflow-wrap: anywhere; }
-.sub-item a.sub-label { display: block; color: inherit; text-wrap: pretty; }
-.sub-item a.sub-label:hover { color: var(--accent-primary); }
-.sub-label strong, .all-news strong { font-size: .88rem; font-weight: 600; }
-.sub-label span { display: block; color: var(--ink-2); font-weight: 400; }
+.sub-panel .account-fav-card { gap: 6px; }
+.sub-panel .account-fav-thumb.is-news { background: var(--accent-primary-soft); color: var(--accent-primary); }
+.sub-panel .account-fav-thumb svg { width: 21px; height: 21px; }
+.sub-panel .account-fav-card .sub-feed { flex: none; margin-inline: -5px -4px; }
 .sub-overlay { position: absolute; inset: 0; z-index: 2; background: rgba(15,23,55,.22); display: grid; grid-template-rows: minmax(0,1fr); place-items: center; padding: 14px; }
 .sub-sheet { width: min(350px,100%); max-height: 100%; overflow: auto; overscroll-behavior: contain; border-radius: 16px; padding: 12px 18px; background: var(--surface-panel); box-shadow: var(--shadow-panel); overflow-wrap: anywhere; }
 .sub-sheet > :is(button,a) { width: 100%; min-height: 45px; gap: 10px; justify-content: start; color: var(--ink-1); border-top: 1px solid var(--hairline); }
@@ -104,9 +95,8 @@ body.ui-theme-dark .entity-hero .interest-buttons { --interest-color: color-mix(
 .sub-byline time, .cal-row span { font-weight: 400; color: var(--ink-2); }
 .sub-news:hover strong, .sub-next:hover strong, .cal-row > a:hover strong { color: var(--accent-primary); }
 .cal-actions { margin-bottom: 10px; }
-.cal-actions .cal-choose { color: var(--ink-1); font-size: .88rem; font-weight: 600; }
-.cal-choose svg { color: var(--accent-primary); }
-.cal-actions .cal-choose:hover { color: var(--accent-primary); }
+.cal-title { display: inline-flex; align-items: center; gap: 6px; }
+.cal-title svg { color: var(--accent-primary); }
 .cal-actions .cal-sync { font-size: var(--text-meta); }
 .cal-layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 20px; }
 .cal-book, .cal-grid, .cal-months, .cal-month { touch-action: pan-y pinch-zoom; }
@@ -149,13 +139,13 @@ body.ui-theme-dark .entity-hero .interest-buttons { --interest-color: color-mix(
 @media (max-width: 760px) {
   .sub-panel { --pad: 16px; }
   .sub-panel .sub-tabs { padding-top: 14px; }
-  .sub-item { gap: 6px; }
   .sub-scroll { padding-top: 10px; }
   .interest-buttons .interest-icon, .sub-panel .sub-feed { width: 38px; height: 40px; min-height: 40px; }
   .interest-buttons { gap: 0; }
   .sub-scroll { scrollbar-width: none; }
   .sub-scroll::-webkit-scrollbar { display: none; }
-  .sub-item .sub-feed { margin-right: -4px; }
+  .sub-panel .account-favorite-types { display: flex; flex-wrap: nowrap; gap: 4px; }
+  .sub-panel .account-favorite-types .account-pill-chip { flex: 1; padding-inline: 0; gap: 3px; }
   .sub-overlay { align-items: end; }
   .news-list .archive-toolbar.news-toolbar:has(.news-follow){display:grid;grid-template-columns:1fr auto}
   .news-list .news-toolbar:has(.news-follow)>.ui-search{grid-column:1/-1;grid-row:1;padding-right:48px}
@@ -184,6 +174,7 @@ body.ui-theme-dark .entity-hero .interest-buttons { --interest-color: color-mix(
 }
 @media (max-width: 355px) {
   .sub-open-calendar { display: none; }
-  .sub-item .interest-icon, .sub-item .sub-feed { width: 35px; }
-  .sub-item > img, .sub-symbol { width: 36px; height: 36px; }
+  .sub-panel .account-fav-card .interest-icon, .sub-panel .account-fav-card .sub-feed { width: 34px; }
+  .sub-panel .account-fav-card { padding-inline: 8px; }
+  .sub-panel .account-fav-main { gap: 7px; }
 }
