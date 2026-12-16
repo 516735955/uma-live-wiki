@@ -38,7 +38,8 @@ export class BattleApiClient {
 
   async request(path, options = {}) {
     // Only repeat read-only lobby requests. In-game writes have their own acknowledgement rules.
-    const read = options.body === undefined && ['bootstrap','profile','history','card','credits','rooms','leaderboard','voice-summary'].includes(path);
+    const read = options.body === undefined && (['bootstrap','profile','history','card','credits','rooms','leaderboard','voice-summary'].includes(path)
+      || (path === 'solo/state' && options.query?.recover === 1));
     try {
       return await this.send(path, options);
     } catch (error) {

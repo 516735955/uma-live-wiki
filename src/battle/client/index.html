@@ -31,8 +31,9 @@
         })).catch(() => {});
     }
     window.umaBattleBoot = import('/src/web/frontend/battle/api-client.js')
-      .then(({ BattleApiClient }) => new BattleApiClient().bootstrap())
-      .catch(() => null);
+      .then(({ BattleApiClient }) => new BattleApiClient().bootstrap());
+    // The controller awaits this same request. It may settle before Vue mounts.
+    window.umaBattleBoot.catch(() => {});
     window.umaStageBoot = rankOnly ? null : import('/src/web/frontend/battle/stage-3d.js').catch(() => null);
     (function () {
       try {

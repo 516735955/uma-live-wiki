@@ -583,6 +583,15 @@ function testModelRoster() {
   for (const row of production.selfPickRoster) {
     assert.ok(row.stand?.startsWith('/media/characters/') && fs.existsSync(path.join(root, row.stand)), row.id);
   }
+  fs.copyFileSync(path.join(root, 'media/characters/avatars/daringtact.png'), path.join(modelAssets, 'default.png'));
+  const dressed = createStore(productionData, { assetsDir: modelAssets,
+    additions: { portraits: { daringtact: 'default.png' } } }).bootstrap();
+  const extras = dressed.selfPickRoster.filter(row => !expected.includes(row.id));
+  assert.ok(extras.length);
+  for (const row of extras) {
+    assert.equal(row.stand, '/api/battle/portrait?id=daringtact');
+    assert.equal(row.av, production.selfPickRoster.find(c => c.id === row.id).av);
+  }
 
   const fixture = path.join(dataDir, 'strict-roster');
   const manifestDir = path.join(fixture, 'sources/battle');

@@ -1057,8 +1057,10 @@ function createStore(dataDir, options = {}) {
     const jukebox = stage.includes('jukebox.glb') ? '/api/battle/stage/jukebox.glb' : '';
     const rankIcons = Object.fromEntries(ranks.map(rank => [rank, '/media/battle/ranks/' + rank.toLowerCase() + '.png']));
     const selfPickRoster = [...characterCatalog()].filter(([, row]) => row.isUma).map(([id, row]) => {
-      const stand = assetPath(assetsDir, catalog.extra.portraits?.[id], {'.png':'image/png','.webp':'image/webp'})
-        ? '/api/battle/portrait?id=' + encodeURIComponent(id) : row.illustration;
+      // Favorites outside the stage roster share Daring Tact's race outfit, never her identity.
+      const portraitId = catalog.umaWithModel.has(id) ? id : 'daringtact';
+      const stand = assetPath(assetsDir, catalog.extra.portraits?.[portraitId], {'.png':'image/png','.webp':'image/webp'})
+        ? '/api/battle/portrait?id=' + encodeURIComponent(portraitId) : row.illustration;
       return stand ? {...row.roster, stand} : row.roster;
     });
     const practiceSongPool = compact && pools.song.answers

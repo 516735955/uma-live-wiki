@@ -1061,7 +1061,7 @@ export function useBattleController(root) {
       const prefetched = window.umaBattleBoot;
       window.umaBattleBoot = null;
       const [boot] = await Promise.all([
-        Promise.resolve(prefetched).catch(() => null).then(value => value || api.bootstrap()),
+        prefetched || api.bootstrap(),
         umaAccount?.session,
         window.UmaSearch.ready(),
       ]);
@@ -1099,11 +1099,16 @@ export function useBattleController(root) {
         roomJoinCode.value = params.get('room');
         multiPanel.value = 'join';
         await roomCtrl.restoreRoomFromUrl(params.get('room'));
-      } else if (tab.value === 'solo') await discoverSolo(boot);
+      } else if (tab.value === 'solo') {
+        // A stale release hint is a background lookup, not a prerequisite for the lobby.
+        const lookup = discoverSolo(boot);
+        if (boot.soloRecovery || savedSolo().runId) await lookup;
+      }
       seedLobbyHistory(tab.value);
       syncBattleHistory();
     } catch (e) {
-      if (request === metadataRequest) errorMsg.value = e.message || '托雷纳听音挑战资料加载失败';
+      if (request === metadataRequest) errorMsg.value = !bootstrap.value
+        ? '暂时无法加载题库' : e.message || '暂时无法进入房间';
     } finally {
       if (request !== metadataRequest) return;
       loading.value = false;
@@ -1137,6 +1142,11 @@ export function useBattleController(root) {
 
   const soloKey = 'uma.battle.solo.v1';
   const previousReleaseKey = 'uma.battle.solo.release';
+  function clearReleaseHint(release) {
+    try {
+      if (release && localStorage.getItem(previousReleaseKey) === release) localStorage.removeItem(previousReleaseKey);
+    } catch {}
+  }
   const soloRecovery = ref(null);
   const recoveryBusy = ref(false);
   const recoveryError = ref('');
@@ -1211,19 +1221,22 @@ export function useBattleController(root) {
     }
     // Most visits have no pending game. Reuse the private bootstrap response.
     if (!boot || (!candidate && saved.release) || (saved.runId && saved.runId !== candidate?.runId)) {
-      const state = await api.soloRecovery(saved.runId, saved.release).catch(error => {
-        if (![404,410].includes(error.status)) throw error;
-      });
-      if (ticket !== startTicket || screen.value !== 'lobby') return;
+      let state;
+      try { state = await api.soloRecovery(saved.runId, saved.release); }
+      catch (error) {
+        if (![404,410].includes(error.status)) {
+          // Keep local progress on an inconclusive probe. A confirmed run in the
+          // current release remains resumable even if the old slot is offline.
+          if (!boot) throw error;
+          if (!candidate) return;
+        }
+      }
+      if (ticket !== startTicket || screen.value !== 'lobby' || (boot && tab.value !== 'solo')) return;
       if (state?.notice) soloNotice.value = state.notice;
       if (state?.recovery || (state?.runId === saved.runId && state?.played > 0)) {
         candidate = state.recovery || state;
         release = state.mediaRelease ?? saved.release;
-      } else if (saved.release) {
-        try {
-          if (localStorage.getItem(previousReleaseKey) === saved.release) localStorage.removeItem(previousReleaseKey);
-        } catch {}
-      }
+      } else if (state || !candidate) clearReleaseHint(saved.release);
     }
     if (ticket !== startTicket || screen.value !== 'lobby') return;
     recoveryError.value = '';
@@ -1234,7 +1247,12 @@ export function useBattleController(root) {
     }
     const choice = { ...candidate, release };
     if (choice.status === 'finished') {
-      await restoreSolo(choice);
+      try { await restoreSolo(choice); }
+      catch (error) {
+        if (!boot) throw error;
+        // Offer the existing recovery action when the result cannot be opened automatically.
+        if (ticket === startTicket && screen.value === 'lobby' && tab.value === 'solo') soloRecovery.value = choice;
+      }
       return;
     }
     soloRecovery.value = choice;
@@ -1248,6 +1266,7 @@ export function useBattleController(root) {
     try {
       if (discard) {
         await api.finishSolo({ ...progressOf(choice), abandon: true, discard: true }, choice.release ?? null);
+        clearReleaseHint(choice.release);
         if (savedSolo().runId === choice.runId) try { sessionStorage.removeItem(soloKey); } catch {}
       } else {
         void audio.resume().catch(() => {});
@@ -1962,6 +1981,7 @@ export function useBattleController(root) {
       }
       if (seq !== playSeq) return;
       run.value = done;
+      clearReleaseHint(api.sessionRelease);
       if (done.careerChange?.after && profile.stats) profile.stats.ability=done.careerChange.after;
       try { sessionStorage.removeItem(soloKey); } catch {}
       if (!done.practice && userIdentity.value.kind === 'account') {
@@ -2036,7 +2056,11 @@ export function useBattleController(root) {
     replayLoading.value = false;
     playingCompareId.value = '';
     if (abandon && abandoned?.status === 'running') {
-      try { await api.finishSolo({ runId: abandoned.runId, abandon: true }); }
+      const release = api.sessionRelease;
+      try {
+        await api.finishSolo({ runId: abandoned.runId, abandon: true }, release);
+        clearReleaseHint(release);
+      }
       catch (e) {
         if (![404,410].includes(e.status)) {
           showToast('未能确认退出，请重新连接');
