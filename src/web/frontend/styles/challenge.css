@@ -1267,10 +1267,10 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
  .bg-app .bg-rank-head .rank-toggle {width:100%;min-height:32px}
  .bg-app .bg-viewport .bg-rank-panel {padding-inline:clamp(8px,2.6vw,13px)}
  .league,.league.overall {
-   --pos:clamp(32px,8.8vw,45px);--grade:clamp(36px,10vw,50px);
+   --pos:clamp(32px,8.8vw,45px);--grade:clamp(38px,10vw,50px);
    --avatar:clamp(30px,8.3vw,38px);--favorite:clamp(40px,11vw,52px);--name-gap:6px;--indent:3px;--head-height:36px;
    --identity:var(--pos) minmax(0,1fr) calc(var(--favorite) + 8px);
-   --hits:clamp(38px,9.4vw,46px);--time:clamp(53px,13.8vw,80px);
+   --hits:clamp(40px,10vw,46px);--time:clamp(56px,14vw,80px);
    --tracks:var(--identity) calc(var(--hits) + var(--time)) var(--grade)
  }
  .league-head {font-size:14px}
@@ -1278,6 +1278,8 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
  .league-row>b {font-size:15px}
  .league-person strong {letter-spacing:-.025em}
  .league:not(.overall) {--tracks:var(--identity) var(--hits) var(--time) var(--grade)}
+ .league:has(.long-time) {--time:66px}
+ .league:has(.extended-time) {--time:76px}
  .league-detail {display:none}
  .league:not(.overall) .league-score {grid-column:4/6}
  .league:not(.overall) .league-row {grid-template-rows:24px 18px;row-gap:3px}
@@ -1291,7 +1293,7 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
  .league:not(.overall) .league-row .league-score {grid-row:1}
 }
 @media(max-width:389px){
- .league,.league.overall {--name-gap:5px;--indent:2px;--identity:var(--pos) minmax(0,1fr) calc(var(--favorite) + 4px)}
+ .league,.league.overall {--avatar:29px;--favorite:38px;--pos:31px;--name-gap:4px;--indent:1px;--identity:var(--pos) minmax(0,1fr) calc(var(--favorite) + 4px)}
  .bg-app .bg-viewport .bg-rank-panel {padding-inline:6px}
  .league-person strong {font-size:15px;letter-spacing:-.03em}
 }

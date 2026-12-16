@@ -701,7 +701,8 @@ export const component = {
               </span>
               <span v-else class="league-hits">{{row.correct}}{{rankQuery.play==='challenge'?'题':'/'+row.played}}</span>
               <strong class="league-score">{{row.score}}</strong>
-              <span v-if="rankQuery.mode!=='overall'" class="league-time">{{(row.elapsedMs/1000).toFixed(3)}}<span class="league-unit">秒</span></span>
+              <span v-if="rankQuery.mode!=='overall'" class="league-time"
+                :class="{ 'long-time': row.elapsedMs>=100000, 'extended-time': row.elapsedMs>=1000000 }">{{(row.elapsedMs/1000).toFixed(3)}}<span class="league-unit">秒</span></span>
               <img class="rank-emblem" :src="row.badge" :alt="row.level">
             </button>
           </div>
