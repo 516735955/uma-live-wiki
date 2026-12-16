@@ -18,6 +18,25 @@ import sync_pedigree_sources as pedigree
 
 
 class KnowledgeTests(unittest.TestCase):
+    def test_live_images_skip_archival_rechecks_without_postponing_maintenance(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'release.json').write_text('{}')
+            state = root / 'runner.json'
+            state.write_text(json.dumps({'pending_dependencies': ['event-images'],
+                                         'steps': {'event-images': {'next_at': 200}}}))
+            calls = []
+            def execute(command, **kwargs):
+                calls.append(command)
+                return subprocess.CompletedProcess(command, 0, 'complete', '')
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', state), \
+                 patch.object(runner, 'STEPS', [('event-images', ['sync_event_images.py'])]), \
+                 patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}):
+                runner.run_updates(recent=True, run=execute, clock=lambda: 100)
+                runner.run_updates(run=execute, clock=lambda: 201)
+            self.assertIn('--missing-only', calls[0])
+            self.assertNotIn('--missing-only', calls[1])
+
     def test_archive_reuses_only_published_inputs_matching_the_remote_commit(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)

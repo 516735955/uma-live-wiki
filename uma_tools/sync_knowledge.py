@@ -231,7 +231,9 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             if probe:
                 step_arguments.append('--recent')
             elif recent and name == 'event-images':
-                step_arguments.extend(['--limit', '4'])
+                # Stale originals are refreshed on maintenance runs. Do not
+                # delay a newly published event on unrelated archive hosts.
+                step_arguments.extend(['--missing-only', '--limit', '4'])
             executable = 'node' if arguments[0].endswith('.js') else sys.executable
             completed = run([executable, str(ROOT / 'uma_tools' / step_arguments[0]), *step_arguments[1:]],
                             cwd=ROOT, capture_output=True, text=True, encoding='utf-8',
@@ -348,6 +350,8 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 entry['last_success_at'] = previous.get('last_success_at')
         elif production and name == 'event-localization' and recent:
             entry['next_at'] = finished
+        elif production and name == 'event-images' and recent:
+            entry['next_at'] = previous.get('next_at', finished)
         elif production and name == 'albums':
             entry['next_at'] = finished + (30 * 60 if ok else 10 * 60)
         if ok and name == 'programs' and not probe:
@@ -361,7 +365,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 entry['status'] = 'partial'
                 entry['next_at'] = min(entry['next_at'], finished + RETRY)
         state['steps'][name] = entry
-        if ok:
+        if ok or (name == 'event-images' and not recent):
             pending_dependencies.discard(name)
         elif name in {'catalogs', 'song-pool'} or (changed and not probe):
             pending_dependencies.add(name)

@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   collect:
-    runs-on: ${{ (inputs.deep == true || github.event.schedule == '23 2 * * *') && 'ubuntu-latest' || 'macos-15' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 22
     env:
       DEEP: ${{ inputs.deep == true || github.event.schedule == '23 2 * * *' }}
