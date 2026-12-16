@@ -19,7 +19,8 @@ for (const file of tracked) {
   names.add(key);
   if (!/^(?:data|src|pipelines)\/.*\.(?:json|js|html|css|py)$/.test(file) || file.includes('/vendor/')) continue;
   const content = fs.readFileSync(path.join(root, file), 'utf8');
-  for (const match of content.matchAll(/["'(= ]\/?(media\/[\w./+-]+\.(?:png|jpe?g|webp|gif|svg|ico|avif|woff2?))(?=["'?#) ])/gi)) {
+  // A closing HTML attribute quote is escaped inside serialized setlist tables.
+  for (const match of content.matchAll(/["'(= ]\/?(media\/[\w./+-]+\.(?:png|jpe?g|webp|gif|svg|ico|avif|woff2?))(?=\\?["'?#) ])/gi)) {
     assert(tracked.has(match[1]), file + ' references untracked media: ' + match[1]);
     linked.add(match[1]);
   }
@@ -32,6 +33,8 @@ for (const event of catalog.events) {
 }
 assert.equal(legacyUrl('/uma_va/va_和气杏未.jpg'), '/media/voice-actors/portraits/va-0040.jpg');
 assert.equal(legacyUrl('/uma_avatars/SpecialWeek.png'), '/media/characters/avatars/specialweek.png');
+assert.equal(legacyUrl('/uma_avatars/BikoPegasus.png'), '/media/characters/avatars/bikopegasus.png');
+assert.equal(legacyUrl('/media/characters/avatars/BikoPegasus.png'), '/media/characters/avatars/bikopegasus.png');
 assert.equal(legacyUrl('/uma_avatars/specialweek.png'), '/media/characters/avatars/alternate/specialweek.png');
 assert.equal(legacyUrl('/data/events_catalog.json'), '/data/generated/events-catalog.json');
 assert.equal(legacyUrl('/uma_tools/img/event-cache/extra.webp'), '/media/events/cache/extra.webp');
