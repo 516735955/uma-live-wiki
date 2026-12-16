@@ -10,9 +10,12 @@ from __future__ import annotations
 
 import sys
 import re
+import json
+
+from knowledge_io import event_archive
 
 from update_events import (EVENTS_DIR, apply_additive_program_refresh, atomic_json,
-                           fetch_json_url, main, read_json, refresh_programs)
+                           main, read_json, refresh_programs)
 
 
 def refresh_recent():
@@ -25,7 +28,7 @@ def refresh_recent():
         # The production host may reach the portal but not YouTube. Incorporate
         # new video identities and newer verified metadata independently of code.
         try:
-            archive = fetch_json_url("https://raw.githubusercontent.com/516735955/uma-live-wiki/main/data/events/official_programs.json")
+            archive = json.loads(event_archive('official_programs.json'))
             known = {row['id']: row for row in current['programs']}
             def trusted_archive_row(row):
                 video_id = str(row.get('video_id') or '')

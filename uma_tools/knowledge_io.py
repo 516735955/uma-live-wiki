@@ -10,6 +10,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 import threading
 import socket
 
@@ -20,6 +21,43 @@ USER_AGENT = 'Mozilla/5.0 (compatible; UmaLiveWiki/1.0; public source updater)'
 def read_json(path, default=None):
     path = Path(path)
     return json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else default
+
+
+def event_archive(filename):
+    """Read a verified main archive even when raw.githubusercontent.com is unreachable."""
+    if filename not in ('official_programs.json', '赛马娘LIVE歌单导出.csv'):
+        raise ValueError('Unknown event archive')
+    repo = '516735955/uma-live-wiki'
+    api = 'https://api.github.com/repos/' + repo
+    relative = 'data/events/' + quote(filename)
+
+    def github(endpoint, accept, seconds):
+        return subprocess.run([
+            'curl', '-4', '-fsSL', '--compressed', '--connect-timeout', '6',
+            '--max-time', str(seconds), '--max-filesize', '20971520',
+            '-H', 'Accept: application/vnd.github.' + accept, api + endpoint,
+        ], check=True, timeout=seconds + 3, capture_output=True).stdout
+
+    ref = 'main'
+    if ROOT.parent.name == 'releases' and (ROOT / 'release.json').is_file():
+        try:
+            head = github('/commits/main', 'sha', 10).decode('ascii').strip()
+            if re.fullmatch('[a-f0-9]{40}', head):
+                ref = head
+                # Only the immutable source cache corresponds to the Git tree.
+                # The working catalog may already include production-only edits.
+                cache = ROOT.parents[1] / 'deploy/source-cache' / (head + '.prepared')
+                if ROOT.name == head and read_json(cache / 'release.json', {}).get('commit') == head:
+                    return (cache / 'data/events' / filename).read_bytes()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+    try:
+        return github('/contents/' + relative + '?ref=' + ref, 'raw+json', 65)
+    except (OSError, subprocess.SubprocessError):
+        url = 'https://raw.githubusercontent.com/' + repo + '/' + ref + '/' + relative
+        request = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
+        with urllib.request.urlopen(request, timeout=15) as response:
+            return bounded_read(response)
 
 
 def read_window(path):

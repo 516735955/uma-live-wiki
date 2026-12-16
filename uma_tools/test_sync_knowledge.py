@@ -18,6 +18,25 @@ import sync_pedigree_sources as pedigree
 
 
 class KnowledgeTests(unittest.TestCase):
+    def test_archive_reuses_only_published_inputs_matching_the_remote_commit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            commit = '1' * 40
+            root = base / 'releases' / commit
+            cache = base / 'deploy/source-cache' / (commit + '.prepared')
+            for directory, content in [(root, b'live'), (cache, b'published')]:
+                (directory / 'data/events').mkdir(parents=True)
+                (directory / 'release.json').write_text(json.dumps({'commit': commit}))
+                (directory / 'data/events/official_programs.json').write_bytes(content)
+            def response(content):
+                return subprocess.CompletedProcess([], 0, content)
+            with patch.object(knowledge_io, 'ROOT', root), patch.object(subprocess, 'run') as fetch:
+                fetch.side_effect = [response(commit.encode()), response(b'2' * 40), response(b'new')]
+                self.assertEqual(knowledge_io.event_archive('official_programs.json'), b'published')
+                self.assertEqual(fetch.call_count, 1)
+                self.assertEqual(knowledge_io.event_archive('official_programs.json'), b'new')
+                self.assertTrue(fetch.call_args.args[0][-1].endswith('?ref=' + '2' * 40))
+
     def test_scheduler_owns_only_active_release_and_defers_maintenance(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

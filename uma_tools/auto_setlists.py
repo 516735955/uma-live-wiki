@@ -20,7 +20,6 @@ import unicodedata
 import urllib.request
 import urllib.error
 import zipfile
-from urllib.parse import quote
 from xml.etree.ElementTree import ParseError
 
 
@@ -32,7 +31,6 @@ SHEET_URL = (
     "1HU5lkpjmz3_tXtJnHLvBcbeUXe_2LliD9AagFdwhDvk/export?format=xlsx"
 )
 EXPORT = ROOT / "data/events/赛马娘LIVE歌单导出.csv"
-MIRROR = 'https://raw.githubusercontent.com/516735955/uma-live-wiki/main/data/events/' + quote(EXPORT.name)
 PUBLISHED_URLS = (
     'https://raw.githubusercontent.com/516735955/uma-live-wiki/main/data/live_cat_data.json',
     'https://cdn.jsdelivr.net/gh/516735955/uma-live-wiki@main/data/live_cat_data.json',
@@ -518,7 +516,8 @@ def main():
         primary_available = False
         if args.recent:
             print('Google sheet unavailable:', type(error).__name__, flush=True)
-            text = download(MIRROR, 15).decode('utf-8-sig')
+            from knowledge_io import event_archive
+            text = event_archive(EXPORT.name).decode('utf-8-sig')
             blocks = checked_export(parse_rows(csv.reader(io.StringIO(text), strict=True)), existing, mirror=True)
     if args.recent or args.export_only:
         if not args.dry_run and blocks != existing:
