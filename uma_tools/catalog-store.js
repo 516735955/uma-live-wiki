@@ -32,6 +32,11 @@ const CHARACTER_INDEX_FILE = 'character_index_data.js';
 const EVENT_IMAGE_MAP = 'auto_update/event_images.json';
 const VENUE_PROFILE_FILE = 'events/venue_profiles.json';
 const VENUE_LOCALIZATION_FILE = 'events/venue_localizations.json';
+const SQLITE_FILE = '.catalog.sqlite3';
+const SQLITE_CATALOG_FILES = new Set([
+  'catalog_manifest.json', 'events_catalog.json', 'song_catalog.json',
+  'creator_catalog.json', 'appearance_index.json', 'voice_actor_profiles.json',
+]);
 const EVENT_KIND_COVERS = {
   concert: '/uma_tools/img/event-covers/concert.svg',
   official_program: '/uma_tools/img/event-covers/official-program.svg',
@@ -462,20 +467,24 @@ class CatalogStore {
     this.snapshot = null;
     this.signature = '';
     this.loading = null;
+    this.storageSource = 'json';
   }
 
   async fileSignature() {
     if (this.signatureCheckedAt && Date.now() - this.signatureCheckedAt < 100) return this.checkedSignature;
     const required = CATALOG_FILES.concat(MUSIC_SOURCE_FILES, CHARACTER_INDEX_FILE);
-    const optional = ['auto_update/catalog_pending.json', EVENT_IMAGE_MAP, VENUE_PROFILE_FILE, VENUE_LOCALIZATION_FILE, 'anime_catalog.json', 'anime_relation_index.json'];
-    const [stats, [pending, eventImages, venueProfiles, venueLocalizations, anime, animeIndex]] = await Promise.all([
-      Promise.all(required.map(name => fs.promises.stat(path.join(this.dataDir, name)))),
+    const optional = ['auto_update/catalog_pending.json', '.catalog-pending.json', SQLITE_FILE, EVENT_IMAGE_MAP, VENUE_PROFILE_FILE, VENUE_LOCALIZATION_FILE, 'anime_catalog.json', 'anime_relation_index.json'];
+    const [stats, [pending, pendingJson, sqlite, eventImages, venueProfiles, venueLocalizations, anime, animeIndex]] = await Promise.all([
+      Promise.all(required.map(name => fs.promises.stat(path.join(this.dataDir, name)).catch(error => {
+        if (error.code === 'ENOENT' && SQLITE_CATALOG_FILES.has(name)) return { size: -1, mtimeMs: 0 };
+        throw error;
+      }))),
       Promise.all(optional.map(name => fs.promises.stat(path.join(this.dataDir, name)).catch(error => {
         if (error.code !== 'ENOENT') throw error;
         return null;
       })))
     ]);
-    this.checkedSignature = stats.map((stat) => stat.size + ':' + stat.mtimeMs).join('|') + ':' + (pending ? pending.mtimeMs + ':' + pending.size : 'published') + ':' + (eventImages ? eventImages.mtimeMs + ':' + eventImages.size : 'no-event-images');
+    this.checkedSignature = stats.map((stat) => stat.size + ':' + stat.mtimeMs).join('|') + ':' + (pending ? pending.mtimeMs + ':' + pending.size : 'published') + ':' + (pendingJson ? pendingJson.mtimeMs + ':' + pendingJson.size : 'no-catalog-pending') + ':' + (sqlite ? sqlite.mtimeMs + ':' + sqlite.size : 'no-sqlite') + ':' + (eventImages ? eventImages.mtimeMs + ':' + eventImages.size : 'no-event-images');
     this.checkedSignature += ':' + (venueProfiles ? venueProfiles.mtimeMs + ':' + venueProfiles.size : 'no-venue-profiles');
     this.checkedSignature += ':' + (venueLocalizations ? venueLocalizations.mtimeMs + ':' + venueLocalizations.size : 'no-venue-localizations');
     this.checkedSignature += ':' + (animeIndex ? animeIndex.mtimeMs + ':' + animeIndex.size : 'no-anime-index');
@@ -484,8 +493,22 @@ class CatalogStore {
     return this.checkedSignature;
   }
 
+  pendingFile() {
+    const autoUpdate = path.join(this.dataDir, 'auto_update');
+    try {
+      if (fs.lstatSync(autoUpdate).isSymbolicLink()) return path.join(this.dataDir, '.catalog-pending.json');
+    } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    return path.join(autoUpdate, 'catalog_pending.json');
+  }
+
   async readTexts(names) {
-    const pendingFile = path.join(this.dataDir, 'auto_update/catalog_pending.json');
+    const pendingFile = this.pendingFile();
+    const sqliteTexts = await this.readSqliteTexts(names, pendingFile);
+    if (sqliteTexts) {
+      this.storageSource = 'sqlite';
+      return sqliteTexts;
+    }
+    this.storageSource = 'json';
     for (let attempt = 0; attempt < 3; attempt++) {
       const readPending = () => fs.promises.readFile(pendingFile, 'utf8').catch(error => { if (error.code !== 'ENOENT') throw error; return null; });
       const before = await readPending();
@@ -497,12 +520,40 @@ class CatalogStore {
     throw new Error('Catalog publication changed during reading');
   }
 
+  async readSqliteTexts(names, pendingFile) {
+    const file = path.join(this.dataDir, SQLITE_FILE);
+    if (!fs.existsSync(file) || fs.existsSync(pendingFile)) return null;
+    let db;
+    try {
+      const { DatabaseSync } = require('node:sqlite');
+      db = new DatabaseSync(file, { readOnly: true, timeout: 200 });
+      // A single SELECT reads all six exports from the same committed WAL revision.
+      const query = db.prepare('SELECT name, content, build_id, mtime_ns, size FROM catalog_files');
+      query.setReadBigInts(true);
+      const rows = query.all();
+      const byName = new Map(rows.map(row => [row.name, row.content]));
+      if (rows.length !== SQLITE_CATALOG_FILES.size || ![...SQLITE_CATALOG_FILES].every(name => byName.has(name))) return null;
+      const manifest = JSON.parse(byName.get('catalog_manifest.json'));
+      for (const row of rows) {
+        const stat = fs.statSync(path.join(this.dataDir, row.name), { bigint: true, throwIfNoEntry: false });
+        if (row.build_id !== manifest.build_id || (stat && (row.size !== stat.size || row.mtime_ns !== stat.mtimeNs))) return null;
+      }
+      const texts = await Promise.all(names.map(name =>
+        byName.get(name) ?? fs.promises.readFile(path.join(this.dataDir, name), 'utf8')));
+      return fs.existsSync(pendingFile) ? null : texts;
+    } catch {
+      return null;
+    } finally {
+      db?.close();
+    }
+  }
+
   async get() {
     if (this.loading) return this.loading;
     this.loading = (async () => {
       try {
         const signature = await this.fileSignature();
-        if (this.snapshot && signature === this.signature) return this.snapshot;
+        if (this.snapshot && (signature === this.signature || fs.existsSync(this.pendingFile()))) return this.snapshot;
         return await this.load(signature);
       } catch (error) {
         // All readers keep the last complete revision during a refresh.
@@ -537,16 +588,28 @@ class CatalogStore {
       animeText = await readOptional('anime_catalog.json');
       classification = JSON.parse(animeText);
     }
-    let lyricsDoc, timingsDoc;
+    const sourceHash = crypto.createHash('sha1');
+    texts.forEach((value, index) => {
+      if (index) sourceHash.update('\u0000');
+      sourceHash.update(value);
+    });
+    let lyricsText = texts[8], timingsText = texts[9], lyricsDoc, timingsDoc;
+    function lyrics() {
+      if (!lyricsDoc) { lyricsDoc = JSON.parse(lyricsText); lyricsText = null; }
+      return lyricsDoc;
+    }
     const [venueProfileText, venueLocalizationText] = await Promise.all([
       readOptional(VENUE_PROFILE_FILE), readOptional(VENUE_LOCALIZATION_FILE)
     ]);
     const classifyAlbum = createClassification(classification, songsDoc.songs || []);
     const music = {
       creatorsById: new Map((musicCreatorsDoc.creators || []).map((creator) => [String(creator.id), creator])),
-      get lyrics() { return (lyricsDoc ||= JSON.parse(texts[8])).versions || {}; },
-      get lyricDocuments() { return (lyricsDoc ||= JSON.parse(texts[8])).documents || {}; },
-      get timings() { return (timingsDoc ||= JSON.parse(texts[9])).versions || {}; }
+      get lyrics() { return lyrics().versions || {}; },
+      get lyricDocuments() { return lyrics().documents || {}; },
+      get timings() {
+        if (!timingsDoc) { timingsDoc = JSON.parse(timingsText); timingsText = null; }
+        return timingsDoc.versions || {};
+      }
     };
     const buildIds = new Set([
       eventsDoc.build_id,
@@ -558,11 +621,6 @@ class CatalogStore {
     if (buildIds.size !== 1 || !buildIds.has(manifest.build_id)) {
       throw new Error('catalog revision mismatch');
     }
-    const sourceHash = crypto.createHash('sha1');
-    texts.forEach((value, index) => {
-      if (index) sourceHash.update('\u0000');
-      sourceHash.update(value);
-    });
     let sourceRevision = sourceHash.update(animeText).update(venueProfileText).update(venueLocalizationText)
       .digest('hex')
       .slice(0, 12);
@@ -691,6 +749,7 @@ class CatalogStore {
       songRows,
       creatorRows,
       music,
+      storage_source: this.storageSource,
       albumRows: albumRowsIndexed,
       eventsById: new Map([...presentation.byId, ...sourceEvents.flatMap(event => [...(event.id_aliases || []), ...Object.keys(event.event_session_aliases || {})].map(id => [String(id), event]))]),
       parentForChild: presentation.parentForChild,
@@ -740,12 +799,13 @@ class CatalogStore {
 
   async loadHome() {
     const files = ['catalog_manifest.json', 'events_catalog.json'];
+    const pendingFile = this.pendingFile();
+    if (fs.existsSync(pendingFile)) return this.homeSnapshot?.value || this.homeFromCatalog();
     let stats;
     try {
       stats = await Promise.all(files.map(name => fs.promises.stat(path.join(this.dataDir, name))));
     } catch (error) {
-      if (this.homeSnapshot) return this.homeSnapshot.value;
-      throw error;
+      return this.homeSnapshot?.value || this.homeFromCatalog();
     }
     const signature = stats.map(stat => stat.size + ':' + stat.mtimeMs).join('|') + businessDate.today();
     if (this.homeSnapshot?.signature === signature) return this.homeSnapshot.value;
@@ -755,9 +815,9 @@ class CatalogStore {
         fs.promises.readFile(path.join(this.dataDir, files[0]), 'utf8').then(JSON.parse), this.calendar(stats[1]),
       ]);
     } catch (error) {
-      if (this.homeSnapshot) return this.homeSnapshot.value;
-      throw error;
+      return this.homeSnapshot?.value || this.homeFromCatalog();
     }
+    if (fs.existsSync(pendingFile)) return this.homeSnapshot?.value || this.homeFromCatalog();
     if (manifest.home_stats && manifest.build_id === catalog.build_id) {
       const today = businessDate.today();
       const next = catalog.schedule.find(event => businessDate.eventDate(event.end_date || event.date) >= today);
@@ -767,6 +827,10 @@ class CatalogStore {
       this.homeSnapshot = { signature, value };
       return value;
     }
+    return this.homeFromCatalog();
+  }
+
+  async homeFromCatalog() {
     const store = await this.get();
     const events = store.eventRows.map(row => row.data);
     const liveEvents = events.filter((event) => event.kind === 'concert' && event.schedule_status !== 'cancelled');

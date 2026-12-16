@@ -110,11 +110,12 @@ exports.createService = function (deps) {
       }
       if (req.method === "GET" && urlPath === "/api/release")
         return params.get('data') === '1' ? Promise.allSettled([
-          deps.catalogStore.get().then(snapshot => snapshot.buildId),
+          deps.catalogStore.get(),
           deps.animeStore.load().then(snapshot => snapshot.build_id)
         ]).then(([catalog, anime]) => deps.sendJson(res, 200, {
           commit: deps.releaseInfo.commit,
-          catalog_build_id: catalog.status === 'fulfilled' ? catalog.value : null,
+          catalog_build_id: catalog.status === 'fulfilled' ? catalog.value.buildId : null,
+          catalog_storage: catalog.status === 'fulfilled' ? catalog.value.storage_source : null,
           anime_build_id: anime.status === 'fulfilled' ? anime.value : null
         }, { cacheControl: 'no-store' })) : deps.sendJson(
           res,

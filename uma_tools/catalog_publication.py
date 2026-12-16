@@ -5,6 +5,19 @@ import os
 from pathlib import Path
 
 
+def pending_path(data_directory: Path) -> Path:
+    """Return the generation-local pending marker.
+
+    Production data generations may share ``auto_update`` through a symlink.
+    A marker in that shared directory could be consumed by another release.
+    Keep development and test layouts backward compatible.
+    """
+    auto_update = data_directory / 'auto_update'
+    if auto_update.is_symlink():
+        return data_directory / '.catalog-pending.json'
+    return auto_update / 'catalog_pending.json'
+
+
 @contextmanager
 def publication_lock(directory):
     directory.mkdir(parents=True, exist_ok=True)
@@ -27,24 +40,34 @@ def publication_lock(directory):
 
 
 def publish_catalog(outputs, built, atomic_json):
-    directory = next(iter(outputs.values())).parent / 'auto_update'
-    pending = directory / 'catalog_pending.json'
-    with publication_lock(directory):
+    from catalog_database import CATALOG_FILES, import_catalog
+    data = next(iter(outputs.values())).parent
+    pending = pending_path(data)
+    database = data / '.catalog.sqlite3'
+    documents = {path.name: built[key] for key, path in outputs.items()}
+    indexed = documents.keys() == set(CATALOG_FILES)
+    with publication_lock(data / 'auto_update'):
         if pending.exists():
             previous = json.loads(pending.read_text(encoding='utf-8'))
         else:
-            previous = {path.name: json.loads(path.read_text(encoding='utf-8'))
-                        for path in outputs.values() if path.exists()}
-            def content(document):
-                return {key: value for key, value in document.items() if key != 'generated_at'}
-            if len(previous) == len(outputs) and all(
-                    content(previous[path.name]) == content(built[key]) for key, path in outputs.items()):
+            previous = {path.name: json.loads(path.read_bytes()) for path in outputs.values() if path.exists()}
+
+            def content(doc):
+                return {key: value for key, value in doc.items() if key != 'generated_at'}
+
+            if previous.keys() == documents.keys() and all(
+                    content(previous[name]) == content(doc) for name, doc in documents.items()):
+                if indexed:
+                    import_catalog(data, database, documents=previous)
                 return
         ids = {value.get('build_id') for value in previous.values()}
         if len(previous) == len(outputs) and len(ids) == 1 and None not in ids:
             atomic_json(pending, previous)
+        del previous
         for key, path in outputs.items():
             atomic_json(path, built[key])
+        if indexed:
+            import_catalog(data, database, documents=documents)
         pending.unlink(missing_ok=True)
 
 

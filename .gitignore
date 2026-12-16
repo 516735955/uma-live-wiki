@@ -10,6 +10,8 @@
 node_modules/
 /uma_tools/node_modules
 /data/.catalog-cache/
+/data/.catalog.sqlite3*
+/data/.catalog-pending.json
 _db_build_draft.json
 
 # 官网抓取缓存（非网站源码）

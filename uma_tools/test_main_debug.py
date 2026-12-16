@@ -1,6 +1,8 @@
 """Regression cases for interrupted publication and incremental source updates."""
 import io
 import json
+import shutil
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,12 +11,48 @@ from unittest.mock import patch
 import crawl_lantis_news as lantis
 import sync_anime_watch as watch
 from catalog_publication import publish_catalog
+from catalog_database import CATALOG_FILES, import_catalog
+from contextlib import closing
 from events_pipeline.common import atomic_json
 from news_database import NewsDatabase
 from auto_setlists import parse_worksheet
 
 
 class MainDebugTests(unittest.TestCase):
+    def test_catalog_sqlite_import_is_exact_transactional_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = Path(__file__).resolve().parents[1] / 'data'
+            (root / 'events').mkdir()
+            for name in (*CATALOG_FILES, 'events/venues.json'):
+                shutil.copy2(source / name, root / name)
+            database = root / '.catalog.sqlite3'
+            original = import_catalog(root, database)
+            with closing(sqlite3.connect(database)) as db:
+                db.execute("BEGIN")
+                for name in CATALOG_FILES:
+                    content, revision = db.execute("SELECT content,build_id FROM catalog_files WHERE name=?", (name,)).fetchone()
+                    self.assertEqual(content.encode('utf-8'), (root / name).read_bytes())
+                    self.assertEqual(revision, original)
+                self.assertFalse(db.execute("PRAGMA foreign_key_check").fetchall())
+                self.assertEqual(db.execute('SELECT count(*) FROM venues').fetchone()[0],
+                                 len(json.loads((root / 'events/venues.json').read_bytes())['venues']))
+                for name in CATALOG_FILES:
+                    doc = json.loads((root / name).read_bytes())
+                    doc['build_id'] = 'next'
+                    atomic_json(root / name, doc)
+                import_catalog(root, database)
+                revision = 'SELECT DISTINCT build_id FROM catalog_files'
+                self.assertEqual(db.execute(revision).fetchall(), [(original,)])
+                db.commit()
+                self.assertEqual(db.execute(revision).fetchall(), [('next',)])
+                doc = json.loads((root / 'events_catalog.json').read_bytes())
+                doc['events'][0]['venue_id'] = 'unknown-venue'
+                atomic_json(root / 'events_catalog.json', doc)
+                with self.assertRaises((ValueError, sqlite3.IntegrityError)):
+                    import_catalog(root, database)
+                self.assertNotIn('unknown-venue', db.execute("SELECT content FROM catalog_files WHERE name='events_catalog.json'").fetchone()[0])
+
     def test_publication_recovers_after_each_possible_interruption(self):
         for interrupted_at in range(1, 7):
             with self.subTest(interrupted_at=interrupted_at), tempfile.TemporaryDirectory() as directory:

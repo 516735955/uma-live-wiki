@@ -13,12 +13,13 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { CatalogStore, stableAlbumId } = require('./catalog-store');
+const { execFileSync } = require('node:child_process');
 
 function copyCatalogInputs(from, to) {
   const files = [
     'catalog_manifest.json', 'events_catalog.json', 'song_catalog.json',
     'creator_catalog.json', 'appearance_index.json', 'voice_actor_profiles.json',
-    'albums.json', 'character_index_data.js',
+    'albums.json', 'character_index_data.js', 'events/venues.json',
     'music/creators.json', 'music/lyrics.json', 'music/lyric_timings.json'
   ];
   for (const name of files) {
@@ -196,6 +197,21 @@ async function main() {
     assert.strictEqual(homeLoads, 1, 'concurrent cold home reads share one load');
     assert(summaries.every(summary => summary === summaries[0]));
     assert.deepStrictEqual((await homeStore.home()).stats, expectedHome.stats);
+    execFileSync(process.env.PYTHON_BIN || (process.platform === 'win32' ? 'python' : 'python3'),
+      [path.join(__dirname, 'catalog_database.py'), temporary]);
+    const sqliteStore = new CatalogStore(temporary);
+    const sqliteSnapshot = await sqliteStore.get();
+    assert.strictEqual(sqliteSnapshot.storage_source, 'sqlite', 'matching SQLite exports are the catalog read source');
+    assert.strictEqual((await sqliteStore.event('eventernote-2026-12-12')).event.id, 'eventernote-2026-12-12');
+    fs.renameSync(manifestFile, manifestFile + '.saved');
+    const databaseOnly = new CatalogStore(temporary);
+    assert.strictEqual((await databaseOnly.home()).stats.events, expectedHome.stats.events);
+    assert.strictEqual((await databaseOnly.get()).storage_source, 'sqlite');
+    fs.renameSync(manifestFile + '.saved', manifestFile);
+    fs.writeFileSync(path.join(temporary, 'song_catalog.json'), fs.readFileSync(path.join(temporary, 'song_catalog.json'), 'utf8') + '\n');
+    const staleSqliteStore = new CatalogStore(temporary);
+    assert.strictEqual((await staleSqliteStore.get()).storage_source, 'json', 'stale SQLite exports safely fall back to JSON');
+    fs.copyFileSync(path.join(__dirname, '..', 'data', 'song_catalog.json'), path.join(temporary, 'song_catalog.json'));
     const eventFile = path.join(temporary, 'events_catalog.json');
     const originalEvents = fs.readFileSync(eventFile, 'utf8');
     const fixture = { build_id: manifest.build_id, events: [
