@@ -37,16 +37,7 @@
     .site-nav-sub .site-nav-trigger { padding-inline: 8px; font-size: .875rem; gap: 5px; }
 }
 
-/* Keep the tablet header compact and horizontal until the mobile navigation
-   takes over at the content-driven breakpoint below. */
-@media (min-width: 701px) and (max-width: 768px) {
-    .sub-header { flex-direction: row; flex-wrap: nowrap; }
-    .sub-brand { flex: 0 0 190px; width: auto; min-width: 190px; }
-    .site-nav-sub .site-nav-item { min-width: 0; }
-    .site-nav-sub .site-nav-trigger { padding-inline: 8px; font-size: .82rem; }
-}
-
-@media (min-width: 701px) and (max-width: 1100px) {
+@media (min-width: 768px) and (max-width: 1100px) {
     .audio-dock-inner {
         padding-inline: 16px;
         grid-template-columns: 48px minmax(102px,1fr) auto minmax(130px,.7fr) 156px 42px 30px;
@@ -61,7 +52,7 @@
     .audio-queue-toggle { width: 42px; height: 42px; }
 }
 
-@media (min-width: 701px) and (max-width: 840px) {
+@media (min-width: 768px) and (max-width: 840px) {
     .audio-dock-inner {
         padding-inline: 12px;
         grid-template-columns: 48px minmax(66px,1fr) auto minmax(90px,.7fr) 156px 42px 30px;
@@ -72,7 +63,7 @@
     .audio-dock-progress { grid-template-columns: 29px minmax(20px,1fr) 29px; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 767px) {
     body { background-attachment: scroll; }
     .sub-header { display: block; padding-top: env(safe-area-inset-top); }
     .sub-brand { width: 100%; min-height: 44px; border: 0; border-bottom: 1px solid rgba(255,255,255,.25); transform: none; }
@@ -210,7 +201,7 @@
 
 /* The skewed desktop navigation intentionally paints past its own boxes. Clip
    that horizontal paint without hiding the dropdowns below the header. */
-@media (min-width: 701px) {
+@media (min-width: 768px) {
     .sub-header { overflow-x: clip; overflow-y: visible; }
 }
 

@@ -2,11 +2,15 @@
 [hidden] { display:none!important }
 html { background:#07182c; color:#fff; font:16px/1.4 system-ui,sans-serif; color-scheme:dark }
 body {
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--native-safe-top, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--native-safe-right, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--native-safe-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--native-safe-left, 0px));
   --gap:clamp(14px,2.5vmin,26px); --pad:clamp(18px,5vmin,48px);
   display:flex; flex-direction:column; gap:var(--gap); max-width:1280px;
   margin:auto; height:100vh; height:100dvh; overflow:hidden;
-  padding:calc(env(safe-area-inset-top) + var(--pad)) calc(env(safe-area-inset-right) + var(--pad))
-          calc(env(safe-area-inset-bottom) + var(--pad)) calc(env(safe-area-inset-left) + var(--pad));
+  padding:calc(var(--safe-top) + var(--pad)) calc(var(--safe-right) + var(--pad))
+          calc(var(--safe-bottom) + var(--pad)) calc(var(--safe-left) + var(--pad));
   background:radial-gradient(ellipse at 45% 37%,#183750,transparent 62%),#07182c;
 }
 a,button { color:inherit; font:inherit; font-weight:650; text-decoration:none; cursor:pointer; touch-action:manipulation }
@@ -57,7 +61,7 @@ nav a { display:flex; align-items:center; justify-content:center; gap:9px; backg
 nav svg { color:#87ecdc }
 nav a:nth-child(2) svg { color:#ffd68b }
 nav a:last-child svg { color:#cbb0ff }
-dialog { color:#fff; border:1px solid #91b2d538; width:min(90%,440px); background:#10283e; border-radius:24px; padding:22px; overflow:hidden }
+dialog { color:#fff; border:1px solid #91b2d538; width:min(90%,440px); max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px); background:#10283e; border-radius:24px; padding:22px; overflow-y:auto }
 dialog::backdrop { background:#041126bd }
 form { justify-content:space-between }
 form button { font-size:24px }
@@ -66,7 +70,7 @@ legend { margin-bottom:9px; font-weight:600 }
 fieldset button { flex:1; border-radius:12px }
 [aria-pressed=true] { background:#85efdf; color:#062b34 }
 @media (orientation:landscape) {
-  body { --pad:clamp(10px,3vh,32px); --gap:clamp(9px,2.6vh,22px); padding-inline:max(env(safe-area-inset-left),4vw) max(env(safe-area-inset-right),4vw) }
+  body { --pad:clamp(10px,3vh,32px); --gap:clamp(9px,2.6vh,22px); padding-inline:max(var(--safe-left),4vw) max(var(--safe-right),4vw) }
   .game { flex-direction:row-reverse; align-items:center }
   .sound { height:100%; overflow:hidden; -webkit-mask-image:linear-gradient(to right,transparent,#000 26%); mask-image:linear-gradient(to right,transparent,#000 26%) }
   .title { padding:0 0 0 6%; width:54%; gap:9px }
@@ -85,6 +89,11 @@ fieldset button { flex:1; border-radius:12px }
 .many strong { margin:0; width:100%; font-size:16px; padding:10px }
 .many .sound { height:100% }
 .many .record { width:90cqw }
+@supports not (width: 1cqw) {
+  .record { width:min(54vw,34vh,300px) }
+  @media (orientation:landscape) { .record { width:min(42vh,34vw,300px) } }
+  .many .record { width:min(28vw,160px) }
+}
 html, body, body * {
   -webkit-user-select: none;
   user-select: none;

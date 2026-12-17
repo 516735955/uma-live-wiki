@@ -209,7 +209,7 @@
 @media (max-width: 1120px) {
     .music-card-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
-@media (max-width: 760px) {
+@media (max-width: 767px) {
     .music-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
     .music-card-main { grid-template-columns: 64px minmax(0,1fr); padding: 10px; }
     .music-card-main > img { width: 64px; height: 64px; }
@@ -343,7 +343,7 @@
 .entity-detail .entity-meta { column-gap: 24px; }
 .entity-detail .entity-meta dt { white-space: nowrap; padding-inline: 0; }
 .entity-detail .entity-meta dd { min-width: 0; padding-inline: 0; overflow-wrap: break-word; display: flex; flex-wrap: wrap; gap: 4px 8px; }
-@media (max-width: 700px) {
+@media (max-width: 767px) {
     .entity-detail .entity-meta > div { grid-template-columns: minmax(0,1fr); gap: 2px; }
     .entity-detail .entity-meta dt { padding-bottom: 0; }
 }
@@ -437,7 +437,7 @@
 .song-performance-table { table-layout: fixed; width: 100%; }
 .song-performance-table td { vertical-align: top; overflow-wrap: anywhere; }
 .song-performance-table .song-performance-cast { width: 100%; min-width: 0; grid-template-columns: repeat(auto-fill,minmax(min(100%,7.5rem),1fr)); gap: 8px 12px; }
-@media(max-width:700px) { .song-performance-table colgroup { display: none; } }
+@media(max-width:767px) { .song-performance-table colgroup { display: none; } }
 
 .event-status-cancelled { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 6px; background: #b42332; color: #fff; font-size: .8rem; font-style: normal; font-weight: 800; white-space: nowrap; }
 .event-hero-status { position: absolute; z-index: 2; top: 16px; right: 16px; }
@@ -534,7 +534,7 @@
 .not-found-page p { color: #667089; line-height: 1.7; }
 .not-found-page button { margin-top: 22px; min-height: 42px; padding: 8px 18px; border: 0; border-radius: 999px; color: #fff; background: var(--ui-cobalt); font: inherit; font-weight: 850; cursor: pointer; }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
     .entity-detail > .entity-hero,
     .song-entity-detail > .music-archive-hero,
     .album-entity-detail > .music-archive-hero,
@@ -589,7 +589,7 @@
 .lyrics-sheet li { text-align: left; }
 .entity-detail .detail-meta { width: 100%; max-width: none; }
 
-@media (min-width: 761px) {
+@media (min-width: 768px) {
     .entity-detail > .entity-hero,
     .song-entity-detail > .music-archive-hero,
     .album-entity-detail > .music-archive-hero,
@@ -631,7 +631,7 @@
     .character-entity-detail .simple-character-meta { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
     .song-credit-version > .ui-disclosure-summary { min-height: 64px; }
     .song-credit-version > .ui-disclosure-detail { padding: 4px 0; }
     .lyrics-sheet { width: 100%; padding-inline: 0; }

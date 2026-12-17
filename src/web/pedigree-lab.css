@@ -538,34 +538,38 @@ button:focus-visible, a:focus-visible {
 
 .ped-mobile-controls { display: none; }
 
-@media (max-width: 760px) {
+@media (max-width: 767px) {
   .workspace-body { position: relative; }
+  .is-embedded .workspace-body { height: min(460px, 60vh); height: min(460px, 60dvh); min-height: 360px; }
   .ped-mobile-controls {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: auto;
+    bottom: 12px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
     z-index: 12;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 3px;
+    gap: 4px;
+    padding: 4px;
     border: 1px solid rgba(33, 58, 168, 0.16);
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.94);
-    box-shadow: 0 6px 18px rgba(20, 26, 41, 0.14);
+    box-shadow: 0 6px 18px rgba(20, 26, 41, 0.16);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
   .ped-mobile-controls button {
-    min-width: 34px;
-    height: 32px;
-    padding: 0 8px;
+    min-width: 40px;
+    height: 38px;
+    padding: 0 10px;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: #20283b;
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 800;
     cursor: pointer;
     touch-action: manipulation;

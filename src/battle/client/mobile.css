@@ -1,85 +1,105 @@
-/* Installed clients only. Android already consumes cutout and keyboard insets. */
-/* Android WebView before Chromium 120 only supports prefixed masks. */
+/* Shared mobile browser + installed client refinements, plus installed-client transitions. */
+/* Older Chromium/Android WebViews (< 120) and iOS WebKit need prefixed masks. */
 @supports not (mask-image: linear-gradient(black, transparent)) {
-  html[data-client] .bg-multi-grid .bg-empty::before { background:var(--accent-ink); -webkit-mask:url('/media/battle/mark.svg') center/contain no-repeat; opacity:.7 }
-  html[data-client] .bg-stage-loading::before,html[data-client] .bg-stage-loading::after { -webkit-mask-image:radial-gradient(#000,transparent 63%) }
-  html[data-client] .shoe-loader::after { -webkit-mask-image:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px)) }
-  html[data-client] .bg-arena-pet::after { -webkit-mask-image:radial-gradient(closest-side,transparent 91%,black 92% 98%,transparent 99%) }
-  html[data-client] .race-entry::before { -webkit-mask-image:linear-gradient(90deg,transparent,black) }
-  html[data-client] .race-entry img { -webkit-mask-image:linear-gradient(90deg,transparent,black 24%) }
-  html[data-client] .trainer-art { -webkit-mask-image:linear-gradient(0deg,transparent 16%,black 55%) }
-  html[data-client] .room-lineup::before { -webkit-mask-image:linear-gradient(180deg,transparent,black 47%,transparent 96%) }
-  html[data-client] .stage-actor>img { -webkit-mask-image:linear-gradient(#000 78%,transparent) }
-  html[data-client] .career-card::before { -webkit-mask-image:linear-gradient(90deg,black,transparent 88%) }
-  html[data-client] .career-art.portrait { -webkit-mask-image:linear-gradient(black 39%,transparent 79%) }
-  @media(max-width:620px) { html[data-client] .career-art { -webkit-mask-image:linear-gradient(black 63%,transparent) } }
-  @media(max-width:700px) and (orientation:portrait) { html[data-client] .career-art.portrait { -webkit-mask-image:linear-gradient(black 60%,transparent) } }
+  .bg-multi-grid .bg-empty::before { background:var(--accent-ink); -webkit-mask:url('/media/battle/mark.svg') center/contain no-repeat; opacity:.7 }
+  .bg-stage-loading::before,.bg-stage-loading::after { -webkit-mask-image:radial-gradient(#000,transparent 63%) }
+  .shoe-loader::after { -webkit-mask-image:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px)) }
+  .bg-arena-pet::after { -webkit-mask-image:radial-gradient(closest-side,transparent 91%,black 92% 98%,transparent 99%) }
+  .race-entry::before { -webkit-mask-image:linear-gradient(90deg,transparent,black) }
+  .race-entry img { -webkit-mask-image:linear-gradient(90deg,transparent,black 24%) }
+  .trainer-art { -webkit-mask-image:linear-gradient(0deg,transparent 16%,black 55%) }
+  .room-lineup::before { -webkit-mask-image:linear-gradient(180deg,transparent,black 47%,transparent 96%) }
+  .stage-actor>img { -webkit-mask-image:linear-gradient(#000 78%,transparent) }
+  .career-card::before { -webkit-mask-image:linear-gradient(90deg,black,transparent 88%) }
+  .career-art.portrait { -webkit-mask-image:linear-gradient(black 39%,transparent 79%) }
+  @media(max-width:620px) { .career-art { -webkit-mask-image:linear-gradient(black 63%,transparent) } }
+  @media(max-width:700px) and (orientation:portrait) { .career-art.portrait { -webkit-mask-image:linear-gradient(black 60%,transparent) } }
 }
+
+/* Universal mobile web + installed client improvements */
+@media (max-width:820px) {
+  .bg-app .bg-input { font-size:16px }
+  .bg-app .bg-multi-grid .bg-set-row .bg-seg { display:flex; flex:1; min-width:0; width:100% }
+  .bg-app .bg-multi-grid .bg-set-row .bg-seg button { flex:1 0 auto; min-width:0; padding-inline:4px }
+}
+
+.poster-preview:has(.poster-actions) img {
+  max-height:calc(100vh - 132px);
+  max-height:calc(100dvh - 132px);
+  object-fit:contain;
+}
+
+@media (max-width:480px) {
+  .bg-app.is-arena .bg-stage-badge:has(.bg-practice-pill) {
+    display:grid; grid-template-columns:auto max-content; align-items:center;
+    gap:1px 6px; line-height:1.25; text-align:center;
+  }
+  .bg-stage-badge:has(.bg-practice-pill) .bg-gate-pill { grid-area:1/1/3/2; padding-inline:6px }
+  .bg-stage-badge .bg-practice-pill {
+    grid-area:2/2; border:0; padding:0; background:none; color:var(--gold);
+  }
+  .bg-stage-badge:has(.bg-practice-pill) .bg-chorus-tag { grid-area:1/3/3/4; padding-inline:5px }
+  .bg-app .bg-life-meter { padding-inline:5px }
+  .bg-app .bg-hearts { margin:0 }
+}
+
+@media (max-width:389px) {
+  .bg-app .bg-life-meter > :not(.bg-hearts) { display:none }
+}
+
+@media (orientation:landscape) and (max-height:540px) and (max-width:960px) {
+  .account-modal-dialog.is-auth {
+    display:grid; grid-template-columns: minmax(156px,33%) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr); width:min(92vw,660px); min-height:0;
+    height:auto; max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px); border-radius:20px;
+  }
+  .is-auth .auth-head { padding:18px; gap:12px }
+  .is-auth .account-auth-switch { grid-template-columns:1fr }
+  .is-auth .auth-body {
+    grid-area:1/2/3/3; min-width:0; min-height:0; padding:18px; border-left:1px solid var(--hairline);
+    display:flex; flex-direction:column; justify-content:safe center; scrollbar-width:none;
+  }
+  .is-auth .auth-body::-webkit-scrollbar { display:none }
+  .is-auth .auth-foot { grid-area:2/1; align-self:end; justify-content:center; padding:12px; border:0 }
+  .is-auth .account-form { gap:9px; flex:none }
+  .is-auth .account-field { gap:4px; min-width:0 }
+  .is-auth .account-actions { margin-top:0 }
+}
+
+@media (orientation:landscape) and (max-height:280px) and (max-width:960px) {
+  /* With the soft keyboard open in landscape, use the answer column's full height for suggestions. */
+  .bg-app .bg-viewport .is-blind .bg-stage-deck:not(.is-reveal) {
+    height:100%; min-height:0; padding:5px 8px; box-sizing:border-box;
+  }
+  .bg-app .bg-viewport .is-blind .bg-stage-deck .bg-deck-listen {
+    grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr); gap:6px; min-height:0;
+  }
+  .bg-app .bg-viewport .is-blind .bg-listen-tools { grid-area:1/3 }
+  .bg-app .bg-viewport .bg-blind:focus-within:has(.bg-blind-menu) {
+    grid-template-columns:minmax(0, 41%) minmax(0, 1fr); grid-template-rows:minmax(0,1fr);
+    gap:6px; min-width:0; align-items:start;
+  }
+  .bg-app .bg-viewport .bg-blind-field { min-width:0; padding:2px 8px; gap:2px; min-height:40px }
+  .bg-app .bg-viewport .bg-blind .bg-blind-input { width:100%; flex-basis:100%; height:34px }
+  .bg-app .bg-viewport .bg-blind .bg-blind-menu { padding:2px }
+  .bg-app .bg-viewport .bg-blind .bg-blind-opt {
+    grid-template-columns:32px minmax(0,1fr); gap:0 6px; padding:3px 6px; min-height:40px;
+  }
+  .bg-app .bg-viewport .bg-blind-opt img { grid-row:1/3; width:32px; height:32px }
+  .bg-app .bg-viewport .bg-blind-opt span { grid-column:2; text-align:left; margin:0; font-size:14px }
+  .is-auth .auth-head { gap:4px; padding:6px 12px }
+  .is-auth .auth-foot { padding:4px }
+  .is-auth .auth-body { padding:8px 14px }
+}
+
+/* Installed client chrome (Android WebView + Standalone PWA) */
 html[data-client] .bg-app .hall-return { display:inline-flex; align-items:center; gap:6px; min-height:40px }
 html[data-client] .bg-app .hall-return .hall-symbol { display:block; flex:none; width:26px; aspect-ratio:1; background:var(--accent-ink);
   -webkit-mask:url('/media/battle/hall.svg') center/contain no-repeat;
   mask:url('/media/battle/hall.svg') center/contain no-repeat;
 }
 html[data-client] .bg-app .hall-return span { display:inline; font-weight:700 }
-@media (max-width:480px) {
-  html[data-client] .bg-app.is-arena .bg-stage-badge:has(.bg-practice-pill) {
-    display:grid; grid-template-columns:auto max-content; align-items:center;
-    gap:1px 6px; line-height:1.25; text-align:center;
-  }
-  html[data-client] .bg-stage-badge:has(.bg-practice-pill) .bg-gate-pill { grid-area:1/1/3/2; padding-inline:6px }
-  html[data-client] .bg-stage-badge .bg-practice-pill {
-    grid-area:2/2; border:0; padding:0; background:none; color:var(--gold);
-  }
-  html[data-client] .bg-stage-badge:has(.bg-practice-pill) .bg-chorus-tag { grid-area:1/3/3/4; padding-inline:5px }
-  html[data-client] .bg-app .bg-life-meter { padding-inline:5px }
-  html[data-client] .bg-app .bg-hearts { margin:0 }
-}
-@media (max-width:389px) {
-  html[data-client] .bg-app .bg-life-meter > :not(.bg-hearts) { display:none }
-}
-@media (orientation:landscape) and (max-height:540px) {
-  html[data-client] .account-modal-dialog.is-auth {
-    display:grid; grid-template-columns: minmax(156px,33%) minmax(0,1fr);
-    grid-template-rows:auto minmax(0,1fr); width:min(92vw,660px); min-height:0;
-    height:auto; max-height:calc(100dvh - 20px); border-radius:20px;
-  }
-  html[data-client] .is-auth .auth-head { padding:18px; gap:12px }
-  html[data-client] .is-auth .account-auth-switch { grid-template-columns:1fr }
-  html[data-client] .is-auth .auth-body {
-    grid-area:1/2/3/3; min-width:0; min-height:0; padding:18px; border-left:1px solid var(--hairline);
-    display:flex; flex-direction:column; justify-content:safe center; scrollbar-width:none;
-  }
-  html[data-client] .is-auth .auth-body::-webkit-scrollbar { display:none }
-  html[data-client] .is-auth .auth-foot { grid-area:2/1; align-self:end; justify-content:center; padding:12px; border:0 }
-  html[data-client] .is-auth .account-form { gap:9px; flex:none }
-  html[data-client] .is-auth .account-field { gap:4px; min-width:0 }
-  html[data-client] .is-auth .account-actions { margin-top:0 }
-}
-@media (orientation:landscape) and (max-height:252px) {
-  /* With the keyboard open, use the answer column's full height for suggestions. */
-  html[data-client] .bg-app .bg-viewport .is-blind .bg-stage-deck:not(.is-reveal) {
-    height:100%; min-height:0; padding:5px 8px; box-sizing:border-box;
-  }
-  html[data-client] .bg-app .bg-viewport .is-blind .bg-stage-deck .bg-deck-listen {
-    grid-template-columns:auto minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr); gap:6px; min-height:0;
-  }
-  html[data-client] .bg-app .bg-viewport .is-blind .bg-listen-tools { grid-area:1/3 }
-  html[data-client] .bg-app .bg-viewport .bg-blind:focus-within:has(.bg-blind-menu) {
-    grid-template-columns:minmax(0, 41%) minmax(0, 1fr); grid-template-rows:minmax(0,1fr);
-    gap:6px; min-width:0; align-items:start;
-  }
-  html[data-client] .bg-app .bg-viewport .bg-blind-field { min-width:0; padding:2px 8px; gap:2px; min-height:40px }
-  html[data-client] .bg-app .bg-viewport .bg-blind .bg-blind-input { width:100%; flex-basis:100%; height:34px }
-  html[data-client] .bg-app .bg-viewport .bg-blind .bg-blind-menu { padding:2px }
-  html[data-client] .bg-app .bg-viewport .bg-blind .bg-blind-opt {
-    grid-template-columns:32px minmax(0,1fr); gap:0 6px; padding:3px 6px; min-height:40px;
-  }
-  html[data-client] .bg-app .bg-viewport .bg-blind-opt img { grid-row:1/3; width:32px; height:32px }
-  html[data-client] .bg-app .bg-viewport .bg-blind-opt span { grid-column:2; text-align:left; margin:0; font-size:14px }
-  html[data-client] .is-auth .auth-head { gap:4px; padding:6px 12px }
-  html[data-client] .is-auth .auth-foot { padding:4px }
-  html[data-client] .is-auth .auth-body { padding:8px 14px }
-}
+
 html[data-client] .bg-app .bg-oshi-stage .bg-pet-canvas {
   inset:0; transform:none; width:100%; height:100%; max-height:none;
 }
@@ -92,10 +112,7 @@ html[data-client] .bg-app .bg-oshi-stage::after {
   border-radius:50%; border:1px solid #87e5df94; box-shadow:0 0 0 6px #96fff82b,0 0 0 7px #b9fffd59;
   background:linear-gradient(90deg,#95fff514,#eefeff6b,#95fff514)
 }
-html[data-client] .bg-app .bg-multi-grid .bg-set-row .bg-seg { display:flex; flex:1; min-width:0; width:100% }
-html[data-client] .bg-app .bg-multi-grid .bg-set-row .bg-seg button { flex:1; min-width:0; padding-inline:3px }
 
-html[data-client] .poster-preview:has(.poster-actions) img { max-height:calc(100dvh - 132px); object-fit:contain }
 @media (max-width:820px) and (orientation:portrait), (max-width:820px) and (min-height:541px) {
   html[data-client] .bg-app .bg-oshi-stage .bg-pet-canvas { left:49%; right:1%; width:50% }
   html[data-client] .bg-app .bg-oshi-stage::before { inset:0; -webkit-mask-image:linear-gradient(100deg,transparent,#000 76%) }
@@ -104,24 +121,33 @@ html[data-client] .poster-preview:has(.poster-actions) img { max-height:calc(100
   html[data-client] .bg-app .bg-lobby-grid .bg-lobby-title { font-size:clamp(24px,7.4vw,36px) }
   html[data-client] .bg-app .bg-lobby-grid .bg-beat-mark { display:block; margin-bottom:10px; width:36px }
 }
+
 @media (max-width:540px) {
   html[data-client] .bg-app .hall-return { padding-inline:5px }
   html[data-client] .bg-app .hall-return span { display:none }
 }
-@media (orientation:landscape) and (max-height:540px) {
-  html[data-client] .bg-app .bg-viewport:has(>.bg-lobby-grid) { grid-template-rows:minmax(0,1fr); overflow:hidden }
-  html[data-client] .bg-app .bg-viewport .bg-lobby-grid { height:100%; grid-template-rows:auto minmax(0,1fr); grid-template-columns:63% minmax(0,1fr); margin:0 auto }
-  html[data-client] .bg-app .bg-lobby-grid .bg-console-card { gap:6px; padding:6px 14px 12px; align-content:space-evenly }
-  html[data-client] .bg-app .bg-lobby-grid .bg-launch-cta { margin-top:0; height:44px }
-  html[data-client] .bg-app .bg-lobby-grid .bg-title-lockup { padding:12px 16px 2px }
-  html[data-client] .bg-app .bg-lobby-grid .bg-console-card { display:grid; grid-template-columns: .96fr 1.04fr; grid-template-rows:repeat(3,minmax(0,1fr)) 44px; gap:7px 14px; align-items:center }
-  html[data-client] .bg-app .bg-lobby-grid .bg-console-card .bg-settings-box { grid-area:1/2/4/3; height:100%; justify-content:space-around }
-  html[data-client] .bg-app .bg-lobby-grid .bg-console-card .bg-set-row { padding:0; grid-template-columns:34px minmax(0,1fr); gap:4px; flex:1 }
-  html[data-client] .bg-app .bg-lobby-grid .bg-console-card .bg-launch-cta { grid-column:1/-1; width:100% }
-  html[data-client] .bg-app .bg-lobby-grid .bg-console-card:not(:has(.bg-source-pills)) .bg-play-row { grid-row:2/4; align-self:center }
-  html[data-client] .bg-app .bg-lobby-grid .bg-console-card .bg-source-pills button { padding-inline:0; font-size:14px }
-  html[data-client] .bg-app .bg-lobby-grid .bg-console-card .bg-play-card { font-size:14px }
-  html[data-client] .bg-app .bg-lobby-grid .bg-console-card :is(.bg-seg button,.bg-source-pills,.bg-source-pills button,.bg-play-card) { height:clamp(34px,10.3dvh,46px) }
+
+/* Landscape compact lobby (both mobile web and installed client; preserve full width when .no-stage!) */
+@media (orientation:landscape) and (max-height:540px) and (max-width:960px) {
+  .bg-app .bg-viewport:has(>.bg-lobby-grid) { grid-template-rows:minmax(0,1fr); overflow:hidden }
+  .bg-app .bg-viewport .bg-lobby-grid { height:100%; grid-template-rows:auto minmax(0,1fr); margin:0 auto }
+  .bg-app .bg-viewport .bg-lobby-grid:not(.no-stage) { grid-template-columns:63% minmax(0,1fr) }
+  .bg-app .bg-viewport .bg-lobby-grid.no-stage { grid-template-columns:100%; max-width:min(720px, 100%) }
+  .bg-app .bg-lobby-grid .bg-title-lockup { padding:10px 16px 2px }
+  .bg-app .bg-lobby-grid .bg-console-card {
+    display:grid; grid-template-columns:.96fr 1.04fr; grid-template-rows:repeat(3,minmax(0,1fr)) 42px;
+    gap:6px 14px; padding:6px 14px 10px; align-items:center; align-content:space-evenly;
+  }
+  .bg-app .bg-lobby-grid .bg-console-card .bg-settings-box { grid-area:1/2/4/3; height:100%; justify-content:space-around }
+  .bg-app .bg-lobby-grid .bg-console-card .bg-set-row { padding:0; grid-template-columns:34px minmax(0,1fr); gap:4px; flex:1 }
+  .bg-app .bg-lobby-grid .bg-console-card .bg-launch-cta { grid-column:1/-1; width:100%; margin-top:0; height:42px }
+  .bg-app .bg-lobby-grid .bg-console-card:not(:has(.bg-source-pills)) .bg-play-row { grid-row:2/4; align-self:center }
+  .bg-app .bg-lobby-grid .bg-console-card .bg-source-pills button { padding-inline:0; font-size:13px }
+  .bg-app .bg-lobby-grid .bg-console-card .bg-play-card { font-size:14px }
+  .bg-app .bg-lobby-grid .bg-console-card :is(.bg-seg button,.bg-source-pills,.bg-source-pills button,.bg-play-card) {
+    height:clamp(32px,10vh,44px);
+    height:clamp(32px,10dvh,44px);
+  }
 }
 
 /* Carry the hall's record into the game while assets are prepared. */

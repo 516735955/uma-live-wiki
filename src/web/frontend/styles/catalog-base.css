@@ -194,7 +194,7 @@
         .news-list { display: flex; flex-direction: column; gap: 14px; }
 
         .hidden { display: none !important; }
-        @media (max-width: 768px) {
+        @media (max-width: 767px) {
             .home-layout { flex-direction: column; height: auto; min-height: 100vh; position: relative; background: #141a29; overflow-x: hidden; }
             .home-brand { order: 1; position: relative; z-index: 2; top: 0; left: 0; width: 100%; padding: 20px 14px 12px; margin: 0; align-items: center; background: linear-gradient(180deg, #213aa8 0%, #1b318e 100%); box-sizing: border-box; }
             .home-brand .hl-zh { font-size: 1.55rem; letter-spacing: 0.08em; white-space: nowrap; max-width: 100%; }

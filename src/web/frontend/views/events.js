@@ -7,7 +7,7 @@ export const template = `
                 <div class="archive-toolbar">
                     <label class="ui-search">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-                        <input type="search" v-model.trim="eventsQuery" aria-label="搜索活动、系列、出演者、角色或歌曲" placeholder="活动、系列、出演者、角色或歌曲" autocomplete="off">
+                        <input type="search" v-model.trim="eventsQuery" aria-label="搜索活动、系列、出演者、角色或歌曲" placeholder="活动、系列、出演者或歌曲" autocomplete="off">
                         <button v-if="eventsQuery" type="button" @click.prevent="eventsQuery=''" aria-label="清空搜索">×</button>
                     </label>
                     <div class="archive-controls event-filter-controls">

@@ -152,7 +152,7 @@ a:is(.album-card,.music-card-main,.creator-catalog-row,.event-catalog-row,.album
 .relation-song-row svg { stroke: var(--ui-disclosure-accent, var(--ui-orange-deep)); }
 .navigation-progress { position: fixed; z-index: 1200; inset: 0 0 auto; height: 3px; pointer-events: none; overflow: hidden; background: #3157ed18; }
 .navigation-progress span { display: block; width: 38%; height: 100%; background: var(--ui-orange,#ff8718); transform: translateX(-100%); animation: route-progress 1.15s ease-in-out infinite; }
-.route-placeholder { min-height: max(440px, 100svh); padding-top: 12px; }
+.route-placeholder { min-height: max(440px, 100vh); min-height: max(440px, 100svh); padding-top: 12px; }
 .route-placeholder-toolbar { display: flex; gap: 12px; margin-bottom: 24px; }
 .route-placeholder-toolbar span { height: 44px; border-radius: 8px; background: #e7e9f2; flex: 1; }
 .route-placeholder-toolbar span + span { max-width: 180px; }

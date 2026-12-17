@@ -36,7 +36,18 @@ document.addEventListener('click', event => {
   departing = setTimeout(clearDeparture, 5000);
 });
 window.addEventListener('pageshow', clearDeparture);
-document.getElementById('install').hidden = device.installed || !/iPad|iPhone|iPod/.test(navigator.userAgent);
+const installBanner = document.getElementById('install');
+const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (!device.installed && appleMobile) {
+  const nonSafari = /CriOS|FxiOS|EdgiOS|OPiOS|MicroMessenger|QQ\//.test(navigator.userAgent);
+  installBanner.textContent = nonSafari
+    ? '用 Safari 打开本页，点按共享即可“添加到主屏幕”。'
+    : '在 Safari 里点按共享，选择“添加到主屏幕”。';
+  installBanner.hidden = false;
+} else {
+  installBanner.hidden = true;
+}
 settings.hidden = !device.android;
 settings.onclick = () => dialog.showModal();
 for (const field of dialog.querySelectorAll('fieldset')) {

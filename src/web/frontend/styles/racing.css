@@ -819,7 +819,7 @@ body.ui-theme-dark .racing-spotlight-card { background: linear-gradient(135deg, 
   .racing-ped-mobile-hint { display: block; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .racing-detail .entity-hero.racing-horse-hero:not(.entity-hero-text),
   .racing-detail .entity-hero.racing-horse-hero.racing-has-video:not(.entity-hero-text) {
     grid-template-columns: 96px minmax(0, 1fr);
@@ -871,7 +871,7 @@ body.ui-theme-dark .racing-spotlight-card { background: linear-gradient(135deg, 
   .racing-responsive-table tbody tr.racing-row-detail td { display: block; border-radius: 0 0 var(--radius-card) var(--radius-card); }
 
   .racing-sheet { align-items: end; padding: 0; }
-  .racing-sheet .sheet-panel { width: 100%; max-height: 88dvh; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
+  .racing-sheet .sheet-panel { width: 100%; max-height: 88vh; max-height: 88dvh; border-radius: var(--radius-panel) var(--radius-panel) 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .racing-sheet-enter-active .sheet-panel, .racing-sheet-leave-active .sheet-panel { transition: transform var(--dur-drag) var(--spring-drag); }
   .racing-sheet-enter-from .sheet-panel, .racing-sheet-leave-to .sheet-panel { transform: translateY(100%); opacity: 1; }
   .racing-inspector-heading { padding: var(--space-4); }

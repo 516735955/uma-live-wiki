@@ -1,0 +1,434 @@
+/* ===== MOBILE AUDIO DOCK, UTILITY SURFACES & LANDSCAPE SHELL =====
+ * Part 4 of 4 modular mobile stylesheets (<= 767px + landscape phones).
+ */
+
+@media (max-width: 767px) {
+    /* ---------------------------------------------------------------
+     * 1. GLOBAL AUDIO DOCK (CLEAN 2-ROW, 40px+ TAP TARGETS, SAFE INSETS)
+     * --------------------------------------------------------------- */
+    :root {
+        --audio-dock-height: 100px;
+    }
+
+    .audio-dock {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .audio-dock-inner {
+        position: relative;
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) 40px;
+        grid-template-rows: auto auto;
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 4px;
+        padding: 12px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+    }
+
+    .audio-cover {
+        grid-column: 1;
+        grid-row: 1;
+        width: 42px;
+        height: 42px;
+    }
+
+    .audio-dock-copy {
+        grid-column: 2;
+        grid-row: 1;
+        padding-right: 0;
+        min-width: 0;
+    }
+
+    .audio-title {
+        font-size: 0.84rem;
+    }
+
+    .audio-dock-vocalists,
+    .audio-dock-artist {
+        font-size: 0.74rem;
+    }
+
+    .audio-dismiss {
+        grid-column: 3;
+        grid-row: 1;
+        width: 40px;
+        height: 40px;
+        justify-self: end;
+    }
+
+    .audio-dock-controls {
+        grid-column: 1 / 3;
+        grid-row: 2;
+        justify-self: start;
+        gap: 2px;
+    }
+
+    .audio-dock-controls .audio-skip {
+        display: none;
+    }
+
+    .audio-control {
+        width: 40px;
+        height: 40px;
+    }
+
+    .audio-control-primary {
+        width: 44px;
+        height: 44px;
+    }
+
+    .audio-output-controls {
+        position: static;
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .audio-quality .ui-select-trigger {
+        height: 36px;
+        min-height: 36px;
+        padding: 0 9px;
+        font-size: 0.74rem;
+    }
+
+    .audio-volume {
+        display: none;
+    }
+
+    .audio-queue-toggle {
+        grid-column: 3;
+        grid-row: 2;
+        width: 40px;
+        height: 40px;
+        justify-self: end;
+    }
+
+    /* 8px inset so 0% orange thumb never clips cover corner */
+    .audio-dock-progress {
+        position: absolute;
+        top: -11px;
+        right: max(12px, calc(8px + env(safe-area-inset-right)));
+        left: max(12px, calc(8px + env(safe-area-inset-left)));
+        height: 22px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 2. OTHER HUB, CONTRIBUTE FIX & LEGAL PAGES
+     * --------------------------------------------------------------- */
+    .roommate-zoom-hint {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        z-index: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(20, 26, 41, 0.8);
+        color: #fff;
+        font-size: 0.74rem;
+        font-weight: 700;
+        pointer-events: none;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+    }
+
+    .roommate-zoom-hint svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+    }
+
+    .contribute-grid .fix-chips > div {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+    }
+
+    .contribute-grid .fix-chips > div button {
+        width: 100%;
+        min-height: 40px;
+        padding: 0 4px;
+        white-space: nowrap;
+        justify-content: center;
+    }
+
+    .contribute-submit,
+    .fix-submit {
+        width: 100%;
+        min-height: 46px;
+        justify-content: center;
+    }
+
+    .legal-page,
+    .contribute-page,
+    .links-page {
+        padding: 16px 14px;
+        border-radius: 16px;
+    }
+
+    /* Legal clauses: clean flat reading stream (no nested cards inside panel) */
+    .legal-section {
+        border: 0;
+        border-bottom: 1px solid var(--hairline);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: 0 0 16px;
+        margin-bottom: 16px;
+    }
+
+    .legal-section:last-of-type {
+        border-bottom: 0;
+    }
+
+    .links-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}
+
+/* ===================================================================
+ * TIER 4: LANDSCAPE PHONES (e.g. 844x390, 932x430)
+ * Zero header collision, compact scrollable left rail, crisp right pane.
+ * =================================================================== */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 960px) {
+    /* Landscape Homepage: non-overlapping 2-pane shell */
+    .home-layout {
+        display: block;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        background: #141a29;
+        overflow-x: hidden;
+    }
+
+    .home-nav {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 25;
+        width: calc(188px + env(safe-area-inset-left, 0px));
+        max-width: none;
+        padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+        background: rgba(14, 21, 44, 0.96);
+        border-right: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 6px 0 24px rgba(4, 8, 22, 0.35);
+        overflow-y: auto;
+    }
+
+    .site-nav-home {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .site-nav-home .site-nav-item {
+        border: 1px solid rgba(114, 150, 255, 0.18);
+        border-radius: 10px;
+        background: rgba(49, 87, 237, 0.16);
+    }
+
+    .site-nav-home .site-nav-trigger {
+        min-height: 40px;
+        padding: 0 10px;
+        gap: 8px;
+        font-size: 0.84rem;
+    }
+
+    .site-nav-home .site-nav-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 4px 6px 6px;
+    }
+
+    .site-nav-home .site-nav-menu :is(button, a) {
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 0.78rem;
+        border-radius: 7px;
+    }
+
+    .home-brand,
+    .home-hero,
+    .home-stats,
+    .home-features {
+        margin-left: calc(188px + env(safe-area-inset-left, 0px));
+        width: auto;
+    }
+
+    .home-brand {
+        position: static;
+        display: flex;
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: flex-start;
+        gap: 10px;
+        min-height: 48px;
+        padding: 8px max(112px, calc(96px + env(safe-area-inset-right, 0px))) 8px 16px;
+        background: var(--accent-primary-deep) url('/media/interface/backgrounds/bg-blue.webp') center / cover;
+        box-shadow: 0 2px 12px rgba(10, 16, 40, 0.28);
+    }
+
+    body.ui-theme-dark .home-brand {
+        background: linear-gradient(180deg, #070d1e 0%, #0b1634 100%);
+        border-bottom: 1px solid rgba(154, 214, 240, 0.14);
+    }
+
+    body.ui-theme-dark .home-hero.home-hero-daring-tact .dt-mag-en {
+        font-size: clamp(1.85rem, 6vw, 3.1rem);
+        letter-spacing: 0.08em;
+    }
+
+    .home-brand .hl-zh {
+        font-size: 1.06rem;
+        line-height: 1.2;
+    }
+
+    .home-brand .hl-en {
+        font-size: 0.62rem;
+        letter-spacing: 0.14em;
+        opacity: 0.84;
+    }
+
+    .account-nav.account-nav-home {
+        top: 8px;
+        right: max(12px, env(safe-area-inset-right, 0px));
+        z-index: 30;
+    }
+
+    .home-hero {
+        position: relative;
+        height: clamp(190px, 56vh, 250px);
+        min-height: 190px;
+        background-position: center 16%;
+    }
+
+    .home-hero.home-hero-daring-tact {
+        height: clamp(235px, 68vh, 300px);
+    }
+
+    .home-hero:not(.home-hero-daring-tact)::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 24%;
+        background: linear-gradient(180deg, rgba(20, 26, 41, 0) 0%, #141a29 100%);
+        pointer-events: none;
+    }
+
+    .home-stats {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px 12px;
+        border: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 0;
+        background: #141a29;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    .home-stat-number {
+        font-size: 1.15rem;
+    }
+
+    .home-stat-label {
+        font-size: 0.68rem;
+    }
+
+    .home-features {
+        position: static;
+        inset: auto;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        max-width: none;
+        padding: 10px max(14px, env(safe-area-inset-right, 0px)) 16px 14px;
+        background: #141a29;
+    }
+
+    .home-features > :only-child {
+        grid-column: 1 / -1;
+    }
+
+    .home-upcoming {
+        padding: 10px 12px;
+        border-radius: 12px;
+    }
+
+    /* Landscape Inner Sub-Header: compact single-row 48px bar */
+    .sub-header {
+        display: flex;
+        align-items: stretch;
+        min-height: 48px;
+        padding-top: 0;
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: max(92px, calc(84px + env(safe-area-inset-right, 0px)));
+    }
+
+    .sub-brand {
+        width: auto;
+        flex: 0 0 auto;
+        min-height: 48px;
+        padding: 0 12px;
+        border-bottom: 0;
+        border-right: 1px solid rgba(255, 255, 255, 0.2);
+        font-size: 0.9rem;
+    }
+
+    .site-nav-sub {
+        flex: 1 1 auto;
+        padding-inline: 0;
+    }
+
+    .site-nav-sub .site-nav-trigger,
+    .site-nav-sub .site-nav-item.active .site-nav-trigger {
+        flex-direction: row;
+        min-height: 48px;
+        padding: 0 6px;
+        gap: 4px;
+        font-size: 0.78rem;
+    }
+
+    .site-nav-sub .site-nav-icon {
+        width: 15px;
+        height: 15px;
+    }
+
+    .account-nav.account-nav-sub {
+        top: 6px;
+        right: max(10px, env(safe-area-inset-right, 0px));
+    }
+
+    body.has-context-nav .sub-brand {
+        display: flex;
+    }
+
+    .context-navigation {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 2px max(12px, env(safe-area-inset-right, 0px)) 2px max(12px, env(safe-area-inset-left, 0px));
+    }
+
+    .context-identity {
+        width: auto;
+        flex: 0 1 38%;
+    }
+
+    .context-sections {
+        flex: 1 1 auto;
+    }
+}

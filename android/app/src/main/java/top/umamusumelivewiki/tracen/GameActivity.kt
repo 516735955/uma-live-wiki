@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.*
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
+import android.content.res.Configuration
 import android.graphics.Color
 import android.media.*
 import android.net.Uri
@@ -13,6 +14,8 @@ import android.webkit.*
 import android.widget.*
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.Insets
 import androidx.core.view.*
 import org.json.JSONObject
 
@@ -26,6 +29,7 @@ class GameActivity : ComponentActivity() {
     private val debug by lazy { applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 }
     private var port: WebMessagePort? = null
     private var pendingRoom: String? = null
+    private var lastInsets = ""
     private var playing = false
     private var focused = false
     private var foreground = false
@@ -53,12 +57,27 @@ class GameActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         stage = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.jade)) }
         setContentView(stage)
-        // In immersive mode the system bars are transient. Reserve fixed cutouts and the keyboard once.
+        // Edge-to-edge WebView: keep IME resize padding natively and bridge cutout/multi-window insets to CSS.
         ViewCompat.setOnApplyWindowInsetsListener(stage) { view, insets ->
             val cut = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            val bars = if (isInMultiWindowMode) insets.getInsets(WindowInsetsCompat.Type.systemBars()) else Insets.NONE
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            view.setPadding(cut.left, cut.top, cut.right, maxOf(ime.bottom, cut.bottom))
-            WindowInsetsCompat.CONSUMED
+            val density = resources.displayMetrics.density.coerceAtLeast(1f)
+            val topPx = (maxOf(cut.top, bars.top) / density).toInt()
+            val rightPx = (maxOf(cut.right, bars.right) / density).toInt()
+            val bottomPx = (maxOf(cut.bottom, bars.bottom) / density).toInt()
+            val leftPx = (maxOf(cut.left, bars.left) / density).toInt()
+            view.setPadding(0, 0, 0, ime.bottom)
+            lastInsets = JSONObject()
+                .put("top", topPx)
+                .put("right", rightPx)
+                .put("bottom", bottomPx)
+                .put("left", leftPx)
+                .toString()
+            send("insets", lastInsets)
+            WindowInsetsCompat.Builder(insets)
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
+                .build()
         }
         immerse()
         pendingRoom = room(intent)
@@ -82,6 +101,14 @@ class GameActivity : ComponentActivity() {
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && ::stage.isInitialized) immerse()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (::stage.isInitialized) {
+            immerse()
+            ViewCompat.requestApplyInsets(stage)
+        }
     }
 
     private fun allowed(uri: Uri) = uri.isHierarchical && uri.scheme + "://" + uri.encodedAuthority == origin &&
@@ -137,7 +164,15 @@ class GameActivity : ComponentActivity() {
     private fun handle(message: JSONObject) {
         val value = message.optString("value")
         when (message.optString("type")) {
-            "edge" -> if (value.matches(Regex("#[0-9a-fA-F]{6}"))) stage.setBackgroundColor(Color.parseColor(value))
+            "edge" -> if (value.matches(Regex("#[0-9a-fA-F]{6}"))) {
+                val color = Color.parseColor(value)
+                stage.setBackgroundColor(color)
+                val light = ColorUtils.calculateLuminance(color) > 0.5
+                WindowCompat.getInsetsController(window, stage).apply {
+                    isAppearanceLightStatusBars = light
+                    isAppearanceLightNavigationBars = light
+                }
+            }
             "background" -> moveTaskToBack(true)
             "external" -> openOutside(Uri.parse(value))
             "match" -> {
@@ -159,6 +194,7 @@ class GameActivity : ComponentActivity() {
             })
             "save", "share" -> exportPoster(value, message.getString("type") == "share")
             "ready" -> {
+                if (lastInsets.isNotEmpty()) send("insets", lastInsets)
                 pendingRoom?.let { send("room", it) }
                 pendingRoom = null
             }
@@ -183,6 +219,10 @@ class GameActivity : ComponentActivity() {
                 allowFileAccess = false
                 allowContentAccess = false
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                mediaPlaybackRequiresUserGesture = false
+                useWideViewPort = true
+                loadWithOverviewMode = true
+                textZoom = textZoom.coerceIn(100, 112)
                 userAgentString += " TracenMobile/1"
                 setSupportMultipleWindows(false)
             }
@@ -214,6 +254,7 @@ class GameActivity : ComponentActivity() {
                         }
                     })
                     view.postWebMessage(WebMessage("tracen", arrayOf(ports[1])), Uri.parse(origin))
+                    if (lastInsets.isNotEmpty()) send("insets", lastInsets)
                 }
                 override fun onPageStarted(view: WebView, url: String, icon: android.graphics.Bitmap?) {
                     if (view !== game) return
@@ -257,6 +298,7 @@ class GameActivity : ComponentActivity() {
         stage.setBackgroundColor(getColor(R.color.jade))
         game.visibility = View.GONE
         stage.addView(ReconnectView(this, ::startGame), FrameLayout.LayoutParams(-1, -1))
+        ViewCompat.requestApplyInsets(stage)
     }
 
     private var picking: ValueCallback<Array<Uri>>? = null

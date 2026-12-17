@@ -275,6 +275,8 @@ details.ui-native-details {
 .uma-image-viewer {
     --pswp-bg: rgba(10, 16, 34, 0.92);
     --pswp-placeholder-bg: rgba(10, 16, 34, 0.92);
+    --pswp-icon-color: #f4f7ff;
+    --pswp-icon-color-secondary: rgba(244, 247, 255, 0.72);
 }
 
 .uma-image-viewer .pswp__bg {
@@ -283,14 +285,23 @@ details.ui-native-details {
 }
 
 .uma-image-viewer .pswp__top-bar {
-    height: 62px;
-    padding: 10px 18px;
-    background: rgba(14, 22, 46, 0.78);
+    height: calc(62px + env(safe-area-inset-top, 0px));
+    padding: calc(10px + env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) 10px max(18px, env(safe-area-inset-left, 0px));
+    background: rgba(14, 22, 46, 0.82);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow: 0 8px 28px rgba(4, 8, 22, 0.36);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     animation: viewerBarIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.uma-image-viewer .pswp__icn,
+.uma-image-viewer .viewer-menu svg {
+    stroke: currentColor;
+}
+
+.uma-image-viewer .viewer-failure-message {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
 
 @keyframes viewerBarIn {

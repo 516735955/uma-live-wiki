@@ -281,10 +281,15 @@ async function testRoutesAndPools(recordedSongs) {
   const manifest = await who.raw('/src/battle/client/manifest.webmanifest');
   assert.match(manifest.headers.get('content-type'), /^application\/manifest\+json/);
   assert.match(manifest.headers.get('cache-control'), /no-cache/);
-  assert.deepEqual(await manifest.json(), { name: '托雷纳听音挑战', lang: 'zh-Hans',
-    start_url: '/zh-Hans/music/battle', display: 'standalone', icons: [
+  assert.deepEqual(await manifest.json(), {
+    name: '托雷纳听音挑战', short_name: '听音挑战', lang: 'zh-Hans',
+    start_url: '/zh-Hans/music/battle', display: 'standalone',
+    background_color: '#060b18', theme_color: '#f3f5fa', icons: [
+      { src: '/media/battle/mark-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+      { src: '/media/battle/mark-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
       { src: '/media/battle/mark.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
-    ] });
+    ],
+  });
   assert.match(await (await who.raw('/data/pinyin_dict.js')).text(), /^window\.UmaSearchPronunciations =/);
   const dev = await who.raw('/assets/battle/voice-secret-1.wav', { headers: { Range: 'bytes=0-1' } });
   assert.equal(dev.status, 206);

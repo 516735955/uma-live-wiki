@@ -1,6 +1,16 @@
 // The native side can finish loading before the application module is mounted.
 if (/\bTracenMobile\/1\b/.test(navigator.userAgent)) {
   document.documentElement.dataset.client = 'android';
+  try {
+    const cached = JSON.parse(sessionStorage.getItem('tracen.insets') || 'null');
+    if (cached && typeof cached === 'object') {
+      const root = document.documentElement.style;
+      for (const side of ['top', 'right', 'bottom', 'left']) {
+        const px = Number(cached[side]);
+        if (Number.isFinite(px) && px >= 0) root.setProperty('--native-safe-' + side, px + 'px');
+      }
+    }
+  } catch {}
   window.addEventListener('message', event => {
     if (event.source || event.data !== 'tracen' || !event.ports[0]) return;
     window.tracenPort = event.ports[0];

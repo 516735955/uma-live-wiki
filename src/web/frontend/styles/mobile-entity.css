@@ -1,0 +1,944 @@
+/* ===== MOBILE ENTITY HEROES, TABS, TRACKS, RELEASES, SETLISTS & PROFILES =====
+ * Part 3 of 4 modular mobile stylesheets (<= 767px / <= 430px / <= 375px / <= 344px).
+ */
+
+@media (max-width: 767px) {
+    /* ---------------------------------------------------------------
+     * 1. UNIFIED ENTITY DETAIL HEROES (ZERO LEFT-COLUMN WHITE VOID)
+     * 6px top blue-orange crown + compact cover/title top band + full-width metadata/actions below.
+     * --------------------------------------------------------------- */
+    .entity-detail > .entity-hero,
+    .song-entity-detail > .music-archive-hero,
+    .album-entity-detail > .music-archive-hero,
+    .creator-entity-detail > .music-archive-hero,
+    .horse-entity-detail > .entity-hero,
+    .event-entity-detail > .entity-hero,
+    .character-entity-detail > .entity-hero,
+    .voice-entity-detail > .entity-hero,
+    .venue-entity-detail > .venue-hero,
+    .racing-detail .entity-hero.racing-horse-hero:not(.entity-hero-text),
+    .racing-detail .entity-hero.racing-horse-hero.racing-has-video:not(.entity-hero-text) {
+        display: grid;
+        grid-template-columns: 84px minmax(0, 1fr);
+        align-items: start;
+        gap: 8px 14px;
+        min-height: 0;
+        margin-bottom: 14px;
+        padding: 18px 14px 15px;
+        border-radius: 16px;
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+    }
+
+    .entity-detail > .entity-hero.entity-hero-text {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Signature 6px Blue-Orange / Character-Pair Crown (Zero Text Collision) */
+    .entity-detail > .entity-hero::before,
+    .music-archive-hero::before,
+    .horse-entity-detail > .entity-hero::before,
+    .racing-detail > .entity-hero::before,
+    .racing-detail.horse-entity-detail > .entity-hero.entity-hero-text::before,
+    .event-entity-detail > .entity-hero::before,
+    .character-entity-detail > .entity-hero::before,
+    .voice-entity-detail > .entity-hero::before,
+    .venue-entity-detail > .venue-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto 0;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 6px;
+        opacity: 1;
+        background: linear-gradient(
+            115deg,
+            var(--hero-primary, var(--accent-primary)) 0 64%,
+            var(--hero-secondary, var(--accent-secondary)) 64.5% 100%
+        );
+    }
+
+    .entity-detail > .entity-hero::after {
+        display: none;
+    }
+
+    .entity-detail .entity-cover,
+    .music-archive-hero .entity-cover,
+    .horse-entity-detail .entity-cover,
+    .event-entity-detail .entity-cover,
+    .character-entity-detail .entity-cover,
+    .voice-entity-detail .entity-cover,
+    .venue-entity-detail .venue-hero > .entity-cover,
+    .racing-detail .entity-hero.racing-horse-hero .horse-cover {
+        width: 84px;
+        max-width: 84px;
+        border: 2px solid color-mix(in srgb, var(--hero-primary, var(--accent-primary)) 22%, #fff);
+        border-radius: 10px;
+        box-shadow: 0 6px 16px rgba(22, 36, 92, 0.14);
+    }
+
+    .entity-detail .entity-intro {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    /* Magazine-card flattening for every image-bearing hero: eliminates empty space under cover */
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-cover {
+        grid-column: 1;
+        grid-row: 1 / span 3;
+        align-self: start;
+    }
+
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover):has(> .event-hero-controls) > .entity-cover {
+        grid-row: 2 / span 3;
+    }
+
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-intro {
+        display: contents;
+    }
+
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-intro > * {
+        grid-column: 2;
+        min-width: 0;
+    }
+
+    /* Explicit visual order for col-2 header cluster & full-width lower band */
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-intro > :is(.entity-kind, .racing-hero-badges) {
+        order: 2;
+    }
+
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-intro > :is(h1, .racing-hero-title-row) {
+        order: 3;
+    }
+
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-intro > .entity-reading {
+        order: 4;
+    }
+
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-intro > :is(
+        .entity-meta,
+        .event-hero-facts,
+        .hero-chip-row:not(.racing-hero-badges):not(.racing-action-row),
+        .performer-chip-list,
+        .horse-awards,
+        .anime-version-switch,
+        .anime-summary,
+        .anime-watch-links,
+        .anime-hero-relations,
+        .venue-hero-links,
+        .racing-action-row,
+        .entity-actions,
+        .account-actions
+    ) {
+        grid-column: 1 / -1;
+        order: 10;
+    }
+
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-intro > :is(.entity-actions, .account-actions) {
+        order: 12;
+    }
+
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .hero-video-aside {
+        order: 14;
+    }
+
+    .entity-detail .entity-kind,
+    .music-archive-hero .entity-kind {
+        align-self: flex-start;
+        justify-self: start;
+        margin-bottom: 0;
+        padding: 3px 9px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+    }
+
+    /* NEVER truncate the page's primary H1 on mobile */
+    .entity-detail .entity-intro h1,
+    .music-archive-hero .entity-intro h1,
+    .creator-intro h1,
+    :is(.event-entity-detail, .character-entity-detail, .voice-entity-detail, .horse-entity-detail) .entity-intro h1 {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+        margin: 0;
+        font-size: clamp(1.16rem, 4.8vw, 1.44rem);
+        line-height: 1.28;
+        letter-spacing: -0.01em;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+    }
+
+    .entity-reading {
+        margin: 0;
+        font-size: 0.8rem;
+        line-height: 1.42;
+    }
+
+    /* Event Hero: full-width session bar + compact time grid */
+    .event-hero-controls {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        order: 0;
+        margin: 0 0 2px;
+        width: 100%;
+    }
+
+    .event-hero-controls .event-session-select {
+        width: 100%;
+        max-width: none;
+    }
+
+    .event-hero-facts {
+        display: grid;
+        gap: 6px;
+        margin-top: 4px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
+    }
+
+    .event-hero-facts .activity-time-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 8px;
+        margin-top: 0;
+    }
+
+    /* Date on row 1, Doors / Start / End neatly aligned in 3 columns on row 2 */
+    .event-hero-facts .activity-time-info:has(> div:nth-child(4):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .event-hero-facts .activity-time-info:has(> div:nth-child(4):last-child) > div:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .event-entity-detail .event-venue-meta {
+        grid-template-columns: 1fr;
+        margin-top: 0;
+    }
+
+    .event-entity-detail .entity-overview {
+        padding: 12px 14px;
+        margin-bottom: 12px;
+        border-radius: 14px;
+    }
+
+    /* Unified 2-col metadata tiles inside all Entity Heroes */
+    .album-entity-detail .entity-hero .entity-meta,
+    .venue-entity-detail .entity-hero .entity-meta,
+    .racing-detail .entity-hero .entity-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 8px;
+        margin-top: 4px;
+        padding-top: 8px;
+        border-top: 1px solid var(--hairline);
+    }
+
+    .entity-detail .entity-meta > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+        padding: 7px 9px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--surface-subtle);
+    }
+
+    .entity-detail .entity-meta dt {
+        padding: 0;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--ink-3);
+    }
+
+    .entity-detail .entity-meta dd {
+        padding: 0;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink-1);
+        line-height: 1.38;
+    }
+
+    .entity-detail .entity-meta > div:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .event-hero-facts .activity-time-info:has(> div:nth-child(4):last-child) > div:last-child {
+        grid-column: auto;
+    }
+
+    .racing-detail .entity-hero .entity-meta dd {
+        overflow-wrap: break-word;
+    }
+
+    /* Venue Hero links */
+    .venue-hero-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 2px;
+    }
+
+    .venue-hero-links .horse-link-chip {
+        min-height: 36px;
+        padding: 4px 10px;
+        font-size: 0.78rem;
+    }
+
+    /* Character / Horse video aside: clean left-aligned divider row */
+    .character-entity-detail > .entity-hero > .hero-video-aside,
+    .horse-entity-detail > .entity-hero > .hero-video-aside,
+    .racing-detail .entity-hero.racing-horse-hero > .hero-video-aside {
+        grid-column: 1 / -1;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        margin: 4px 0 0;
+        padding: 10px 0 0;
+        border: 0;
+        border-top: 1px solid var(--hairline);
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px 8px;
+    }
+
+    .hero-video-aside > b {
+        flex: 1 1 100%;
+        text-align: left;
+        font-size: 0.74rem;
+        color: var(--ink-3);
+        margin: 0;
+    }
+
+    .hero-video-aside .horse-link-chip {
+        min-height: 36px;
+        padding: 5px 11px;
+        font-size: 0.8rem;
+        background: var(--surface-subtle);
+    }
+
+    /* Anime Work Hero: poster left + full-width synopsis & watch links */
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-hero {
+        grid-template-columns: 100px minmax(0, 1fr);
+        align-items: start;
+        gap: 8px 14px;
+        padding: 18px 14px 15px;
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-cover {
+        width: 100px;
+        max-width: 100px;
+        justify-self: start;
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-cover img {
+        max-height: 152px;
+    }
+
+    .anime-entity-detail .anime-summary {
+        margin: 6px 0 2px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline);
+        font-size: 0.85rem;
+        line-height: 1.65;
+    }
+
+    .anime-entity-detail .anime-watch-links {
+        margin-top: 4px;
+        gap: 6px;
+    }
+
+    .anime-entity-detail .anime-watch-links .horse-link-chip {
+        width: 100%;
+        justify-content: flex-start;
+        min-height: 42px;
+        padding: 6px 12px;
+        font-size: 0.84rem;
+        white-space: nowrap;
+    }
+
+    .anime-entity-detail .anime-watch-links .horse-link-chip small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .anime-entity-detail .anime-watch-links .horse-link-chip > svg:last-child {
+        margin-left: auto;
+        flex: none;
+    }
+
+    .anime-entity-detail:has(.episode-artwork) .entity-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        padding: 18px 14px 15px;
+    }
+
+    .anime-entity-detail .entity-cover.episode-artwork {
+        width: 100%;
+        max-width: none;
+    }
+
+    /* ---------------------------------------------------------------
+     * 2. HORIZONTAL ENTITY TABS WITH SCROLL-EDGE FADE INDICATORS
+     * --------------------------------------------------------------- */
+    .entity-tabs,
+    .character-entity-detail .entity-tabs,
+    .voice-entity-detail .entity-tabs,
+    .song-entity-detail .entity-tabs,
+    .anime-entity-detail .entity-tabs,
+    .horse-entity-detail .entity-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        gap: 4px;
+        margin: 0 -2px 14px;
+        padding: 2px 2px 8px;
+        scroll-snap-type: x proximity;
+    }
+
+    .entity-tabs[data-fade="right"],
+    .context-sections[data-fade="right"] {
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 30px), transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 30px), transparent 100%);
+    }
+
+    .entity-tabs[data-fade="left"],
+    .context-sections[data-fade="left"] {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30px, #000 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 30px, #000 100%);
+    }
+
+    .entity-tabs[data-fade="both"],
+    .context-sections[data-fade="both"] {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    }
+
+    .entity-tabs button,
+    .character-entity-detail .entity-tabs button,
+    .voice-entity-detail .entity-tabs button,
+    .song-entity-detail .entity-tabs button,
+    .anime-entity-detail .entity-tabs button,
+    .horse-entity-detail .entity-tabs button {
+        flex: 0 0 auto;
+        min-height: 40px;
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        scroll-snap-align: center;
+    }
+
+    .entity-section {
+        border-radius: 16px;
+        padding: 14px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 3. PROFILE FACTS & VENUE PROFILE (ZERO ORPHAN HALF-ROW CARDS)
+     * --------------------------------------------------------------- */
+    .profile-facts,
+    .detail-meta {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .profile-facts > div,
+    .detail-meta > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--surface-subtle);
+    }
+
+    .profile-facts > .venue-fact-wide,
+    .venue-travel-copy .profile-facts > div,
+    .venue-information-facts > div:not(.venue-fact-wide):has(+ .venue-fact-wide),
+    .venue-information-facts > .venue-fact-wide + div:not(.venue-fact-wide):last-child,
+    .profile-facts:not(.venue-information-facts) > div:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    #tab-characters .character-description {
+        padding: 14px 16px;
+        font-size: 0.9rem;
+        line-height: 1.75;
+    }
+
+    /* ---------------------------------------------------------------
+     * 4. ALBUM TRACKS (FULL-WIDTH ROW 2 VOCALISTS — ZERO NAME BREAKS!)
+     * --------------------------------------------------------------- */
+    .album-track-list > div {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 12px 0;
+    }
+
+    .album-track-list > div > span:first-child {
+        grid-column: 1;
+        grid-row: 1;
+        padding-top: 0;
+        font-size: 0.78rem;
+        color: var(--ink-3);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .album-track-main {
+        display: contents;
+    }
+
+    .album-track-main > a.text-link {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+        font-size: 0.92rem;
+        line-height: 1.38;
+        overflow-wrap: anywhere;
+    }
+
+    .album-track-list > div > .entity-actions,
+    .album-track-list > div > .secondary-line {
+        grid-column: 3;
+        grid-row: 1;
+        margin-top: 0;
+    }
+
+    /* Vocalist chips, cast fold button & credit ledgers span full width cleanly below */
+    .album-track-main > :not(a.text-link) {
+        grid-column: 1 / -1;
+    }
+
+    .album-track-main .performer-chip-list.compact {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 10px;
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 5. SONG DETAIL RELEASES (COMPACT CARD GRID — 55% LESS HEIGHT!)
+     * --------------------------------------------------------------- */
+    .song-version-list .data-table tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 6px 10px;
+        padding: 12px 0;
+    }
+
+    .song-version-list .data-table td[data-label="专辑"] {
+        grid-column: 1 / 3;
+        grid-row: 1;
+        display: block;
+        padding: 0;
+    }
+
+    .song-version-list .data-table td[data-label="专辑"]::before,
+    .song-version-list .data-table td[data-label="播放"]::before {
+        display: none;
+    }
+
+    .song-version-list .data-table td[data-label="播放"] {
+        grid-column: 3;
+        grid-row: 1;
+        display: flex;
+        justify-content: flex-end;
+        padding: 0;
+    }
+
+    .song-version-list .data-table td[data-label="#"] {
+        grid-column: 1;
+        grid-row: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        width: auto;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: var(--surface-subtle);
+        font-size: 0.74rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-2);
+    }
+
+    .song-version-list .data-table td[data-label="#"]::before {
+        content: '曲目 #';
+        font-size: 0.7rem;
+        color: var(--ink-3);
+    }
+
+    .song-version-list .data-table td[data-label="发售日"] {
+        grid-column: 2 / 4;
+        grid-row: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: auto;
+        padding: 0;
+        font-size: 0.76rem;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-2);
+    }
+
+    .song-version-list .data-table td[data-label="发售日"]::before {
+        content: '发售';
+        font-size: 0.72rem;
+        color: var(--ink-3);
+    }
+
+    .song-version-list .data-table td[data-label="歌手"] {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        display: block;
+        padding: 4px 0 0;
+    }
+
+    .song-version-list .data-table td[data-label="歌手"]::before {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.72rem;
+        color: var(--ink-3);
+    }
+
+    /* Song Detail Performances */
+    .song-entity-detail .entity-section > .data-table td {
+        grid-template-columns: 56px minmax(0, 1fr);
+    }
+
+    .song-entity-detail .entity-section > .data-table td[data-label="赛马娘角色"] {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+    }
+
+    .song-version-list .data-table td[data-label="歌手"] .performer-chip-list,
+    .song-entity-detail .entity-section > .data-table td[data-label="赛马娘角色"] .performer-chip-list,
+    .relation-release .performer-chip-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px 10px;
+        width: 100%;
+    }
+
+    .song-version-list .data-table td[data-label="歌手"] .performer-chip,
+    .song-entity-detail .entity-section > .data-table td[data-label="赛马娘角色"] .performer-chip,
+    .album-track-main .performer-chip,
+    .relation-release .performer-chip {
+        min-width: 0;
+        margin: 0;
+        white-space: normal;
+        text-align: left;
+    }
+
+    .performer-chip img,
+    .perf-item img {
+        width: 28px;
+        height: 28px;
+        flex: 0 0 28px;
+    }
+
+    .performer-chip span,
+    .perf-item .perf-name {
+        min-width: 0;
+        font-size: 0.8rem;
+        line-height: 1.28;
+        overflow-wrap: anywhere;
+    }
+
+    /* Ensemble Cast Mobile Disclosure (> 8 performers fold smoothly without grid collision) */
+    .mobile-cast-collapsible:not(.is-expanded) > [data-cast-extra="true"] {
+        display: none;
+    }
+
+    .mobile-cast-toggle {
+        grid-column: 1 / -1;
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        margin-top: 8px;
+        padding: 4px 14px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 999px;
+        background: var(--surface-subtle);
+        color: var(--accent-primary-deep);
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .relation-song-detail {
+        padding: 6px 2px 10px;
+    }
+
+    .relation-release {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 6. EVENT SETLIST & CAST (FULL-WIDTH 2-COL CHIPS, ZERO CRUSH)
+     * --------------------------------------------------------------- */
+    .event-entity-detail .setlist-table tbody tr {
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 11px 0 13px;
+    }
+
+    .event-entity-detail .setlist-frame .setlist-table td.setlist-no,
+    .event-entity-detail .data-table.setlist-table td.setlist-no {
+        grid-column: 1;
+        grid-row: 1;
+        padding-top: 0;
+        text-align: center;
+    }
+
+    .event-entity-detail .setlist-frame .setlist-table td.setlist-song,
+    .event-entity-detail .data-table.setlist-table td.setlist-song {
+        grid-column: 2;
+        grid-row: 1;
+        font-size: 0.9rem;
+        font-weight: 800;
+    }
+
+    .event-entity-detail .setlist-song-link,
+    .event-entity-detail button.setlist-song-link {
+        min-height: 36px;
+    }
+
+    .event-entity-detail .setlist-table td.setlist-actions {
+        grid-column: 3;
+        grid-row: 1;
+        margin: 0;
+    }
+
+    .event-entity-detail .setlist-frame .setlist-table td.setlist-perf,
+    .event-entity-detail .data-table.setlist-table td.setlist-perf,
+    .event-entity-detail .setlist-frame .setlist-table td.setlist-src,
+    .event-entity-detail .data-table.setlist-table td.setlist-src {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+        margin: 4px 0 0;
+        padding: 0;
+    }
+
+    .event-entity-detail td.setlist-perf .performer-grid,
+    .event-entity-detail td.setlist-perf .perf-list,
+    .event-entity-detail td.setlist-perf .performer-chip-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px 10px;
+        width: 100%;
+        margin-top: 4px;
+    }
+
+    /* Nested .perf-list inside .performer-grid MUST span full width so button sits below */
+    .event-entity-detail td.setlist-perf .performer-grid > .perf-list,
+    .event-entity-detail td.setlist-perf .performer-grid > .performer-chip-list,
+    .event-entity-detail td.setlist-perf .performer-grid > .mobile-cast-toggle {
+        grid-column: 1 / -1;
+    }
+
+    .event-entity-detail .performer-cast-groups .performer-chip-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 10px;
+    }
+
+    .event-entity-detail .performer-cast-groups .identity-group-label {
+        grid-column: 1 / -1;
+    }
+
+    .event-entity-detail .performer-cast-groups .performer-chip {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .event-entity-detail .performer-cast-groups .performer-chip > span {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .event-entity-detail .performer-cast-groups .performer-chip > em.credit-role-tag {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 20px;
+        padding: 1px 6px;
+        font-size: 0.68rem;
+    }
+
+    /* ---------------------------------------------------------------
+     * 7. ACTIVITY HISTORY, ANIME CAST & NEWS DETAIL
+     * --------------------------------------------------------------- */
+    .history-list > a,
+    .history-years section > a {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 3px 8px;
+        padding: 11px 4px;
+    }
+
+    .history-list > a > time,
+    .history-years section > a > time {
+        flex: 0 0 auto;
+        font-size: 0.76rem;
+        white-space: nowrap;
+        color: var(--ink-3);
+    }
+
+    .history-list > a > em,
+    .history-years section > a > em {
+        order: 2;
+        margin: 0;
+        font-size: 0.72rem;
+    }
+
+    .history-list > a > b,
+    .history-list > a > span,
+    .history-years section > a > b,
+    .history-years section > a > span {
+        order: 3;
+        flex: 1 1 100%;
+        min-width: 0;
+        font-size: 0.9rem;
+        line-height: 1.42;
+    }
+
+    .history-list .session-tag,
+    .history-years .session-tag {
+        margin-left: 6px;
+    }
+
+    .anime-cast-list {
+        grid-template-columns: 1fr;
+    }
+
+    .anime-cast-list .anime-cast-pair {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+        overflow: visible;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--hairline);
+    }
+
+    .anime-cast-list .anime-cast-pair:last-child {
+        border-bottom: 0;
+    }
+
+    .news-detail-body :is(h2, h3, h4),
+    .news-detail-body h2 > span[id] {
+        scroll-margin-top: calc(var(--context-header-height, 96px) + 14px);
+    }
+
+    .news-detail-body a {
+        overflow-wrap: anywhere;
+    }
+}
+
+/* ===================================================================
+ * TIER 2 & 3: HERO COVER SCALING (<= 430px & <= 375px)
+ * =================================================================== */
+@media (max-width: 430px) {
+    .entity-detail > .entity-hero,
+    .song-entity-detail > .music-archive-hero,
+    .album-entity-detail > .music-archive-hero,
+    .creator-entity-detail > .music-archive-hero,
+    .horse-entity-detail > .entity-hero,
+    .event-entity-detail > .entity-hero,
+    .character-entity-detail > .entity-hero,
+    .voice-entity-detail > .entity-hero,
+    .venue-entity-detail > .venue-hero,
+    .racing-detail .entity-hero.racing-horse-hero:not(.entity-hero-text) {
+        grid-template-columns: 78px minmax(0, 1fr);
+        padding: 16px 12px 14px;
+        gap: 8px 12px;
+    }
+
+    .entity-detail .entity-cover,
+    .music-archive-hero .entity-cover,
+    .horse-entity-detail .entity-cover,
+    .event-entity-detail .entity-cover,
+    .character-entity-detail .entity-cover,
+    .voice-entity-detail .entity-cover,
+    .venue-entity-detail .venue-hero > .entity-cover,
+    .racing-detail .entity-hero.racing-horse-hero .horse-cover {
+        width: 78px;
+        max-width: 78px;
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-hero {
+        grid-template-columns: 94px minmax(0, 1fr);
+    }
+
+    .anime-entity-detail:not(:has(.episode-artwork)) .entity-cover {
+        width: 94px;
+        max-width: 94px;
+    }
+}
+
+@media (max-width: 375px) {
+    .entity-detail > .entity-hero,
+    .song-entity-detail > .music-archive-hero,
+    .album-entity-detail > .music-archive-hero,
+    .creator-entity-detail > .music-archive-hero,
+    .horse-entity-detail > .entity-hero,
+    .event-entity-detail > .entity-hero,
+    .character-entity-detail > .entity-hero,
+    .voice-entity-detail > .entity-hero,
+    .venue-entity-detail > .venue-hero,
+    .racing-detail .entity-hero.racing-horse-hero:not(.entity-hero-text) {
+        grid-template-columns: 72px minmax(0, 1fr);
+        padding: 15px 11px 13px;
+        gap: 8px 10px;
+    }
+
+    .entity-detail .entity-cover,
+    .music-archive-hero .entity-cover,
+    .horse-entity-detail .entity-cover,
+    .event-entity-detail .entity-cover,
+    .character-entity-detail .entity-cover,
+    .voice-entity-detail .entity-cover,
+    .venue-entity-detail .venue-hero > .entity-cover,
+    .racing-detail .entity-hero.racing-horse-hero .horse-cover {
+        width: 72px;
+        max-width: 72px;
+    }
+
+    .entity-tabs button,
+    .character-entity-detail .entity-tabs button,
+    .voice-entity-detail .entity-tabs button,
+    .song-entity-detail .entity-tabs button,
+    .anime-entity-detail .entity-tabs button {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+    }
+}

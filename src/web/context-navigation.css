@@ -20,7 +20,7 @@ body.subpage-bg { background-attachment: fixed; }
 .archive-surface:not(:has(.entity-detail)) .archive-toolbar > .ui-search { min-width: 160px; flex: 1 1 260px; }
 .entity-hero { scroll-margin-top: calc(var(--context-header-height,56px) + 12px); }
 .entity-section { scroll-margin-top: calc(var(--context-header-height,56px) + 100px); }
-@media(max-width:700px) {
+@media(max-width:767px) {
   .context-navigation { flex-wrap: wrap; gap: 4px; padding: 6px 12px; }
   .context-identity { max-width: 100%; width: 100%; font-size: .8rem; min-height: 26px; }
   .context-identity img { width: 20px; height: 24px; }

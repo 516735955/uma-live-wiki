@@ -93,5 +93,5 @@ All transitions are GPU-composited (`transform`, `opacity`) and respect `@media 
   2. Base & component sheets
   3. `motion-editorial.css` (global typography, elevation, kinetic motion)
   4. `media-overlay.css` (disclosures, tables, audio dock, lightbox)
-  5. `responsive-mobile.css` (3-tier phone adaptation: `≤767px`, `≤430px`, `≤375px`)
+  5. Modular mobile adaptation layer (`≤767px`, `≤430px`, `≤375px`, `≤344px`, and landscape phones): `mobile-shell.css`, `mobile-catalog.css`, `mobile-entity.css`, `mobile-overlays.css` (each `< 1000` lines)
   6. `theme-night.css` (shared dark campaign base & variants)

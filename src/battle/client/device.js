@@ -22,12 +22,27 @@ export function external(path) {
   else if (android) location.assign(url.href);
   else window.open(url.href, '_blank', 'noopener,noreferrer');
 }
+function applyInsets(raw) {
+  try {
+    const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!data || typeof data !== 'object') return;
+    const root = document.documentElement.style;
+    const clean = {};
+    for (const side of ['top', 'right', 'bottom', 'left']) {
+      const px = Math.max(0, Math.round(Number(data[side]) || 0));
+      clean[side] = px;
+      root.setProperty('--native-safe-' + side, px + 'px');
+    }
+    try { sessionStorage.setItem('tracen.insets', JSON.stringify(clean)); } catch {}
+  } catch {}
+}
 function connect(callback) {
   if (!android) return () => {};
   const open = () => {
     channel = window.tracenPort;
     channel.onmessage = ({data}) => {
       const { type, value } = JSON.parse(data);
+      if (type === 'insets') { applyInsets(value); return; }
       callback(type, value);
     };
     post('orientation', prefs.orientation);

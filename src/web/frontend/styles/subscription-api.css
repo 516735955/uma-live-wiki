@@ -30,19 +30,20 @@
 .api-console-form > .settings-action-btn { grid-column: 1 / -1; }
 .api-console-result-head { margin-bottom: 6px; }
 .api-console-result pre {
-  margin: 0; max-height: min(34dvh,265px); padding: 12px 14px; color: var(--ink-1);
+  margin: 0; max-height: min(34vh,265px); max-height: min(34dvh,265px); padding: 12px 14px; color: var(--ink-1);
   background: var(--surface-subtle); border: 1px solid var(--hairline); border-radius: var(--radius-card);
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .api-code-line { display: block; padding-left: 1.6em; text-indent: -1.6em; }
 .subscription-guest .api-console-result pre { max-height: 300px; }
 .api-code-line span { color: var(--accent-primary-deep); }
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .api-console { gap: 8px; }
   .api-console-form { grid-template-columns: 1fr; gap: 8px; }
   .api-field { grid-template-columns: 84px minmax(0,1fr); align-items: center; }
-  .api-console-result pre { max-height: min(32dvh, 250px); padding: 10px; }
-  .subscription-guest .api-console-result pre { max-height: clamp(180px, 86dvh - 290px, 404px); }
+  .api-field input { height: 40px; font-size: 16px; }
+  .api-console-result pre { max-height: min(32vh, 250px); max-height: min(32dvh, 250px); padding: 10px; }
+  .subscription-guest .api-console-result pre { max-height: clamp(180px, 86vh - 290px, 404px); max-height: clamp(180px, 86dvh - 290px, 404px); }
   .api-console-presets .account-pill-chip { padding-inline: 9px; }
 }
 @media (max-width: 360px) {

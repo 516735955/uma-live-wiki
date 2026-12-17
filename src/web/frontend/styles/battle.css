@@ -3,8 +3,9 @@
 .bg-app {
   position: relative;
   display: grid;
-  grid-template-rows: 58px minmax(0, 1fr);
+  grid-template-rows: calc(58px + var(--safe-top, 0px)) minmax(0, 1fr);
   width: 100%;
+  height: var(--game-height, 100vh);
   height: var(--game-height, 100dvh);
   overflow: hidden;
   isolation: isolate;
@@ -49,7 +50,8 @@ html[data-theme="dark"] .bg-app { --accent-ink: #8bdcef; }
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  padding: 0 24px;
+  box-sizing: border-box;
+  padding: var(--safe-top, 0px) max(24px, var(--safe-right, 0px)) 0 max(24px, var(--safe-left, 0px));
   border-bottom: 1px solid var(--edge);
   background: var(--bg-glass);
   backdrop-filter: blur(18px);

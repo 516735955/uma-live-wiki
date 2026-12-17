@@ -8,6 +8,8 @@ import android.content.res.ColorStateList
 import android.view.Gravity
 import android.view.View
 import android.widget.*
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 /** No network, web font or WebView is needed to recover the game. */
 internal class ReconnectView(context: Context, retry: () -> Unit) : LinearLayout(context) {
@@ -19,11 +21,24 @@ internal class ReconnectView(context: Context, retry: () -> Unit) : LinearLayout
     private val mark = requireNotNull(context.getDrawable(R.drawable.mark))
     private val emblem = View(context)
     private val copy = LinearLayout(context)
+    private lateinit var retryButton: Button
 
     init {
         setWillNotDraw(false)
         gravity = Gravity.CENTER
         isClickable = true
+        val minPad = dp(16)
+        ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
+            val cut = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(
+                maxOf(minPad, cut.left, bars.left),
+                maxOf(minPad, cut.top, bars.top),
+                maxOf(minPad, cut.right, bars.right),
+                maxOf(minPad, cut.bottom, bars.bottom)
+            )
+            insets
+        }
         addView(emblem)
         copy.orientation = VERTICAL
         copy.gravity = Gravity.CENTER
@@ -40,26 +55,30 @@ internal class ReconnectView(context: Context, retry: () -> Unit) : LinearLayout
         copy.addView(label("暂时无法连接", 27f, Color.WHITE).apply { setPadding(0,dp(8),0,dp(26)) })
         val surface = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
             intArrayOf(mint, 0xff78d8f5.toInt())).apply { cornerRadius = dp(17).toFloat() }
-        copy.addView(Button(context).apply {
+        retryButton = Button(context).apply {
             text = "重新连接"
             textSize = 18f
             setTextColor(ink)
             typeface = Typeface.DEFAULT_BOLD
             background = RippleDrawable(ColorStateList.valueOf(0x38ffffff), surface, null)
             setOnClickListener { isEnabled = false; retry() }
-        }, LayoutParams(dp(218),dp(54)))
+        }
+        copy.addView(retryButton, LayoutParams(dp(218),dp(54)))
     }
 
     override fun onMeasure(w: Int, h: Int) {
-        val horizontal = MeasureSpec.getSize(w) > MeasureSpec.getSize(h)
+        val availW = (MeasureSpec.getSize(w) - paddingLeft - paddingRight).coerceAtLeast(dp(200))
+        val availH = (MeasureSpec.getSize(h) - paddingTop - paddingBottom).coerceAtLeast(dp(200))
+        val horizontal = availW > availH
         orientation = if (horizontal) HORIZONTAL else VERTICAL
-        val side = minOf(dp(170), MeasureSpec.getSize(h) / if (horizontal) 2 else 3, MeasureSpec.getSize(w) / 2)
+        val side = minOf(dp(170), availH / if (horizontal) 2 else 3, availW / 2)
         (emblem.layoutParams as LayoutParams).apply {
             width = side
             height = side
-            rightMargin = if (horizontal) dp(44) else 0
+            rightMargin = if (horizontal) dp(36) else 0
             bottomMargin = if (horizontal) 0 else dp(24)
         }
+        (retryButton.layoutParams as LayoutParams).width = minOf(dp(218), availW - dp(24))
         super.onMeasure(w, h)
     }
 

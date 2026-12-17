@@ -11,11 +11,11 @@
 .games-install .games-install-main { background:linear-gradient(115deg,#72eed0,#96e2ff); color:#052d3b; box-shadow:0 5px 18px #27bab526,inset 0 0 0 1px #03839038; font-size:17px }
 .games-install a:hover { filter:brightness(1.08); opacity:1 }
 .games-install-main svg { width:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
-@media (max-width:700px) {
+@media (max-width: 767px) {
     .games-install { gap:8px; flex-wrap:wrap }
     .games-install i { width:clamp(28px,8vw,34px) }
     .games-install h2 { font-size:clamp(18px,5vw,22px); letter-spacing:0 }
-    .games-install .games-install-main { min-height:42px; padding-inline:12px; font-size:16px; gap:6px }
+    .games-install .games-install-main { min-height:42px; padding-inline:14px; font-size:15px; gap:6px }
     .games-install-main svg { width:19px }
 }
 .games-feature {
@@ -116,6 +116,7 @@
     box-shadow: 0 8px 24px #1322540c;
     border-radius: 20px;
     padding: 10px;
+    isolation: isolate;
 }
 .games-shortcuts a {
     position: relative;
@@ -132,8 +133,12 @@
 .games-shortcuts a + a::before {
     content: "";
     position: absolute;
-    inset: 20% auto 20% 0;
-    border-left: 1px solid var(--hairline);
+    top: 22%;
+    bottom: 22%;
+    left: 0;
+    width: 1px;
+    background: var(--hairline);
+    pointer-events: none;
 }
 .games-shortcuts a::after {
     content: "";
@@ -161,7 +166,7 @@
     .games-shortcuts svg { width: 27px; grid-row: auto; }
     .games-shortcuts a::after, .games-shortcuts span { display: none; }
 }
-@media (max-width: 700px) {
+@media (max-width: 767px) {
     .games-feature { flex-direction: column; padding: 28px 18px 22px; border-radius: 20px; }
     .games-feature::before {
         background: linear-gradient(0deg, #091731 4%, #0b2043ee 36%, #0b345e42 100%),
@@ -173,6 +178,6 @@
     .games-copy p { margin: 12px 0 22px; line-height: 1.6; }
     .games-enter { display: flex; gap: 12px; }
     .games-shortcuts { padding: 6px; border-radius: 16px; }
-    .games-shortcuts a { grid-template-columns: auto; justify-items: center; padding: 12px 0; gap: 8px; }
+    .games-shortcuts a { grid-template-columns: auto; justify-items: center; padding: 12px 4px; gap: 8px; }
     .games-shortcuts strong { font-size: 15px; }
 }

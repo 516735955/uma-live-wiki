@@ -264,6 +264,7 @@
     bottom: calc(var(--audio-dock-height) + var(--audio-safe-bottom) + 10px);
     display: grid;
     width: min(400px,calc(100vw - 28px));
+    max-height: min(360px,calc(100vh - var(--audio-dock-height) - var(--audio-safe-bottom) - 28px));
     max-height: min(360px,calc(100dvh - var(--audio-dock-height) - var(--audio-safe-bottom) - 28px));
     grid-template-rows: auto minmax(0,1fr);
     overflow: hidden;

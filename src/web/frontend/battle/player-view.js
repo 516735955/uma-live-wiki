@@ -15,23 +15,26 @@ export const playerPanels = `
       <p>在单人正式赛中提升五维能力，或邀请好友参加冲线赛，比比谁听得准、答得快。</p>
       <dl>
         <template v-for="(indices,role) in {作者:[0,2],联系:[0,1]}" :key="role">
-          <dt>{{role}}</dt>
-          <dd>
-            <div v-for="i in indices" :key="i" class="profile-tag">
-              <button v-if="player.contacts[i].card" @click="player.card(player.contacts[i].card)" :aria-label="player.contacts[i].card.nickname+'的训练员名片'">
-                <img :src="player.avatar(player.contacts[i].card) || '/media/battle/hall.svg'" alt="">
-                <span>{{player.contacts[i].card.nickname}}</span>
-              </button>
-              <a v-if="role==='联系'" class="qq-contact" :href="player.contacts[i].qqURL"
-                :title="'QQ '+player.contacts[i].qq"
-                :aria-label="'用 QQ 联系 '+(player.contacts[i].card?.nickname || player.contacts[i].qq)+' '+player.contacts[i].qq">QQ</a>
-              <a v-if="role==='联系'" :href="'mailto:'+player.contacts[i].email" :title="player.contacts[i].email" :aria-label="'发邮件至 '+player.contacts[i].email">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/>
-                </svg>
-              </a>
-            </div>
-          </dd>
+          <template v-if="role!=='作者' || indices.some(i => player.contacts[i]?.card)">
+            <dt>{{role}}</dt>
+            <dd>
+              <div v-for="i in indices" :key="i" class="profile-tag">
+                <button v-if="player.contacts[i]?.card" @click="player.card(player.contacts[i].card)" :aria-label="player.contacts[i].card.nickname+'的训练员名片'">
+                  <img :src="player.avatar(player.contacts[i].card) || '/media/battle/hall.svg'" alt="">
+                  <span>{{player.contacts[i].card.nickname}}</span>
+                </button>
+                <span v-else-if="role==='联系' && player.contacts[i]?.qq" class="profile-tag-fallback">QQ {{player.contacts[i].qq}}</span>
+                <a v-if="role==='联系' && player.contacts[i]?.qqURL" class="qq-contact" :href="player.contacts[i].qqURL"
+                  :title="'QQ '+player.contacts[i].qq"
+                  :aria-label="'用 QQ 联系 '+(player.contacts[i].card?.nickname || player.contacts[i].qq)+' '+player.contacts[i].qq">QQ</a>
+                <a v-if="role==='联系' && player.contacts[i]?.email" :href="'mailto:'+player.contacts[i].email" :title="player.contacts[i].email" :aria-label="'发邮件至 '+player.contacts[i].email">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="16" rx="4"/><path d="m3 6 9 7 9-7"/>
+                  </svg>
+                </a>
+              </div>
+            </dd>
+          </template>
         </template>
       </dl>
     </article>

@@ -1,12 +1,765 @@
-/* Tablet compact header adjustment (701px–1100px).
- * All phone responsive rules (<= 767px) are consolidated in responsive-mobile.css
- * so catalog and detail pages share one consistent header and control system.
+/* ===== MOBILE CATALOGS, TOOLBARS, FILTER DRAWERS & RACING HUB =====
+ * Part 2 of 4 modular mobile stylesheets (<= 767px / <= 430px / <= 375px / <= 344px).
  */
-@media (min-width: 701px) and (max-width: 1100px) {
-    .site-nav-sub .site-nav-item { min-width: 0; }
-    .site-nav-sub .site-nav-trigger { padding-inline: 4px; gap: 4px; font-size: 14px; }
-    .site-nav-sub .site-nav-chevron { display: none; }
+
+@media (max-width: 767px) {
+    /* ---------------------------------------------------------------
+     * 1. DIRECTORY TOOLBARS, COLLAPSIBLE FILTER DRAWER & SELECT CHEVRONS
+     * --------------------------------------------------------------- */
+    .archive-surface:not(:has(.entity-detail)) .archive-toolbar {
+        padding-block: 8px;
+        margin-bottom: 10px;
+    }
+
+    .archive-toolbar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        align-items: stretch;
+    }
+
+    .archive-toolbar > .ui-search,
+    .archive-toolbar > .filter-pill-group,
+    .archive-toolbar > .archive-controls,
+    .archive-toolbar > .entity-actions {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    /* Single-row sticky bar when >= 3 selects collapse into Filter Toggle */
+    .archive-toolbar.has-mobile-filter-drawer {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .archive-toolbar.has-mobile-filter-drawer > .ui-search {
+        grid-column: 1;
+    }
+
+    .mobile-filter-toggle {
+        grid-column: 2;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 12px;
+        background: var(--surface-panel);
+        color: var(--ink-1);
+        font: inherit;
+        font-size: 0.84rem;
+        font-weight: 800;
+        white-space: nowrap;
+        cursor: pointer;
+        touch-action: manipulation;
+        box-shadow: var(--shadow-control);
+        transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    .mobile-filter-toggle svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+    }
+
+    .mobile-filter-toggle.has-active,
+    .archive-toolbar.mobile-filters-open > .mobile-filter-toggle {
+        border-color: var(--accent-primary);
+        background: linear-gradient(110deg, var(--accent-primary-deep), var(--accent-primary));
+        color: #fff;
+    }
+
+    .mobile-filter-badge[hidden] {
+        display: none;
+    }
+
+    .mobile-filter-badge {
+        display: inline-grid;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        place-items: center;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.24);
+        color: #fff;
+        font-size: 0.72rem;
+        font-style: normal;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .archive-toolbar.has-mobile-filter-drawer > .archive-controls {
+        display: none;
+    }
+
+    .archive-toolbar.has-mobile-filter-drawer.mobile-filters-open > .archive-controls {
+        display: grid;
+        grid-column: 1 / -1;
+        padding: 10px;
+        border: 1px solid var(--hairline-strong);
+        border-radius: 14px;
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+    }
+
+    .archive-controls,
+    .archive-controls.event-filter-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+    }
+
+    .archive-controls > .ui-select-control,
+    .archive-toolbar > .ui-select-control {
+        width: 100%;
+        min-width: 0;
+        flex: none;
+        position: relative;
+        z-index: 1;
+        flex-direction: row;
+        align-items: center;
+        min-height: 42px;
+        border-radius: 10px;
+    }
+
+    /* Zero orphan half-width selects when odd count (3 or 5) */
+    .archive-controls:not(.event-filter-controls) > .ui-select-control:last-child:nth-child(odd),
+    .archive-controls > .ui-select-control.event-type-select,
+    .archive-controls > .horse-link-chip {
+        grid-column: 1 / -1;
+    }
+
+    /* VA & Character event history & single-select toolbars */
+    .archive-toolbar.compact > .ui-select-control,
+    .archive-toolbar:not(.has-mobile-filter-drawer) > .ui-select-control:last-child:nth-of-type(odd) {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .archive-controls .ui-select-label,
+    .archive-toolbar > .ui-select-control .ui-select-label {
+        min-width: auto;
+        padding: 0 4px 0 10px;
+        font-size: 0.76rem;
+        white-space: nowrap;
+    }
+
+    .archive-controls .ui-select-trigger,
+    .archive-toolbar > .ui-select-control .ui-select-trigger {
+        height: 40px;
+        min-height: 40px;
+        padding: 0 9px 0 4px;
+        gap: 4px;
+        font-size: 0.82rem;
+    }
+
+    /* Keep select chevrons clearly visible on mobile so every dropdown reads as interactive */
+    .archive-toolbar .ui-select-trigger > svg,
+    .event-hero-controls .ui-select-trigger > svg {
+        display: block;
+        width: 14px;
+        height: 14px;
+        flex: none;
+        margin-left: auto;
+        opacity: 0.72;
+        transition: transform 180ms ease;
+    }
+
+    .ui-select-control.open .ui-select-trigger > svg {
+        transform: rotate(180deg);
+    }
+
+    .event-catalog-row > svg {
+        display: none;
+    }
+
+    .archive-toolbar > .ui-select-control.open,
+    .archive-controls > .ui-select-control.open {
+        z-index: 300;
+    }
+
+    .archive-controls > .ui-select-control:nth-child(even) .ui-select-menu {
+        left: auto;
+        right: 0;
+    }
+
+    .ui-search {
+        min-height: 44px;
+        border-radius: 12px;
+    }
+
+    .ui-search > svg {
+        width: 18px;
+        height: 18px;
+        margin-left: 11px;
+    }
+
+    .archive-toolbar.has-mobile-filter-drawer .ui-search input {
+        padding: 0 28px 0 8px;
+    }
+
+    .ui-search input::placeholder {
+        font-size: 0.82rem;
+    }
+
+    .ui-select-menu {
+        max-height: min(300px, 50vh);
+        max-height: min(300px, 50dvh);
+        min-width: max(100%, 172px);
+        max-width: calc(100vw - 24px);
+        z-index: 400;
+    }
+
+    /* Unified Single-Row Centered Pagination */
+    .ui-pager,
+    .news-pager {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 14px;
+    }
+
+    .ui-pager > div,
+    .news-pager-btns {
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: 4px;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .ui-pager button,
+    .news-pager-btn,
+    .news-pager-ellipsis {
+        min-width: 34px;
+        min-height: 38px;
+        height: 38px;
+        padding: 0 8px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+        border-radius: 999px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 2. SONGS & ALBUMS CATALOGS
+     * --------------------------------------------------------------- */
+    .song-card-grid.music-card-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+        border-radius: 16px;
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+        overflow: hidden;
+    }
+
+    .song-card.music-card {
+        border: 0;
+        border-bottom: 1px solid var(--hairline);
+        border-radius: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .song-card.music-card:last-child {
+        border-bottom: 0;
+    }
+
+    .song-card.music-card::after {
+        display: none;
+    }
+
+    .song-card .music-card-main {
+        grid-template-columns: 56px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        gap: 3px 12px;
+        padding: 12px 100px 12px 12px;
+        align-items: center;
+    }
+
+    .song-card .music-card-main > img {
+        grid-row: 1 / 3;
+        width: 56px;
+        height: 56px;
+        border-radius: 8px;
+    }
+
+    /* Allow 2 full lines so long Japanese song titles read clearly without premature ellipsis */
+    .song-card .music-card-copy b {
+        font-size: 0.9rem;
+        line-height: 1.34;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .song-card .music-card-copy small {
+        margin-top: 2px;
+        font-size: 0.76rem;
+    }
+
+    .song-card .music-card-meta {
+        padding-right: 0;
+        gap: 4px 8px;
+    }
+
+    .song-card > .entity-actions {
+        top: 50%;
+        bottom: auto;
+        right: 10px;
+        transform: translateY(-50%);
+        gap: 6px;
+    }
+
+    .song-card > .entity-actions .entity-action {
+        width: 40px;
+        height: 40px;
+    }
+
+    .album-database-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .album-database-grid .album-card {
+        border-radius: 14px;
+    }
+
+    .album-database-grid .album-info {
+        padding: 10px 10px 12px;
+    }
+
+    .album-database-grid .album-name {
+        font-size: 0.86rem;
+        line-height: 1.32;
+        margin-bottom: 4px;
+    }
+
+    .album-name-prefix {
+        font-size: 0.68rem;
+    }
+
+    .album-database-grid .album-count {
+        font-size: 0.74rem;
+    }
+
+    /* ---------------------------------------------------------------
+     * 3. EVENTS CATALOG
+     * --------------------------------------------------------------- */
+    .event-catalog-row {
+        grid-template-columns: 78px minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        gap: 3px 10px;
+        padding: 11px 10px;
+    }
+
+    .event-catalog-cover {
+        width: 78px;
+        grid-row: 1 / 4;
+    }
+
+    .event-catalog-row > time {
+        font-size: 0.74rem;
+    }
+
+    .event-catalog-main b {
+        font-size: 0.9rem;
+        line-height: 1.38;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .event-catalog-main > span {
+        font-size: 0.74rem;
+        margin-top: 2px;
+    }
+
+    .event-catalog-facts {
+        gap: 5px;
+    }
+
+    .event-catalog-facts i {
+        padding: 2px 8px;
+        font-size: 0.7rem;
+    }
+
+    /* ---------------------------------------------------------------
+     * 4. CHARACTERS & VOICE ACTORS CATALOGS
+     * --------------------------------------------------------------- */
+    #tab-characters .cio-list ul.cio-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    #tab-characters .cio-card {
+        padding: 0 4px 4px 0;
+        border-radius: 6px;
+    }
+
+    /* Full-bleed color plate when vertical Japanese label (.cio-bg p) is hidden on mobile */
+    #tab-characters .cio-bg::before {
+        width: 100%;
+        height: 100%;
+    }
+
+    #tab-characters .cio-bg p {
+        display: none;
+    }
+
+    #tab-characters .cio-card dd {
+        padding: 7px 6px 7px 9px;
+        min-height: 46px;
+    }
+
+    #tab-characters .cio-card dd::before {
+        width: 3px;
+    }
+
+    #tab-characters .cio-name {
+        font-size: 13px;
+        line-height: 1.28;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #tab-characters .cio-cv {
+        font-size: 10.5px;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    #tab-characters .cio-cv span {
+        display: none;
+    }
+
+    #tab-db-voice ul.va-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    #tab-db-voice .va-card {
+        grid-template-columns: 56px minmax(0, 1fr);
+        min-height: 82px;
+        padding: 9px 12px 9px 9px;
+        gap: 11px;
+        border-radius: 12px;
+    }
+
+    #tab-db-voice .va-card-img,
+    #tab-db-voice .va-ph-fb {
+        width: 56px;
+        height: 70px;
+    }
+
+    #tab-db-voice .va-name {
+        font-size: 0.94rem;
+    }
+
+    #tab-db-voice .va-card-roles {
+        margin-top: 6px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 5. NEWS CATALOG
+     * --------------------------------------------------------------- */
+    .feature-carousel-caption {
+        padding: 16px 14px 28px;
+        background: linear-gradient(180deg, rgba(12, 18, 38, 0.05) 0%, rgba(12, 18, 38, 0.56) 46%, rgba(12, 18, 38, 0.94) 100%);
+    }
+
+    .feature-carousel-caption strong {
+        font-size: 1.04rem;
+        line-height: 1.38;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .news-rows {
+        border-radius: 16px;
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+        padding: 4px 12px;
+    }
+
+    .news-row {
+        padding: 12px 4px;
+    }
+
+    /* ---------------------------------------------------------------
+     * 6. REAL RACING HUB, DIRECTORIES & AWARDS
+     * --------------------------------------------------------------- */
+    .racing-hub-masthead,
+    .racing-awards-masthead {
+        padding: 16px;
+        border-radius: 16px;
+    }
+
+    .racing-awards-masthead .racing-hub-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .racing-portal-primary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .racing-portal-card {
+        background: linear-gradient(135deg, var(--accent-primary-deep) 0%, #152254 100%);
+        border-radius: 14px;
+    }
+
+    .racing-portal-card > .album-cover {
+        background: transparent;
+    }
+
+    /* Generous card ratio + safe bottom padding so 2-col titles never clip */
+    .racing-portal-primary .racing-portal-card.is-feature {
+        aspect-ratio: 16 / 11;
+        min-height: 138px;
+    }
+
+    .racing-portal-primary .racing-portal-card.is-feature:first-child {
+        grid-column: 1 / -1;
+        aspect-ratio: 16 / 8;
+        min-height: 148px;
+    }
+
+    .racing-portal-card .racing-portal-overlay {
+        padding: 16px 12px 12px;
+        gap: 4px;
+        background: linear-gradient(180deg, rgba(10, 17, 42, 0) 0%, rgba(10, 17, 42, 0.72) 48%, rgba(10, 17, 42, 0.94) 100%);
+    }
+
+    .racing-portal-primary .racing-portal-card.is-feature:not(:first-child) .racing-portal-title {
+        font-size: 0.96rem;
+        line-height: 1.28;
+    }
+
+    .racing-portal-card .racing-portal-sub {
+        font-size: 0.72rem;
+        line-height: 1.32;
+    }
+
+    .racing-portal-secondary {
+        gap: 10px;
+    }
+
+    .racing-portal-secondary .racing-portal-card {
+        aspect-ratio: 16 / 10;
+    }
+
+    .racing-portal-secondary > .racing-portal-card:last-child:nth-child(odd) {
+        aspect-ratio: 16 / 6;
+    }
+
+    .racing-portal-card.is-no-cover,
+    .racing-portal-primary .racing-portal-card.is-feature.is-no-cover,
+    .racing-portal-secondary > .racing-portal-card.is-no-cover:last-child:nth-child(odd) {
+        aspect-ratio: auto;
+        min-height: 82px;
+        display: flex;
+        align-items: center;
+        border-radius: 14px;
+        border: 1px solid var(--hairline-strong);
+        background: var(--surface-panel);
+        box-shadow: var(--shadow-panel);
+    }
+
+    .racing-portal-card.is-no-cover > .album-cover,
+    .racing-portal-card.is-no-cover > .card-veil {
+        display: none;
+    }
+
+    .racing-portal-card.is-no-cover > .racing-portal-overlay {
+        position: static;
+        width: 100%;
+        padding: 14px;
+        background: none;
+        color: var(--ink-1);
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .racing-portal-card.is-no-cover .racing-portal-title {
+        color: var(--ink-1);
+        font-size: 0.96rem;
+        font-weight: 800;
+        text-shadow: none;
+    }
+
+    .racing-portal-card.is-no-cover .racing-portal-sub {
+        color: var(--ink-3);
+        font-size: 0.74rem;
+        text-shadow: none;
+    }
+
+    .racing-portal-card.is-no-cover .racing-portal-count {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: var(--accent-primary-soft);
+        color: var(--accent-primary-deep);
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-shadow: none;
+    }
+
+    /* Racing Photo-less Cards (Jockeys / Trainers / Farms) */
+    .racing-visual-grid .racing-visual-card.is-no-photo {
+        aspect-ratio: auto;
+        border-radius: 14px;
+    }
+
+    .racing-visual-grid .racing-visual-card.is-no-photo .racing-card-art {
+        display: none;
+    }
+
+    .racing-visual-grid .racing-visual-card.is-no-photo .album-info {
+        position: relative;
+        padding: 12px 12px 12px 50px;
+        min-height: 66px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .racing-visual-grid .racing-visual-card.is-no-photo .album-info::before {
+        content: attr(data-monogram);
+        position: absolute;
+        left: 10px;
+        top: 12px;
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--accent-primary-soft);
+        color: var(--accent-primary-deep);
+        font-size: 0.88rem;
+        font-weight: 800;
+    }
+
+    /* Race Series Directory: flush-left 2-row flow */
+    .racing-list-catalog .racing-event-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 12px 10px;
+    }
+
+    .racing-event-row .racing-row-grade-slot {
+        flex: 0 0 auto;
+        width: auto;
+    }
+
+    .racing-event-row .horse-grade {
+        margin: 0;
+    }
+
+    .racing-event-row .horse-grade:not([class*="horse-grade-g"]):not(.horse-grade-op):not(.horse-grade-listed):not(.horse-grade-cond) {
+        padding-inline: 0;
+    }
+
+    .racing-event-row .event-catalog-main {
+        flex: 1 1 calc(100% - 88px);
+        min-width: 140px;
+    }
+
+    .racing-event-row .racing-event-facts {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+        gap: 6px;
+        margin-top: 2px;
+    }
+
+    /* Awards Decade Bar: crisp single-row horizontal scroll + edge fades */
+    .racing-decade-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+
+    .racing-decade-bar button {
+        flex: 0 0 auto;
+        min-height: 36px;
+        white-space: nowrap;
+    }
+
+    .racing-decade-bar[data-fade="right"] {
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    }
+
+    .racing-decade-bar[data-fade="left"] {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 100%);
+    }
+
+    .racing-decade-bar[data-fade="both"] {
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0%, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    }
 }
-@media (min-width: 701px) and (max-width: 844px) {
-    .site-nav-sub .site-nav-icon { display: none; }
+
+/* ===================================================================
+ * TIER 3: COMPACT PHONES & FOLDABLE COVER SCREENS (<= 375px / <= 344px)
+ * =================================================================== */
+@media (max-width: 375px) {
+    #tab-characters .cio-list ul.cio-grid {
+        gap: 6px;
+    }
+
+    #tab-characters .cio-name {
+        font-size: 12px;
+    }
+
+    .ui-pager button,
+    .news-pager-btn {
+        min-width: 32px;
+        min-height: 36px;
+        height: 36px;
+        padding: 0 6px;
+        font-size: 0.74rem;
+    }
+}
+
+@media (max-width: 344px) {
+    #tab-characters .cio-list ul.cio-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .album-database-grid {
+        gap: 8px;
+    }
+
+    .album-database-grid .album-info {
+        padding: 8px;
+    }
+
+    .song-card .music-card-main {
+        padding: 10px 92px 10px 10px;
+    }
+
+    .song-card > .entity-actions .entity-action {
+        width: 36px;
+        height: 36px;
+    }
 }

@@ -1,5 +1,6 @@
 /* Keep the current record and its existing section actions available on long pages,
-   and orchestrate mobile tab scroll-centering, collapsible filter bars, and long cast folds. */
+   and orchestrate mobile tab scroll-centering, collapsible filter bars, long cast folds,
+   interactive nav backdrop, audio-dock fallback class, and dynamic theme-color sync. */
 (function () {
   const app = document.getElementById('app');
   const bar = document.createElement('nav');
@@ -8,17 +9,22 @@
   bar.hidden = true;
   document.body.appendChild(bar);
 
+  const navBackdrop = document.createElement('div');
+  navBackdrop.className = 'mobile-nav-backdrop';
+  navBackdrop.setAttribute('aria-hidden', 'true');
+  navBackdrop.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  });
+  document.body.appendChild(navBackdrop);
+
   const mobileQuery = window.matchMedia('(max-width: 767px)');
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const DEFAULT_FILTER_LABELS = new Set(['全部', '全部类型', '发售时间', '最新公开', '默认排序', '出生日期（新→老）']);
-  const CAST_SELECTORS = [
-    '.album-track-list .performer-chip-list',
-    'td[data-label="歌手"] .performer-chip-list',
-    'td[data-label="赛马娘角色"] .performer-chip-list',
-    '.event-entity-detail td.setlist-perf',
-  ].join(',');
+  const CHIP_ITEM_SELECTOR = ':scope > .performer-chip, :scope > .perf-item, :scope > .setlist-performer-link, :scope > .setlist-voice-link, :scope > .guest-performer';
 
-  let current = null, signature = '', pending = false, contentChanged = true;
+  let current = null, signature = '', pending = false, contentChanged = true, contextVisible = false;
   const boundTabs = new WeakSet();
   const lastActiveTab = new WeakMap();
 
@@ -30,6 +36,14 @@
     document.documentElement.style.setProperty('--context-header-height', height + 'px');
     document.documentElement.style.setProperty('--page-width', document.documentElement.clientWidth + 'px');
     return height;
+  }
+
+  function syncThemeColor() {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    const isNight = document.body.classList.contains('ui-theme-dark') || document.body.dataset.theme === 'night';
+    const nextColor = isNight ? '#060b18' : '#3157ed';
+    if (meta.getAttribute('content') !== nextColor) meta.setAttribute('content', nextColor);
   }
 
   function updateTabFades(el) {
@@ -72,7 +86,7 @@
       if (!controls || !search) return;
       const visibleSelects = Array.from(controls.querySelectorAll(':scope > .ui-select-control'))
         .filter((el) => el.style.display !== 'none');
-      const shouldCollapse = visibleSelects.length >= 3;
+      const shouldCollapse = mobileQuery.matches && visibleSelects.length >= 3;
       toolbar.classList.toggle('has-mobile-filter-drawer', shouldCollapse);
       let toggle = toolbar.querySelector(':scope > .mobile-filter-toggle');
       if (!shouldCollapse) {
@@ -111,22 +125,56 @@
     });
   }
 
+  function collectCastHosts() {
+    const hosts = new Set();
+    app.querySelectorAll([
+      '.album-track-list .performer-chip-list',
+      'td[data-label="歌手"] .performer-chip-list',
+      'td[data-label="赛马娘角色"] .performer-chip-list',
+    ].join(',')).forEach((el) => hosts.add(el));
+
+    app.querySelectorAll('.event-entity-detail td.setlist-perf').forEach((cell) => {
+      const nestedLists = cell.querySelectorAll('.perf-list, .performer-chip-list');
+      if (nestedLists.length) {
+        nestedLists.forEach((el) => hosts.add(el));
+      }
+      cell.querySelectorAll('.performer-grid').forEach((grid) => {
+        if (!grid.querySelector('.perf-list, .performer-chip-list')) hosts.add(grid);
+      });
+      if (!cell.querySelector('.perf-list, .performer-chip-list, .performer-grid')) {
+        hosts.add(cell);
+      }
+    });
+    return Array.from(hosts);
+  }
+
+  function resetCastHost(chipHost) {
+    chipHost.classList.remove('mobile-cast-collapsible', 'is-expanded');
+    chipHost.querySelectorAll('[data-cast-extra]').forEach((chip) => delete chip.dataset.castExtra);
+    if (chipHost.nextElementSibling?.classList.contains('mobile-cast-toggle')) {
+      chipHost.nextElementSibling.remove();
+    }
+  }
+
   function syncMobileCastFolds() {
-    if (!mobileQuery.matches) return;
-    const containers = app.querySelectorAll(CAST_SELECTORS);
-    containers.forEach((container) => {
-      if (container.closest('.event-entity-detail td.setlist-perf') && !container.matches('td.setlist-perf')) return;
-      const chipHost = container.matches('td.setlist-perf')
-        ? (container.querySelector('.performer-chip-list, .perf-list') || container)
-        : container;
-      const chips = Array.from(chipHost.querySelectorAll(':scope > .performer-chip, :scope > .perf-item, :scope > .setlist-performer-link, :scope > a.performer-chip'));
+    if (!mobileQuery.matches) {
+      app.querySelectorAll('.mobile-cast-collapsible').forEach(resetCastHost);
+      app.querySelectorAll('.mobile-cast-toggle').forEach((btn) => btn.remove());
+      return;
+    }
+    collectCastHosts().forEach((chipHost) => {
+      const chips = Array.from(chipHost.querySelectorAll(CHIP_ITEM_SELECTOR));
       if (chips.length <= 8) {
-        if (chipHost.classList.contains('mobile-cast-collapsible')) {
-          chipHost.classList.remove('mobile-cast-collapsible', 'is-expanded');
-          if (chipHost.nextElementSibling?.classList.contains('mobile-cast-toggle')) chipHost.nextElementSibling.remove();
-        }
+        if (chipHost.classList.contains('mobile-cast-collapsible')) resetCastHost(chipHost);
         return;
       }
+      chips.forEach((chip, idx) => {
+        if (idx >= 6) {
+          if (chip.dataset.castExtra !== 'true') chip.dataset.castExtra = 'true';
+        } else if (chip.dataset.castExtra) {
+          delete chip.dataset.castExtra;
+        }
+      });
       if (!chipHost.classList.contains('mobile-cast-collapsible')) {
         chipHost.classList.add('mobile-cast-collapsible');
         if (!chipHost.dataset.castExpanded) chipHost.dataset.castExpanded = 'false';
@@ -160,6 +208,8 @@
   function syncNavOverlayState() {
     const hasOpenNav = Boolean(document.querySelector('.site-nav-sub .site-nav-item.open'));
     document.body.classList.toggle('mobile-nav-open', mobileQuery.matches && hasOpenNav);
+    document.body.classList.toggle('has-audio-dock', Boolean(document.querySelector('.audio-dock')));
+    syncThemeColor();
   }
 
   function sync() {
@@ -167,21 +217,20 @@
     if (contentChanged) {
       contentChanged = false;
       syncNavOverlayState();
-      if (mobileQuery.matches) {
-        syncMobileFilterBars();
-        syncMobileCastFolds();
-      }
-      app.querySelectorAll('.entity-tabs').forEach((tabBar) => centerActiveTab(tabBar, false));
+      syncMobileFilterBars();
+      syncMobileCastFolds();
+      app.querySelectorAll('.entity-tabs, .racing-decade-bar').forEach((tabBar) => centerActiveTab(tabBar, false));
     }
 
     const detail = app.querySelector('.entity-detail');
     const hero = detail?.querySelector('.entity-hero');
     const height = headerHeight();
     if (hero !== current) {
-      current = hero; signature = ''; bar.hidden = true;
+      current = hero; signature = ''; bar.hidden = true; contextVisible = false;
       document.body.classList.remove('has-context-nav');
     }
     if (!hero) {
+      contextVisible = false;
       document.body.classList.remove('has-context-nav');
       return;
     }
@@ -189,9 +238,13 @@
     const image = hero.querySelector('.entity-cover img');
     const tabBar = detail.querySelector('.entity-tabs');
     const tabs = Array.from(tabBar?.querySelectorAll(':scope > button') || []);
-    const shouldHide = (tabBar || hero).getBoundingClientRect().bottom > height;
-    bar.hidden = shouldHide;
-    document.body.classList.toggle('has-context-nav', mobileQuery.matches && !shouldHide);
+    const anchorBottom = (tabBar || hero).getBoundingClientRect().bottom;
+    const nextVisible = contextVisible
+      ? anchorBottom <= height + 24
+      : anchorBottom <= height - 4;
+    contextVisible = nextVisible;
+    bar.hidden = !nextVisible;
+    document.body.classList.toggle('has-context-nav', mobileQuery.matches && nextVisible);
     const next = JSON.stringify([title, image?.src, ...tabs.map((tab) => [tab.textContent.trim(), tab.classList.contains('active')])]);
     if (next === signature) {
       if (!bar.hidden) {
@@ -238,15 +291,16 @@
   function schedule() { if (!pending) { pending = true; requestAnimationFrame(sync); } }
   function refreshContent() { contentChanged = true; schedule(); }
   new MutationObserver(refreshContent).observe(app, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'src'] });
+  new MutationObserver(syncThemeColor).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-theme'] });
   window.addEventListener('uma-page-rendered', () => {
     refreshContent();
     requestAnimationFrame(() => {
-      app.querySelectorAll('.entity-tabs').forEach((tabBar) => centerActiveTab(tabBar, true));
+      app.querySelectorAll('.entity-tabs, .racing-decade-bar').forEach((tabBar) => centerActiveTab(tabBar, true));
     });
   });
   addEventListener('resize', () => {
     current = null;
-    app.querySelectorAll('.entity-tabs').forEach((tabBar) => centerActiveTab(tabBar, true));
+    app.querySelectorAll('.entity-tabs, .racing-decade-bar').forEach((tabBar) => centerActiveTab(tabBar, true));
     refreshContent();
   });
   addEventListener('scroll', schedule, { passive: true });

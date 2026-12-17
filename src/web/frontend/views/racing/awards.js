@@ -22,7 +22,7 @@ export const awardsTemplate = `
   <form class="archive-toolbar racing-toolbar" @submit.prevent>
     <label class="ui-search">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      <input v-model.trim="racingAwardQuery" @input="racingUpdateAwardUrl()" type="search" :placeholder="racingAwardTab==='hall' ? '搜索显彰马名或入选年份' : '搜索获奖马名、奖项、机构或年份'" aria-label="搜索年度表彰" autocomplete="off">
+      <input v-model.trim="racingAwardQuery" @input="racingUpdateAwardUrl()" type="search" :placeholder="racingAwardTab==='hall' ? '搜索显彰马名或入选年份' : '搜索获奖马名、奖项或年份'" aria-label="搜索年度表彰" autocomplete="off">
       <button v-if="racingAwardQuery" type="button" aria-label="清空搜索" @click.prevent="racingAwardQuery='';racingUpdateAwardUrl()">${CLEAR_SVG}</button>
     </label>
     <div class="archive-controls">
