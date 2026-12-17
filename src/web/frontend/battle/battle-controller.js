@@ -107,7 +107,6 @@ export function useBattleController(root) {
     await mountTrophyStage();
   }
   const sampleAnims = ref([]);
-  const victoryMotion = () => bootstrap.value?.animations?.find(url => url.includes('fn_youre_a_winner_loop'));
 
   // Account / Profile
   const profile = identity.load();
@@ -828,7 +827,7 @@ export function useBattleController(root) {
           if (petStage && !petStage.disposed && screen.value === 'lobby' && entrySequence === playSeq)
             void warmCast(showcaseCharacters.value.slice(0, 2), entrySequence);
         }, 1800);
-        for (const url of [pickAnim(1), pickAnim(2), victoryMotion()].filter(Boolean)) void petStage.loadClip(url);
+        for (const url of [pickAnim(1), pickAnim(2)].filter(Boolean)) void petStage.loadClip(url);
       }
     } finally { stageProgress.value = 100; }
   }
@@ -946,8 +945,6 @@ export function useBattleController(root) {
     petStage.setFinishTrack(false);
     petStage.mode = 'room';
     petStage.reparent(target);
-    const winUrl = victoryMotion();
-    if (winUrl) void petStage.loadClip(winUrl);
     try { await petStage.setActors(specs); }
     catch {
       if (ticket === actorRequest && screen.value === 'room' && roomState.value?.code === room.code) {
@@ -960,7 +957,7 @@ export function useBattleController(root) {
     if (!petStage.actors.length) return roomCtrl.skipRoomFinish();
     const gaps = seats.map(lane => lane.behindLengths ?? 0);
     const elapsed = roomCtrl.finishElapsed();
-    petStage.setFinishTrack(true, { dark: theme.value === 'dark', gaps, elapsed, winUrl });
+    petStage.setFinishTrack(true, { dark: theme.value === 'dark', gaps, elapsed });
     roomCtrl.armFinish(3540 - elapsed);
   }, { flush: 'post' });
   let reviewPlayback;
@@ -1981,7 +1978,7 @@ export function useBattleController(root) {
       await revealActors([runner], 'normal', 0);
       if (seq !== playSeq || phase.value !== 'finish') return;
       if (!petStage.actors.length) return showFinishedResult();
-      petStage.setFinishTrack(true, { dark: theme.value === 'dark', winUrl: victoryMotion() });
+      petStage.setFinishTrack(true, { dark: theme.value === 'dark' });
       clearTimeout(finishTimer);
       finishTimer = window.setTimeout(showFinishedResult, 3300);
     } catch {

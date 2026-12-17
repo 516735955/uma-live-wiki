@@ -640,6 +640,7 @@ export function createHorses(deps) {
     horseDetail,
     horseFacts,
     horseFiltered,
+    horseIndex,
     horseMajorExpanded,
     horseMajorRows,
     horseMajorTotal,
