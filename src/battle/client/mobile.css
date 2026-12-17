@@ -131,7 +131,7 @@ html[data-client] .bg-app .bg-oshi-stage::after {
 @media (orientation:landscape) and (max-height:540px) and (max-width:960px) {
   .bg-app .bg-viewport:has(>.bg-lobby-grid) { grid-template-rows:minmax(0,1fr); overflow:hidden }
   .bg-app .bg-viewport .bg-lobby-grid { height:100%; grid-template-rows:auto minmax(0,1fr); margin:0 auto }
-  .bg-app .bg-viewport .bg-lobby-grid:not(.no-stage) { grid-template-columns:63% minmax(0,1fr) }
+  .bg-app .bg-viewport .bg-lobby-grid:not(.no-stage) { grid-template-columns:minmax(min(100%,478px),68%) minmax(0,1fr) }
   .bg-app .bg-viewport .bg-lobby-grid.no-stage { grid-template-columns:100%; max-width:min(720px, 100%) }
   .bg-app .bg-lobby-grid .bg-title-lockup { padding:10px 16px 2px }
   .bg-app .bg-lobby-grid .bg-console-card {
