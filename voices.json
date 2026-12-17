@@ -300,6 +300,306 @@
           "url": "https://ja.wikipedia.org/wiki/%E6%B5%B7%E9%87%8E%E6%B0%B4%E7%8E%89"
         }
       ]
+    },
+    "田中あいみ": {
+      "lookup_name": "田中あいみ",
+      "name_zh": "田中爱美",
+      "name_ja": "田中あいみ",
+      "aliases": [],
+      "kana": "たなか あいみ",
+      "birthday": "4月28日",
+      "birthplace": "東京都、神奈川県",
+      "agency": "81プロデュース",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E7%94%B0%E4%B8%AD%E3%81%82%E3%81%84%E3%81%BF_%28%E5%A3%B0%E5%84%AA%29"
+        }
+      ]
+    },
+    "石川由依": {
+      "lookup_name": "石川由依",
+      "name_zh": "石川由依",
+      "name_ja": "石川由依",
+      "aliases": [],
+      "kana": "いしかわ ゆい",
+      "birthday": "5月30日",
+      "birthplace": "兵庫県",
+      "agency": "amitty",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E7%9F%B3%E5%B7%9D%E7%94%B1%E4%BE%9D"
+        }
+      ]
+    },
+    "福島美里衣": {
+      "lookup_name": "福島美里衣",
+      "name_zh": "福岛美里衣",
+      "name_ja": "福島美里衣",
+      "aliases": [],
+      "kana": "ふくしま みりい",
+      "birthday": "2月19日",
+      "birthplace": "東京都",
+      "agency": "アトレイズ",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E7%A6%8F%E5%B3%B6%E7%BE%8E%E9%87%8C%E8%A1%A3"
+        }
+      ]
+    },
+    "秋奈": {
+      "lookup_name": "秋奈",
+      "name_zh": "秋奈",
+      "name_ja": "秋奈",
+      "aliases": [],
+      "kana": "あきな",
+      "birthday": "11月2日",
+      "birthplace": "宮城県",
+      "agency": "HIYUSE",
+      "official_profile": "https://talent.hiyuse.jp/talent-akina",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "verified"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E7%A7%8B%E5%A5%88"
+        }
+      ]
+    },
+    "芹澤優": {
+      "lookup_name": "芹澤優",
+      "name_zh": "芹泽优",
+      "name_ja": "芹澤優",
+      "aliases": [],
+      "kana": "せりざわ ゆう",
+      "birthday": "12月3日",
+      "birthplace": "東京都",
+      "agency": "",
+      "official_profile": "https://yu-serizawa.com/",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "not_published",
+        "official_profile": "verified"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E8%8A%B9%E6%BE%A4%E5%84%AA"
+        }
+      ]
+    },
+    "藤野彩水": {
+      "lookup_name": "藤野彩水",
+      "name_zh": "藤野彩水",
+      "name_ja": "藤野彩水",
+      "aliases": [],
+      "kana": "ふじの あやみ",
+      "birthday": "3月28日",
+      "birthplace": "北海道札幌市",
+      "agency": "DRプロジェクト",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E8%97%A4%E9%87%8E%E5%BD%A9%E6%B0%B4"
+        }
+      ]
+    },
+    "青山吉能": {
+      "lookup_name": "青山吉能",
+      "name_zh": "青山吉能",
+      "name_ja": "青山吉能",
+      "aliases": [],
+      "kana": "あおやま よしの",
+      "birthday": "5月15日",
+      "birthplace": "熊本県",
+      "agency": "81プロデュース",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E9%9D%92%E5%B1%B1%E5%90%89%E8%83%BD"
+        }
+      ]
+    },
+    "三石琴乃": {
+      "lookup_name": "三石琴乃",
+      "name_zh": "三石琴乃",
+      "name_ja": "三石琴乃",
+      "aliases": [],
+      "kana": "みついし ことの",
+      "birthday": "12月8日",
+      "birthplace": "東京都",
+      "agency": "フリー",
+      "official_profile": "https://kotochawan.com/",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "verified"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E4%B8%89%E7%9F%B3%E7%90%B4%E4%B9%83"
+        }
+      ]
+    },
+    "久保田未夢": {
+      "lookup_name": "久保田未夢",
+      "name_zh": "久保田未梦",
+      "name_ja": "久保田未夢",
+      "aliases": [],
+      "kana": "くぼた みゆ",
+      "birthday": "1月31日",
+      "birthplace": "埼玉県秩父市",
+      "agency": "",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "not_published",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E4%B9%85%E4%BF%9D%E7%94%B0%E6%9C%AA%E5%A4%A2"
+        }
+      ]
+    },
+    "亜咲花": {
+      "lookup_name": "亜咲花",
+      "name_zh": "亚咲花",
+      "name_ja": "亜咲花",
+      "aliases": [],
+      "kana": "あさか",
+      "birthday": "10月7日",
+      "birthplace": "愛知県名古屋市",
+      "agency": "CAT entertainment",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E4%BA%9C%E5%92%B2%E8%8A%B1"
+        }
+      ]
+    },
+    "今村彩夏": {
+      "lookup_name": "今村彩夏",
+      "name_zh": "今村彩夏",
+      "name_ja": "今村彩夏",
+      "aliases": [],
+      "kana": "いまむら あやか",
+      "birthday": "8月5日",
+      "birthplace": "大阪府",
+      "agency": "WITH LINE（最終所属）",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E4%BB%8A%E6%9D%91%E5%BD%A9%E5%A4%8F"
+        }
+      ]
+    },
+    "佐藤日向": {
+      "lookup_name": "佐藤日向",
+      "name_zh": "佐藤日向",
+      "name_ja": "佐藤日向",
+      "aliases": [],
+      "kana": "さとう ひなた",
+      "birthday": "12月23日",
+      "birthplace": "新潟県",
+      "agency": "アミューズクリエイティブスタジオ",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E4%BD%90%E8%97%A4%E6%97%A5%E5%90%91"
+        }
+      ]
     }
   },
   "errors": 0
