@@ -21,21 +21,21 @@
     },
     "images": {
       "bytes": 48870,
-      "checked_at": 1797487835,
+      "checked_at": 1797512245,
       "error": "",
       "file": "images.json",
       "sha256": "520d96bdaec5c67f04d3a8017d957e526e3aa76a3e3e9d363f2b631d399b70e1",
-      "success_at": 1797487835,
+      "success_at": 1797512245,
       "updated_at": 1797408036
     },
     "programs": {
       "bytes": 18920,
-      "checked_at": 1797487835,
-      "error": "partial source response",
+      "checked_at": 1797512245,
+      "error": "",
       "file": "programs.json",
-      "sha256": "6a9c42271fa3ff94c7f89931646b74b1539a5983335ec2d1bf0060d844dc799f",
-      "success_at": 1797466919,
-      "updated_at": 1797487835
+      "sha256": "bace08110e31572fe1efbf6258b9a512c93a075dcef566478c2f13d03b705fcc",
+      "success_at": 1797512245,
+      "updated_at": 1797512245
     },
     "setlists": {
       "bytes": 175527,
