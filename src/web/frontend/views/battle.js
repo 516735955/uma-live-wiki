@@ -51,7 +51,7 @@ const BlindResult = {
           <component v-for="item in group.items" :is="group.listen ? 'button' : 'div'" :key="item.id"
             :class="['blind-card',item.tone,{playing:group.listen && playing===item.id}]"
             @click="group.listen && $emit('listen',item.id)">
-            <img v-if="item.image" :class="{album:item.album}" :src="item.image" alt="">
+            <img v-if="item.image" :class="{album:item.album}" v-bind="item.image" alt="">
             <div><strong>{{item.label}}</strong><span v-if="item.sub">{{item.sub}}</span></div>
             <b v-if="group.listen">{{playing===item.id?'停止':'回听'}}</b>
           </component>
@@ -834,7 +834,7 @@ export const component = {
 
               <div class="bg-listen-tools">
                 <span v-if="phase === 'submitting'" role="status">提交中…</span>
-                <button v-else-if="needsPlaybackGesture" type="button" class="bg-tool-pill" @click="replayQuestionAudio()">播放</button>
+                <button v-else-if="needsPlaybackGesture" type="button" class="bg-tool-pill" @click="replayQuestionAudio()">{{ retryPictures ? '重新加载' : '播放' }}</button>
                 <template v-else-if="phase !== 'prepare'">
                   <button v-if="soloHasOke" type="button" role="switch" :aria-checked="soloCfg.okeEnabled" aria-label="伴奏开关" class="bg-tool-pill" :class="{ active: soloCfg.okeEnabled }" @click="toggleOkeMix">
                     <span class="bg-switch-track" aria-hidden="true"></span>伴奏
@@ -856,7 +856,7 @@ export const component = {
 
                 <template v-else-if="run.config.mode === 'song'">
                   <div class="bg-rev-entity-row">
-                    <img v-if="revealSongCover" class="bg-rev-cover" :src="revealSongCover" :alt="lastReveal.expected?.[0]?.label || ''">
+                    <img v-if="revealSongCover" class="bg-rev-cover" v-bind="picture(revealSongCover)" :alt="lastReveal.expected?.[0]?.label || ''">
                     <div class="bg-rev-main">
                       <div class="bg-rev-top-row">
                         <span class="bg-verdict-pill" :class="lastReveal.correct ? 'ok' : 'bad'">{{ verdict(lastReveal) }}</span>
@@ -870,7 +870,7 @@ export const component = {
                 <template v-else-if="run.config.mode === 'chara-voice'">
                   <div class="bg-rev-entity-row">
                     <div class="bg-dlg-avatar" :style="{ '--ch-color': revealCharacters[0]?.main || 'var(--turf)' }">
-                      <img v-if="revealCharacters[0]?.av" :src="revealCharacters[0].av" :alt="revealCharacters[0].label">
+                      <img v-if="revealCharacters[0]?.av" v-bind="picture(revealCharacters[0].av, revealCharacters[0].character_id)" :alt="revealCharacters[0].label">
                     </div>
                     <div class="bg-rev-main">
                       <div class="bg-rev-top-row">
@@ -887,7 +887,7 @@ export const component = {
                   <div class="bg-rev-entity-row">
                     <div class="bg-rev-portraits" :class="{ dual: revealCharacters.length > 1 }">
                       <div v-for="ch in revealCharacters" :key="ch.character_id" class="bg-dlg-avatar" :style="{ '--ch-color': ch.main || 'var(--turf)' }">
-                        <img v-if="ch.av" :src="ch.av" :alt="ch.label">
+                        <img v-if="ch.av" v-bind="picture(ch.av, ch.character_id)" :alt="ch.label">
                       </div>
                     </div>
                     <div class="bg-rev-main">
@@ -928,8 +928,8 @@ export const component = {
               :aria-label="phase === 'reveal' ? '播放' + opt.label : undefined"
               @pointerdown.left.prevent="$event.isPrimary && choose(opt.id)" @click="!$event.detail && choose(opt.id)">
               <span class="bg-choice-key num">{{ idx + 1 }}</span>
-              <img v-if="run.config.mode === 'song' && opt.cover" class="bg-choice-cover" :src="opt.cover" :alt="gameText(opt.label)">
-              <img v-else-if="run.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" @error="fallbackPortrait($event, companionFrame(opt.id))" :alt="gameText(opt.label)">
+              <img v-if="run.config.mode === 'song'" class="bg-choice-cover" v-bind="picture(opt.cover || songInfo(opt.id)?.cover)" :alt="gameText(opt.label)">
+              <img v-else class="bg-choice-av" v-bind="picture(charInfo(opt.id)?.av, opt.id)" :alt="gameText(opt.label)">
               <div class="bg-choice-text">
                 <span class="bg-choice-title">{{ gameText(opt.label) }}</span>
                 <span v-if="run.config.mode==='song'" class="song-zh">{{gameText(songInfo(opt.id)?.zh)}}</span>
@@ -947,7 +947,7 @@ export const component = {
           <div v-else class="bg-blind">
             <div class="bg-blind-field" :class="{ shake: blindShake, disabled: busy }">
               <span v-for="sid in selectedIds" :key="sid" class="bg-blind-chip" @click="phase !== 'reveal' && toggleOption(sid)">
-                <img v-if="charInfo(sid)?.av" :src="charInfo(sid).av" alt="">
+                <img v-if="charInfo(sid)?.av" v-bind="picture(charInfo(sid).av, sid)" alt="">
                 {{ gameText(run.config.mode === 'song' ? (songInfo(sid)?.title || sid) : charName(sid)) }} ×
               </span>
               <input ref="blindInputEl" class="bg-blind-input" v-model="blindQuery"
@@ -961,8 +961,8 @@ export const component = {
                 :class="{ focused: i === blindCursor }" @mousedown.prevent
                   @pointerdown.left="beginBlindPress($event,c)" @pointermove="moveBlindPress" @pointercancel="cancelBlindPress"
                   @pointerup="finishBlindPress" @click="!$event.detail && pickBlindCandidate(c)">
-                <img v-if="c.cover" loading="lazy" class="is-cover" :src="c.cover" alt="">
-                <img v-else-if="c.av" :src="c.av" alt="">
+                <img v-if="c.cover" loading="lazy" class="is-cover" v-bind="picture(c.cover)" alt="">
+                <img v-else-if="c.av" loading="lazy" v-bind="picture(c.av, c.id)" alt="">
                 <strong class="bg-ellipsis"><search-label :text="gameText(c.label)" :range="c.labelRange"/></strong>
                 <span v-if="c.sub" class="bg-ellipsis"><search-label :text="gameText(c.sub)" :range="c.subRange"/></span>
               </button>
@@ -1037,7 +1037,7 @@ export const component = {
                     @click="toggleReviewRow('r-' + round.round)">
                     <div class="bg-rv-top-line">
                       <span class="bg-rv-no num">#{{ round.round }}</span>
-                      <img v-if="round.detail?.cover_preview || round.detail?.cover || charInfo(round.expected?.[0]?.id)?.av" class="bg-rv-av" :class="{album:roomState.config.mode==='song'}" :src="round.detail?.cover_preview || round.detail?.cover || charInfo(round.expected[0].id).av" alt="">
+                      <img v-if="round.detail?.cover_preview || round.detail?.cover || charInfo(round.expected?.[0]?.id)?.av" class="bg-rv-av" :class="{album:roomState.config.mode==='song'}" v-bind="picture(round.detail?.cover_preview || round.detail?.cover || charInfo(round.expected[0].id).av, roomState.config.mode==='song' ? null : round.expected[0].id)" alt="">
                       <div class="bg-rv-info">
                         <div class="bg-rv-title bg-ellipsis">{{ gameText((round.expected || []).map(e => e.label).join(' & ')) }}<span v-if="roomState.config.mode==='song'" class="song-zh">{{gameText(songInfo(round.expected?.[0]?.id)?.zh)}}</span></div>
                       </div>
@@ -1118,7 +1118,7 @@ export const component = {
           <template v-else>
             <div class="race-summary">
               <div v-if="roomReveal" class="race-answer">
-                <img v-if="roomAnswerArt" :src="roomAnswerArt" alt="" :class="{album:roomState.config.mode==='song'}">
+                <img v-if="roomAnswerArt" v-bind="picture(roomAnswerArt, roomState.config.mode==='song' ? null : roomReveal.expected[0].id)" alt="" :class="{album:roomState.config.mode==='song'}">
                 <div>
                   <strong>{{ gameText(roomReveal.expected.map(item=>item.label).join('、')) }}</strong>
                   <span v-if="roomState.config.mode==='song'">{{gameText(songInfo(roomReveal.expected[0]?.id)?.zh)}}</span>
@@ -1173,8 +1173,8 @@ export const component = {
                 :style="roomState.config.mode !== 'song' && charInfo(opt.id)?.main ? { '--opt-accent': charInfo(opt.id).main } : {}"
                 :disabled="!roomReveal && !roomCanAnswer" @pointerdown.left.prevent="$event.isPrimary && choose(opt.id)" @click="!$event.detail && choose(opt.id)">
                 <span class="bg-choice-key num">{{ idx + 1 }}</span>
-                <img v-if="roomState.config.mode === 'song' && (opt.cover || songInfo(opt.id)?.cover)" class="bg-choice-cover" :src="opt.cover || songInfo(opt.id)?.cover" alt="">
-                <img v-else-if="roomState.config.mode !== 'song' && charInfo(opt.id)?.av" class="bg-choice-av" :src="charInfo(opt.id).av" @error="fallbackPortrait($event, companionFrame(opt.id))" alt="">
+                <img v-if="roomState.config.mode === 'song'" class="bg-choice-cover" v-bind="picture(opt.cover || songInfo(opt.id)?.cover)" alt="">
+                <img v-else class="bg-choice-av" v-bind="picture(charInfo(opt.id)?.av, opt.id)" alt="">
                 <div class="bg-choice-text"><span class="bg-choice-title">{{ gameText(opt.label) }}</span>
                   <span v-if="roomState.config.mode==='song'" class="song-zh">{{gameText(songInfo(opt.id)?.zh)}}</span>
                 </div>
@@ -1192,8 +1192,8 @@ export const component = {
                   :class="{ focused: i === blindCursor }" @mousedown.prevent
                   @pointerdown.left="beginBlindPress($event,c)" @pointermove="moveBlindPress" @pointercancel="cancelBlindPress"
                   @pointerup="finishBlindPress" @click="!$event.detail && pickBlindCandidate(c)">
-                  <img v-if="c.cover" loading="lazy" class="is-cover" :src="c.cover" alt="">
-                  <img v-else-if="c.av" :src="c.av" alt="">
+                  <img v-if="c.cover" loading="lazy" class="is-cover" v-bind="picture(c.cover)" alt="">
+                  <img v-else-if="c.av" loading="lazy" v-bind="picture(c.av, c.id)" alt="">
                   <strong class="bg-ellipsis"><search-label :text="gameText(c.label)" :range="c.labelRange"/></strong>
                   <span v-if="c.sub" class="bg-ellipsis"><search-label :text="gameText(c.sub)" :range="c.subRange"/></span>
                 </button>
@@ -1283,8 +1283,8 @@ export const component = {
                 @click="toggleReviewRow('s-' + row.index)">
                 <div class="bg-rv-top-line">
                   <span class="bg-rv-no num">#{{ row.index }}</span>
-                  <img v-if="run.config.mode === 'song' && (row.detail?.cover_preview || row.detail?.cover)" class="bg-rv-thumb" :src="row.detail.cover_preview || row.detail.cover" alt="">
-                  <img v-else-if="run.config.mode !== 'song' && charInfo(row.expected?.[0]?.id)?.av" class="bg-rv-av" :src="charInfo(row.expected[0].id).av" alt="">
+                  <img v-if="run.config.mode === 'song' && (row.detail?.cover_preview || row.detail?.cover)" class="bg-rv-thumb" v-bind="picture(row.detail.cover_preview || row.detail.cover)" alt="">
+                  <img v-else-if="run.config.mode !== 'song' && charInfo(row.expected?.[0]?.id)?.av" class="bg-rv-av" v-bind="picture(charInfo(row.expected[0].id).av, row.expected[0].id)" alt="">
                   <div class="bg-rv-info">
                     <div class="bg-rv-title bg-ellipsis">{{ gameText(row.expected?.map(e => e.label).join(' & ') || (row.rejection === 'audio_required' ? '未播放音频' : '暂无题目信息')) }}<span v-if="run.config.mode==='song'" class="song-zh">{{gameText(songInfo(row.expected?.[0]?.id)?.zh)}}</span></div>
                   </div>

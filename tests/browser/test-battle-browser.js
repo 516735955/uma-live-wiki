@@ -276,11 +276,31 @@ async function checkRoom(browser) {
   await page.goBack();
   await button('取消').click();
   assert.ok(new URL(page.url()).searchParams.has('room'));
+  // Lose the first cover on a cold start. A successful HTTP status alone isn't a usable image.
+  let dropped, recovered = false, readyBeforeRetry = false;
+  await page.route('**/media/music/previews/*', route => {
+    const url = route.request().url();
+    if (!dropped) {
+      dropped = url;
+      return route.fulfill({ contentType: 'image/webp', body: 'truncated' });
+    }
+    if (url === dropped) recovered = true;
+    return route.continue();
+  });
+  page.on('request', request => {
+    if (request.url().includes('/rooms/action') && request.method() === 'POST' &&
+        request.postDataJSON().action === 'media-ready' && !recovered) readyBeforeRetry = true;
+  });
   await button('出闸开跑').click();
   for (let n = 0; n < 10; n++) {
     const choice = page.locator('.bg-room-shell:not(:has(.has-verdict)) .bg-choice:enabled').first();
     await choice.waitFor();
     await page.waitForTimeout(650);
+    if (!n) {
+      assert.ok(recovered && !readyBeforeRetry, '封面损坏后应在开题前恢复');
+      const covers = page.locator('.bg-room-shell .bg-choice-cover');
+      assert.equal(await covers.evaluateAll(images => images.filter(image => image.naturalWidth).length), 4);
+    }
     const submitted = page.waitForResponse(r => r.url().includes('/rooms/action') &&
       r.request().method() === 'POST' && r.request().postDataJSON().action === 'submit');
     await choice.click();

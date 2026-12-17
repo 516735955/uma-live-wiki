@@ -23,6 +23,7 @@ function loadStage() {
 import { BattleVisualizer } from '/src/web/frontend/battle/visualizer.js';
 import { usePlayer } from '/src/web/frontend/battle/player.js';
 import { createRoomController } from '/src/web/frontend/battle/room-controller.js';
+import { createQuestionPictures, PictureLoadError } from './question-pictures.js';
 import { relationEntries } from '/src/web/frontend/battle/relations.js';
 
 const { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } = Vue;
@@ -75,7 +76,8 @@ export function useBattleController(root) {
   const rankIcons = ref({});
   const songMetaMap = reactive(new Map());
   const charMetaMap = reactive(new Map());
-  const choiceImages = new Map();
+  const pictures = createQuestionPictures();
+  const retryPictures = ref(false);
   const modelCatalog = ref([]);
   const outfitRevision = ref(0);
   const rankFiltersOpen = ref(false);
@@ -182,9 +184,6 @@ export function useBattleController(root) {
     return [userIdentity.value.favoriteCharacterId, 'daringtact', guestCompanion].find(id => wardrobe.value.has(id)) ||
       modelCatalog.value[0]?.characterId || guestCompanion;
   });
-  const companionFrame = id => window.umaCompanionRoster?.includes(id)
-    ? '/media/battle/companions/' + encodeURIComponent(id) + '.webp'
-    : charInfo(id)?.av || undefined;
   const trophyReady = ref(false);
   const showcaseCharacterId = ref(null);
   const favoriteCharacters = computed(() => (bootstrap.value?.selfPickRoster ?? bootstrap.value?.umaRoster ?? []).map(c => c.id));
@@ -531,7 +530,7 @@ export function useBattleController(root) {
     const describe = (id, label) => {
       const meta = album ? songInfo(id) : charInfo(id);
       return { id, album, label:gameText(label || (album ? meta?.title : charName(id)) || id),
-        image:album ? meta?.cover : meta?.av, sub:gameText(album ? meta?.zh : meta?.cv_zh) };
+        image:pictures.attrs(album ? meta?.cover : meta?.av, album ? null : id), sub:gameText(album ? meta?.zh : meta?.cv_zh) };
     };
     return [
       {title:'你的答案', time:!state?.practice && result?.elapsedMs && !result.timedOut ? (result.elapsedMs / 1000).toFixed(2)+' 秒' : '',
@@ -622,43 +621,22 @@ export function useBattleController(root) {
 
   function charInfo(id) { return charMetaMap.get(id) || null; }
 
-  function decodeChoiceImage(url) {
-    if (!choiceImages.has(url)) {
-      const image = new Image();
-      image.fetchPriority = 'high';
-      image.src = url;
-      const ready = image.decode().then(() => image);
-      choiceImages.set(url, ready);
-      ready.catch(() => { if (choiceImages.get(url) === ready) choiceImages.delete(url); });
-      if (choiceImages.size > 24) choiceImages.delete(choiceImages.keys().next().value);
-    }
-    return choiceImages.get(url);
-  }
-
-  async function prepareChoiceImages(question, config) {
+  async function prepareChoiceImages(question, config, signal) {
     if (!question.options?.length) return;
-    const pictures = question.options.map(async option => {
-      if (config.mode === 'song') {
-        if (option.cover) await decodeChoiceImage(option.cover);
-        return;
+    const album = config.mode === 'song';
+    const load = () => Promise.all(question.options.map(option => {
+      const url = album ? option.cover || songInfo(option.id)?.cover : charInfo(option.id)?.av;
+      if (!url) throw new PictureLoadError();
+      return pictures.prepare(url, album ? null : option.id);
+    }));
+    // Rooms already retry media as a group. A solo outage must not skip the question.
+    const started = performance.now();
+    for (let attempt = 0; ; attempt++) {
+      try { return await load(); }
+      catch (error) {
+        if (!signal || attempt >= 2 || performance.now() - started >= 6000) throw error;
+        if (!await retryDelay(2 + 2 * attempt, signal)) return;
       }
-      const character = charInfo(option.id);
-      if (!character?.av) return;
-      try {
-        await decodeChoiceImage(character.av);
-      } catch {
-        const frame = companionFrame(option.id);
-        if (frame && frame !== character.av) {
-          await decodeChoiceImage(frame);
-        }
-      }
-    });
-    // A stalled cover request must not hold the audio handshake indefinitely.
-    let timeout;
-    try {
-      await Promise.race([Promise.allSettled(pictures), new Promise(resolve => { timeout = setTimeout(resolve, 2500); })]);
-    } finally {
-      clearTimeout(timeout);
     }
   }
   function charName(id) { const c = charMetaMap.get(id); return c ? (c.zh || c.ja || id) : id; }
@@ -1474,6 +1452,7 @@ export function useBattleController(root) {
     audioLoading.value = true;
     audioProgress.value = 0;
     needsPlaybackGesture.value = false;
+    retryPictures.value = false;
     audioEnded.value = false;
     audioPositionSec.value = 0;
     replayLoading.value = false;
@@ -1513,15 +1492,15 @@ export function useBattleController(root) {
         }
         preparingMedia = true;
         const clip = questionAudio(question, config);
-        const pictures = prepareChoiceImages(question, config);
+        const imagesReady = prepareChoiceImages(question, config, signal);
         if (clip.playToEnd) {
-          await pictures;
+          await imagesReady;
           if (!active()) return;
           const playback = await playPracticeAudio(clip, active);
           if (playback) break;
           continue;
         }
-        await Promise.all([pictures, audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; })]);
+        await Promise.all([imagesReady, audio.prepare(clip, progress => { if (active()) audioProgress.value = progress; })]);
         if (!active()) return;
         preparingMedia = false;
         if (audio.context.state !== 'running') throw new DOMException('需要恢复播放', 'NotAllowedError');
@@ -1554,8 +1533,9 @@ export function useBattleController(root) {
           await checkActiveSolo();
           if (!active()) return;
         }
-        if (error.name === 'NotAllowedError') {
+        if (error.name === 'NotAllowedError' || error instanceof PictureLoadError) {
           audioLoading.value = false;
+          retryPictures.value = error instanceof PictureLoadError;
           needsPlaybackGesture.value = true;
           restoredStart = resumedAt;
           if (resumedAt != null) {
@@ -2172,12 +2152,6 @@ export function useBattleController(root) {
   }
 
   // ---- Leaderboard & Export ----
-  function fallbackPortrait(event, url) {
-    const image = event.currentTarget;
-    if (url && image.getAttribute('src') !== url) image.src = url;
-    else image.removeAttribute('src');
-  }
-
   async function loadLeaderboard() {
     if (rankBox.value) rankBox.value.scrollTop=0;
     rankLoading.value = true;
@@ -2400,6 +2374,7 @@ export function useBattleController(root) {
   });
 
   onBeforeUnmount(() => {
+    pictures.dispose();
     disconnectDevice?.();
     startTicket++;
     metadataRequest++;
@@ -2449,7 +2424,7 @@ export function useBattleController(root) {
   }
   watch([tab, needsLayer, () => roomState.value?.code], syncBattleHistory, { flush:'post' });
   return {
-    choose, fallbackPortrait, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
+    choose, picture: pictures.attrs, retryPictures, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,
     device, player, phoneWeb, showInstall, appleMobile, installURL:androidDownload, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
@@ -2457,7 +2432,7 @@ export function useBattleController(root) {
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
     splitClock, viewportHeight, theme, tab, tabDirection, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
     profile, userIdentity, soloCfg, loadVoiceSummary, soloTimeLimits, setSoloTimeLimit, practiceMode, activeMode, activePoolCount,
-    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, companionFrame, greetCompanion, trophyReady, race,
+    achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, greetCompanion, trophyReady, race,
     run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl, blindResult,
     soloRecovery, recoveryBusy, recoveryError, soloNotice,
     resumeSolo: () => decideSolo(false), discardSolo: () => decideSolo(true),
