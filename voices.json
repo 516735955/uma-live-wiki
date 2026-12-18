@@ -600,6 +600,106 @@
           "url": "https://ja.wikipedia.org/wiki/%E4%BD%90%E8%97%A4%E6%97%A5%E5%90%91"
         }
       ]
+    },
+    "吉咲みゆ": {
+      "lookup_name": "吉咲みゆ",
+      "name_zh": "吉咲美优",
+      "name_ja": "吉咲みゆ",
+      "aliases": [],
+      "kana": "よしざき みゆ",
+      "birthday": "10月4日",
+      "birthplace": "埼玉県",
+      "agency": "ホーリーピーク（ - 2025年10月）",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E5%90%89%E5%92%B2%E3%81%BF%E3%82%86"
+        }
+      ]
+    },
+    "吉岡茉祐": {
+      "lookup_name": "吉岡茉祐",
+      "name_zh": "吉冈茉祐",
+      "name_ja": "吉岡茉祐",
+      "aliases": [],
+      "kana": "よしおか まゆ",
+      "birthday": "11月7日",
+      "birthplace": "大阪府",
+      "agency": "81プロデュース",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E5%90%89%E5%B2%A1%E8%8C%89%E7%A5%90"
+        }
+      ]
+    },
+    "土師亜文": {
+      "lookup_name": "土師亜文",
+      "name_zh": "土师亚文",
+      "name_ja": "土師亜文",
+      "aliases": [],
+      "kana": "はし あふみ",
+      "birthday": "5月9日",
+      "birthplace": "東京都",
+      "agency": "81プロデュース",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E5%9C%9F%E5%B8%AB%E4%BA%9C%E6%96%87"
+        }
+      ]
+    },
+    "土田大": {
+      "lookup_name": "土田大",
+      "name_zh": "土田大",
+      "name_ja": "土田大",
+      "aliases": [],
+      "kana": "つちだ ひろし",
+      "birthday": "2月8日",
+      "birthplace": "東京都",
+      "agency": "81プロデュース（最終所属）",
+      "official_profile": "",
+      "field_status": {
+        "birthday": "verified",
+        "birthplace": "verified",
+        "agency": "verified",
+        "official_profile": "not_published"
+      },
+      "status": "complete",
+      "sources": [
+        {
+          "kind": "wikipedia",
+          "label": "日文维基百科",
+          "url": "https://ja.wikipedia.org/wiki/%E5%9C%9F%E7%94%B0%E5%A4%A7"
+        }
+      ]
     }
   },
   "errors": 0
