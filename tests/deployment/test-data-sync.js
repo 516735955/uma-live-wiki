@@ -128,6 +128,11 @@ try {
   media.stage(incomingRoot,previousRoot,liveRoot,candidateRoot);
   assert(fs.existsSync(path.join(candidateRoot,'media/interface/retired.jpg')), 'current data references retain retired media after its deadline');
   fs.unlinkSync(path.join(candidateRoot,referenceFile));
+  const pwaManifestFile = 'src/web/manifest.webmanifest';
+  write(candidateRoot,pwaManifestFile,JSON.stringify({icons:[{src:'/media/interface/retired.jpg'}]}));
+  media.stage(incomingRoot,previousRoot,liveRoot,candidateRoot);
+  assert(fs.existsSync(path.join(candidateRoot,'media/interface/retired.jpg')), 'site manifest references retain retired media after its deadline');
+  fs.unlinkSync(path.join(candidateRoot,pwaManifestFile));
   media.stage(incomingRoot,previousRoot,liveRoot,candidateRoot);
   const retiredBackup = path.join(root,'retirement-backup');
   media.publish(candidateRoot,liveRoot,retiredBackup);

@@ -7,7 +7,7 @@ const path = require('path');
 
 async function main() {
   const commit = 'a'.repeat(40), asset = '/assets/0123456789abcdef.js';
-  const html = '<div id="app"></div><meta name="uma-release" content="' + commit + '"><script src="' + asset + '"></script>';
+  const html = '<link rel="manifest" href="/src/web/manifest.webmanifest"><div id="app"></div><meta name="uma-release" content="' + commit + '"><script src="' + asset + '"></script>';
   const battleAssets = {
     '/src/battle/client/boot.js': '/assets/0123456789abcde1.js',
     '/src/battle/client/battle.css': '/assets/0123456789abcde2.css',
@@ -42,6 +42,11 @@ async function main() {
     else if (url === '/src/battle/client/manifest.webmanifest') {
       res.setHeader('Content-Type', 'application/manifest+json');
       data = {name:'托雷纳听音挑战', start_url:'/zh-Hans/music/battle', display:'standalone'};
+    }
+    else if (url === '/src/web/manifest.webmanifest') {
+      res.setHeader('Content-Type', 'application/manifest+json');
+      data = {name:'赛马娘演出综合站', short_name:'赛马娘综合站', start_url:'/zh-Hans/', scope:'/', display:'standalone',
+        icons:[{sizes:'192x192'}, {sizes:'512x512'}]};
     }
     else if (url === '/api/news-index') {
       data = {generated_at:new Date().toISOString(), information_list:[{}]};

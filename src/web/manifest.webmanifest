@@ -1,0 +1,33 @@
+{
+  "id": "/zh-Hans/",
+  "name": "赛马娘演出综合站",
+  "short_name": "赛马娘综合站",
+  "description": "赛马娘 LIVE、歌曲、专辑、新闻与资料整理。",
+  "lang": "zh-CN",
+  "start_url": "/zh-Hans/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#141a29",
+  "theme_color": "#3157ed",
+  "categories": ["entertainment", "music", "reference"],
+  "icons": [
+    {
+      "src": "/media/interface/live-mark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/media/interface/live-mark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/media/interface/live-mark-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

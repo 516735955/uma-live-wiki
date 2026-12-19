@@ -116,6 +116,20 @@ async function main() {
   } catch {
     check(false, 'Game manifest response is not JSON', pwaPath);
   }
+  const sitePwaPath = '/src/web/manifest.webmanifest';
+  const sitePwa = await request(sitePwaPath);
+  check(sitePwa.status === 200 && /^application\/manifest\+json/.test(header(sitePwa, 'content-type')) &&
+    /no-cache|no-store/.test(header(sitePwa, 'cache-control')), 'Site manifest content type or cache policy is invalid', sitePwaPath);
+  try {
+    const siteManifest = JSON.parse(sitePwa.body);
+    const iconSizes = (siteManifest.icons || []).map(icon => icon.sizes);
+    check(siteManifest.name === '赛马娘演出综合站' && siteManifest.short_name &&
+      siteManifest.start_url === '/zh-Hans/' && siteManifest.scope === '/' && siteManifest.display === 'standalone' &&
+      iconSizes.includes('192x192') && iconSizes.includes('512x512') &&
+      home.body.includes('rel="manifest" href="' + sitePwaPath + '"'), 'Site manifest is incomplete', sitePwaPath);
+  } catch {
+    check(false, 'Site manifest response is not JSON', sitePwaPath);
+  }
   const assetMatches = Array.from(page.body.matchAll(/(?:href|src)=["'](\/assets\/[a-f0-9]{16}\.(?:css|js))["']/g));
   const assets = Array.from(new Set(assetMatches.map((match) => match[1])));
   const stylesheet = manifest.assets['/src/web/bundle.css'] || manifest.assets['/src/web/frontend/styles/foundation.css'];

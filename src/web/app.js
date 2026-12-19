@@ -4,8 +4,11 @@ import { registerPages } from "/src/web/frontend/pages.js";
 import { createDomains } from "/src/web/frontend/domains.js";
 import { installNavigationPrefetch } from '/src/web/frontend/navigation-prefetch.js';
 import { installUiMotion } from '/src/web/frontend/ui-motion.js';
+import { installInstallPrompt } from '/src/web/frontend/install-prompt.js';
 import * as accountFeatures from '/src/web/frontend/account-state.js';
 import { registerAccountControls } from '/src/web/frontend/account-controls.js';
+
+installInstallPrompt();
 
 const { createApp, ref, reactive, computed, watch } = Vue;
 const api = window.UmaApi;

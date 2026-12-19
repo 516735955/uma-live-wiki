@@ -1,0 +1,328 @@
+/* ===== MOBILE ADD TO HOME SCREEN PROMPT =====
+ * Non-modal bottom card for mobile visitors. JS only mounts it on phones /
+ * tablets, so desktop layouts never change.
+ */
+
+.install-prompt {
+    position: fixed;
+    right: 0;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: 0;
+    z-index: 2050;
+    width: min(440px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-height: calc(100vh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    margin-inline: auto;
+    padding: 16px 16px 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--hairline-strong, rgba(49, 87, 237, 0.16));
+    border-radius: 22px;
+    color: var(--ink-1, #161f3d);
+    background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+    box-shadow: 0 22px 56px rgba(9, 18, 52, 0.28), 0 4px 14px rgba(9, 18, 52, 0.12);
+    font-family: var(--font-sans, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+    -webkit-tap-highlight-color: transparent;
+    animation: installPromptIn 320ms var(--ease-uma, cubic-bezier(0.19, 1, 0.22, 1)) both;
+}
+
+.install-prompt[hidden] {
+    display: none;
+}
+
+body.ui-theme-dark .install-prompt,
+body[data-theme="night"] .install-prompt {
+    background: linear-gradient(180deg, rgba(18, 30, 62, 0.96) 0%, rgba(10, 18, 40, 0.97) 100%);
+    border-color: var(--hairline-strong, rgba(154, 214, 240, 0.26));
+    box-shadow: 0 22px 56px rgba(2, 5, 16, 0.72), 0 4px 14px rgba(2, 5, 16, 0.4);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+/* Stay above the global audio dock when music is playing. */
+body.audio-dock-active .install-prompt {
+    bottom: calc(var(--audio-dock-height, 100px) + var(--audio-safe-bottom, env(safe-area-inset-bottom, 0px)) + 10px);
+}
+
+.install-prompt-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-right: 30px;
+}
+
+.install-prompt-icon {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    box-shadow: 0 8px 18px rgba(33, 58, 168, 0.24);
+}
+
+.install-prompt-copy {
+    min-width: 0;
+}
+
+.install-prompt-kicker {
+    display: block;
+    margin-bottom: 3px;
+    color: #3157ed;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+body.ui-theme-dark .install-prompt-kicker,
+body[data-theme="night"] .install-prompt-kicker {
+    color: var(--accent-primary-deep, #9ae0f4);
+}
+
+.install-prompt h2 {
+    margin: 0;
+    color: inherit;
+    font-size: 1.06rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.install-prompt-desc {
+    margin: 4px 0 0;
+    color: var(--ink-2, #525f7d);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.install-prompt-close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: var(--ink-3, #7b87a3);
+    background: transparent;
+    cursor: pointer;
+    transition: color 160ms ease, background 160ms ease;
+}
+
+.install-prompt-close svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.install-prompt-close:hover {
+    color: var(--ink-1, #161f3d);
+    background: var(--surface-hover, rgba(49, 87, 237, 0.055));
+}
+
+.install-prompt-guide {
+    margin-top: 12px;
+}
+
+.install-prompt-guide[hidden],
+.install-prompt-actions[hidden] {
+    display: none;
+}
+
+.install-prompt-note {
+    margin: 0 0 8px;
+    color: var(--ink-2, #525f7d);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.install-prompt-note strong {
+    color: var(--ink-1, #161f3d);
+    font-weight: 800;
+}
+
+.install-prompt-steps {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.install-prompt-steps li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px 7px 8px;
+    border-radius: 12px;
+    color: var(--ink-2, #525f7d);
+    background: var(--surface-subtle, #f7f9fe);
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+body.ui-theme-dark .install-prompt-steps li,
+body[data-theme="night"] .install-prompt-steps li {
+    background: rgba(255, 255, 255, 0.055);
+}
+
+.install-step-icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border-radius: 9px;
+    color: #3157ed;
+    background: rgba(49, 87, 237, 0.1);
+}
+
+body.ui-theme-dark .install-step-icon,
+body[data-theme="night"] .install-step-icon {
+    color: var(--accent-primary-deep, #9ae0f4);
+    background: var(--accent-primary-soft, rgba(121, 198, 219, 0.16));
+}
+
+.install-step-icon svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.install-prompt-steps strong {
+    color: var(--ink-1, #161f3d);
+    font-weight: 800;
+}
+
+.install-prompt-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.install-prompt-primary,
+.install-prompt-secondary {
+    min-height: 46px;
+    border-radius: 13px;
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 160ms var(--ease-uma, cubic-bezier(0.19, 1, 0.22, 1)), box-shadow 180ms ease, background 160ms ease, opacity 160ms ease;
+}
+
+.install-prompt-primary {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 16px;
+    border: 0;
+    color: #ffffff;
+    background: linear-gradient(135deg, #3b64ff 0%, #2446cc 100%);
+    box-shadow: 0 8px 20px rgba(49, 87, 237, 0.28);
+}
+
+.install-prompt-primary:hover {
+    box-shadow: 0 10px 24px rgba(49, 87, 237, 0.36);
+    transform: translateY(-1px);
+}
+
+.install-prompt-primary:active {
+    transform: translateY(0) scale(0.985);
+}
+
+.install-prompt-primary:disabled {
+    cursor: default;
+    opacity: 0.78;
+    transform: none;
+}
+
+.install-prompt-secondary {
+    flex: 0 0 auto;
+    padding: 0 14px;
+    border: 0;
+    color: var(--ink-2, #525f7d);
+    background: transparent;
+}
+
+.install-prompt-secondary:hover {
+    color: var(--ink-1, #161f3d);
+    background: var(--surface-hover, rgba(49, 87, 237, 0.055));
+}
+
+.install-prompt :focus-visible {
+    outline: 2px solid var(--ui-focus, #3157ed);
+    outline-offset: 2px;
+}
+
+@keyframes installPromptIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Landscape phones: keep the card compact enough to leave page context visible. */
+@media (max-height: 460px) {
+    .install-prompt {
+        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        padding: 12px 14px 10px;
+        border-radius: 18px;
+    }
+
+    .install-prompt-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .install-prompt-desc {
+        margin-top: 2px;
+    }
+
+    .install-prompt-guide {
+        margin-top: 8px;
+    }
+
+    .install-prompt-steps {
+        gap: 5px;
+    }
+
+    .install-prompt-steps li {
+        padding: 5px 8px 5px 6px;
+        font-size: 0.76rem;
+    }
+
+    .install-prompt-actions {
+        margin-top: 10px;
+    }
+
+    .install-prompt-primary,
+    .install-prompt-secondary {
+        min-height: 42px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .install-prompt {
+        animation: none;
+    }
+
+    .install-prompt-primary,
+    .install-prompt-secondary,
+    .install-prompt-close {
+        transition: none;
+    }
+}
