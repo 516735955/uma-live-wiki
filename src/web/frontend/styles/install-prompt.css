@@ -274,6 +274,135 @@ body[data-theme="night"] .install-step-icon {
     }
 }
 
+/* ===== PERSISTENT TOP-BAR ENTRY (LEFT OF ACCOUNT PILL) =====
+ * Mounted inside account-nav markup, shown on mobile until installed.
+ * Desktop and standalone launches keep it hidden.
+ */
+
+.install-entry {
+    display: none;
+}
+
+body.install-entry-enabled .account-nav {
+    gap: 6px;
+}
+
+body.install-entry-enabled .install-entry {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: var(--radius-pill, 999px);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.13);
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    pointer-events: auto;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+
+body.install-entry-enabled .install-entry::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: inherit;
+}
+
+body.install-entry-enabled .install-entry:hover,
+body.install-entry-enabled .install-entry:active {
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+body.install-entry-enabled .install-entry:focus-visible {
+    outline: 2px solid var(--accent-secondary, #ffc657);
+    outline-offset: 2px;
+}
+
+body.install-entry-enabled .install-entry:disabled {
+    cursor: default;
+    opacity: 0.72;
+}
+
+.install-entry svg {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+body.has-context-nav .install-entry {
+    color: var(--accent-primary);
+    border-color: var(--hairline);
+    background: var(--surface-subtle);
+}
+
+@media (max-width: 767px) {
+    body.install-entry-enabled .home-brand {
+        padding-right: max(156px, calc(148px + env(safe-area-inset-right, 0px)));
+    }
+
+    body.install-entry-enabled .home-brand .hl-zh,
+    body.install-entry-enabled .home-brand .hl-en {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body.install-entry-enabled .sub-brand {
+        padding-right: max(152px, calc(142px + env(safe-area-inset-right, 0px)));
+    }
+}
+
+/* Ultra-narrow phones: collapse the label so the brand title still fits. */
+@media (max-width: 349px) {
+    body.install-entry-enabled .install-entry {
+        width: 32px;
+        gap: 0;
+        padding: 0;
+    }
+
+    body.install-entry-enabled .install-entry span {
+        display: none;
+    }
+
+    body.install-entry-enabled .home-brand {
+        padding-right: max(126px, calc(118px + env(safe-area-inset-right, 0px)));
+    }
+
+    body.install-entry-enabled .sub-brand {
+        padding-right: max(124px, calc(116px + env(safe-area-inset-right, 0px)));
+    }
+
+    body.install-entry-enabled .home-brand .hl-zh {
+        font-size: 1rem;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 960px) {
+    body.install-entry-enabled .sub-header {
+        padding-right: max(152px, calc(142px + env(safe-area-inset-right, 0px)));
+    }
+}
+
 /* Landscape phones: keep the card compact enough to leave page context visible. */
 @media (max-height: 460px) {
     .install-prompt {
@@ -322,7 +451,8 @@ body[data-theme="night"] .install-step-icon {
 
     .install-prompt-primary,
     .install-prompt-secondary,
-    .install-prompt-close {
+    .install-prompt-close,
+    .install-entry {
         transition: none;
     }
 }

@@ -1,7 +1,9 @@
 /* Mobile "Add to Home Screen" guidance.
  * Android Chromium gets a one-tap native install prompt through
  * beforeinstallprompt. iOS Safari and other browsers receive step-by-step
- * instructions. Installed launches and snoozed visitors see nothing.
+ * instructions. The bottom card appears automatically with a cooldown, and a
+ * persistent top-bar "安装" button opens it again after dismissal.
+ * Installed launches never see either entry point.
  */
 
 const STORAGE_KEY = 'uma.installPrompt.v1';
@@ -112,6 +114,15 @@ function manualMode() {
   return 'generic';
 }
 
+function entryAvailable() {
+  return !isStandalone() && !readState().installed;
+}
+
+function syncEntryVisibility() {
+  if (!document.body) return;
+  document.body.classList.toggle('install-entry-enabled', entryAvailable());
+}
+
 function canPrompt() {
   if (isStandalone()) return false;
   const state = readState();
@@ -120,6 +131,13 @@ function canPrompt() {
   if (Number(state.snoozedUntil) > now) return false;
   const shownAt = Number(state.shownAt) || 0;
   return !(shownAt > 0 && now - shownAt < IGNORED_COOLDOWN_MS);
+}
+
+function markInstalled() {
+  deferredPrompt = null;
+  updateState({ installed: true, snoozedUntil: 0 });
+  hideCard();
+  syncEntryVisibility();
 }
 
 function buildCard() {
@@ -162,8 +180,8 @@ function renderCard(mode) {
   if (actions.innerHTML !== actionsHtml) actions.innerHTML = actionsHtml;
 }
 
-function showCard(mode) {
-  if (!canPrompt() && !card) return;
+function showCard(mode, force = false) {
+  if (!force && !canPrompt()) return;
   if (!card) {
     card = buildCard();
     document.body.appendChild(card);
@@ -197,8 +215,7 @@ async function promptNativeInstall(button) {
     await promptEvent.prompt();
     const choice = await promptEvent.userChoice;
     if (choice && choice.outcome === 'accepted') {
-      updateState({ installed: true, snoozedUntil: 0 });
-      hideCard();
+      markInstalled();
     } else {
       snoozeAndHide();
     }
@@ -206,6 +223,27 @@ async function promptNativeInstall(button) {
     renderCard(manualMode());
   } finally {
     if (button.isConnected) button.disabled = false;
+  }
+}
+
+async function installFromEntry(entry) {
+  if (!entryAvailable()) return;
+  if (!deferredPrompt) {
+    showCard(manualMode(), true);
+    return;
+  }
+  const promptEvent = deferredPrompt;
+  deferredPrompt = null;
+  entry.disabled = true;
+  try {
+    await promptEvent.prompt();
+    const choice = await promptEvent.userChoice;
+    if (choice && choice.outcome === 'accepted') markInstalled();
+  } catch (_) {
+    showCard(manualMode(), true);
+  } finally {
+    if (entry.isConnected) entry.disabled = false;
+    syncEntryVisibility();
   }
 }
 
@@ -259,6 +297,14 @@ function onCardClick(event) {
   }
 }
 
+function onDocumentClick(event) {
+  const target = event.target;
+  const entry = target && target.closest ? target.closest('[data-install-entry]') : null;
+  if (!entry || !entryAvailable()) return;
+  event.preventDefault();
+  installFromEntry(entry);
+}
+
 function onDocumentKeydown(event) {
   if (event.key !== 'Escape' || event.defaultPrevented || !card || card.hidden) return;
   // Yield to any real modal dialog that is currently open above the page.
@@ -274,9 +320,7 @@ function onBeforeInstallPrompt(event) {
 }
 
 function onAppInstalled() {
-  deferredPrompt = null;
-  updateState({ installed: true, snoozedUntil: 0 });
-  hideCard();
+  markInstalled();
 }
 
 function waitForApp(attempt) {
@@ -299,17 +343,21 @@ export function installInstallPrompt() {
 
   window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
   window.addEventListener('appinstalled', onAppInstalled);
+  document.addEventListener('click', onDocumentClick);
   document.addEventListener('keydown', onDocumentKeydown);
   standaloneQueries().forEach(query => {
     const syncStandalone = () => {
-      if (!isStandalone()) return;
-      deferredPrompt = null;
-      hideCard();
+      if (isStandalone()) {
+        deferredPrompt = null;
+        hideCard();
+      }
+      syncEntryVisibility();
     };
     if (query.addEventListener) query.addEventListener('change', syncStandalone);
     else if (query.addListener) query.addListener(syncStandalone);
   });
 
+  syncEntryVisibility();
   if (isStandalone() || !canPrompt()) return;
   showTimer = window.setTimeout(() => waitForApp(0), SHOW_DELAY_MS);
 }
