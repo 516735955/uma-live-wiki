@@ -19,7 +19,7 @@ export const BattleRelations = {
       for (const entry of relationEntries(this.detail)) {
         if (entry.kind === 'song' || entry.kind === 'album') music.push(entry);
         else if (entry.kind === 'character' || !rows.length) rows.push([entry]);
-        else rows.at(-1).push(entry);
+        else rows[rows.length - 1].push(entry);
       }
       if (music.length) rows.push(music);
       return rows;

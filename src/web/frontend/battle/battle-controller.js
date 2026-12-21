@@ -1,5 +1,6 @@
 import { androidDownload, appleMobile, mobileBrowser, claimInstallNotice } from '/src/shared/tracen-install.js';
 import { device, external } from '/src/battle/client/device.js';
+import { timeoutSignal } from '../request-signal.js';
 import { accountModal, closeAccountModal } from '../account-state.js';
 import { createSelectionSearch } from '../selection-search.js';
 import { BattleApiClient, retryDelay } from '/src/web/frontend/battle/api-client.js';
@@ -204,7 +205,7 @@ export function useBattleController(root) {
     const shown = segment ? rows.slice(segment.index-1,segment.end) : step===1 ? rows :
       Array.from({length:Math.ceil(rows.length/step)},(_,i)=>{
         const group=rows.slice(i*step,(i+1)*step);
-        return {index:group[0].index,end:group.at(-1).index,correct:group.every(r=>r.correct),
+        return {index:group[0].index,end:group[group.length - 1].index,correct:group.every(r=>r.correct),
           elapsedMs:Math.max(...group.map(r=>r.elapsedMs))};
       });
     return {rows:shown,start,longest,slow:slow?.index};
@@ -391,7 +392,7 @@ export function useBattleController(root) {
     if (showInstall.value) showInstall.value = false;
     else if (confirmAction.value) confirmAction.value = '';
     else if (player.picture) player.closePreview();
-    else if (localPanels.size) [...localPanels].at(-1)();
+    else if (localPanels.size) [...localPanels].pop()();
     else if (infoDetail.value) infoDetail.value = null;
     else if (expandedReviewIndex.value) expandedReviewIndex.value = null;
     else if (seatDetail.value != null) seatDetail.value = null;
@@ -979,7 +980,7 @@ export function useBattleController(root) {
     const list = achievementList.value.filter(a=>{
       if (!a.id.startsWith('axis-')) return true;
       const tiers=axisTiers(a.id);
-      return a===(tiers.findLast(item=>item.unlocked)||tiers[0]);
+      return a===(tiers.slice().reverse().find(item=>item.unlocked)||tiers[0]);
     });
     const category = id => /^(race-|room-|spectator|last-place)/.test(id) ? 'room' :
       /^(challenge|fast|streak|rating|short|perfect|chorus|duet|blind)/.test(id) ? 'race' : 'listening';
@@ -1294,7 +1295,7 @@ export function useBattleController(root) {
     restoredStart = state.practice || question?.issuedAt == null ? null :
       question.issuedAt - (state.clockOffset ?? (state.serverTime ?? Date.now()) - performance.now());
     const pending = sameRound(saved.pending?.question, question) && Array.isArray(saved.pending.answers);
-    const previous = [state.lastQuestion, saved.pending?.question, saved.reveal, roundHistory.value.at(-1)]
+    const previous = [state.lastQuestion, saved.pending?.question, saved.reveal, roundHistory.value[roundHistory.value.length - 1]]
       .find(item => sameRound(item, state.lastResult));
     if (previous && !pending) {
       displayQuestion.value = previous;
@@ -2144,7 +2145,7 @@ export function useBattleController(root) {
       character: () => r?.characters?.(id) || `/zh-Hans/database/characters/${encodeURIComponent(id)}`,
       voice: () => r?.voiceActors?.(id) || `/zh-Hans/database/voice-actors/${encodeURIComponent(id)}`,
     };
-    const path = Object.hasOwn(map, kind) ? map[kind]() : '';
+    const path = Object.prototype.hasOwnProperty.call(map, kind) ? map[kind]() : '';
     if (path) external(path);
   }
 
@@ -2350,7 +2351,43 @@ export function useBattleController(root) {
       }
     });
   }
+  // Installed clients can keep a WebView alive for days. Recheck all guards after the network round trip.
+  const version = document.querySelector('meta[name="uma-release"]')?.content;
+  let versionTimer, nextCheck = 0, lastInput = Date.now(), checking = false;
+  function markInput() { lastInput = Date.now(); }
+  function idleForUpdate() {
+    return versionTimer && !document.hidden && navigator.onLine !== false && screen.value === 'lobby' &&
+      tab.value === 'solo' && !busy.value && !roomBusy.value && !roomState.value && !loading.value &&
+      !hasPanel.value && !accountModal.open && !confirmAction.value && !soloRecovery.value &&
+      !soloNotice.value && !roomCtrl.recovery.value && !new URLSearchParams(location.search).has('room') &&
+      !document.activeElement?.matches('input, textarea, [contenteditable]') && Date.now() - lastInput > 15000;
+  }
+  async function refreshIdleGame() {
+    if (checking || Date.now() < nextCheck || !idleForUpdate()) return;
+    checking = true;
+    nextCheck = Date.now() + 60000;
+    try {
+      const response = await fetch('/api/release', { cache:'no-store', signal:timeoutSignal(8000) });
+      if (!response.ok) return;
+      const { commit } = await response.json();
+      if (!/^[0-9a-f]{40}$/.test(commit) || commit === version || !idleForUpdate()) return;
+      const key = 'tracen.refreshed';
+      if (sessionStorage.getItem(key) === commit) return;
+      sessionStorage.setItem(key, commit);
+      location.reload();
+    } catch {
+      // A failed background check must leave the current game usable.
+    } finally { checking = false; }
+  }
   onMounted(() => {
+    if (device.installed && version) {
+      versionTimer = window.setInterval(refreshIdleGame, 60000);
+      document.addEventListener('visibilitychange', refreshIdleGame);
+      window.addEventListener('pageshow', refreshIdleGame);
+      window.addEventListener('online', refreshIdleGame);
+      window.addEventListener('pointerdown', markInput, true);
+      window.addEventListener('keydown', markInput, true);
+    }
     measureViewport();
     window.visualViewport?.addEventListener('resize', measureViewport);
     let idleMotion = Math.floor(Math.random() * 11);
@@ -2371,6 +2408,13 @@ export function useBattleController(root) {
   });
 
   onBeforeUnmount(() => {
+    clearInterval(versionTimer);
+    versionTimer = null;
+    document.removeEventListener('visibilitychange', refreshIdleGame);
+    window.removeEventListener('pageshow', refreshIdleGame);
+    window.removeEventListener('online', refreshIdleGame);
+    window.removeEventListener('pointerdown', markInput, true);
+    window.removeEventListener('keydown', markInput, true);
     pictures.dispose();
     disconnectDevice?.();
     startTicket++;

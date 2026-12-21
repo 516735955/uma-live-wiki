@@ -1,5 +1,7 @@
 import './anti-copy.js';
 import { games } from '/src/shared/game-catalog.js';
+import { androidVersionCode, androidVersion, androidDownload } from '/src/shared/tracen-install.js';
+import { timeoutSignal } from '/src/web/frontend/request-signal.js';
 import { device } from './device.js';
 
 const dialog = document.querySelector('dialog');
@@ -49,6 +51,14 @@ if (!device.installed && appleMobile) {
   installBanner.hidden = true;
 }
 settings.hidden = !device.android;
+// Both original shells report protocol 1 without a build number.
+const build = Number(navigator.userAgent.match(/\bTracenBuild\/(\d+)\b/)?.[1] || 0);
+if (device.android && build < androidVersionCode) {
+  const upgrade = document.getElementById('upgrade');
+  upgrade.href = androidDownload;
+  upgrade.setAttribute('aria-label', '升级至 ' + androidVersion);
+  upgrade.hidden = false;
+}
 settings.onclick = () => dialog.showModal();
 for (const field of dialog.querySelectorAll('fieldset')) {
   const key = field.dataset.pref;
@@ -78,11 +88,14 @@ async function refresh() {
   if (checking || departing || document.hidden || dialog.open) return;
   checking = true;
   try {
-    const response = await fetch(location.pathname, { cache:'no-cache', signal:AbortSignal.timeout(8000) });
+    const response = await fetch(location.pathname, { cache:'no-cache', signal:timeoutSignal(8000) });
     if (!response.ok) return;
     const next = new DOMParser().parseFromString(await response.text(), 'text/html');
     const src = next.querySelector('script[type=module]')?.getAttribute('src');
-    if (src && new URL(src, location.href).href !== import.meta.url && !departing && !document.hidden && !dialog.open) location.reload();
+    const css = next.querySelector('link[rel=stylesheet]')?.getAttribute('href');
+    const changed = src && css && (new URL(src, location.href).href !== import.meta.url ||
+      new URL(css, location.href).href !== document.querySelector('link[rel=stylesheet]').href);
+    if (changed && !departing && !document.hidden && !dialog.open) location.reload();
   } catch {} finally { checking = false; }
 }
 document.addEventListener('visibilitychange', refresh);

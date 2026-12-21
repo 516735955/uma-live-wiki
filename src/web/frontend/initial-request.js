@@ -1,11 +1,12 @@
 import { routeRequest } from '/src/web/frontend/requests.js';
+import { timeoutSignal } from './request-signal.js';
 
 const route = routeRequest(location.href);
 if (route && !document.getElementById('uma-album-entry') && window.UmaApi?.hasRequested?.(route.path) !== true) {
   const response = fetch(route.path, {
     headers: { Accept: 'application/json' },
     cache: 'no-cache',
-    signal: AbortSignal.timeout(8000)
+    signal: timeoutSignal(8000)
   }).then(result => {
     if (!result.ok) return null;
     if (route.path.startsWith('/api/catalog/anime?') && new URLSearchParams(route.path.split('?')[1]).get('scope') === 'work-episodes') {

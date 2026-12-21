@@ -1,3 +1,5 @@
+import { cancellationReason, checkCancelled } from '../request-signal.js';
+
 // BS.1770 K-weighting, 400 ms windows with 75% overlap. Measure only the
 // audible exam interval, excluding encoder padding and the spare tail.
 export function weightedGain(buffer, offset, seconds) {
@@ -99,7 +101,7 @@ export function shapePeaks(param, buffer, from, length, at, gain, ceiling) {
     if (t>=length-fade) break;
     param.linearRampToValueAtTime(Math.min(levels[k-1],levels[k]),at+t);
   }
-  param.linearRampToValueAtTime(Math.min(levels.at(-1),levels.at(-2)??gain),at+length-fade);
+  param.linearRampToValueAtTime(Math.min(levels[levels.length-1],levels[levels.length-2]??gain),at+length-fade);
   param.linearRampToValueAtTime(0,at+length);
 }
 
@@ -155,7 +157,7 @@ export function normalizationGain(buffer) {
 async function decodedGain(buffer, signal) {
   const blocks = gainBlocks(buffer);
   for (;;) {
-    signal.throwIfAborted();
+    checkCancelled(signal);
     const step = blocks.next();
     if (step.done) return step.value;
     if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
@@ -221,7 +223,7 @@ export function selectAudibleSegment(buffers, { seconds = 5, segment = 'intro', 
 }
 
 function waitForMedia(element, event, ready, signal) {
-  signal.throwIfAborted();
+  checkCancelled(signal);
   if (ready()) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const finish = error => {
@@ -233,7 +235,7 @@ function waitForMedia(element, event, ready, signal) {
     };
     const loaded = () => { if (ready()) finish(); };
     const failed = () => finish(new Error('流式音频加载失败'));
-    const cancelled = () => finish(signal.reason);
+    const cancelled = () => finish(cancellationReason(signal));
     element.addEventListener(event, loaded);
     element.addEventListener('error', failed);
     signal.addEventListener('abort', cancelled, { once: true });
@@ -399,17 +401,17 @@ export class BattleAudioEngine {
         }
         const bytes = await response.arrayBuffer();
         if (bytes.byteLength > downloadLimit) throw new Error('音频文件过大');
-        controller.signal.throwIfAborted();
+        checkCancelled(controller.signal);
         return this.ensureContext().decodeAudioData(bytes);
       })
       .then(async buffer => {
-        controller.signal.throwIfAborted();
+        checkCancelled(controller.signal);
         this.bufferMeta.set(buffer, { signedStart: entry.startSec, sliced: entry.sliced });
         if (this.cache.get(url) !== entry) return buffer;
         this.trackGains.set(buffer, buffer.sampleRate >= 8000
           ? weightedGain(buffer, entry.sliced ? 0 : entry.startSec || 0, Math.min(buffer.duration, 12))
           : await decodedGain(buffer, controller.signal));
-        controller.signal.throwIfAborted();
+        checkCancelled(controller.signal);
         if (this.cache.get(url) !== entry) return buffer;
         entry.pending = false;
         entry.bytes = buffer.length * buffer.numberOfChannels * Float32Array.BYTES_PER_ELEMENT;
@@ -631,7 +633,7 @@ export class BattleAudioEngine {
     const { signal } = controller;
     const media = [...tracks, ...(oke ? [oke] : [])].map(() => this.createMedia());
     const vocals = media.slice(0, tracks.length);
-    const backing = oke ? media.at(-1) : null;
+    const backing = oke ? media[media.length-1] : null;
     const playing = { controller, media, sources: [], nodes: [], backing };
     this.playing = playing;
     const timeout = setTimeout(() => controller.abort(new Error('流式音频准备超时')), 12_000);
@@ -642,7 +644,7 @@ export class BattleAudioEngine {
         const graph = this.ensureContext();
         if (graph.state === 'running') context = graph;
       } catch { /* Native playback also works without Web Audio. */ }
-      signal.throwIfAborted();
+      checkCancelled(signal);
       const mixBus = context && backing ? context.createGain() : this.analyser;
       if (context && backing) {
         mixBus.connect(this.analyser);
@@ -683,7 +685,7 @@ export class BattleAudioEngine {
         let useGraph = Boolean(context?.createMediaElementSource);
         try { await metadata(); }
         catch (error) {
-          signal.throwIfAborted();
+          checkCancelled(signal);
           const location = globalThis.location;
           const crossOrigin = location && new URL(url, location.href).origin !== location.origin;
           if (!crossOrigin) throw error;
@@ -738,18 +740,18 @@ export class BattleAudioEngine {
           backing.currentTime = vocals[0].currentTime;
           await waitForMedia(backing, 'seeked', () => !backing.seeking, signal);
         }
-        signal.throwIfAborted();
+        checkCancelled(signal);
         await backing.play();
       };
       if (backing) void prepareMedia(backing, tracks.length).then(async () => {
-        signal.throwIfAborted();
+        checkCancelled(signal);
         playing.backingReady = true;
         mix();
         if (!vocals[0].paused) await startBacking();
       }).catch(() => {});
       await Promise.all(vocals.map(prepareMedia));
       // startBacking seeks to the vocal clock when it becomes available.
-      signal.throwIfAborted();
+      checkCancelled(signal);
       if (backing) playing.enableBacking = () => {
         mix();
         if (backing.paused) void startBacking().catch(() => {});
@@ -774,7 +776,7 @@ export class BattleAudioEngine {
       };
       clock.addEventListener('timeupdate', update, { signal });
       for (const element of vocals) element.addEventListener('ended', ended, { signal });
-      const aborted = new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+      const aborted = new Promise((_, reject) => signal.addEventListener('abort', () => reject(cancellationReason(signal)), { once: true }));
       const starts = vocals.map(element => element.play());
       for (const element of media) {
         element.muted = Boolean(this.muted);

@@ -1,4 +1,6 @@
-export const androidDownload = '/downloads/Tracen-1.0.1.apk';
+export const androidVersion = '1.0.2';
+export const androidVersionCode = 3;
+export const androidDownload = `/downloads/Tracen-${androidVersion}.apk`;
 export const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export function mobileBrowser() {

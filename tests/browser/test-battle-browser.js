@@ -77,6 +77,16 @@ async function checkSongLibrary(browser, width, height, limit) {
   const page = await browser.newPage({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600 });
   try {
     page.setDefaultTimeout(22000);
+    if (width < 600) {
+      // Old Android WebViews can load the interface but fail when decoding a question or marking a result.
+      await page.addInitScript(() => {
+        for (const key of ['any', 'timeout']) delete AbortSignal[key];
+        delete AbortSignal.prototype.throwIfAborted;
+        delete AbortSignal.prototype.reason;
+        delete Array.prototype.findLast;
+        delete Array.prototype.findLastIndex;
+      });
+    }
     await page.addInitScript(() => {
       const play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function (...args) {

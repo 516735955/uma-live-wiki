@@ -5,6 +5,13 @@ export const ratingLevels = [
 
 const bounded = (value, max = 1) => Math.min(max, Math.max(0, Number.isFinite(value) ? value : 0));
 
+function thresholdIndex(table, value) {
+  for (let i = table.length - 1; i >= 0; i--) {
+    if (value >= (table[i].threshold ?? table[i])) return i;
+  }
+  return 0;
+}
+
 const targets = {
   ten: [0,1,2,3,4,5,6,8,9,10,10,10],
   thirty: [0,3,6,9,12,15,18,24,27,29,30,30],
@@ -21,7 +28,7 @@ export function rateListening({ correct = 0, played = 0, elapsedMs = 0, correctE
     : played >= 30 ? targets.thirty : targets.ten;
   const fast = answerMode === 'blind' ? 5000 : 2400;
   const elite = answerMode === 'blind' ? 3000 : 1200;
-  let position = table.findLastIndex(count => correct >= count);
+  let position = thresholdIndex(table, correct);
   const perfect = play !== 'challenge' && played === correct && [10,30].includes(played);
   const top = perfect && averageMs > 0 && averageMs <= elite;
   if (perfect) {
@@ -45,7 +52,7 @@ export const careerLevels = [0,30,80,150,240,360,500,670,790,860,920,970]
 
 // Interpolate only after scoring. Both scales preserve grades. Only the aggregate determines leaderboard ties.
 export function careerValue(value,scale='stat') {
-  const index=careerLevels.findLastIndex(row=>value>=row.threshold);
+  const index=thresholdIndex(careerLevels, value);
   const start=careerLevels[index], end=careerLevels[index+1]||{threshold:1000,stat:1500,evaluation:34399};
   return start[scale]+Math.round((value-start.threshold)*(end[scale]-start[scale])/(end.threshold-start.threshold));
 }
@@ -190,7 +197,7 @@ export function personalRating(matches) {
 }
 
 export function displayAbility(dimensions, points) {
-  const level=points==null?'':careerLevels.findLast(r=>points>=r.threshold).level;
+  const level=points==null?'':careerLevels[thresholdIndex(careerLevels, points)].level;
   const shown=dimensions.map(d=>{
     const value=careerValue(d.value);
     const total=d.parts.reduce((a,b)=>a+b,0);
@@ -202,7 +209,7 @@ export function displayAbility(dimensions, points) {
       allocated=next;
       return share;
     });
-    return {label:d.label,tested:d.tested,level:d.tested?careerLevels.findLast(r=>d.value>=r.threshold).level:'',
+    return {label:d.label,tested:d.tested,level:d.tested?careerLevels[thresholdIndex(careerLevels, d.value)].level:'',
       value,parts};
   });
   return {level,points:careerValue(points??0,'evaluation'),dimensions:shown};

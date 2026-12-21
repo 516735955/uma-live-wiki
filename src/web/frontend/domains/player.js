@@ -1,3 +1,5 @@
+import { timeoutSignal } from '../request-signal.js';
+
 /* player state and behavior; external dependencies are explicit live ports. */
 export function createPlayer(deps) {
   const audio = deps.ref(null);
@@ -19,7 +21,7 @@ export function createPlayer(deps) {
       if (url.origin !== location.origin || url.pathname !== '/api/audio' || !url.searchParams.has('track')) return null;
       url.searchParams.set('info', '1');
       if (includeLevels) url.searchParams.set('levels', '1');
-      const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      const response = await fetch(url, { signal: timeoutSignal(8000) });
       return response.ok ? response.json() : null;
     },
     storage: playerStorage,

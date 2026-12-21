@@ -223,7 +223,8 @@ class GameActivity : ComponentActivity() {
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 textZoom = textZoom.coerceIn(100, 112)
-                userAgentString += " TracenMobile/1"
+                // Keep the bridge protocol independent of the installed APK version.
+                userAgentString += " TracenMobile/1 TracenBuild/${BuildConfig.VERSION_CODE}"
                 setSupportMultipleWindows(false)
             }
             webChromeClient = object : WebChromeClient() {

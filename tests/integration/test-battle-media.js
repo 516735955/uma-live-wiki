@@ -1,13 +1,6 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-
-async function loadAudioEngine() {
-  const source = fs.readFileSync(path.join(__dirname, '../../src/web/frontend/battle/audio-engine.js'), 'utf8');
-  return import('data:text/javascript;charset=utf-8,' + encodeURIComponent(source));
-}
 
 class Param {
   constructor() { this.value = 1; }
@@ -45,7 +38,7 @@ function buffer(seconds, rate = 1000) {
 }
 
 async function run() {
-  const { BattleAudioEngine } = await loadAudioEngine();
+  const { BattleAudioEngine } = await import('../../src/web/frontend/battle/audio-engine.js');
   const combinations = [
     ['full-primary/sliced-secondary', { primary: { sliced: false, signedStart: 10 }, secondary: { sliced: true, signedStart: 10 }, expected: [10, 0] }],
     ['sliced-primary/full-secondary', { primary: { sliced: true, signedStart: 10 }, secondary: { sliced: false, signedStart: 10 }, expected: [0, 10] }],

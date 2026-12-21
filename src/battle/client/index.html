@@ -27,7 +27,7 @@
     if (!rankOnly && entry?.modelUrl && (!preferred || preferred === entry.companionCharacterId)) {
       import('/src/web/frontend/battle/asset-cache.js')
         .then(({ prefetchBattleAsset }) => prefetchBattleAsset(entry.modelUrl, {
-          priority: 'high', signal: AbortSignal.timeout(35000)
+          priority: 'high', timeoutMs: 35000
         })).catch(() => {});
     }
     window.umaBattleBoot = import('/src/web/frontend/battle/api-client.js')

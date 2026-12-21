@@ -1,3 +1,5 @@
+import { cancellationReason, checkCancelled, timeoutSignal } from '../request-signal.js';
+
 const storeName = 'assets';
 const capacity = 120 * 1024 * 1024;
 // Keep the active session's hottest GLB/UMAC buffers out of IndexedDB. This
@@ -160,7 +162,7 @@ export class BattleAssetCache {
 
   async load(url, { signal, priority } = {}) {
     const key = revisionedKey(String(url));
-    signal?.throwIfAborted();
+    checkCancelled(signal);
     let request = this.pending.get(key);
     if (!request) {
       const controller = new AbortController();
@@ -174,7 +176,7 @@ export class BattleAssetCache {
     try {
       if (!signal) return await request.promise;
       const aborted = new Promise((_, reject) => {
-        cancel = () => reject(signal.reason);
+        cancel = () => reject(cancellationReason(signal));
         signal.addEventListener('abort', cancel, { once: true });
       });
       return await Promise.race([request.promise, aborted]);
@@ -198,7 +200,7 @@ export class BattleAssetCache {
     const cached = await Promise.race([this.get(key), new Promise(resolve => {
       timeout = setTimeout(() => resolve(null), 500);
     })]).finally(() => clearTimeout(timeout));
-    signal?.throwIfAborted();
+    checkCancelled(signal);
     if (cached) {
       this.remember(key, cached);
       return cached;
@@ -211,7 +213,7 @@ export class BattleAssetCache {
       throw new Error('3D 资源文件过大');
     }
     let buffer;
-    const size = Number(new URL(url, document.baseURI).searchParams.get('v')?.split('-').at(-1));
+    const size = Number(new URL(url, document.baseURI).searchParams.get('v')?.split('-').pop());
     if (response.body?.getReader) {
       const reader = response.body.getReader();
       const parts = [];
@@ -230,7 +232,7 @@ export class BattleAssetCache {
       }
       buffer = await new Blob(parts).arrayBuffer();
     } else buffer = await response.arrayBuffer();
-    signal?.throwIfAborted();
+    checkCancelled(signal);
     if (buffer.byteLength > downloadLimit) throw new Error('3D 资源文件过大');
     if (buffer.byteLength <= this.maxBytes) {
       this.remember(key, buffer);
@@ -257,4 +259,7 @@ const battleAssetCache = new BattleAssetCache();
 export const prioritizeBattleAsset = url => battleAssetCache.promote(url);
 export const invalidateBattleAsset = url => battleAssetCache.invalidate(url);
 export const loadBattleAsset = (url, options) => battleAssetCache.load(url, options);
-export const prefetchBattleAsset = (url, options) => battleAssetCache.load(url, options).then(() => undefined);
+export function prefetchBattleAsset(url, { timeoutMs, ...options } = {}) {
+  if (timeoutMs && !options.signal) options.signal = timeoutSignal(timeoutMs);
+  return battleAssetCache.load(url, options).then(() => undefined);
+}

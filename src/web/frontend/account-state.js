@@ -1,3 +1,5 @@
+import { checkCancelled } from './request-signal.js';
+
 const prefix = '/api/account';
 export const accountKinds = { character: '角色', voice: '声优', event: '活动', song: '歌曲', album: '专辑' };
 export const subscriptionKinds = new Set(['character','voice','event']);
@@ -99,10 +101,6 @@ function setUser(user) {
   }
   account.user = user;
   if (!user?.maintainer) closeEditorial();
-}
-
-function checkCancelled(signal) {
-  if (signal?.aborted) throw signal.reason ?? new DOMException('已取消', 'AbortError');
 }
 
 export async function solveAccountChallenge(challenge, signal) {
@@ -262,7 +260,7 @@ export async function updateItem(kind, entity, title, field, value) {
   try {
     const result = await accountRequest('/item', { method: 'PUT', body: { kind, entity, field, value } });
     if (identity !== identityRevision) return;
-    if (itemWrites > 1 || account.loading || revision !== stateRevision || !Object.hasOwn(result, 'item'))
+    if (itemWrites > 1 || account.loading || revision !== stateRevision || !Object.prototype.hasOwnProperty.call(result, 'item'))
       return await refreshAccount();
     stateRevision++;
     const rest = account.items.filter(row => keyOf(row.kind, row.entity) !== keyOf(kind, entity));

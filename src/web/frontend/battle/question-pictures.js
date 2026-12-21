@@ -1,3 +1,5 @@
+import { checkCancelled } from '../request-signal.js';
+
 // Keep the decoded bytes, so revealing an answer cannot trigger another network load.
 export function createQuestionPictures() {
   const ready = new Map();
@@ -17,11 +19,11 @@ export function createQuestionPictures() {
       });
       if (!response.ok) throw new Error('图片请求失败');
       source = URL.createObjectURL(await response.blob());
-      request.signal.throwIfAborted();
+      checkCancelled(request.signal);
       request.signal.addEventListener('abort', () => image.removeAttribute('src'), { once: true });
       image.src = source;
       await image.decode();
-      request.signal.throwIfAborted();
+      checkCancelled(request.signal);
       if (!image.naturalWidth || !image.naturalHeight) throw new Error('图片解码失败');
       return image;
     } catch (error) {

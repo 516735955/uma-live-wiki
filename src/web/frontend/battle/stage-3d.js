@@ -1,3 +1,4 @@
+import { timeoutSignal } from '../request-signal.js';
 import * as THREE from '/src/web/vendor/three/three.module.min.js';
 import { GLTFLoader } from '/src/web/vendor/three/GLTFLoader.js';
 import { prioritizeBattleAsset, invalidateBattleAsset, loadBattleAsset, prefetchBattleAsset } from '/src/web/frontend/battle/asset-cache.js';
@@ -674,7 +675,7 @@ export class BattleStage3D {
   }
 
   trimScenes() {
-    const cost = url => Math.max(4, (Number(new URL(url, document.baseURI).searchParams.get('v')?.split('-').at(-1)) || 1048576) * 8 / 1048576);
+    const cost = url => Math.max(4, (Number(new URL(url, document.baseURI).searchParams.get('v')?.split('-').pop()) || 1048576) * 8 / 1048576);
     // Retire past actors before scenes being prepared for the current question.
     const keys = [...this.reusable.keys(), ...this.preloaded.keys()];
     let size = keys.reduce((sum, key) => sum + cost(key), 0);
@@ -860,7 +861,7 @@ export class BattleStage3D {
     if (!clipCache.has(url)) {
       if (clipCache.size >= 24) clipCache.delete(clipCache.keys().next().value);
       let task;
-      task = loadBattleAsset(url, { signal: AbortSignal.timeout(6000) }).then(bytes => {
+      task = loadBattleAsset(url, { signal: timeoutSignal(6000) }).then(bytes => {
         try { return parseUmac(bytes); }
         catch (error) { void invalidateBattleAsset(url); throw error; }
       }).catch(() => {

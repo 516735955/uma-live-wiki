@@ -5,7 +5,7 @@ const storageKey = 'uma.battle.profile.v1';
 const shared = ['achievements', 'collection', 'confusion', 'best', 'stats'];
 const fields = [...shared, 'nickname', 'mistakes', 'stageModel'];
 const copy = value => JSON.parse(JSON.stringify(value));
-const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.hasOwn(value, key)).map(key => [key, copy(value[key])]));
+const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.prototype.hasOwnProperty.call(value, key)).map(key => [key, copy(value[key])]));
 const blank = () => ({ nickname: '', guestFavorite: '', achievements: {}, collection: {}, confusion: {}, mistakes: [],
   stageModel: null, best: {}, stats: {} });
 import { nicknamePattern } from '../nickname.js';
@@ -78,7 +78,7 @@ export class BattleIdentityAdapter {
     if (this.currentId) {
       this.epoch++;
       Object.assign(this.profile, pick(changes,fields));
-    } else if (Object.hasOwn(changes,'nickname')) {
+    } else if (Object.prototype.hasOwnProperty.call(changes,'nickname')) {
       const { nickname, guestFavorite = this.profile.guestFavorite } = changes;
       Object.assign(this.profile, { nickname, guestFavorite });
       try { this.storage?.setItem(storageKey, JSON.stringify({ nickname, guestFavorite })); } catch {}

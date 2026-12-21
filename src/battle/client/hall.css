@@ -25,6 +25,13 @@ header .hall-mark {
 }
 h1,h2,p { margin:0 }
 h1 { flex:1; font-size:clamp(21px,5.6vmin,30px); letter-spacing:.04em }
+#upgrade { display:grid; place-items:center; min-height:44px; padding:0 16px; border-radius:24px; background:#94f0db; color:#073248 }
+@media (max-width:420px) {
+  header { gap:8px }
+  header .hall-mark { width:34px }
+  h1 { font-size:20px; letter-spacing:0 }
+  #upgrade { padding:0 12px }
+}
 svg { width:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
 main { flex:1; min-height:0; display:grid; gap:var(--gap) }
 .game {

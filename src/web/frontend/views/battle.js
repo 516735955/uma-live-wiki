@@ -243,7 +243,11 @@ const Dialogue = {
       }
       return rows;
     });
-    const current=Vue.computed(()=>lines.value.findLastIndex(row=>row.at<=(active.value?.position??props.detail.clipStart??0)));
+    const current=Vue.computed(()=>{
+      const time=active.value?.position??props.detail.clipStart??0;
+      for (let i=lines.value.length-1;i>=0;i--) if (lines.value[i].at<=time) return i;
+      return -1;
+    });
     function follow() {
       const box=list.value;
       const row=box?.children[current.value];
@@ -902,7 +906,7 @@ export const component = {
               </div>
 
               <button v-if="lastReveal.detail" class="bg-chip answer-details" @click="infoDetail=lastReveal.detail">详情</button>
-              <button v-if="lastReveal.replayTokens?.length" class="bg-chip replay-original" @click="replayRound(roundHistory.at(-1))">重听原题</button>
+              <button v-if="lastReveal.replayTokens?.length" class="bg-chip replay-original" @click="replayRound(roundHistory[roundHistory.length - 1])">重听原题</button>
               <button type="button" class="bg-btn-primary bg-next-btn" @click="advanceNextSoloRound">
                 {{ run.status === 'finished' ? '冲线' : '下一题' }}
               </button>

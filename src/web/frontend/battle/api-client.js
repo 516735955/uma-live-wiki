@@ -1,3 +1,5 @@
+import { checkCancelled } from '../request-signal.js';
+
 export class BattleApiError extends Error {
   constructor(status, data) {
     super(data?.message ?? '托雷纳听音挑战请求失败');
@@ -71,7 +73,7 @@ export class BattleApiClient {
       });
       received = performance.now();
       data = await response.json().catch(() => null);
-      if (request.signal.aborted) throw request.signal.reason;
+      checkCancelled(request.signal);
     } finally {
       clearTimeout(timeout);
       signal?.removeEventListener('abort', cancel);
