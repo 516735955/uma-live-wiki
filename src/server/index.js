@@ -145,6 +145,11 @@ services.application = require("./server-application.js").createService({
     if (releasedDrainingCaches || !process.env.UMA_ACTIVE_FILE || !autoCrawlDisabled()) return;
     if (catalogStore.loading || animeStore.pending || racingStore.loading) return;
     releasedDrainingCaches = true;
+    loadNewsImage.releaseCaches?.();
+    loadRemoteImage.releaseCaches?.();
+    previewImage.releaseCaches?.();
+    services.transport.releaseCaches?.();
+    services.news.releaseCaches?.();
     services.newsTopics.releaseCaches();
     catalogStore.snapshot = null;
     animeStore.catalog = null;
@@ -173,4 +178,14 @@ services.application = require("./server-application.js").createService({
   runNewsSourceRefresh: services.scheduler.runNewsSourceRefresh,
   ensureLantisFresh: services.news.ensureLantisFresh,
 });
+if (process.env.UMA_EXTERNAL_CATALOG_SYNC === '1' && process.env.UMA_ACTIVE_FILE && !NO_AUTO_CRAWL) {
+  const { UMA_ACCOUNT_MAIL_KEY: key, UMA_ACCOUNT_MAIL_FROM: from } = process.env;
+  services.syncHealth = require('./sync-health.js').createMonitor({
+    root: ROOT, port: PORT, active: () => !autoCrawlDisabled(), translation: services.translation,
+    readStatus: require('./server-data-sync.js').status,
+    send: key && from ? (text, id) => require('./server-account.js').sendSiteMail(key, from, {
+      to: ['alaemiryoung@163.com'], subject: '赛马娘演出综合站 · 更新异常', text
+    }, id) : null,
+  });
+}
 for (const service of Object.values(services)) service.start?.();

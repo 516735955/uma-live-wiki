@@ -1,0 +1,108 @@
+'use strict';
+
+const fs = require('node:fs/promises');
+const path = require('node:path');
+
+const stateFile = root => path.join(root, 'data/auto_update/sync-health.json');
+async function load(root) {
+  try { return JSON.parse(await fs.readFile(stateFile(root), 'utf8')); }
+  catch (e) { if (e.code === 'ENOENT') return {}; throw e; }
+}
+
+async function readDelivery(root) {
+  const { delivery } = await load(root);
+  return delivery || null;
+}
+
+// State persists across deployments. An incident generates one notification
+// until a successful check clears it. Keep addresses and API errors private.
+function incidents(sync, now, blocked, delivery) {
+  const issues = {};
+  const sources = Object.entries(sync.sources || {});
+  const delayed = sources.filter(([, row]) => row.status !== 'ok' || !row.received);
+  if (!sync.manifest_available || !sources.length || delayed.length)
+    issues.sources = '采集或接收异常，涉及 ' + (delayed.map(([key]) => key).join(', ') || 'data-sync');
+  if (sync.dispatch?.failures >= 2)
+    issues.dispatch = 'GitHub 采集补触发连续失败，请检查仓库权限与令牌有效期。';
+  const catalog = sync.publication?.catalogs;
+  const failed = Object.entries(sync.publication || {}).filter(([, step]) => step.status === 'failed');
+  if (failed.length) issues.publication = '本地更新步骤失败，请检查 ' + failed.map(([name]) => name).join(', ') + '。';
+  if (catalog?.pending && catalog.pending_since && now - catalog.pending_since >= 600)
+    issues.catalog = catalog.deferred === 'memory' ? '目录发布等待内存已超过 10 分钟。' : '采集结果等待目录发布已超过 10 分钟。';
+  if (delivery?.observed_at && !delivery.readable_at && now - delivery.observed_at >= 300)
+    issues.delivery = '新目录生成超过 5 分钟，活动接口尚未返回同一版本。';
+  if (blocked) issues.translation = blocked === '54004' ?
+    '百度翻译余额不足，已暂停常规请求。原文仍可阅读，系统将低频检查恢复状态。' :
+    '翻译服务已暂停，请检查额度、配置或服务状态。';
+  return issues;
+}
+
+function createMonitor({ root, port, active, translation, readStatus, send, clock = Date.now }) {
+  let busy = false;
+  async function check() {
+    if (busy || !active()) return;
+    busy = true;
+    try {
+      const now = Math.floor(clock() / 1000);
+      const state = await load(root);
+      const before = JSON.stringify(state);
+      const file = path.join(root, 'data/generated/catalog-manifest.json');
+      const manifest = JSON.parse(await fs.readFile(file, 'utf8'));
+      if (manifest.build_id && state.delivery?.build_id !== manifest.build_id) {
+        state.delivery = { build_id: manifest.build_id, generated_at: Date.parse(manifest.generated_at) / 1000 || null,
+          observed_at: now, readable_at: null };
+      }
+      const delivery = state.delivery;
+      if (delivery && !delivery.readable_at && active()) {
+        try {
+          // Exercise the same event list endpoint as the browser. No visitor
+          // identifier or client telemetry is needed to confirm availability.
+          const response = await fetch('http://127.0.0.1:' + port + '/api/catalog/events?page=1&page_size=1',
+            { signal: AbortSignal.timeout(6000), redirect: 'error' });
+          const data = await response.json();
+          if (response.ok && Array.isArray(data.items) && data.items.length &&
+              String(data.build_id).split('-api')[0] === delivery.build_id)
+            delivery.readable_at = Math.floor(clock() / 1000);
+        } catch { /* Retry on the next active tick. */ }
+      }
+      if (!active()) return;
+      await translation.probeTranslation();
+      const sync = await readStatus(root, now);
+      if (!sync || !active()) return;
+      if (delivery) {
+        delivery.translation_paused = !!translation.translationBlockCode;
+        delivery.alerts_configured = !!send;
+      }
+      const issues = incidents(sync, now, translation.translationBlockCode, delivery);
+      const alerts = state.alerts ||= {};
+      for (const key of Object.keys(alerts)) if (!issues[key]) delete alerts[key];
+      for (const [key, message] of Object.entries(issues)) {
+        const alert = alerts[key] ||= { since: now };
+        if (alert.sent || now < (alert.retry || 0) || !active()) continue;
+        // Let a second push of the independent video/artwork batch arrive.
+        if ((key === 'sources' || key === 'publication') && now - alert.since < 600) continue;
+        try {
+          if (!send) throw new Error('mail unavailable');
+          await send(message, 'sync-' + key + '-' + alert.since);
+          alert.sent = now;
+        } catch {
+          console.error('[sync] notification unavailable:', key);
+          alert.retry = now + 900;
+        }
+      }
+      if (active() && before !== JSON.stringify(state)) {
+        const target = stateFile(root);
+        const temporary = target + '.' + process.pid + '.tmp';
+        await fs.writeFile(temporary, JSON.stringify(state), { mode: 0o600 });
+        await fs.rename(temporary, target);
+      }
+    } finally { busy = false; }
+  }
+  return { check, start() {
+    const tick = () => check().catch(error => console.error('[sync] health check failed:', error.code || error.name));
+    setTimeout(tick, 10000).unref();
+    setInterval(tick, 30000).unref();
+  } };
+}
+
+module.exports = { createMonitor, readDelivery, incidents };

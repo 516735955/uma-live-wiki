@@ -202,6 +202,12 @@ def update_lock(name='.lock'):
 def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clock=time.time):
     state = read_json(STATE, {'schema_version': 1, 'steps': {}})
     pending_dependencies = set(state.get('pending_dependencies', []))
+    waiting = state.setdefault('pending_since', {})
+    deferred = state.setdefault('deferred', {})
+    for step in list(waiting):
+        if step not in pending_dependencies:
+            waiting.pop(step)
+            deferred.pop(step, None)
     results = []
     ran, skipped = [], []
     executed = set()
@@ -220,6 +226,9 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         # write and before it recorded the dependent catalog rebuild.
         pending_dependencies.add('catalogs')
     state['pending_dependencies'] = sorted(pending_dependencies)
+    for step in pending_dependencies:
+        if step not in waiting:
+            waiting[step] = clock()
 
     def deadline(previous, probe):
         due = float(previous.get('next_at', 0))
@@ -349,6 +358,9 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 continue
             if automatic and available_memory_mib() < (SOURCE_HEADROOM_MIB if probe else BUILD_HEADROOM_MIB):
                 # Due times and pending dependencies remain intact across retries.
+                if name in pending_dependencies:
+                    deferred[name] = 'memory'
+                    write_json(STATE, state)
                 print(f'[knowledge:{name}] deferred under memory pressure', flush=True)
                 break
             if probe or name in BACKFILLS:
@@ -360,6 +372,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         ran.append(name)
         entry = {'status': 'ok' if ok else 'failed', 'started_at': started,
                  'finished_at': finished, 'next_at': next_daily_run(finished, github_owner) if ok else finished + RETRY,
+                 'changed_at': finished if changed else previous.get('changed_at'),
                  'last_success_at': finished if ok else previous.get('last_success_at'), 'message': message,
                  'changed': changed}
         if probe:
@@ -394,6 +407,11 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             pending_dependencies.update(
                 dependent for dependent, required in dependencies.items() if name in required
             )
+        deferred.pop(name, None)
+        if name not in pending_dependencies:
+            waiting.pop(name, None)
+        for step in pending_dependencies:
+            waiting.setdefault(step, finished)
         state['pending_dependencies'] = sorted(pending_dependencies)
         state['updated_at'] = dt.datetime.now(dt.timezone.utc).isoformat()
         write_json(STATE, state)

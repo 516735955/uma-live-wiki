@@ -42,6 +42,9 @@ jobs:
           node tests/integration/test-frontend-regressions.js
           node tests/integration/test-api-regressions.js
           node tests/integration/test-server-regressions.js
+          node tests/integration/test-news-archive.js
+          node tests/integration/test-translation-persistence.js
+          node tests/integration/test-sync-health.js
           node tests/integration/test-accounts.js
           node tests/integration/test-battle-server.js
           node tests/integration/test-battle-rooms-flow.js
@@ -52,6 +55,7 @@ jobs:
           node tests/deployment/test-data-sync.js
           node tests/deployment/test-layout.js
           node tests/deployment/test-release-delta.js
+          node tests/deployment/test-release-scope.js
           node tests/deployment/test-deployment-state.js
           bash -n deploy/scripts/update.sh
       - run: ./node_modules/.bin/playwright install --with-deps webkit

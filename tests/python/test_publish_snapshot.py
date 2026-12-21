@@ -11,6 +11,22 @@ from pipelines.synchronization import receive_snapshot
 
 
 class PublishSnapshotTests(unittest.TestCase):
+    def test_dispatch_waits_twenty_minutes_then_backs_off_and_recovers(self):
+        state = {'manifest': {name: {'checked_at': 100000} for name in receive_snapshot.SOURCES}}
+        with patch.object(receive_snapshot.request, 'urlopen', side_effect=TimeoutError()) as send:
+            receive_snapshot.dispatch_if_stale(state, 101199, 'fixture')
+            send.assert_not_called()
+            for now in (101200, 101201, 101499, 101500):
+                receive_snapshot.dispatch_if_stale(state, now, 'fixture')
+            self.assertEqual(send.call_count, 2)
+            self.assertEqual(state['dispatch_due'], 102100)
+            self.assertNotIn('fixture', json.dumps(state))
+        for item in state['manifest'].values():
+            item['checked_at'] = 101501
+        receive_snapshot.dispatch_if_stale(state, 101502, 'fixture')
+        self.assertEqual(state['dispatch_failures'], 0)
+        self.assertEqual(state['dispatch_due'], 0)
+
     def test_no_api_request_if_cdn_confirms_manifest_after_raw_timeout(self):
         entries = {'setlists': {'checked_at': 120}}
         state = {'ref': 'a' * 40, 'manifest': entries, 'next_api': 300}

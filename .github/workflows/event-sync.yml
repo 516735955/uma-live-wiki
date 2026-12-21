@@ -1,6 +1,13 @@
 name: verified-data-sync
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/event-sync.yml'
+      - 'pipelines/synchronization/publish_snapshot.py'
+      - 'pipelines/collectors/overseas_programs.py'
+      - 'pipelines/synchronization/auto_setlists.py'
   schedule:
     - cron: '7-59/10 * * * *'
     - cron: '23 2 * * *'

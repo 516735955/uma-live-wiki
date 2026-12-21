@@ -54,7 +54,9 @@ node deploy/release/package-release.js HEAD /tmp/uma-release.tgz
 
 本地已有线上版本的提交时，可用 `node deploy/release/package-release.js --base <线上提交号> HEAD /tmp/uma-release.tgz` 打增量包。增量包保留完整代码和有变动的资料、图片。服务器从上次发布的原始输入补齐未变动的文件，再与线上资料合并。基准提交不符或缺文件时中止，改用完整包。自动发布按提交读取 Git 文件树，按 Git 对象 ID 校验复用文件和下载内容。文件树不完整、变更过多或下载失败时回退到完整归档。
 
-上传压缩包和 update.sh 后：
+增量打包从指定提交提取代码、已修改的输入，以及构建页面所需的图片。没有数据、媒体或构建依赖变动，且线上没有待处理任务时，候选实例复用已发布的目录文件重建独立 SQLite 库。缺少导出、版本不一致或重建失败时运行完整构建。旧实例保留对局及回放，释放空闲缓存。排空且内存足够时立即重试待发布目录。
+
+上传压缩包和 update.sh 后执行以下命令。
 
 ```bash
 sudo bash update.sh /var/www/umamusume /tmp/uma-release.tgz
@@ -90,13 +92,15 @@ Full Gate新增剧集按官方CMS视频ID匹配官方频道订阅源或观看页
 
 已有完整双语归档的新闻若来源返回404或410，复核间隔从七天逐步延长至三十天；原文、中文和历史版本保留。其他临时来源错误继续重试。原型马、声优来源错误保存具体对象及URL并退避，不覆盖已接受资料。拼音字典由GitHub构建生成，生产发布复用随包字典，后台来源更新不改写已发布的代码资源。
 
-生产机的 `umamusume-knowledge.timer` 每分钟调用独立采集服务 `python3 pipelines/synchronization/sync_knowledge.py --scheduled`。采集服务取得资料锁、核对当前发布版本后，优先检查近期活动、官方节目和歌单，各来源默认每 5 分钟到期。完整维护每 30 分钟检查一次。单个来源失败会保留已有内容，其余来源照常更新。未启用外部调度的本地实例仍支持原有采集方式。浏览器在活动页可见时每分钟核对版本，返回前台时也会检查。
+生产机的 `umamusume-knowledge.timer` 每分钟调用 `python3 pipelines/synchronization/sync_knowledge.py --scheduled`。采集服务取得资料锁、核对当前发布版本后，优先检查近期活动、官方节目和歌单，各来源默认每 5 分钟到期。完整维护每 30 分钟检查一次。单个来源失败会保留已有内容，其余来源照常更新。浏览器在活动页可见时每 20 秒核对版本，返回前台时也会检查。
 
-Google 表格、YouTube 节目和新增缩略图由 GitHub 的 `verified-data-sync` 每 10 分钟尝试更新。每日 UTC 02:23 检查声优、血统、场馆和赛马人物资料。GitHub 排队可能延迟。可用 `gh workflow run event-sync.yml --ref main` 立即运行快速采集，增加 `-f deep=true` 单独运行资料回补。两个任务只向独立的 `data-sync` 分支提交变更，成功来源可以单独发布。来源不变时至多每半小时提交一次检查时间，失败保留原有快照。代码发布仍只跟随通过 Code checks 的 main。
+GitHub 的 `verified-data-sync` 每 10 分钟调度一次 Google 表格、YouTube 节目和新增缩略图采集。快速采集脚本更新进入 main 时也会触发。每日 UTC 02:23 检查声优、血统、场馆和赛马人物资料。GitHub 排队可能延迟。可用 `gh workflow run event-sync.yml --ref main` 运行快速采集，增加 `-f deep=true` 单独运行资料回补。两类任务只向 `data-sync` 分支提交变更，成功来源可以单独发布。快速来源无变化时，距上次记录满 8 分钟的成功检查也会更新时间。失败保留原有快照。代码发布仍只跟随通过 Code checks 的 main。
 
 生产端每分钟检查清单，按提交从 Raw、Contents API 或 jsDelivr 取回变更项。提交查询不可用时，按清单中的大小和 SHA-256 校验同一分支的内容，拒绝过期清单。资料缓存在跨版本的 `data/auto_update/overseas`。下载失败下次重试，应用和下游重建进度写入 `runner.json`。首次尚无快照时，原有直连和 main 归档仍可回补。
 
-访问 `/api/release?data=1` 查看上游检查、收到的版本、各步骤状态和待发布任务。接口只返回时间与状态。若配置了仓库专用的 Actions 写权限凭据，服务从可选的 `/etc/umamusume/data-sync.env` 读取 `UMA_DISPATCH_TOKEN`。快速来源超过 45 分钟、低频来源超过 30 小时无检查时可以补触发，间隔至少 15 分钟。缺少凭据时定时采集和接收继续运行。
+访问 `/api/release?data=1` 查看来源检查和接收时间、待处理依赖、内存延迟、补触发状态和目录版本。`delivery.readable_at` 记录主实例从活动列表接口读到这一版目录的时间。主实例每 30 秒检查，沿用站点邮件通知。采集或接收异常持续 10 分钟、目录等待超过 10 分钟、接口未读到新版本超过 5 分钟、补触发连续失败或翻译服务暂停时告警。同一问题恢复前只成功通知一次。
+
+服务器可从仅限 root 读取的 `/etc/umamusume/data-sync.env` 加载 `UMA_DISPATCH_TOKEN`。仓库所有者应限制到本仓库的 Actions 读写权限。快速来源 20 分钟或低频来源 30 小时没有检查时，接收任务会请求 GitHub 补采。请求成功后等待 15 分钟，失败按 5、10、20、40、60 分钟退避，并遵循限流响应。未配置令牌时 GitHub 原定时采集和服务器接收继续运行。
 
 每个发布目录的 `data/.catalog.sqlite3` 在一次 WAL 事务中保存活动、场次、会场、歌单、歌曲、出演、声优与创作者索引及六份目录导出。候选版本从合并后的资料重建库，校验关联和实际 API 读取后切换。页面服务优先读取同一事务的导出，保留 JSON 兼容读取。发布中断时沿用上一份完整快照，由下一轮任务补建。可通过 `/api/release?data=1` 的 `catalog_storage` 查看读取方式。离线重建可用 `python3 pipelines/builders/catalog_database.py data`，不要分开复制运行中的数据库及 WAL 文件。
 
@@ -112,7 +116,7 @@ Google 表格、YouTube 节目和新增缩略图由 GitHub 的 `verified-data-sy
 
 生产端先发布原始资料及已有翻译，在后续维护周期内处理活动、角色、动画和原型马的新增译文。新闻继续使用新闻队列。`pipelines/localization/localize-entities.js` 首次运行只为已有历史日文建立人工待译队列。之后新增或改变的说明按字段、按段翻译，成功后同时写实体中文字段和原文/译文归档。已有中文、规范姓名、歌名、专辑名与歌词保持各自资料规则。`entity_localizations.json`、`event_localizations.json` 和通用翻译缓存均随共享运行目录保留。
 
-百度54004会持久暂停自动翻译，原文与待译任务继续保存；资料采集、已完成译文和网站读取继续运行。补充余额后，生产端可执行 `sync_knowledge.py --resume-translation --force --only event-localization entity-localization`。该操作仅清除额度暂停标记，保留全部译文缓存；现有服务会读取恢复状态，无需为此重启。定时任务不会自动反复试探余额。标题与正文片段共用原文缓存，同文段在一次正文处理中去重，已接受的归档片段继续复用。数字、星级或专名保护标记校验失败的成功返回保存在缓存的 `rejected:` 项中供订正，不会对相同内容与术语版本反复付费；网络错误仍可重试。翻译请求数与请求字符数在维护任务中输出，访客读取不发起翻译。日文原文变化时只处理变化的字段或段落。
+百度返回 54004 后暂停常规翻译，保留原文、全部译文缓存和待译任务。主实例每 6 小时用一个短词检查一次恢复状态，成功后自动恢复队列。补充余额后也可立即执行 `sync_knowledge.py --resume-translation --force --only event-localization entity-localization`，无需重启。标题与正文片段共用原文缓存，同文段在一次正文处理中去重。数字、星级或专名保护标记校验失败的结果保存在 `rejected:` 项中供订正，网络错误可重试。维护任务输出请求数与请求字符数，访客读取不发起翻译。
 
 人工中文活动资料在 `data/sources/events/localizations.json` 维护，原始文本改变后旧译文不会套用。机器译文写入共享运行状态。无需翻译的既有内容复用已存译文。服务端沿用既有环境变量或本地配置。来源或翻译暂时失败会保留已有资料、记录失败并重试。成功来源仍可发布，失败运行不会被报告成全量完成。
 
@@ -122,7 +126,7 @@ Google 表格、YouTube 节目和新增缩略图由 GitHub 的 `verified-data-sy
 
 官网新闻每 5 分钟检查第一页，每 30 分钟刷新完整索引。其他知识资料每 30 分钟检查到期状态。生产端专辑采集成功后半小时再查，失败后 10 分钟可重试。官方角色、原型马与血统、音乐署名与歌词、声优资料、动画及关联等常规任务仍按日执行，失败一小时后可重试。
 
-新闻详情只读取 SQLite 中的日文原文和中文译文；页面中日切换不改变 URL，每次打开默认中文。历史文章由助手翻译后通过 `archive_news.py --import-translations` 导入。后续新增、修改的文章在后台翻译成功后固化，未变内容、同文段和仅图片或版式变化复用已完成译文。百度余额不足会持久暂停，其他临时错误按退避状态重试；访客访问不会调用百度。来源暂时不可达时保留已有完整归档。
+新闻详情只读取 SQLite 归档。新官方公告待译时先显示原文，修订版待译时标明上一版译文，并可切换到最新原文。官方更换公告编号时，只有发布时间、标题、规范化正文、链接与图片一致才合并列表展示，旧编号仍可直接阅读。跨编号自动复用限定为已审核译文。历史译文通过 `archive_news.py --import-translations` 导入。来源暂时不可达时保留已有归档。
 
 新闻补充源由现有 news 调度器调用 `pipelines/synchronization/sync_news_sources.py`，复用新闻 SQLite 和翻译队列。常规运行增量采集，`--backfill` 沿各来源的公开归档读到末页。使用 `python3 pipelines/synchronization/sync_news_sources.py --database /tmp/uma-news.sqlite --backfill` 回补全部已配置来源，可用 `--source` 重跑指定来源。使用同一数据库和 `--report` 核对覆盖日期、条数、失败项和待判定候选。来源配置见 `data/sources/news/news-sources.json`，确认的同文关系见 `data/overrides/news-source-curation.json`，已维护的话题见 `data/sources/news/news-topics.json`。
 

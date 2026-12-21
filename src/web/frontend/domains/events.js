@@ -128,7 +128,7 @@ export function createEvents(deps) {
     const onVisibility = function () { if (!document.hidden) refreshChangedCatalog(); };
     document.addEventListener?.('visibilitychange', onVisibility);
     window.addEventListener?.('uma-catalog-change', refreshChangedCatalog);
-    if (typeof setInterval === 'function') catalogPollTimer = setInterval(refreshChangedCatalog, 60 * 1000);
+    if (typeof setInterval === 'function') catalogPollTimer = setInterval(refreshChangedCatalog, 20 * 1000);
     refreshChangedCatalog();
   }
 

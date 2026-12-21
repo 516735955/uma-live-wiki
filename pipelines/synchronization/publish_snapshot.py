@@ -99,7 +99,10 @@ def publish(directory, sources, attempts=3):
             error = 'invalid source response'
         if error:
             unhealthy.append(name)
-        changed |= previous_error != error or now - record.get('checked_at', 0) >= 1800
+        # A successful unchanged live check must reach the receiver before
+        # its 20 minute watchdog fires, including small cron timing jitter.
+        heartbeat = 1800 if SOURCES[name].interval == DAILY else 480
+        changed |= previous_error != error or now - record.get('checked_at', 0) >= heartbeat
         record.update(checked_at=now, error=error)
         print(name, error or 'ok', 'updated' if SOURCES[name].filename in updates else 'retained')
     if updates or changed:

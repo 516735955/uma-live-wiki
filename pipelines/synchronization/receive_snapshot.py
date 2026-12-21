@@ -94,12 +94,15 @@ def download(ref, name, record):
 def dispatch_if_stale(state, now, token):
     # A repository-scoped Actions token is optional. Never use developer
     # credentials for unattended requests or pass the token to collectors.
-    if not token or now < state.get('dispatch_due', 0):
-        return
     sources = state.get('manifest', {})
-    due = [name for name, src in SOURCES.items() if now - sources.get(name, {}).get('checked_at', 0)
-           > (30 * 3600 if src.interval == DAILY else 45 * 60)]
+    due = [name for name, src in SOURCES.items()
+           if now - sources.get(name, {}).get('checked_at', 0)
+           >= (30 * 3600 if src.interval == DAILY else 20 * 60)]
     if not due:
+        state.update(dispatch_failures=0, dispatch_due=0, dispatch_waiting_since=0)
+        return
+    state['dispatch_waiting_since'] = state.get('dispatch_waiting_since') or now
+    if not token or now < state.get('dispatch_due', 0):
         return
     # The two workflows collect disjoint sources. Give live data priority,
     # then alternate if both groups are still overdue at the next attempt.
@@ -109,13 +112,22 @@ def dispatch_if_stale(state, now, token):
     req = request.Request(API + '/actions/workflows/event-sync.yml/dispatches', data=payload,
                           headers={'Authorization': 'Bearer ' + token, 'User-Agent': USER_AGENT,
                                    'Content-Type': 'application/json'})
-    state['dispatch_due'] = now + 900
+    state.update(dispatch_at=now, last_dispatch_deep=deep)
     try:
         with request.urlopen(req, timeout=6) as response:
             state['dispatch_status'] = response.status
-            state['last_dispatch_deep'] = deep
-    except OSError as error:
+            state['dispatch_failures'] = 0
+            state['dispatch_due'] = now + 900
+    except (OSError, ValueError) as error:
         state['dispatch_status'] = getattr(error, 'code', 'unavailable')
+        failures = state.get('dispatch_failures', 0) + 1
+        state['dispatch_failures'] = failures
+        delay = min(3600, 300 * 2 ** min(failures - 1, 4))
+        headers = getattr(error, 'headers', None) or {}
+        retry = headers.get('Retry-After', '')
+        if retry.isdigit():
+            delay = max(delay, min(int(retry), 86400))
+        state['dispatch_due'] = now + delay
 
 
 def refresh(runner, token=None, now=None):
@@ -141,6 +153,8 @@ def refresh(runner, token=None, now=None):
                 raise ValueError('invalid check time')
             if row.get('checked_at', 0) < status.get('manifest', {}).get(name, {}).get('checked_at', 0):
                 raise ValueError('stale manifest')
+        if status.get('manifest') != entries:
+            status['manifest_changed_at'] = now
         status.update(ref=ref, manifest=entries, received_at=now, failures={})
         with ThreadPoolExecutor(max_workers=2) as pool:
             downloads = {}
@@ -155,8 +169,10 @@ def refresh(runner, token=None, now=None):
                 try:
                     write_text(directory / source.filename, task.result())
                     installed[name] = entries[name]['sha256']
+                    status.setdefault('installed_at', {})[name] = int(time.time())
                     if source.step:
                         pending.add(source.step)
+                        state.setdefault('pending_since', {}).setdefault(source.step, now)
                 except ERRORS as error:
                     status['failures'][name] = type(error).__name__
     except ERRORS as error:
