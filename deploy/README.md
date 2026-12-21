@@ -96,7 +96,7 @@ Full Gate新增剧集按官方CMS视频ID匹配官方频道订阅源或观看页
 
 GitHub 的 `verified-data-sync` 每 10 分钟调度一次 Google 表格、YouTube 节目和新增缩略图采集。快速采集脚本更新进入 main 时也会触发。每日 UTC 02:23 检查声优、血统、场馆和赛马人物资料。GitHub 排队可能延迟。可用 `gh workflow run event-sync.yml --ref main` 运行快速采集，增加 `-f deep=true` 单独运行资料回补。两类任务只向 `data-sync` 分支提交变更，成功来源可以单独发布。快速来源无变化时，距上次记录满 8 分钟的成功检查也会更新时间。失败保留原有快照。代码发布仍只跟随通过 Code checks 的 main。
 
-生产端每分钟检查清单，按提交从 Raw、Contents API 或 jsDelivr 取回变更项。提交查询不可用时，按清单中的大小和 SHA-256 校验同一分支的内容，拒绝过期清单。资料缓存在跨版本的 `data/auto_update/overseas`。下载失败下次重试，应用和下游重建进度写入 `runner.json`。首次尚无快照时，原有直连和 main 归档仍可回补。
+生产端每分钟通过 Git 的公开分支引用检查 `data-sync` 提交号，按固定提交从 jsDelivr、Raw 或 Contents API 读取清单和变更项。引用查询不可用时可用分支清单和 REST 查询回补。每次检查拒绝较旧的清单，并校验下载文件的大小、SHA-256 及来源格式。快照保存在跨版本的 `data/auto_update/overseas`，下载失败时保留上次有效数据。应用和下游重建进度写入 `runner.json`。代码增量发布每轮最多请求 12 个 Git Blob，超过 1 MiB 的文件直接从 Raw 下载，以减少部署对匿名 API 额度的占用。
 
 访问 `/api/release?data=1` 查看来源检查和接收时间、待处理依赖、内存延迟、补触发状态和目录版本。`delivery.readable_at` 记录主实例从活动列表接口读到这一版目录的时间。主实例每 30 秒检查，沿用站点邮件通知。采集或接收异常持续 10 分钟、目录等待超过 10 分钟、接口未读到新版本超过 5 分钟、补触发连续失败或翻译服务暂停时告警。同一问题恢复前只成功通知一次。
 

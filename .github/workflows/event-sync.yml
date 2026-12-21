@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/event-sync.yml'
       - 'pipelines/synchronization/publish_snapshot.py'
+      - 'pipelines/synchronization/receive_snapshot.py'
+      - 'pipelines/maintenance/data_sources.py'
       - 'pipelines/collectors/overseas_programs.py'
       - 'pipelines/synchronization/auto_setlists.py'
   schedule:

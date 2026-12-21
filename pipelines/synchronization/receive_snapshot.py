@@ -13,6 +13,7 @@ from pipelines.maintenance.data_sources import DAILY, MAX_BYTES, SOURCES, valida
 from pipelines.shared.knowledge_io import USER_AGENT, read_json, write_json, write_text
 
 REPO = '516735955/uma-live-wiki'
+REFS = 'https://github.com/' + REPO + '.git/info/refs?service=git-upload-pack'
 API = 'https://api.github.com/repos/' + REPO
 RAW = 'https://raw.githubusercontent.com/' + REPO + '/'
 CDN = 'https://cdn.jsdelivr.net/gh/' + REPO + '@'
@@ -30,8 +31,10 @@ def get(url, limit, accept='application/vnd.github.raw+json', timeout=8):
 
 
 def fetch(ref, filename, limit, check):
-    for url in (RAW + ref + '/' + filename, API + '/contents/' + filename + '?ref=' + ref,
-                CDN + ref + '/' + filename):
+    # A commit-pinned CDN URL cannot serve an earlier branch revision.
+    raw, cdn = (base + ref + '/' + filename for base in (RAW, CDN))
+    mirrors = (cdn, raw) if re.fullmatch('[0-9a-f]{40}', ref) else (raw, cdn)
+    for url in (*mirrors, API + '/contents/' + filename + '?ref=' + ref):
         try:
             body = get(url, limit, timeout=15 if limit > 65536 else 6)
             return check(body)
@@ -47,7 +50,30 @@ def manifest(body):
     return data['sources']
 
 
+def published_ref():
+    # Read the public Git smart HTTP advertisement without a Git checkout.
+    # REST quota is shared with deployments on the same server.
+    body = get(REFS, 1024 * 1024, accept='*/*', timeout=5)
+    if not body.startswith(b'001e# service=git-upload-pack\n'):
+        raise ValueError('invalid Git advertisement')
+    matches = re.findall(rb'([0-9a-f]{40}) refs/heads/data-sync(?:\x00|\n|$)', body)
+    if len(matches) != 1:
+        raise ValueError('missing or ambiguous public data branch')
+    return matches[0].decode('ascii')
+
+
 def discover(state, now):
+    try:
+        ref = published_ref()
+        if ref == state.get('ref') and state.get('manifest'):
+            return ref, state['manifest']
+        return ref, fetch(ref, 'manifest.json', 65536, manifest)
+    except ERRORS:
+        pass
+    return discover_from_mirrors(state, now)
+
+
+def discover_from_mirrors(state, now):
     # The public API is rate limited. Raw acts as a cheap change hint, and
     # every five minutes we recheck the branch even if an edge cache is stale.
     hint = None

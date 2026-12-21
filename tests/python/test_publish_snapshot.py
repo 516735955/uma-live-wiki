@@ -27,13 +27,27 @@ class PublishSnapshotTests(unittest.TestCase):
         self.assertEqual(state['dispatch_failures'], 0)
         self.assertEqual(state['dispatch_due'], 0)
 
+    def test_git_ref_uses_pinned_cdn_and_survives_exhausted_rest_quota(self):
+        old, new = 'a' * 40, 'b' * 40
+        entries = {'setlists': {'checked_at': 180}}
+        state = {'ref': old, 'manifest': {'setlists': {'checked_at': 120}}}
+        advertisement = (f'001e# service=git-upload-pack\n00000044{old} refs/heads/data-sync-old\n'
+                         f'0042{new} refs/heads/data-sync\n0000').encode()
+        body = json.dumps({'schema_version': 1, 'sources': entries}).encode()
+        with patch.object(receive_snapshot, 'get', side_effect=[advertisement, body, advertisement]) as get:
+            self.assertEqual(receive_snapshot.discover(state, 180), (new, entries))
+            self.assertEqual(get.call_args.args[0], receive_snapshot.CDN + new + '/manifest.json')
+            state.update(ref=new, manifest=entries)
+            self.assertEqual(receive_snapshot.discover(state, 240), (new, entries))
+            self.assertEqual(get.call_count, 3)
+
     def test_no_api_request_if_cdn_confirms_manifest_after_raw_timeout(self):
         entries = {'setlists': {'checked_at': 120}}
         state = {'ref': 'a' * 40, 'manifest': entries, 'next_api': 300}
         body = json.dumps({'schema_version': 1, 'sources': entries}).encode()
-        with patch.object(receive_snapshot, 'get', side_effect=[TimeoutError(), body]) as get:
+        with patch.object(receive_snapshot, 'get', side_effect=[b'not a Git response', TimeoutError(), body]) as get:
             self.assertEqual(receive_snapshot.discover(state, 180), (state['ref'], entries))
-        self.assertEqual(get.call_count, 2)
+        self.assertEqual(get.call_count, 3)
         self.assertTrue(get.call_args.args[0].startswith(receive_snapshot.CDN))
 
     def test_mixed_stale_sources_prioritize_live_then_archive(self):

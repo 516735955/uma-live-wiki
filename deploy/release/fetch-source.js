@@ -13,6 +13,8 @@ const userAgent = 'uma-live-wiki-release-fetch/1.0';
 const apiOptions = ['-fsSL', '--compressed', '-A', userAgent, '--connect-timeout', '10', '--max-time', '90', '--retry', '1'];
 const blobOptions = ['-fsSL', '--compressed', '-A', userAgent, '--connect-timeout', '6', '--max-time', '20'];
 let skipBlobAPI = 0;
+// Reserve the shared anonymous quota for branch, CI and release checks.
+let remainingBlobRequests = 12;
 const DOWNLOAD_CONCURRENCY = 4;
 
 async function matches(file, blob) {
@@ -42,7 +44,9 @@ async function fetchFile(url, options, target) {
 async function downloadBlob(blob, commit, target, diagnostics) {
   const blobUrl = 'https://api.github.com/repos/' + repo + '/git/blobs/' + blob.sha;
   const rawUrl = 'https://raw.githubusercontent.com/' + repo + '/' + commit + '/' + blob.path.split('/').map(encodeURIComponent).join('/');
-  const blobResult = skipBlobAPI ? { status: skipBlobAPI, elapsed: 0 } :
+  const useBlob = !skipBlobAPI && remainingBlobRequests > 0 && blob.size <= 1024 * 1024;
+  if (useBlob) remainingBlobRequests--;
+  const blobResult = !useBlob ? { status: skipBlobAPI, elapsed: 0 } :
     await fetchFile(blobUrl, [...blobOptions, '-H', 'Accept: application/vnd.github.v3.raw'], target);
   if (blobResult.status === 403 || blobResult.status === 429) skipBlobAPI = blobResult.status;
   if (blobResult.status === 200 && await matches(target, blob)) {
@@ -54,7 +58,7 @@ async function downloadBlob(blob, commit, target, diagnostics) {
   // content remains available.
   const reason = blobResult.status === 403 || blobResult.status === 429
     ? 'blob-' + blobResult.status
-    : blobResult.status ? 'blob-' + blobResult.status + '-mismatch' : 'blob-error';
+    : !useBlob ? 'raw-direct' : blobResult.status ? 'blob-' + blobResult.status + '-mismatch' : 'blob-error';
   const rawResult = await fetchFile(rawUrl, apiOptions, target);
   diagnostics.push({path: blob.path, source: 'raw', reason, ...rawResult, elapsed: blobResult.elapsed + rawResult.elapsed});
   if (rawResult.status !== 200) throw new Error('Download failed for ' + blob.path + ' (' + reason + ', raw-' + (rawResult.status || 'error') + ')');
