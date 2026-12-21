@@ -6,7 +6,7 @@
       "series_id": "official-special",
       "title": "プリンセスコネクト！Re:Dive×ウマ娘 プリティーダービーコラボ記念生放送！",
       "date": "2026-10-17",
-      "metadata_checked_at": 1797846168.1897554,
+      "metadata_checked_at": 1797868204.9338436,
       "video_id": "0rKu9PQsHBk",
       "url": "https://www.youtube.com/watch?v=0rKu9PQsHBk",
       "thumbnail": "https://i1.ytimg.com/vi/0rKu9PQsHBk/hqdefault.jpg",
@@ -274,7 +274,7 @@
       "broadcast_time_kind": "announced",
       "time_precision": "minute",
       "broadcast_date": "2026-12-26",
-      "metadata_checked_at": 1797846168.1921377,
+      "metadata_checked_at": 1797868204.9312408,
       "video_id": "HMX1wzOPUlI",
       "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
       "thumbnail": "https://i1.ytimg.com/vi/HMX1wzOPUlI/hqdefault.jpg",
@@ -354,7 +354,7 @@
         }
       ],
       "source_description": "公式生配信番組「ぱかライブTV' #10」を放送します！\n\n年末年始キャンペーンやガチャ更新情報、次回ストーリーイベントなど、ゲーム最新情報を発表！\nさらに、7th EVENT最新情報もお届けします！\n\n「ぱか’トーク！」では、フォーエバーヤング号を特集！\n調教師の矢作芳人さんをお招きして、貴重なお話を伺います！\n\nぜひお楽しみに！\n\n放送日時：2026年12月26日（土）20:00 ～ 予定\n\n出走者：\n海弓シュリ（フォーエバーヤング役）【MC】\n青山吉能（ツルマルツヨシ役）\n大西綺華（メジロブライト役）\n奥野香耶（ヴィルシーナ役）\n藤原夏海（カツラギエース役）\n小島菜々恵（ラインクラフト役）\n月城日花（ウインバリアシオン役）\n\n※番組内容・出走者は予告なく変更になる可能性がございます。\n\n「ウマ娘 プリティーダービー」公式X（Twitter）：\nhttps://x.com/uma_musu\n「ウマ娘 プリティーダービー」公式サイト：\nhttps://umamusume.jp/\nCyStore：\nhttps://cystore.com/\n『7th EVENT WORLD TOUR “THE STAGE”』特設サイト：\nhttps://ts7th.umamusume.jp/\nアニメ『うまゆる ふるげ～と！』：\nhttps://umamusume.jp/contents/anime/umayuru-fullgate/\n\n\n© Cygames, Inc.",
-      "summary": "年末年始キャンペーンやガチャ更新情報、次回ストーリーイベントなど、ゲーム最新情報を発表！ さらに、7th EVENT最新情報もお届けします！ 「ぱか’トーク！」では、フォーエバーヤング号を特集！ 調教師の矢作芳人さんをお招きして、貴重なお話を伺います！ ぜひお楽しみに！",
+      "summary": "年末年始キャンペーンやガチャ更新情報、次回ストーリーイベントなど、ゲーム最新情報を発表！ さらに、7th EVENT最新情報もお届けします！ 「ぱか'トーク！」では、フォーエバーヤング号を特集！ 調教師の矢作芳人さんをお招きして、貴重なお話を伺います！ ぜひお楽しみに！",
       "source_kind": "official_youtube",
       "source_url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
       "sources": [
@@ -363,7 +363,8 @@
           "label": "官方 YouTube",
           "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI"
         }
-      ]
+      ],
+      "summary_translation_status": "stale"
     },
     {
       "id": "pakatube-20261128-super-bunny-man",
@@ -372,7 +373,7 @@
       "date": "2026-11-28",
       "video_id": "93uysY6hnww",
       "url": "https://www.youtube.com/watch?v=93uysY6hnww",
-      "metadata_checked_at": 1797846168.189038,
+      "metadata_checked_at": 1797868204.9335542,
       "thumbnail": "https://i.ytimg.com/vi/93uysY6hnww/maxresdefault.jpg",
       "duration": 1710,
       "cast_status": "character_only",
