@@ -53,7 +53,35 @@ if (!device.installed && appleMobile) {
 settings.hidden = !device.android;
 // Both original shells report protocol 1 without a build number.
 const build = Number(navigator.userAgent.match(/\bTracenBuild\/(\d+)\b/)?.[1] || 0);
-if (device.android && build < androidVersionCode) {
+const nativeUpdates = device.android && build >= 4;
+const newer = build < androidVersionCode;
+const updateOpen = document.getElementById('update-open');
+const automatic = document.getElementById('automatic');
+const check = document.getElementById('check');
+let updating = false;
+let command = 'check';
+function showUpdate({ phase, version, percent, automatic: enabled }) {
+  const ready = phase === 'ready';
+  const available = ready || phase === 'available' || (newer && phase !== 'current');
+  updating = ['checking', 'downloading', 'installing'].includes(phase);
+  updateOpen.hidden = !available && !updating;
+  document.getElementById('updates').hidden = false;
+  document.getElementById('version').textContent = '大厅 v' + version;
+  automatic.setAttribute('aria-pressed', String(enabled));
+  automatic.disabled = phase === 'installing';
+  check.disabled = updating;
+  check.textContent = ({
+    current:'已是最新版', checking:'正在检查', ready:'安装更新',
+    downloading:'下载 ' + percent + '%', installing:'正在安装',
+    failed:'重新尝试', permission:'重试授权',
+  })[phase] || (available ? '立即更新' : '检查更新');
+  if (phase !== 'failed' && phase !== 'permission') command = available ? 'install' : 'check';
+}
+if (nativeUpdates) {
+  updateOpen.onclick = () => dialog.showModal();
+  automatic.onclick = () => device.post('update', automatic.getAttribute('aria-pressed') === 'true' ? 'disable' : 'enable');
+  check.onclick = () => device.post('update', command);
+} else if (device.android && newer) {
   const upgrade = document.getElementById('upgrade');
   upgrade.href = androidDownload;
   upgrade.setAttribute('aria-label', '升级至 ' + androidVersion);
@@ -72,6 +100,8 @@ for (const field of dialog.querySelectorAll('fieldset')) {
   paint();
 }
 device.connect((type, value) => {
+  if (nativeUpdates && type === 'connected' && newer) device.post('update', 'available');
+  if (nativeUpdates && type === 'update') showUpdate(JSON.parse(value));
   if (type === 'back') {
     if (dialog.open) dialog.close();
     else device.post('background');
@@ -85,7 +115,7 @@ device.connect((type, value) => {
 // Only the idle hall may refresh itself. No active game is ever reloaded.
 let checking = false;
 async function refresh() {
-  if (checking || departing || document.hidden || dialog.open) return;
+  if (checking || updating || departing || document.hidden || dialog.open) return;
   checking = true;
   try {
     const response = await fetch(location.pathname, { cache:'no-cache', signal:timeoutSignal(8000) });
@@ -95,7 +125,7 @@ async function refresh() {
     const css = next.querySelector('link[rel=stylesheet]')?.getAttribute('href');
     const changed = src && css && (new URL(src, location.href).href !== import.meta.url ||
       new URL(css, location.href).href !== document.querySelector('link[rel=stylesheet]').href);
-    if (changed && !departing && !document.hidden && !dialog.open) location.reload();
+    if (changed && !updating && !departing && !document.hidden && !dialog.open) location.reload();
   } catch {} finally { checking = false; }
 }
 document.addEventListener('visibilitychange', refresh);

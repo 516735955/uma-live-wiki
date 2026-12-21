@@ -34,6 +34,17 @@ class GameActivity : ComponentActivity() {
     private var focused = false
     private var foreground = false
     private var failed = false
+    private var stopped = false
+    private var hallReady = false
+    private val updater by lazy { AppUpdater.get(this) }
+
+    internal fun inHall() = hallReady && !failed && !playing && pendingRoom == null &&
+        game.url?.let { Uri.parse(it).encodedPath == HALL } == true
+    internal fun canPrompt() = inHall() && foreground && !isFinishing
+    internal fun canInstallInBackground() = stopped && inHall()
+    internal fun updateState(state: String) {
+        if (inHall()) send("update", state)
+    }
     private val manager by lazy { getSystemService(AudioManager::class.java) }
     private val audioRequest by lazy {
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -81,6 +92,7 @@ class GameActivity : ComponentActivity() {
         }
         immerse()
         pendingRoom = room(intent)
+        updater.attach(this)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (failed || port == null) moveTaskToBack(true) else send("back")
@@ -174,6 +186,7 @@ class GameActivity : ComponentActivity() {
                 }
             }
             "background" -> moveTaskToBack(true)
+            "update" -> if (canPrompt()) updater.action(this, value)
             "external" -> openOutside(Uri.parse(value))
             "match" -> {
                 playing = value == "active"
@@ -194,6 +207,8 @@ class GameActivity : ComponentActivity() {
             })
             "save", "share" -> exportPoster(value, message.getString("type") == "share")
             "ready" -> {
+                hallReady = game.url?.let { Uri.parse(it).encodedPath == HALL } == true
+                if (inHall()) updater.publish()
                 if (lastInsets.isNotEmpty()) send("insets", lastInsets)
                 pendingRoom?.let { send("room", it) }
                 pendingRoom = null
@@ -203,6 +218,7 @@ class GameActivity : ComponentActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun startGame() {
+        hallReady = false
         failed = false
         if (::game.isInitialized) {
             port?.close()
@@ -237,6 +253,7 @@ class GameActivity : ComponentActivity() {
             }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    if (request.isForMainFrame && updater.installing && inHall()) return true
                     if (!request.isForMainFrame || allowed(request.url)) return false
                     if (request.hasGesture()) openOutside(request.url)
                     return true
@@ -259,6 +276,7 @@ class GameActivity : ComponentActivity() {
                 }
                 override fun onPageStarted(view: WebView, url: String, icon: android.graphics.Bitmap?) {
                     if (view !== game) return
+                    hallReady = false
                     port?.close()
                     port = null
                     stage.setBackgroundColor(getColor(R.color.jade))
@@ -308,6 +326,11 @@ class GameActivity : ComponentActivity() {
         picking = null
     }
 
+    override fun onStart() {
+        super.onStart()
+        stopped = false
+    }
+
     override fun onResume() {
         super.onResume()
         foreground = true
@@ -315,6 +338,7 @@ class GameActivity : ComponentActivity() {
             game.onResume()
             if (playing) sound(true)
             if (!playing || focused) send("audio", "ready")
+            if (inHall()) updater.resume(this)
         }
     }
 
@@ -326,7 +350,14 @@ class GameActivity : ComponentActivity() {
         super.onPause()
     }
 
+    override fun onStop() {
+        super.onStop()
+        stopped = true
+        if (inHall()) updater.background()
+    }
+
     override fun onDestroy() {
+        updater.detach(this)
         unregisterReceiver(unplugged)
         picking?.onReceiveValue(null)
         port?.close()

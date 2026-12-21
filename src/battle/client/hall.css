@@ -25,12 +25,12 @@ header .hall-mark {
 }
 h1,h2,p { margin:0 }
 h1 { flex:1; font-size:clamp(21px,5.6vmin,30px); letter-spacing:.04em }
-#upgrade { display:grid; place-items:center; min-height:44px; padding:0 16px; border-radius:24px; background:#94f0db; color:#073248 }
+#upgrade,#update-open { display:grid; place-items:center; width:auto; min-height:44px; padding:0 16px; border-radius:24px; background:#94f0db; color:#073248 }
 @media (max-width:420px) {
   header { gap:8px }
   header .hall-mark { width:34px }
   h1 { font-size:20px; letter-spacing:0 }
-  #upgrade { padding:0 12px }
+  #upgrade,#update-open { padding:0 12px }
 }
 svg { width:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
 main { flex:1; min-height:0; display:grid; gap:var(--gap) }
@@ -76,6 +76,24 @@ fieldset { display:flex; padding:0; gap:8px; border:0; margin:18px 0 0 }
 legend { margin-bottom:9px; font-weight:600 }
 fieldset button { flex:1; border-radius:12px }
 [aria-pressed=true] { background:#85efdf; color:#062b34 }
+#updates { border-top:1px solid #91b2d538; margin-top:20px; padding-top:12px; display:grid; gap:8px }
+#updates div { display:flex; align-items:center; justify-content:space-between; font-weight:600 }
+#version { color:#b4d1e2; font-variant-numeric:tabular-nums }
+#check { width:auto; min-width:120px; padding:0 14px; border-radius:12px; color:#95f1e1; background:#85efdf17 }
+#automatic { width:54px; height:44px; background:none; position:relative }
+#automatic::before,#automatic::after { content:""; border-radius:18px; position:absolute }
+#automatic::before { width:52px; height:30px; background:#47627b }
+#automatic::after { width:22px; height:22px; background:#fff; left:5px }
+#automatic[aria-pressed=true]::before { background:#85efdf }
+#automatic[aria-pressed=true]::after { left:27px; background:#062b34 }
+@media (prefers-reduced-motion:no-preference) { #automatic::after { transition:left .16s ease-out } }
+@media (max-height:480px) and (min-width:590px) {
+  dialog { width:min(90%,700px); padding:14px 22px }
+  dialog[open] { display:grid; grid-template-columns:1.35fr 1fr; column-gap:24px }
+  form,#updates { grid-column:1/-1 }
+  fieldset { margin-top:8px; min-width:0 }
+  #updates { margin-top:16px; padding-top:12px; gap:4px }
+}
 @media (orientation:landscape) {
   body { --pad:clamp(10px,3vh,32px); --gap:clamp(9px,2.6vh,22px); padding-inline:max(var(--safe-left),4vw) max(var(--safe-right),4vw) }
   .game { flex-direction:row-reverse; align-items:center }
