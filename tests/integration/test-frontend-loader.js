@@ -14,6 +14,8 @@ function loadFrontend(context) {
   context.accountFeatures = { account: { user: null } };
   context.registerAccountControls = () => {};
   const directory = path.join(__dirname, "../../src/web/frontend");
+  const signals = read(path.join(directory, "request-signal.js")).replace(/export function /g, "function ");
+  context.timeoutSignal = vm.runInContext('(function(){' + signals + ';return timeoutSignal;})()', context, { filename: 'request-signal.js' });
   const campaignSource = read(path.join(directory, "hero-campaign.js")).replace(/export (const|function) /g, '$1 ');
   Object.assign(context, vm.runInContext('(function(){' + campaignSource + ';return {DARING_TACT_HERO_CONFIG,daringTactCharacterHref,isDaringTactHeroActive,getDaringTactCrowned,setDaringTactCrowned,syncDaringTactBodyTheme,syncDaringTactRouteTheme,triggerDaringTactTransition};})()', context));
   const shaderSource = read(path.join(directory, "campaigns", "daring-tact-shaders.js")).replace(/export (const|function) /g, '$1 ');

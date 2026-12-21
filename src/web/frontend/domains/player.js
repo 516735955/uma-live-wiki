@@ -1,4 +1,4 @@
-import { timeoutSignal } from '../request-signal.js';
+import { timeoutSignal } from "/src/web/frontend/request-signal.js";
 
 /* player state and behavior; external dependencies are explicit live ports. */
 export function createPlayer(deps) {
