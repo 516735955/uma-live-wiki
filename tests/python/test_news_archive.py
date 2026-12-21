@@ -13,6 +13,63 @@ from pipelines.shared.archive_news import source_article
 
 
 class NewsArchiveTest(unittest.TestCase):
+    def test_public_readers_keep_original_for_pending_and_deduplicate_republished_ids(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = NewsDatabase(Path(directory) / 'news.sqlite')
+            original = {'source': 'official', 'title': '同一公告', 'post_at': '2026-12-10',
+                        'message': '<p>原文内容</p>'}
+            archive.put('official-3595', {'detail': dict(original)})
+            archive.translate('official-3595', 1, dict(original, title_zh='同一公告',
+                message_zh='<p>同一公告译文</p>'), 'assistant')
+            pending_source = dict(original, announce_id=3599, message='<p>尚未翻译的新版内容</p>')
+            archive.put('official-3599', {'detail': pending_source})
+            pending = archive.dispatch('public_article', {'key': 'official-3599'})
+            self.assertEqual(pending['detail']['translation_state'], 'pending')
+            self.assertEqual(pending['detail']['message'], pending_source['message'])
+            archive.put('official-3600', {'detail': dict(original, announce_id=3600)})
+            titles = archive.dispatch('public_titles', {})
+            self.assertIn('official-3599', titles)
+            self.assertEqual(titles['official-3599']['title_zh'], '')
+            self.assertEqual(titles['official-3595']['same_announcement'], titles['official-3600']['same_announcement'])
+            self.assertNotIn('same_announcement', titles['official-3599'])
+            self.assertNotIn('japanese_text', titles['official-3595'])
+            self.assertNotIn('original', titles['official-3595'])
+            archive.db.close()
+
+    def test_reuses_reviewed_translation_for_republished_official_article(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = NewsDatabase(Path(directory) / 'news.sqlite')
+            first = {'announce_id': 3595, 'source': 'official',
+                     'title': '不正アクセスへの対応', 'post_at': '2026-12-10 16:00:00',
+                     'message': '<div style="white-space: pre-wrap">第一行\n\n第二行</div>',
+                     'to_date': '2050-01-01 00:00:00'}
+            archive.put('official-3595', {'detail': first})
+            archive.translate('official-3595', 1, dict(first, title_zh='关于非法访问的应对',
+                message_zh='<p>关于非法访问的应对</p><p>第二段</p>'), 'assistant')
+            republished = dict(first, announce_id=3599,
+                message='第一行<br aria-hidden="true">第二行',
+                to_date='2027-03-31 23:59:59')
+            saved = archive.put('official-3599', {'detail': republished})
+            self.assertEqual(saved['detail']['translation_state'], 'complete')
+            self.assertEqual(saved['detail']['translator'], 'assistant')
+            self.assertEqual(saved['detail']['message_zh'], '<p>关于非法访问的应对</p><p>第二段</p>')
+            self.assertEqual(archive.jobs('baidu'), [])
+            archive.db.close()
+
+    def test_does_not_reuse_republished_translation_when_content_or_resource_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = NewsDatabase(Path(directory) / 'news.sqlite')
+            first = {'source': 'official', 'title': '公告', 'post_at': '2026-12-10',
+                     'message': '<p>原文</p><img src="old.webp">'}
+            archive.put('official-1', {'detail': first})
+            archive.translate('official-1', 1, dict(first, title_zh='公告', message_zh='<p>译文</p><img src="old.webp">'), 'assistant')
+            changed = dict(first, message='<p>新内容</p><img src="old.webp">')
+            self.assertEqual(archive.put('official-2', {'detail': changed})['detail']['translation_state'], 'pending')
+            changed = dict(first, message='<p>原文</p><img src="new.webp">')
+            self.assertEqual(archive.put('official-3', {'detail': changed})['detail']['translation_state'], 'pending')
+            self.assertFalse(any('same_announcement' in row for row in archive.dispatch('public_titles', {}).values()))
+            archive.db.close()
+
     def test_pending_official_revision_keeps_readable_version_and_alerts_once(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = NewsDatabase(Path(directory) / 'news.sqlite')
@@ -20,8 +77,10 @@ class NewsArchiveTest(unittest.TestCase):
             args = {'key': key}
             first = {'title': '記事', 'message': '<p>一報</p>'}
             archive.put(key, {'detail': first}, owner='baidu')
-            self.assertIsNone(archive.dispatch('public_article', args))
-            self.assertEqual(archive.dispatch('public_titles', {}), {})
+            pending = archive.dispatch('public_article', args)
+            self.assertEqual(pending['detail']['translation_state'], 'pending')
+            self.assertEqual(pending['detail']['message'], '<p>一報</p>')
+            self.assertEqual(archive.dispatch('public_titles', {})['official-1']['title_zh'], '')
             archive.translate(key, 1, dict(first, title_zh='新闻', message_zh='第一版'), 'assistant')
             archive.dispatch('retry', dict(args, revision=1, error='translation stale'))
             self.assertEqual(archive.db.execute('SELECT error FROM articles').fetchone()[0], '')

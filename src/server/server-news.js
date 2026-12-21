@@ -47,7 +47,7 @@ exports.createService = function (deps) {
       const data = !deps.newsContent.isRemoved(key) && await archive.request('public_article', { key });
       if (!data) return deps.sendJson(res, 404, { error: 'news not found' }, options);
       const result = statusOnly === true
-        ? { archive_revision: data.detail.archive_revision, translation_state: 'complete' }
+        ? { archive_revision: data.detail.archive_revision, translation_state: data.detail.translation_state }
         : await withArticleTopics(key, data);
       deps.sendJson(res, 200, result, options);
     } catch (error) {
@@ -585,18 +585,38 @@ exports.createService = function (deps) {
       if (strict) throw error;
       console.error('[news:archive:titles]', error.message);
     }
-    return [...items, ...additional].filter(item => {
+    const candidates = [...items, ...additional].filter(item => {
       const key = articleKey(item);
       return titles[key] && !deps.newsContent.isRemoved(key) && !deps.newsContent.isListDuplicate?.(key);
-    }).map(item => {
+    });
+    const duplicateKeys = new Set();
+    const seen = new Map();
+    for (const item of candidates) {
+      const key = articleKey(item);
+      const fingerprint = titles[key].same_announcement;
+      if (!fingerprint) continue;
+      const previous = seen.get(fingerprint);
+      if (!previous) {
+        seen.set(fingerprint, { key, id: Number(item.announce_id) || 0 });
+      } else if (key === previous.key) {
+        continue;
+      } else if ((Number(item.announce_id) || 0) > previous.id) {
+        duplicateKeys.add(previous.key);
+        seen.set(fingerprint, { key, id: Number(item.announce_id) || 0 });
+      } else {
+        duplicateKeys.add(key);
+      }
+    }
+    return candidates.filter(item => !duplicateKeys.has(articleKey(item))).map(item => {
       const key = articleKey(item);
       const archived = titles[key];
       if (groups.has(key)) item = { ...item, feature_groups: groups.get(key) };
       const { decodeEntities } = require('../shared/html-text.js');
       const title = decodeEntities(archived.title);
-      const result = deps.newsContent.apply({ ...item, title, title_zh: archived.title_zh });
+      const titleZh = archived.title_zh || title;
+      const result = deps.newsContent.apply({ ...item, title, title_zh: titleZh });
       if (archived.reviewed) result.title_zh = deps.newsContent.reviewedTitle?.(item) || archived.title_zh;
-      return { ...result, title, title_zh: decodeEntities(result.title_zh) };
+      return { ...result, title, title_zh: decodeEntities(result.title_zh || title) };
     });
   }
 
@@ -1039,6 +1059,12 @@ exports.createService = function (deps) {
     translateArchivedNews,
     notifyOverdueTranslations,
     close() { archive.close(); },
+    releaseCaches() {
+      if (!archive.pending.size && !archiveRefreshRunning && !translationRunning) archive.close();
+      indexRepresentation = undefined;
+      archiveSearchIndex = undefined;
+      newsIndexCache = { at: 0, data: null };
+    },
     handleNewsIndex,
     handleNewsDetail, editorialBase,
     handleLantisNews,

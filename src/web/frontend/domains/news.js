@@ -38,7 +38,8 @@ export function createNews(deps) {
   const newsLanguage = deps.ref('zh');
   function renderNewsBody() {
     const detail = newsDetail.value;
-    newsDetailBody.value = detail ? cleanNewsBody(newsLanguage.value === 'ja' ? detail.message : detail.message_zh, detail.url) : '';
+    const body = newsLanguage.value === 'ja' ? detail?.message : (detail?.message_zh || detail?.message);
+    newsDetailBody.value = detail ? cleanNewsBody(body, detail.url) : '';
   }
   function setNewsLanguage(language) {
     if (!['zh', 'ja'].includes(language)) return;

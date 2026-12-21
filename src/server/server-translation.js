@@ -34,7 +34,15 @@ exports.createService = function (deps) {
   const statusFile = deps.path.join(deps.DATA_DIR, 'auto_update', 'translation_status.json');
   let blockedUntil = 0;
   let blockedCode = '';
+  const probeInterval = 6 * 60 * 60 * 1000;
+  let probing = false;
 
+  function persistPause(status) {
+    const temp = statusFile + '.' + process.pid + '.tmp';
+    deps.fs.mkdirSync(deps.path.dirname(statusFile), { recursive: true });
+    deps.fs.writeFileSync(temp, JSON.stringify(status), { mode: 0o600 });
+    deps.fs.renameSync(temp, statusFile);
+  }
 
   function refreshTranslationStatus() {
     try {
@@ -42,8 +50,41 @@ exports.createService = function (deps) {
       blockedCode = String(status.code || '');
       // Older releases also paused the whole account after a content rejection.
       blockedUntil = blockedCode === '54004' ? Infinity : blockedCode === '20003' ? 0 : Number(status.blocked_until || 0);
+      return status;
     } catch (error) {
       if (error.code === 'ENOENT') { blockedCode = ''; blockedUntil = 0; }
+      else if (blockedCode !== 'unreadable') {
+        console.error('[translation] unreadable provider state, pausing requests');
+        blockedCode = 'unreadable';
+        blockedUntil = Infinity;
+      }
+    }
+  }
+
+  // Only the active site's maintenance loop can make a single short probe.
+  // Persist the next retry before I/O so a restart cannot multiply requests.
+  async function probeTranslation() {
+    if (probing || !BAIDU_APPID || !BAIDU_SECRET) return false;
+    const status = refreshTranslationStatus();
+    if (blockedCode !== '54004' || !status || Number(status.retry_at || 0) > Date.now()) return false;
+    probing = true;
+    try {
+      const retryAt = Date.now() + probeInterval;
+      persistPause({ ...status, retry_at: retryAt });
+      const result = await fetchTranslation('お知らせ', null, 'jp', true);
+      const current = refreshTranslationStatus();
+      if (String(current?.code) !== '54004' || current.retry_at !== retryAt) return false;
+      if (result?.error_code || !result?.trans_result?.[0]?.dst?.trim()) {
+        persistPause({ ...current, last_probe_at: Date.now(),
+          retry_at: result ? retryAt : Date.now() + 30 * 60 * 1000 });
+        return false;
+      }
+      deps.fs.unlinkSync(statusFile);
+      refreshTranslationStatus();
+      console.log('[translation] provider recovered; resuming queued work');
+      return true;
+    } finally {
+      probing = false;
     }
   }
 
@@ -128,13 +169,13 @@ exports.createService = function (deps) {
   let nextTranslationAt = 0;
   const translationUsage = { requests: 0, characters: 0 };
 
-  function fetchTranslation(text, signal, lang = "jp") {
+  function fetchTranslation(text, signal, lang = "jp", probe = false) {
     refreshTranslationStatus();
-    if (Date.now() < blockedUntil) return Promise.resolve(null);
+    if (!probe && Date.now() < blockedUntil) return Promise.resolve(null);
     const result = translationScheduler.run(
       async (signal) => {
         refreshTranslationStatus();
-        if ((signal && signal.aborted) || Date.now() < blockedUntil) return null;
+        if (signal?.aborted || (probe ? blockedCode !== '54004' : Date.now() < blockedUntil)) return null;
         const delay = nextTranslationAt - Date.now();
         if (delay > 0)
           await new Promise((resolve) => setTimeout(resolve, delay));
@@ -180,13 +221,12 @@ exports.createService = function (deps) {
               response.on("end", () => {
                 try {
                   const result = JSON.parse(body);
-                  if (['54004', '52003', '54001', '58000', '58002', '90107'].includes(String(result.error_code))) {
+                  if (!probe && ['54004', '52003', '54001', '58000', '58002', '90107'].includes(String(result.error_code))) {
                     blockedCode = String(result.error_code);
                     blockedUntil = blockedCode === '54004' ? Infinity : Date.now() + 3600000;
                     try {
-                      deps.fs.mkdirSync(deps.path.dirname(statusFile), { recursive: true });
-                      deps.fs.writeFileSync(statusFile + '.tmp', JSON.stringify({ blocked_until: String(result.error_code) === '54004' ? null : blockedUntil, code: String(result.error_code) }), { mode: 0o600 });
-                      deps.fs.renameSync(statusFile + '.tmp', statusFile);
+                      persistPause({ code: blockedCode, blocked_until: blockedCode === '54004' ? null : blockedUntil,
+                        retry_at: blockedCode === '54004' ? Date.now() + probeInterval : blockedUntil });
                     } catch (_) { console.error('[translation] cannot save API retry status'); }
                   }
                   finish(result);
@@ -734,7 +774,7 @@ exports.createService = function (deps) {
       translateBody();
     }, signal, false, terms, lang);
   }
-  return { newsContent, translateTitle, translateArticle,
+  return { newsContent, translateTitle, translateArticle, probeTranslation,
     translateHtmlMessage,
     get translationUsage() { return { ...translationUsage }; },
     get translationBlockCode() { refreshTranslationStatus(); return Date.now() < blockedUntil ? blockedCode : ''; },

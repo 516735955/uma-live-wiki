@@ -22,7 +22,7 @@ function fixtureData() {
   return directory;
 }
 
-function serviceFor(dataDir, cacheValues, onRequest) {
+function serviceFor(dataDir, cacheValues, onRequest, responseBody = { error_code: '54004' }) {
   class Cache {
     constructor() { this.values = { ...cacheValues }; }
     get(key) { return this.values[key]; }
@@ -36,7 +36,7 @@ function serviceFor(dataDir, cacheValues, onRequest) {
     fs, path, crypto, ROOT: path.resolve(__dirname, '../..'), DATA_DIR: dataDir,
     TranslationCache: Cache, NewsContent,
     createTerms, loadTerms: () => [{ ja: '架空名', zh: '名称' }],
-    https: { request(url, options, callback) { onRequest(); const request = new EventEmitter(); request.setTimeout = () => request; request.destroy = error => request.emit('error', error); request.end = () => setImmediate(() => { const response = new EventEmitter(); callback(response); response.emit('data', JSON.stringify({ error_code: '54004' })); response.emit('end'); }); return request; } }
+    https: { request(url, options, callback) { onRequest(); const request = new EventEmitter(); request.setTimeout = () => request; request.destroy = error => request.emit('error', error); request.end = () => setImmediate(() => { const response = new EventEmitter(); callback(response); response.emit('data', JSON.stringify(responseBody)); response.emit('end'); }); return request; } }
   });
 }
 
@@ -118,6 +118,21 @@ async function main() {
     assert.strictEqual(restarted.translationAvailable, true, 'an explicit balance-restored action resumes the existing service');
     await new Promise(resolve => restarted.translateTitle('新しい別のタイトル', resolve, new AbortController().signal));
     assert.strictEqual(quotaCalls, 2, 'resume makes one real attempt and persists a new quota failure if necessary');
+    const statusPath = path.join(dataDir, 'auto_update/translation_status.json');
+    assert.strictEqual(await restarted.probeTranslation(), false);
+    assert.strictEqual(quotaCalls, 2);
+    fs.writeFileSync(statusPath, JSON.stringify({ code: '54004', blocked_until: null }));
+    const retrying = serviceFor(dataDir, {}, () => quotaCalls++);
+    await Promise.all([retrying.probeTranslation(), retrying.probeTranslation()]);
+    assert.strictEqual(quotaCalls, 3);
+    assert.strictEqual(retrying.translationAvailable, false);
+    assert.ok(JSON.parse(fs.readFileSync(statusPath)).retry_at > Date.now());
+    const recovered = serviceFor(dataDir, {}, () => quotaCalls++, { trans_result: [{ dst: '公告' }] });
+    assert.strictEqual(await recovered.probeTranslation(), false);
+    fs.writeFileSync(statusPath, JSON.stringify({ code: '54004', retry_at: 1 }));
+    assert.strictEqual(await recovered.probeTranslation(), true);
+    assert.strictEqual(quotaCalls, 4);
+    assert.strictEqual(restarted.translationAvailable, true);
     console.log('translation cache version reuse and persistent 54004 blocking passed');
   } finally {
     if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true });

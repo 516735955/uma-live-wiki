@@ -81,6 +81,32 @@ def reframe_html(source, translated, updated):
                    for node in re.split(r'(<[^>]+>)', updated or ''))
 
 
+def _resource_signature(markup):
+    class Resources(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.rows = []
+        def handle_starttag(self, tag, attrs):
+            self.rows.extend((tag, key.lower(), value or '') for key, value in attrs
+                             if key.lower() in ('src', 'href', 'alt', 'srcset', 'data-src', 'poster'))
+        handle_startendtag = handle_starttag
+    parser = Resources()
+    parser.feed(markup or '')
+    return parser.rows
+
+
+def _official_identity(detail):
+    if detail.get('source', 'official') != 'official' or detail.get('excerpt'):
+        return None
+    title = html.unescape(detail.get('title') or '').strip()
+    body = detail.get('message') or ''
+    text = ' '.join(plain_text(body).split())
+    if title and text and detail.get('post_at'):
+        return (detail['post_at'], title, text, tuple(_resource_signature(body)),
+                detail.get('image_big') or '', detail.get('og_image') or '')
+    return None
+
+
 class NewsDatabase:
     def __init__(self, file):
         Path(file).parent.mkdir(parents=True, exist_ok=True)
@@ -255,6 +281,26 @@ class NewsDatabase:
                 revision += 1
                 reused = {}
                 translator = None
+                if not current and key.startswith('official-') and (identity := _official_identity(detail)):
+                    candidates = self.db.execute('''
+                        SELECT v.original, v.translated
+                        FROM articles a JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
+                        WHERE a.key LIKE 'official-%' AND v.state='complete' AND v.translator='assistant'
+                          AND v.original_title=? AND json_extract(v.original,'$.detail.post_at')=?
+                        ORDER BY v.created_at DESC LIMIT 12
+                    ''', (detail['title'], detail['post_at']))
+                    for candidate in candidates:
+                        source = json.loads(candidate['original'])['detail']
+                        if _official_identity(source) != identity:
+                            continue
+                        old = json.loads(candidate['translated'])
+                        body = reframe_html(source['message'], old.get('message_zh'), detail['message'])
+                        if not body:
+                            body = old.get('message_zh')
+                        if body and old.get('title_zh'):
+                            reused = {'title_zh': old['title_zh'], 'message_zh': body}
+                            translator = 'assistant'
+                            break
                 if current and current['translated']:
                     old = json.loads(current['translated'])
                     if html.unescape(previous.get('title', '')) == html.unescape(detail.get('title', '')):
@@ -376,16 +422,66 @@ class NewsDatabase:
         if operation == 'get':
             return self.get(args['key'])
         if operation == 'public_article':
-            row = self.db.execute('SELECT revision FROM public_news_versions WHERE article_key=?', (args['key'],)).fetchone()
-            return self.get(args['key'], row['revision']) if row else None
+            if not args['key'].startswith('official-'):
+                published = self.db.execute('SELECT revision FROM public_news_versions WHERE article_key=?',
+                                            (args['key'],)).fetchone()
+                return self.get(args['key'], published['revision']) if published else None
+            row = self.db.execute('''SELECT a.revision FROM articles a JOIN versions v
+                ON v.article_key=a.key AND v.revision=a.revision
+                WHERE a.key=? AND COALESCE(json_extract(v.original,'$.detail.excerpt'),0)=0''',
+                (args['key'],)).fetchone()
+            if not row:
+                return None
+            result = self.get(args['key'], row['revision'])
+            if result and result['detail'].get('translation_state') != 'complete':
+                previous = self.db.execute('''SELECT v.revision, v.translated
+                    FROM versions v WHERE v.article_key=? AND v.revision<?
+                      AND COALESCE(json_extract(v.original,'$.detail.excerpt'),0)=0
+                      AND v.state='complete' AND v.translated IS NOT NULL
+                    ORDER BY v.revision DESC LIMIT 1''',
+                    (args['key'], row['revision'])).fetchone()
+                if previous:
+                    translated = json.loads(previous['translated'])
+                    result['detail'].update({name: translated.get(name, '')
+                                             for name in ('title_zh', 'message_zh')})
+                    result['detail']['translation_fallback_revision'] = previous['revision']
+            return result
         if operation == 'public_summaries':
             return {r['article_key']: dict(r) for r in self.db.execute("""SELECT p.article_key, p.revision,
                 substr(v.chinese_text,1,600) AS summary FROM public_news_versions p
                 JOIN versions v USING(article_key,revision)""")}
         if operation == 'public_titles':
-            return {r['article_key']: dict(r) for r in self.db.execute("""SELECT p.article_key, v.original_title AS title,
-                v.translated_title AS title_zh, (v.translator='assistant') AS reviewed FROM public_news_versions p
-                JOIN versions v USING(article_key,revision)""")}
+            rows = self.db.execute('''WITH visible AS (
+                SELECT key AS article_key, revision FROM articles WHERE key LIKE 'official-%'
+                UNION ALL SELECT article_key, revision FROM public_news_versions WHERE article_key NOT LIKE 'official-%')
+                SELECT v.article_key, v.revision, v.original_title AS title,
+                v.translated_title AS title_zh, v.state,
+                (v.translator='assistant' AND v.state='complete') AS reviewed,
+                json_extract(v.original,'$.detail.post_at') AS post_at
+                FROM visible JOIN versions v USING(article_key,revision)
+                WHERE COALESCE(json_extract(v.original,'$.detail.excerpt'),0)=0''')
+            result, groups = {}, {}
+            for row in rows:
+                item = dict(row)
+                result[row['article_key']] = item
+                if row['article_key'].startswith('official-') and row['post_at']:
+                    groups.setdefault((row['post_at'], row['title']), []).append(item)
+            # Read bodies only for ambiguous pairs. Keep them out of the title response.
+            for group in groups.values():
+                if len(group) < 2:
+                    continue
+                matches = {}
+                for item in group:
+                    original = self.db.execute('SELECT original FROM versions WHERE article_key=? AND revision=?',
+                                               (item['article_key'], item['revision'])).fetchone()
+                    identity = _official_identity(json.loads(original[0])['detail'])
+                    if identity:
+                        matches.setdefault(identity, []).append(item)
+                for copies in matches.values():
+                    if len(copies) > 1:
+                        for item in copies:
+                            item['same_announcement'] = copies[0]['article_key']
+            return result
         if operation == 'overdue_translations':
             return [dict(r) for r in self.db.execute("""WITH stalled AS (
                 SELECT a.key, min(v.revision) AS first_revision, min(v.created_at) AS started_at

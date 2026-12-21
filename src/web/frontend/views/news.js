@@ -2,7 +2,7 @@ export const bindings = ["newsItems","newsError","newsLoading","newsRange","news
 export const template = `
             <div v-if="newsDetail" class="news-detail">
                 <content-state v-if="newsError" state="error" subject="新闻" :reason="newsError" :retry="true" @retry="openNews(newsDetail.announce_id)"></content-state>
-                <div v-else-if="newsDetailLoading || !newsDetail.message_zh" class="news-body-skeleton" role="status" aria-label="正在加载新闻正文" aria-busy="true"><span v-for="line in 6" :key="line" aria-hidden="true"></span></div>
+                <div v-else-if="newsDetailLoading || (!newsDetail.message_zh && !newsDetail.message)" class="news-body-skeleton" role="status" aria-label="正在加载新闻正文" aria-busy="true"><span v-for="line in 6" :key="line" aria-hidden="true"></span></div>
                 <article v-else class="news-article-surface">
                     <header class="news-detail-header">
                         <div class="news-detail-meta">
@@ -19,14 +19,15 @@ export const template = `
                             </button>
                         </div>
                         <h1 class="news-detail-title">{{ newsLanguage === 'ja' ? newsDetail.title : (newsDetail.title_zh || newsDetail.title) }}</h1>
+                        <span v-if="newsLanguage !== 'ja' && newsDetail.translation_state && newsDetail.translation_state !== 'complete'" class="news-translation-status" role="status">{{ newsDetail.translation_fallback_revision ? '当前为上一版译文，最新内容请查看原文。' : '中文翻译尚未完成，当前显示原文。' }}</span>
                         <account-actions kind="news" :entity="String(newsDetail.announce_id || '')" :title="newsDetail.title_zh || newsDetail.title"></account-actions>
                     </header>
                     <div class="news-detail-cover-wrap">
                         <img class="news-detail-cover" v-media-src="newsImage(newsDetail.image_big || newsDetail.image) || '/media/interface/backgrounds/news-card-default.webp'" :data-original="newsDetail.image_big" :alt="newsDetail.title_zh || newsDetail.title">
                     </div>
-                    <div class="news-detail-body" :lang="newsLanguage==='ja'?(newsDetail.original_language || 'ja'):'zh-Hans'" v-html="newsDetailBody" @click="onNewsBodyClick"></div>
+                    <div class="news-detail-body" :lang="newsLanguage==='ja'||!newsDetail.message_zh?(newsDetail.original_language || 'ja'):'zh-Hans'" v-html="newsDetailBody" @click="onNewsBodyClick"></div>
                 </article>
-                <template v-if="!newsError && !newsDetailLoading && newsDetail.message_zh">
+                <template v-if="!newsError && !newsDetailLoading && (newsDetail.message_zh || newsDetail.message)">
                     <news-topics :article-id="String(newsDetail.announce_id || '')" :items="newsDetail.news_topics"></news-topics>
                     <related-news :items="newsDetail.related_news"></related-news>
                 </template>
