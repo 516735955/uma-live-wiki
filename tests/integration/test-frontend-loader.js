@@ -10,6 +10,7 @@ function loadFrontend(context) {
   context.preloadPage = async () => {};
   context.installNavigationPrefetch = () => () => {};
   context.installUiMotion = () => () => {};
+  context.installInstallPrompt = () => {};
   context.accountFeatures = { account: { user: null } };
   context.registerAccountControls = () => {};
   const directory = path.join(__dirname, "../../src/web/frontend");
@@ -51,6 +52,8 @@ function loadFrontend(context) {
   Object.assign(context, vm.runInContext('(function(){' + routingUrlSource + ';return {buildCanonicalRoutePath,currentUrlPath,pendingLayout,routeWillBeAtomic};})()', context, { filename: 'routing-url.js' }));
   const cardGraphSource = read(path.join(directory, 'domains', 'racing-card-graph.js')).replace(/export (const|function) /g, '$1 ');
   Object.assign(context, vm.runInContext('(function(){' + cardGraphSource + ';return {buildCardPedigreeGraph};})()', context, { filename: 'racing-card-graph.js' }));
+  const racingFallbackSource = read(path.join(directory, 'domains', 'racing-fallback.js')).replace(/export (const|function) /g, '$1 ');
+  Object.assign(context, vm.runInContext('(function(){' + racingFallbackSource + ';return {buildMagazineFallback};})()', context, { filename: 'racing-fallback.js' }));
   const imports = Array.from(
     wiring.matchAll(
       /import\s*\{\s*(\w+)\s*\}\s*from "\/src\/web\/frontend\/domains\/([\w-]+)\.js";/g,

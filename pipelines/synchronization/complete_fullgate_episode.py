@@ -37,7 +37,7 @@ def main():
     episode = next(row for row in collect_fullgate() if row["number"] == args.episode)
     if episode["youtube_id"] != reviewed["video"]:
         raise ValueError("official episode video changed")
-    documents = {name: json.loads((DATA / (name + ".json")).read_text(encoding="utf-8"))
+    documents = {name: json.loads((DATA / (name.replace("_", "-") + ".json")).read_text(encoding="utf-8"))
                  for name in ("units", "watch_resources", "source_registry")}
     work = episode["work_id"]
     unit = f"{work}-e{args.episode:02d}"
@@ -74,7 +74,7 @@ def main():
     print(f"Full Gate episode {args.episode}: published video, synopsis and {len(episode['stills'])} original stills")
     if args.write:
         for name, document in documents.items():
-            atomic_json(DATA / (name + ".json"), document)
+            atomic_json(DATA / (name.replace("_", "-") + ".json"), document)
 
 
 if __name__ == "__main__":

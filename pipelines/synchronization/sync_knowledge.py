@@ -135,7 +135,7 @@ STEP_OUTPUTS = {
     'voice-profiles': ['sources/events/voice-actor-details.json'],
     'music-build': ['generated/song-catalog.json', 'generated/creator-catalog.json', 'generated/appearance-index.json'],
     'song-pool': ['sources/battle/song-pool.json'],
-    'anime': ['anime/*.json'], 'anime-build': ['generated/anime-catalog.json'],
+    'anime': ['sources/anime/*.json'], 'anime-build': ['generated/anime-catalog.json'],
     'anime-watch': ['sources/anime/watch-resources.json'],
     'anime-credits': ['sources/anime/ending-credits.json', 'sources/anime/staff.json', 'sources/anime/people.json', 'sources/anime/relations.json'],
 }

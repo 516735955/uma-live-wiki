@@ -439,7 +439,7 @@ def main():
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
     names = ('works', 'units', 'relations', 'staff', 'people', 'source_registry', 'watch_resources', 'asset_sources', 'ending_credits')
-    documents = {name: read_json(DATA / (name + '.json')) for name in names}
+    documents = {name: read_json(DATA / (name.replace('_', '-') + '.json')) for name in names}
     before = json.dumps(documents, ensure_ascii=False, sort_keys=True)
     characters = unique_names(read_window(ROOT / 'data/sources/characters/character-index-data.js'), lambda row: [normalized(name) for name in [row.get('ja', ''), *row.get('aliases', [])]])
     voices = unique_names(read_json(ROOT / 'data/generated/voice-actor-profiles.json')['voice_actors'], lambda row: [normalized(name) for name in [row['identity'].get('ja', ''), *row['identity'].get('aliases', [])]])
@@ -489,7 +489,7 @@ def main():
     if not args.dry_run:
         for name in names:
             if name != 'ending_credits':
-                write_json(DATA / (name + '.json'), documents[name])
+                write_json(DATA / (name.replace('_', '-') + '.json'), documents[name])
     changed = before != json.dumps(documents, ensure_ascii=False, sort_keys=True)
     print(f'official anime: changed={changed}, {len(errors)} failed sources; accepted fields preserved')
     return bool(errors)

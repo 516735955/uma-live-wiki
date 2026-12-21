@@ -3,52 +3,42 @@ export const CLEAR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M
 
 export const hubTemplate = `
 <section v-else-if="racingKind==='hub'" class="racing-hub-showcase">
-  <!-- Architectural Editorial Masthead -->
-  <header class="racing-hub-masthead">
-    <div class="racing-hub-brand">
-      <h1>真实赛马资料库</h1>
-    </div>
-    <dl v-if="racingHubData.counts?.horses" class="racing-hub-kpis">
-      <div><dt>原型马</dt><dd class="racing-num">{{ racingNumber(racingHubData.counts.horses) }}</dd></div>
-      <div><dt>长期赛事</dt><dd class="racing-num">{{ racingNumber(racingHubData.counts.events) }}</dd></div>
-      <div><dt>收录场次</dt><dd class="racing-num">{{ racingNumber(racingHubData.counts.races) }}</dd></div>
-      <div><dt>日本表彰与殿堂</dt><dd class="racing-num">{{ racingNumber(racingHubData.counts.awards) }}</dd></div>
-    </dl>
-  </header>
-
   <feature-carousel label="赛场精选" :slides="(racingHubData.showcase || []).map(card => ({
-    href:racingHref(card.kind,card.id), image:card.photo, tag:card.tag, title:card.zh
-  }))" @navigate="(e,s)=>racingLink(e,s.href)"></feature-carousel>
+    href: racingHref(card.kind, card.id, card.role ? { role: card.role } : {}),
+    image: card.photo, tag: card.tag, title: card.zh
+  }))" @navigate="(e, s) => racingLink(e, s.href)"></feature-carousel>
 
-  <!-- Magazine Portal Grid (Primary 3 + Secondary 5 View more Editorial Cards) -->
-  <div class="racing-portal-primary">
-    <a v-for="entry in racingHubSections.slice(0, 3)" :key="entry.key" class="album-card racing-portal-card is-feature" :class="{'is-honors-portal': entry.key==='awards', 'is-no-cover': !racingHubData.covers?.[entry.key]}" :style="coverStyle({cover:racingHubData.covers?.[entry.key],cover_tint:racingHubData.cover_tints?.[entry.key]})" :href="entry.kind==='horses' ? routes.horses() : racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
-      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" @load="!racingHubData.cover_tints?.[entry.key] && sampleCover($event, racingHubData.covers[entry.key])">
-      <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(entry.label, 'place')" :alt="entry.label">
-      <div class="racing-portal-overlay">
-        <div class="racing-portal-copy">
-          <span class="racing-portal-title">{{ entry.label }}</span>
-          <span v-if="entry.key==='events' && racingHubData.counts?.races" class="racing-portal-sub racing-num">{{ racingNumber(racingHubData.counts.races) }} 场历届赛果</span>
-          <span v-else-if="entry.key==='awards' && racingHubData.counts?.halls" class="racing-portal-sub racing-num">含 {{ racingHubData.counts.halls }} 匹 JRA 显彰马</span>
-          <span v-else-if="entry.key==='horses'" class="racing-portal-sub">生涯赛绩与血统谱系</span>
+  <div class="racing-hub-bento">
+    <a v-for="(entry, idx) in racingHubSections.slice(0, 3)" :key="entry.key" class="album-card racing-bento-card" :class="['is-' + entry.key, { 'is-lead': idx === 0 }]" :style="coverStyle({cover:racingHubData.covers?.[entry.key],cover_tint:racingHubData.cover_tints?.[entry.key]})" :href="entry.kind==='horses' ? routes.horses() : racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
+      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" decoding="async" @load="!racingHubData.cover_tints?.[entry.key] && sampleCover($event, racingHubData.covers[entry.key])" @error="racingHubImageError($event, entry.label, 'place')">
+      <img v-else class="album-cover is-fallback" :src="racingThumbFallback(entry.label, 'place')" :alt="entry.label">
+      <div class="album-info racing-bento-info">
+        <div class="album-name">{{ entry.label }}</div>
+        <div class="album-count racing-num">
+          <template v-if="entry.key==='horses' && racingHubData.counts?.horses">{{ racingNumber(racingHubData.counts.horses) }} 匹</template>
+          <template v-else-if="entry.key==='events' && racingHubData.counts?.events">{{ racingNumber(racingHubData.counts.events) }} 项赛事 · {{ racingNumber(racingHubData.counts.races) }} 场赛果</template>
+          <template v-else-if="entry.key==='awards' && racingHubData.counts?.awards">{{ racingNumber(racingHubData.counts.awards) }} 项表彰 · {{ racingHubData.counts.halls }} 匹显彰马</template>
         </div>
-        <span v-if="racingHubData.counts?.[entry.key]" class="racing-portal-count racing-num">{{ racingNumber(racingHubData.counts[entry.key]) }}</span>
       </div>
       <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
     </a>
   </div>
 
-  <div class="racing-portal-secondary">
-    <a v-for="entry in racingHubSections.slice(3)" :key="entry.key" class="album-card racing-portal-card" :class="{'is-logo-card': entry.key==='clubs', 'is-person-portal': entry.kind==='people', 'is-no-cover': !racingHubData.covers?.[entry.key]}" :style="coverStyle({cover:racingHubData.covers?.[entry.key],cover_tint:racingHubData.cover_tints?.[entry.key]})" :href="entry.kind==='horses' ? routes.horses() : racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
-      <img v-if="racingHubData.covers?.[entry.key]" class="album-cover" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" @load="!racingHubData.cover_tints?.[entry.key] && sampleCover($event, racingHubData.covers[entry.key])">
-      <img v-else class="album-cover racing-fallback-cover" :src="racingThumbFallback(entry.label, entry.kind==='people'?'person':'place')" :alt="entry.label">
-      <div class="racing-portal-overlay">
-        <span class="racing-portal-title">{{ entry.label }}</span>
-        <span v-if="racingHubData.counts?.[entry.key]" class="racing-portal-count racing-num">{{ racingNumber(racingHubData.counts[entry.key]) }}</span>
-      </div>
-      <div class="card-veil" aria-hidden="true"><p>View more</p><span class="card-veil-arrow">&gt;</span></div>
-    </a>
-  </div>
+  <section class="racing-hub-group" aria-labelledby="racing-dirs-heading">
+    <h2 id="racing-dirs-heading">人物与场地</h2>
+    <div class="racing-hub-dirs">
+      <a v-for="entry in racingHubSections.slice(3)" :key="entry.key" class="racing-dir-tile" :class="{'is-portrait': entry.kind==='people', 'is-logo': entry.key==='clubs'}" :href="racingHref(entry.kind, '', entry.role ? { role: entry.role } : {})" @click="racingLink($event, $event.currentTarget.href)">
+        <div class="racing-dir-tile-media">
+          <img v-if="racingHubData.covers?.[entry.key]" v-media-src="racingHubData.covers[entry.key]" :alt="entry.label" loading="eager" decoding="async" @error="racingHubImageError($event, entry.label, entry.kind==='people'?'person':'place')">
+          <img v-else class="is-fallback" :src="racingThumbFallback(entry.label, entry.kind==='people'?'person':'place')" :alt="entry.label">
+        </div>
+        <div class="racing-dir-tile-foot">
+          <span class="racing-dir-tile-name">{{ entry.label }}</span>
+          <span v-if="racingHubData.counts?.[entry.key]" class="racing-dir-tile-count racing-num">{{ racingNumber(racingHubData.counts[entry.key]) }}</span>
+        </div>
+      </a>
+    </div>
+  </section>
 </section>
 `;
 

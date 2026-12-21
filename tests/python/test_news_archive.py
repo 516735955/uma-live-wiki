@@ -30,7 +30,7 @@ class NewsArchiveTest(unittest.TestCase):
             self.assertEqual(archive.dispatch('search_documents', {'published_only': True})[0]['chinese_text'], '第一版')
             self.assertEqual(archive.dispatch('overdue_translations', {}), [])
             with archive.db:
-                archive.db.execute("UPDATE versions SET created_at=datetime('now','-25 hours') WHERE revision=2")
+                archive.db.execute("UPDATE versions SET created_at=datetime('now','-3 hours') WHERE revision=2")
             archive.dispatch('retry', dict(args, revision=2, error='translation body node 4 validation'))
             current = archive.put(key, {'detail': dict(first, message='さらに更新された記事です')}, owner='baidu')
             self.assertEqual(current['detail']['translation_state'], 'pending')

@@ -51,7 +51,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    documents = {name: json.loads((DATA / (name + ".json")).read_text(encoding="utf-8")) for name in ["works", "units", "staff", "people", "relations", "source_registry", "watch_resources"]}
+    documents = {name: json.loads((DATA / (name.replace("_", "-") + ".json")).read_text(encoding="utf-8")) for name in ["works", "units", "staff", "people", "relations", "source_registry", "watch_resources"]}
     sources = documents["source_registry"]["sources"]
     people = documents["people"]["people"]
     people_by_name = {normalized(person["name"]): person for person in people}
@@ -158,7 +158,7 @@ def main():
     print("Umayon: 24 researched titles and summaries; film press stills: 8 RTTT + 8 New Era")
     if args.write:
         for name, document in documents.items():
-            atomic_json(DATA / (name + ".json"), document)
+            atomic_json(DATA / (name.replace("_", "-") + ".json"), document)
 
 
 if __name__ == "__main__":

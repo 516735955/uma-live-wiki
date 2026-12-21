@@ -42,6 +42,13 @@ export function createRacing(deps, active) {
   function finishRecordInput() { recordInputActive = false; }
 
   const racingHubSections = HUB_SECTIONS;
+  function racingHubImageError(event, label, variant = 'place') {
+    const img = event?.target;
+    if (!img || img.dataset.fallback) return;
+    img.dataset.fallback = '1';
+    img.classList.add('is-fallback');
+    img.src = buildMagazineFallback(label, variant);
+  }
   const horsesById = deps.computed(() => {
     const index = new Map();
     for (const horse of deps.horseIndex?.value || window.HORSES || []) {
@@ -972,7 +979,7 @@ export function createRacing(deps, active) {
 
   return {
     racingHorseImage, racingHorseId, racingAwardLink, racingAwardHref, racingUpdateAwardUrl: () => Vue.nextTick(() => deps.pushUrl(true)),
-    racingHubSections, racingHubData, racingAwardsData, racingAwardTab, racingAwardYear, racingAwardTitle, racingAwardOrg, racingAwardDecade, racingAwardDecades, racingAwardOrgClass, racingAwardQuery, racingAwardFiltered, racingAwardGroups, racingAwardVisibleGroups, racingAwardMoreCount, racingAwardShowMore, racingHallScope, racingHallCounts, racingAwardYears,
+    racingHubSections, racingHubData, racingHubImageError, racingAwardsData, racingAwardTab, racingAwardYear, racingAwardTitle, racingAwardOrg, racingAwardDecade, racingAwardDecades, racingAwardOrgClass, racingAwardQuery, racingAwardFiltered, racingAwardGroups, racingAwardVisibleGroups, racingAwardMoreCount, racingAwardShowMore, racingHallScope, racingHallCounts, racingAwardYears,
     racingIsCardDirectory, racingListBusy, racingCheckPhoto,
     racingGradeClass, racingWinClass, racingPlaceKind, racingSurfaceKind, racingMarginKind, racingMoneyParts,
     racingPodium, racingCareerBar, racingHeroBadges, racingHorseVideos,

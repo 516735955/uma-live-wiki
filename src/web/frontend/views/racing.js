@@ -12,7 +12,7 @@ export const bindings = [
   'racingFilter', 'racingLabel', 'racingTabs', 'racingHref', 'racingLink', 'racingSetTab',
   'racingSetRole', 'racingToggleRow', 'racingResultDetails', 'racingOpenCard', 'racingCloseCard',
   'racingSearch', 'racingNumber', 'racingHonor', 'loadRacingPedigree', 'characterImage', 'characterName',
-  'characterColor', 'routes', 'racingHubSections', 'racingHubData',
+  'characterColor', 'routes', 'racingHubSections', 'racingHubData', 'racingHubImageError',
   'racingAwardsData', 'racingAwardTab', 'racingAwardYear', 'racingAwardTitle', 'racingAwardOrg', 'racingAwardDecade', 'racingAwardDecades', 'racingAwardOrgClass', 'racingAwardQuery', 'racingAwardFiltered', 'racingAwardGroups', 'racingAwardVisibleGroups', 'racingAwardMoreCount', 'racingAwardShowMore', 'racingHallScope', 'racingHallCounts',
   'racingIsCardDirectory', 'racingListBusy', 'racingCheckPhoto', 'coverStyle', 'sampleCover',
   'racingGradeClass', 'racingWinClass', 'racingPlaceKind', 'racingSurfaceKind', 'racingMarginKind', 'racingMoneyParts',

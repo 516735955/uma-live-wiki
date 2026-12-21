@@ -4461,7 +4461,22 @@
           ],
           "dates_provenance": "official_episode_story_and_broadcast_schedule"
         }
-      }
+      },
+      "published_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
     },
     {
       "work_id": "anime-movie-beginning-new-era",
@@ -7006,7 +7021,32 @@
           "cover_source_ref": "official-story-anime-cinderella-gray-e23",
           "title_zh": "新时代"
         }
-      }
+      },
+      "published_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
     },
     {
       "work_id": "anime-umayuru-prettygray",
@@ -7259,7 +7299,7 @@
       "work_id": "anime-umayuru-fullgate",
       "count": 26,
       "unit_type": "short",
-      "released_count": 11,
+      "released_count": 12,
       "date_blocks": [
         {
           "from": 1,
@@ -7596,7 +7636,8 @@
           "source_refs": [
             "official-auto-anime-umayuru-fullgate-e06",
             "official-ending-anime-umayuru-fullgate-e06",
-            "official-published-anime-umayuru-fullgate-e06"
+            "official-published-anime-umayuru-fullgate-e06",
+            "official-published-anime-umayuru-fullgate-e05"
           ],
           "auto_source": true,
           "release_date": "2026-11-01",
@@ -8073,6 +8114,56 @@
             }
           ],
           "cast_status": "complete"
+        },
+        "12": {
+          "title_ja": "雪祭りで大盛り上がり！？",
+          "summary_ja": "今日は素敵な雪祭り！ウマ娘たちの賑やかな催しが続く中、\nAI搭載型の巨大雪像ユキトンマーチャンになにやら異変の兆しがあらわれて―！？",
+          "release_date": "2026-12-20",
+          "dates": [
+            {
+              "label": "ぱかチューブっ！公开",
+              "date": "2026-12-20",
+              "display": "2026-12-20 21:00",
+              "timezone": "JST",
+              "source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw"
+            }
+          ],
+          "published_at": "2026-12-20T12:00:10+00:00",
+          "publication_source_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw",
+          "source_refs": [
+            "official-auto-anime-umayuru-fullgate-e12",
+            "official-published-anime-umayuru-fullgate-e05"
+          ],
+          "auto_source": true,
+          "stills": [
+            {
+              "url": "/media/anime/stills/anime-umayuru-fullgate-e12-auto-01.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/ec9ffaf6b7594fa2b905fe904553a2be/UFG_12_01.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e12"
+            },
+            {
+              "url": "/media/anime/stills/anime-umayuru-fullgate-e12-auto-02.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/7a43d7d7f70240079ad5fcf67ac9762f/UFG_12_02.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e12"
+            },
+            {
+              "url": "/media/anime/stills/anime-umayuru-fullgate-e12-auto-03.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/0834ae5a61f14ca2b5550dad5b6dda35/UFG_12_03.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e12"
+            },
+            {
+              "url": "/media/anime/stills/anime-umayuru-fullgate-e12-auto-04.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/c9dfcf39af864c9da3847b5efb2ddda1/UFG_12_04.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e12"
+            },
+            {
+              "url": "/media/anime/stills/anime-umayuru-fullgate-e12-auto-05.webp",
+              "original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/5688722e9687475696611ca1ff738b41/UFG_12_05.jpg",
+              "source_ref": "official-auto-anime-umayuru-fullgate-e12"
+            }
+          ],
+          "cover": "/media/anime/stills/anime-umayuru-fullgate-e12-auto-01.webp",
+          "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/ec9ffaf6b7594fa2b905fe904553a2be/UFG_12_01.jpg"
         }
       },
       "published_numbers": [
@@ -8086,7 +8177,8 @@
         8,
         9,
         10,
-        11
+        11,
+        12
       ]
     }
   ]

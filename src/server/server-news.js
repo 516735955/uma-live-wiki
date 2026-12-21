@@ -68,7 +68,7 @@ exports.createService = function (deps) {
         const text = [row.title, '新闻编号：' + row.key, '首次未完成版本：' + row.first_revision,
           '当前版本：' + row.revision, '开始时间：' + row.started_at, '原因：' + (row.error || '译文尚未完成')].join('\n');
         await require('./server-account.js').sendSiteMail(key, from, {
-          to: ['alaemiryoung@163.com'], subject: '新闻纠错 · 中文译文已等待超过一天', text,
+          to: ['alaemiryoung@163.com'], subject: '新闻纠错 · 中文译文已等待超过两小时', text,
         }, 'news-translation-' + row.key + '-' + row.first_revision);
         await archive.request('alert_sent', row);
       }

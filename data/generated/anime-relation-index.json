@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "build_id": "anime-f1ad9a7d462de6d8",
-  "generated_at": "2026-12-10T00:00:00+08:00",
+  "build_id": "anime-2b10e966df106caf",
+  "generated_at": "2026-12-21T00:00:00+08:00",
   "targets": {
     "race": {
       "jbis-19991031-105-11": [
@@ -18488,6 +18488,162 @@
           "source_id": "anime-umayuru-fullgate-e11",
           "work_id": "anime-umayuru-fullgate"
         }
+      ],
+      "kawakamiprincess": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-kawakamiprincess-va-0182",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "カワカミプリンセス",
+          "voice_actor_id": "va-0182",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "sweeptosho": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-sweeptosho-va-0093",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "スイープトウショウ",
+          "voice_actor_id": "va-0093",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "daringtact": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-daringtact-va-0143",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "デアリングタクト",
+          "voice_actor_id": "va-0143",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "astonmachan": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-astonmachan-va-0016",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "アストンマーチャン",
+          "voice_actor_id": "va-0016",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "rheinkraft": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-rheinkraft-va-0059",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ラインクラフト",
+          "voice_actor_id": "va-0059",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "cesario": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-cesario-va-0030",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "シーザリオ",
+          "voice_actor_id": "va-0030",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "airmessiah": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-airmessiah-va-0100",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "エアメサイア",
+          "voice_actor_id": "va-0100",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "daringheart": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-daringheart-va-0072",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "デアリングハート",
+          "voice_actor_id": "va-0072",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "fusaichipandora": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-fusaichipandora-va-0032",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "フサイチパンドラ",
+          "voice_actor_id": "va-0032",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "almondeye": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-almondeye-va-0127",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "アーモンドアイ",
+          "voice_actor_id": "va-0127",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "luckylilac": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-luckylilac-va-0011",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ラッキーライラック",
+          "voice_actor_id": "va-0011",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "winmarilyn": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-winmarilyn-va-auto-7580e073385d",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ウインマリリン",
+          "voice_actor_id": "va-auto-7580e073385d",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
       ]
     },
     "voice_actor": {
@@ -35932,6 +36088,162 @@
           "source_id": "anime-umayuru-fullgate-e11",
           "work_id": "anime-umayuru-fullgate"
         }
+      ],
+      "va-0182": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-kawakamiprincess-va-0182",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "カワカミプリンセス",
+          "voice_actor_id": "va-0182",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0093": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-sweeptosho-va-0093",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "スイープトウショウ",
+          "voice_actor_id": "va-0093",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0143": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-daringtact-va-0143",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "デアリングタクト",
+          "voice_actor_id": "va-0143",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0016": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-astonmachan-va-0016",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "アストンマーチャン",
+          "voice_actor_id": "va-0016",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0059": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-rheinkraft-va-0059",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ラインクラフト",
+          "voice_actor_id": "va-0059",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0030": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-cesario-va-0030",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "シーザリオ",
+          "voice_actor_id": "va-0030",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0100": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-airmessiah-va-0100",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "エアメサイア",
+          "voice_actor_id": "va-0100",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0072": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-daringheart-va-0072",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "デアリングハート",
+          "voice_actor_id": "va-0072",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0032": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-fusaichipandora-va-0032",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "フサイチパンドラ",
+          "voice_actor_id": "va-0032",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0127": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-almondeye-va-0127",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "アーモンドアイ",
+          "voice_actor_id": "va-0127",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-0011": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-luckylilac-va-0011",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ラッキーライラック",
+          "voice_actor_id": "va-0011",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
+      ],
+      "va-auto-7580e073385d": [
+        {
+          "relation_id": "anime-umayuru-fullgate-e12-auto-cast-winmarilyn-va-auto-7580e073385d",
+          "relation_type": "credited_cast",
+          "label": "",
+          "usage_type": "",
+          "signature": "ウインマリリン",
+          "voice_actor_id": "va-auto-7580e073385d",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayuru-fullgate-e12",
+          "work_id": "anime-umayuru-fullgate"
+        }
       ]
     },
     "song": {
@@ -39934,6 +40246,17 @@
           "source_type": "anime_work",
           "source_id": "anime-umayon",
           "work_id": "anime-umayon"
+        },
+        {
+          "relation_id": "anime-umayon-e11-auto-music-song-14f96b64e9-v-14f96b64e9-bgm",
+          "relation_type": "uses_song",
+          "label": "",
+          "usage_type": "bgm",
+          "signature": "",
+          "voice_actor_id": "",
+          "source_type": "anime_unit",
+          "source_id": "anime-umayon-e11",
+          "work_id": "anime-umayon"
         }
       ],
       "song-gi-f2e4e56b6e": [
@@ -42787,6 +43110,10 @@
       },
       {
         "id": "anime-umayuru-fullgate-e11",
+        "work_id": "anime-umayuru-fullgate"
+      },
+      {
+        "id": "anime-umayuru-fullgate-e12",
         "work_id": "anime-umayuru-fullgate"
       }
     ],
@@ -51884,6 +52211,20 @@
         "release_id": "album-lzc-3788",
         "version_label": "Anime Size",
         "usage_type_raw": "ending"
+      },
+      {
+        "id": "anime-umayon-e11-auto-music-song-14f96b64e9-v-14f96b64e9-bgm",
+        "source_type": "anime_unit",
+        "source_id": "anime-umayon-e11",
+        "relation_type": "uses_song",
+        "target_type": "song",
+        "target_id": "song-14f96b64e9",
+        "version_id": "song-14f96b64e9-v-14f96b64e9",
+        "release_id": "album-laca-15873",
+        "usage_type": "bgm",
+        "evidence_refs": [
+          "official-umayon-soundtrack"
+        ]
       }
     ]
   }

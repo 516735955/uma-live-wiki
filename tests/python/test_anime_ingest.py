@@ -72,7 +72,7 @@ class AnimeIngestTests(unittest.TestCase):
         def read(file,*args):
             if file==credits.STATE:return {'attempted_at':{}}
             if file.name=='voice-actor-profiles.json':return {'voice_actors':[]}
-            return documents[file.stem]
+            return documents[file.stem.replace('-', '_')]
         with tempfile.TemporaryDirectory() as directory, patch.object(credits,'TEMP',Path(directory)/'jobs'), \
              patch.object(credits,'read_json',side_effect=read),patch.object(credits,'read_window',return_value=[]), \
              patch('sys.argv',['collector','--dry-run']),patch.object(credits,'extract') as extract:
@@ -109,7 +109,9 @@ class AnimeIngestTests(unittest.TestCase):
                          watch_resources={'resources':[{'authority':'official','content_type':'full_episode',
                            'status':'active','scope':{'id':'work-e01'},'url':'https://example.test/episode'}]})
         def read(file, *args):
-            return state if file == credits.STATE else documents[file.stem]
+            if file == credits.STATE: return state
+            if file.name == 'voice-actor-profiles.json': return documents['voice-actor-profiles']
+            return documents[file.stem.replace('-', '_')]
         with tempfile.TemporaryDirectory() as directory, patch.object(credits,'TEMP',Path(directory)/'jobs'), \
              patch.object(credits,'read_json',side_effect=read), patch.object(credits,'read_window',return_value=[]), \
              patch.object(credits.shutil,'which',return_value='/tool'), patch('sys.argv',['collector','--dry-run']), \
@@ -301,6 +303,38 @@ class AnimeIngestTests(unittest.TestCase):
         self.assertIn('-ss',calls[1])
         self.assertIn('-t',calls[1])
         self.assertEqual(list(Path(directory).glob('*')),[])
+
+    def test_sync_anime_sources_uses_kebab_case_filenames(self):
+        expected = {'works.json', 'units.json', 'relations.json', 'staff.json', 'people.json',
+                    'source-registry.json', 'watch-resources.json', 'asset-sources.json', 'ending-credits.json'}
+        actual = {p.name for p in source.DATA.glob('*.json')}
+        self.assertTrue(expected.issubset(actual), f'missing anime files: {sorted(expected - actual)}')
+        loaded = []
+        def fake_read(file, *args):
+            loaded.append(Path(file).name)
+            if str(file).endswith('voice-actor-profiles.json'):
+                return {'voice_actors': []}
+            if str(file).endswith('song-catalog.json'):
+                return {'songs': []}
+            if str(file).endswith('events-catalog.json'):
+                return {'events': []}
+            if str(file).endswith('albums.json'):
+                return []
+            key = Path(file).stem.replace('-', '_')
+            return {
+                'works': {'works': []}, 'units': {'series': []}, 'relations': {'relations': []},
+                'staff': {'credits': []}, 'people': {'people': []}, 'source_registry': {'sources': []},
+                'watch_resources': {'resources': []}, 'asset_sources': {'assets': []}, 'ending_credits': {'episodes': []},
+            }.get(key, {})
+        with patch.object(source, 'read_json', side_effect=fake_read), \
+             patch.object(source, 'read_window', return_value=[]), \
+             patch.object(source, 'observe_portal', return_value={'works': []}), \
+             patch.object(source, 'collect_fullgate', return_value=[]), \
+             patch.object(source, 'collect_cingray', return_value=[]), \
+             patch.object(source, 'collect_season3', return_value=[]), \
+             patch('sys.argv', ['sync_anime_sources.py', '--dry-run']):
+            self.assertFalse(source.main())
+        self.assertTrue(expected.issubset(set(loaded)), f'did not load kebab-case files: {sorted(expected - set(loaded))}')
 
 
 if __name__=='__main__':

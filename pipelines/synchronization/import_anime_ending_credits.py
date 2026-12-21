@@ -48,7 +48,7 @@ def main():
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--unit", action="append", help="Import only these unit IDs; repeat to select several.")
     args = parser.parse_args()
-    documents = {name: json.loads((DATA / (name + ".json")).read_text(encoding="utf-8"))
+    documents = {name: json.loads((DATA / (name.replace("_", "-") + ".json")).read_text(encoding="utf-8"))
                  for name in ("ending_credits", "people", "staff", "units", "relations", "source_registry")}
     people = documents["people"]["people"]
     credits = documents["staff"]["credits"]
@@ -414,7 +414,7 @@ def main():
     print("Superseded cast relations:", superseded_cast)
     if args.write:
         for name in ("ending_credits", "people", "staff", "units", "relations", "source_registry"):
-            atomic_json(DATA / (name + ".json"), documents[name])
+            atomic_json(DATA / (name.replace("_", "-") + ".json"), documents[name])
         atomic_json(ROOT / "data/sources/music/creators.json", creator_doc)
         atomic_json(ROOT / "data/sources/music/credits.json", music_doc)
 

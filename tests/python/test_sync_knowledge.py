@@ -410,6 +410,15 @@ class KnowledgeTests(unittest.TestCase):
         anime.relate_public_entities(documents, [event], [])
         self.assertEqual(documents['relations']['relations'], [])
 
+    def test_step_outputs_resolve_to_data_directory(self):
+        data_root = runner.ROOT / 'data'
+        for step, patterns in runner.STEP_OUTPUTS.items():
+            for pattern in patterns:
+                if pattern.startswith('auto_update/'):
+                    continue
+                matches = list(data_root.glob(pattern))
+                self.assertTrue(matches, f'STEP_OUTPUTS[{step!r}] pattern {pattern!r} matched no files under data/')
+
 
 if __name__ == '__main__':
     unittest.main()

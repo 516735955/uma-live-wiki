@@ -192,7 +192,7 @@ def main():
             else:
                 assets["assets"].append(asset)
     if args.write:
-        for filename, document in [("units", units), ("works", works), ("asset_sources", assets), ("source_registry", sources)]:
+        for filename, document in [("units", units), ("works", works), ("asset-sources", assets), ("source-registry", sources)]:
             atomic_json(DATA / (filename + ".json"), document)
     print("Episode artwork resolved:", sum(row is not None for row in resolved))
     if failures:

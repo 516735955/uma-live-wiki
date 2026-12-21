@@ -245,18 +245,18 @@ def main():
     names = ('works','units','relations','staff','people','source_registry','watch_resources','asset_sources','ending_credits')
     def apply_checkpoint(pending):
         for name, change in pending['documents'].items():
-            target = DATA / (name + '.json')
+            target = DATA / (name.replace('_', '-') + '.json')
             current = read_json(target)
             if current not in (change['before'], change['after']):
                 raise RuntimeError('ending credit checkpoint conflicts with a later edit to ' + name)
         for name, change in pending['documents'].items():
-            write_json(DATA / (name + '.json'), change['after'])
+            write_json(DATA / (name.replace('_', '-') + '.json'), change['after'])
         write_json(STATE, pending['state'])
         CHECKPOINT.unlink()
 
     if not args.list and not args.dry_run and CHECKPOINT.is_file():
         apply_checkpoint(read_json(CHECKPOINT))
-    documents = {name:read_json(DATA / (name+'.json')) for name in names}
+    documents = {name:read_json(DATA / (name.replace('_', '-')+'.json')) for name in names}
     state = read_json(STATE, {'attempted_at':{}})
     attempts = state.setdefault('attempted_at', {})
     next_attempts = state.setdefault('next_attempt_at', {})
@@ -287,7 +287,7 @@ def main():
         if not args.dry_run:
             changes = {}
             for name in names:
-                before = read_json(DATA / (name + '.json'))
+                before = read_json(DATA / (name.replace('_', '-') + '.json'))
                 if before != documents[name]:
                     changes[name] = {'before': before, 'after': documents[name]}
             if not changes:

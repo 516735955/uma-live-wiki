@@ -115,7 +115,7 @@ function manualMode() {
 }
 
 function entryAvailable() {
-  return !isStandalone() && !readState().installed;
+  return !isStandalone();
 }
 
 function syncEntryVisibility() {
@@ -188,7 +188,7 @@ function showCard(mode, force = false) {
   }
   renderCard(mode);
   card.hidden = false;
-  updateState({ shownAt: Date.now() });
+  if (!force) updateState({ shownAt: Date.now() });
 }
 
 function hideCard() {
@@ -229,7 +229,8 @@ async function promptNativeInstall(button) {
 async function installFromEntry(entry) {
   if (!entryAvailable()) return;
   if (!deferredPrompt) {
-    showCard(manualMode(), true);
+    if (card && !card.hidden) hideCard();
+    else showCard(manualMode(), true);
     return;
   }
   const promptEvent = deferredPrompt;
@@ -316,6 +317,10 @@ function onDocumentKeydown(event) {
 function onBeforeInstallPrompt(event) {
   event.preventDefault();
   deferredPrompt = event;
+  if (readState().installed) {
+    updateState({ installed: false });
+    syncEntryVisibility();
+  }
   if (card && !card.hidden && cardMode !== 'native') renderCard('native');
 }
 
@@ -339,7 +344,6 @@ export function installInstallPrompt() {
   if (initialized || typeof window === 'undefined' || typeof document === 'undefined') return;
   initialized = true;
   if (!isMobileDevice()) return;
-  if (readState().installed) return;
 
   window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
   window.addEventListener('appinstalled', onAppInstalled);

@@ -503,7 +503,6 @@
     /* ---------------------------------------------------------------
      * 6. REAL RACING HUB, DIRECTORIES & AWARDS
      * --------------------------------------------------------------- */
-    .racing-hub-masthead,
     .racing-awards-masthead {
         padding: 16px;
         border-radius: 16px;
@@ -512,112 +511,6 @@
     .racing-awards-masthead .racing-hub-kpis {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
-    }
-
-    .racing-portal-primary {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .racing-portal-card {
-        background: linear-gradient(135deg, var(--accent-primary-deep) 0%, #152254 100%);
-        border-radius: 14px;
-    }
-
-    .racing-portal-card > .album-cover {
-        background: transparent;
-    }
-
-    /* Generous card ratio + safe bottom padding so 2-col titles never clip */
-    .racing-portal-primary .racing-portal-card.is-feature {
-        aspect-ratio: 16 / 11;
-        min-height: 138px;
-    }
-
-    .racing-portal-primary .racing-portal-card.is-feature:first-child {
-        grid-column: 1 / -1;
-        aspect-ratio: 16 / 8;
-        min-height: 148px;
-    }
-
-    .racing-portal-card .racing-portal-overlay {
-        padding: 16px 12px 12px;
-        gap: 4px;
-        background: linear-gradient(180deg, rgba(10, 17, 42, 0) 0%, rgba(10, 17, 42, 0.72) 48%, rgba(10, 17, 42, 0.94) 100%);
-    }
-
-    .racing-portal-primary .racing-portal-card.is-feature:not(:first-child) .racing-portal-title {
-        font-size: 0.96rem;
-        line-height: 1.28;
-    }
-
-    .racing-portal-card .racing-portal-sub {
-        font-size: 0.72rem;
-        line-height: 1.32;
-    }
-
-    .racing-portal-secondary {
-        gap: 10px;
-    }
-
-    .racing-portal-secondary .racing-portal-card {
-        aspect-ratio: 16 / 10;
-    }
-
-    .racing-portal-secondary > .racing-portal-card:last-child:nth-child(odd) {
-        aspect-ratio: 16 / 6;
-    }
-
-    .racing-portal-card.is-no-cover,
-    .racing-portal-primary .racing-portal-card.is-feature.is-no-cover,
-    .racing-portal-secondary > .racing-portal-card.is-no-cover:last-child:nth-child(odd) {
-        aspect-ratio: auto;
-        min-height: 82px;
-        display: flex;
-        align-items: center;
-        border-radius: 14px;
-        border: 1px solid var(--hairline-strong);
-        background: var(--surface-panel);
-        box-shadow: var(--shadow-panel);
-    }
-
-    .racing-portal-card.is-no-cover > .album-cover,
-    .racing-portal-card.is-no-cover > .card-veil {
-        display: none;
-    }
-
-    .racing-portal-card.is-no-cover > .racing-portal-overlay {
-        position: static;
-        width: 100%;
-        padding: 14px;
-        background: none;
-        color: var(--ink-1);
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-    }
-
-    .racing-portal-card.is-no-cover .racing-portal-title {
-        color: var(--ink-1);
-        font-size: 0.96rem;
-        font-weight: 800;
-        text-shadow: none;
-    }
-
-    .racing-portal-card.is-no-cover .racing-portal-sub {
-        color: var(--ink-3);
-        font-size: 0.74rem;
-        text-shadow: none;
-    }
-
-    .racing-portal-card.is-no-cover .racing-portal-count {
-        padding: 3px 9px;
-        border-radius: 999px;
-        background: var(--accent-primary-soft);
-        color: var(--accent-primary-deep);
-        font-size: 0.8rem;
-        font-weight: 800;
-        text-shadow: none;
     }
 
     /* Racing Photo-less Cards (Jockeys / Trainers / Farms) */

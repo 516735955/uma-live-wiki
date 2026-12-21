@@ -395,7 +395,7 @@ class NewsDatabase:
                 GROUP BY a.key)
                 SELECT s.*, a.revision, a.error, v.original_title AS title FROM stalled s
                 JOIN articles a USING(key) JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
-                WHERE julianday(s.started_at)<=julianday('now','-1 day') AND NOT EXISTS (
+                WHERE julianday(s.started_at)<=julianday('now','-2 hours') AND NOT EXISTS (
                     SELECT 1 FROM translation_alerts t WHERE t.article_key=s.key AND t.first_revision=s.first_revision)
                 ORDER BY s.started_at LIMIT 10""")]
         if operation == 'alert_sent':

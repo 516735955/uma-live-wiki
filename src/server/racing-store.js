@@ -200,7 +200,7 @@ class RacingStore {
           throw error;
         }
       }
-      if (kind === 'hub') return index?.hub ? {value:index.hub,signature} : null;
+      if (kind === 'hub') return index?.hub ? {value:index.hub,signature,index} : null;
       if (kind === 'awards' && cache.awards) return {value:cache.awards,signature};
       if (kind === 'cards') {
         const entry = own(index?.lookup, node || id);
@@ -256,6 +256,25 @@ class RacingStore {
       try{return await pending.promise;}finally{if(this.loading===pending)this.loading=null;}
     } catch (error) { if (this.snapshot) return this.snapshot; throw error; }
   }
+  async hubNameMap(signature, index) {
+    if (this.hubNames?.signature === signature) return this.hubNames.map;
+    const map = new Map();
+    const dirFile = path.join(path.dirname(this.file), 'directory-index.json');
+    try {
+      for (const kind of ['people', 'farms']) {
+        const dir = index ? await loadDirectory(dirFile, index, kind, signature) : null;
+        const rows = dir?.value?.[kind] || {};
+        for (const [id, row] of Object.entries(rows)) {
+          if (row && (row.zh || row.ja)) map.set(kind + ':' + id, row.zh || row.ja);
+        }
+      }
+      this.hubNames = { signature, map };
+    } catch {
+      /* fall back to existing inline labels */
+    }
+    return map;
+  }
+
   editedDirectory(snapshot, editorial, state) {
     const rows = state?.rows.filter(row => Object.values(racingKinds).includes(row.kind));
     if (!rows?.length) return snapshot;
@@ -317,30 +336,66 @@ class RacingStore {
           for (const hn of (h.honors || [])) if (hn.category === 'award' || hn.category === 'hall') awardsTotal++;
         }
       }
+      const needNames = people.some(p => !p.zh) || farms.some(f => !f.zh);
+      const nameMap = needNames ? await this.hubNameMap(signature, snapshot.index) : new Map();
+      const labelOf = (kind, row) => row?.zh || nameMap.get(kind + ':' + row?.id) || row?.ja || row?.id || '';
+      const pickPool = (list, preferIds) => {
+        const out = [];
+        for (const id of preferIds) {
+          const found = list.find(x => x.id === id && x.photo);
+          if (found) out.push(found);
+        }
+        return out.length ? out : list.filter(x => x.photo);
+      };
+      const slot = Math.floor(Date.now() / 3600000);
+      const at = (pool, offset) => pool.length ? pool[(slot + offset) % pool.length] : null;
+      const horsePool = pickPool(horses, ['pay_the_butler', 'bonecrusher', 'moon_madness', 'my_big_boy']);
+      const coursePool = pickPool(courses, [
+        'course-ランドウィック', 'course-ベルモントパーク', 'course-エラズリー', 'course-メゾンラフィット',
+        'course-フランクフルト', 'course-リッカートン', 'course-ハリウッドパーク', 'course-フィラデルフィアパーク',
+      ]);
+      const jockeyPool = pickPool(jockeys, ['person-geraldmosse', 'person-ericlegrix', 'person-dominiqueboeuf', 'person-h.カスティーヨjr.']);
+      const trainerPool = pickPool(trainers, ['person-l.カミーチ', 'person-c.ヘッド', 'person-j.ハモンド', 'person-g.ハーウッド']);
+      const farmPool = pickPool(farms, ['farm-0000000266', 'farm-9090054410', 'farm-0000001214', 'farm-0000000810']);
+      const seenSlide = new Set();
+      const addSlide = (item, kind, role, tag) => {
+        if (!item || !item.photo) return null;
+        const key = kind + ':' + item.id;
+        if (seenSlide.has(key)) return null;
+        seenSlide.add(key);
+        const row = { kind, id: item.id, zh: labelOf(kind, item), photo: item.photo, tag };
+        if (role) row.role = role;
+        if (item.cid) row.cid = item.cid;
+        return row;
+      };
+      const horseSlide = (item) => addSlide(item, 'horses', '', item?.honors?.find(x => x.featured)?.title || '原型马');
+      const courseSlide = (item) => addSlide(item, 'courses', '', (item?.country ? item.country + ' · ' : '') + '赛马场');
       const showcase = [
-        ...horses.filter(h => h.photo && (h.honors || []).some(x => x.featured)).slice(0, 8).map(h => ({
-          kind: 'horses', id: h.id, zh: h.zh, photo: h.photo, tag: h.honors.find(x => x.featured)?.title || '名马档案', cid: h.cid || '',
-        })),
-        ...courses.filter(c => c.photo && c.country === '日本').slice(0, 4).map(c => ({
-          kind: 'courses', id: c.id, zh: c.zh, photo: c.photo, tag: '日本赛马场',
-        })),
-      ];
-      const coverOf = (list, preferIds = []) => {
-        for (const id of preferIds) { const found = list.find(x => x.id === id && x.photo); if (found) return found; }
+        horseSlide(at(horsePool, 0)),
+        courseSlide(at(coursePool, 0)),
+        addSlide(at(jockeyPool, 0), 'people', 'jockey', '骑手'),
+        addSlide(at(farmPool, 0), 'farms', '', '牧场'),
+        courseSlide(at(coursePool, 1)),
+        addSlide(at(trainerPool, 0), 'people', 'trainer', '调教师'),
+      ].filter(Boolean);
+      const usedInCarousel = new Set(showcase.map(s => s.kind + ':' + s.id));
+      const coverOf = (list, kind, preferIds = []) => {
+        const fresh = preferIds.filter(id => !usedInCarousel.has(kind + ':' + id));
+        for (const id of [...fresh, ...preferIds]) { const found = list.find(x => x.id === id && x.photo); if (found) return found; }
         return list.find(x => x.photo);
       };
       const coverRows = {
-        horses: coverOf(horses, ['naritatoproad', 'tokaiteio', 'oguricap']),
-        events: coverOf(courses, ['course-105', 'course-108', 'course-106']),
-        awards: coverOf(horses, ['symbolirudolf', 'deepimpact', 'mejiroramonu']),
-        jockeys: coverOf(jockeys, ['person-武豊', 'person-C.ルメール']),
-        trainers: coverOf(trainers, ['person-藤沢和雄', 'person-矢作芳人']),
-        courses: coverOf(courses, ['course-108', 'course-105']),
-        farms: coverOf(farms, ['farm-0000002856', 'lake-villa']),
-        clubs: coverOf(clubs, ['silk', 'sunday', 'carrot']),
+        horses: coverOf(horses, 'horses', ['moon_madness', 'pay_the_butler', 'bonecrusher', 'naritatoproad', 'tokaiteio']),
+        events: coverOf(courses, 'courses', ['course-エラズリー', 'course-フランクフルト', 'course-リッカートン', 'course-ランドウィック', 'course-105']),
+        awards: coverOf(horses, 'horses', ['bonecrusher', 'moon_madness', 'symbolirudolf', 'deepimpact']),
+        jockeys: coverOf(jockeys, 'people', ['person-ericlegrix', 'person-dominiqueboeuf', 'person-geraldmosse', 'person-武豊']),
+        trainers: coverOf(trainers, 'people', ['person-c.ヘッド', 'person-j.ハモンド', 'person-l.カミーチ', 'person-藤沢和雄']),
+        courses: coverOf(courses, 'courses', ['course-メゾンラフィット', 'course-フランクフルト', 'course-ハリウッドパーク', 'course-108']),
+        farms: coverOf(farms, 'farms', ['farm-9090054410', 'farm-0000001214', 'farm-0000000266', 'farm-0000002856']),
+        clubs: coverOf(clubs, 'clubs', ['darley-japan', 'tokyo-thoroughbred', 'dmm', 'silk']),
       };
       return {
-        build_id: signature,
+        build_id: signature + ':h' + slot,
         showcase,
         counts: {
           horses: horses.length,

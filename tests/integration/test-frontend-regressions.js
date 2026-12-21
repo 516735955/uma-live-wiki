@@ -688,6 +688,7 @@ async function main() {
   await app.applyCurrentRoute();
   assert.strictEqual(app.animeUnitDetail.value,retainedEpisode,'episode history retains the loaded unit');
   assert.strictEqual(app.animeSection.value,'characters','episode history never restores an unavailable work-only episodes tab');
+  assert(String(app.racingThumbFallback('赛')).startsWith('data:image/svg+xml'),'racingThumbFallback is available on view model before racing domain loads');
   await racingRecoveryRegressions();
   console.log('frontend regressions passed');
 }
@@ -912,6 +913,64 @@ async function racingRecoveryRegressions() {
   context.window.history.state={};
   state.racingCloseCard();
   assert.strictEqual(updates.at(-1),true,'closing a direct card link replaces its URL');
+  // Verify install-prompt recovers cleanly after uninstall (stale localStorage.installed)
+  // and that manual entry toggles the card without clobbering automatic cooldown.
+  const installListeners = new Map();
+  const docListeners = new Map();
+  const bodyClasses = new Set();
+  const storage = new Map([['uma.installPrompt.v1', JSON.stringify({ installed: true, shownAt: 12345 })]]);
+  let standaloneMatches = false;
+  const mediaListeners = [];
+  const makeEl = (tag) => {
+    const el = {
+      tagName: String(tag).toUpperCase(), hidden: true, dataset: {}, innerHTML: '',
+      className: '', id: '', children: [], attrs: {},
+      setAttribute(k, v) { this.attrs[k] = v; },
+      addEventListener() {},
+      contains() { return false; },
+      querySelector(sel) {
+        if (!el._parts) el._parts = { '[data-install-guide]': makeEl('div'), '[data-install-actions]': makeEl('div') };
+        return el._parts[sel] || null;
+      },
+    };
+    return el;
+  };
+  const body = {
+    appended: [],
+    classList: { toggle: (c, on) => on ? bodyClasses.add(c) : bodyClasses.delete(c) },
+    appendChild(child) { this.appended.push(child); },
+  };
+  const installWin = {
+    navigator: { userAgent: 'Mozilla/5.0 (Linux; Android 14)', standalone: false, maxTouchPoints: 5 },
+    localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)) },
+    matchMedia: q => ({
+      get matches() { return q.includes('standalone') ? standaloneMatches : false; },
+      addEventListener: (_e, fn) => mediaListeners.push(fn),
+    }),
+    addEventListener: (e, fn) => installListeners.set(e, fn),
+    setTimeout: () => 1, clearTimeout() {},
+  };
+  const installCtx = vm.createContext({
+    window: installWin, navigator: installWin.navigator,
+    document: { body, addEventListener: (e, fn) => docListeners.set(e, fn), createElement: makeEl, querySelector() { return null; } },
+    Date, JSON, Number, setTimeout: () => 1, clearTimeout() {},
+  });
+  const installSrc = fs.readFileSync(path.join(__dirname, '../../src/web/frontend/install-prompt.js'), 'utf8').replace('export function installInstallPrompt', 'function installInstallPrompt');
+  vm.runInContext(installSrc + '\ninstallInstallPrompt();', installCtx, { filename: 'install-prompt.js' });
+  assert(installListeners.has('beforeinstallprompt'), 'install prompt keeps listening even with stale installed flag');
+  assert(bodyClasses.has('install-entry-enabled'), 'manual install entry stays available in non-standalone browser tab');
+  const fakeEntry = { disabled: false, isConnected: true };
+  const clickDoc = () => docListeners.get('click')({ target: { closest: sel => sel === '[data-install-entry]' ? fakeEntry : null }, preventDefault() {} });
+  clickDoc();
+  assert.strictEqual(body.appended[0]?.hidden, false, 'first tap on install entry opens guidance card');
+  assert.strictEqual(JSON.parse(storage.get('uma.installPrompt.v1')).shownAt, 12345, 'manual open preserves automatic cooldown timestamp');
+  clickDoc();
+  assert.strictEqual(body.appended[0]?.hidden, true, 'second tap on install entry closes open guidance card');
+  installListeners.get('beforeinstallprompt')({ preventDefault() {} });
+  assert.strictEqual(JSON.parse(storage.get('uma.installPrompt.v1')).installed, false, 'beforeinstallprompt clears stale installed flag');
+  standaloneMatches = true;
+  mediaListeners.forEach(fn => fn());
+  assert(!bodyClasses.has('install-entry-enabled'), 'standalone display mode hides install entry');
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });
