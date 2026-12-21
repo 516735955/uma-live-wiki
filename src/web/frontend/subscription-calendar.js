@@ -77,7 +77,7 @@ export const SubscriptionCalendar = {
       cleanup(() => request.abort());
       try {
         const result = await accountRequest('/calendar?month='+ym,{
-          signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)]),
+          signal: request.signal, timeoutMs: 15_000,
         });
         if (request.signal.aborted) return;
         rows.value = result.items;

@@ -66,7 +66,7 @@ export const SubscriptionPanel = {
       const {signal} = request;
       updating.value = true; updateError.value = '';
       try {
-        const data = await accountRequest('/subscription-updates',{signal:AbortSignal.any([signal,AbortSignal.timeout(20000)])});
+        const data = await accountRequest('/subscription-updates', { signal });
         if (signal.aborted) return;
         news.value = data.news;
         upcoming.value = data.calendar[0];

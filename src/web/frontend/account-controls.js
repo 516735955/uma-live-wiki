@@ -302,7 +302,9 @@ export function registerAccountControls(app, routes) {
         error.value = '';
         message.value = '';
         try { await action(); }
-        catch (failure) { error.value = failure.message; }
+        catch (failure) {
+          if (failure.name !== 'AbortError' && accountModal.open) error.value = failure.message;
+        }
         finally { busy.value = false; }
       }
 

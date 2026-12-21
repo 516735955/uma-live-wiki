@@ -50,6 +50,10 @@ async function browserTest(dir, startServer) {
     const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     const regular = track(await desktop.newPage());
     const mobile = track(await phone.newPage());
+    // Some Android WebViews support AbortController but lack AbortSignal.any.
+    await mobile.addInitScript(() => {
+      Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true });
+    });
     await visit(regular, first, characterPath, '特别周');
     await regular.locator('.account-nav-pill').click();
     await regular.getByRole('heading', { name: '登录', exact: true }).waitFor();

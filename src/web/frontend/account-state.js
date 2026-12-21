@@ -101,6 +101,10 @@ function setUser(user) {
   if (!user?.maintainer) closeEditorial();
 }
 
+function checkCancelled(signal) {
+  if (signal?.aborted) throw signal.reason ?? new DOMException('已取消', 'AbortError');
+}
+
 export async function solveAccountChallenge(challenge, signal) {
   const { token, salt, difficulty } = challenge || await accountRequest('/challenge', { signal });
   const encoder = new TextEncoder();
@@ -111,28 +115,49 @@ export async function solveAccountChallenge(challenge, signal) {
     return bytes.subarray(0, full).every(byte => byte === 0) && bytes[full] >> (8 - difficulty % 8) === 0;
   };
   for (let start = 0; ; start += 256) {
-    signal?.throwIfAborted();
+    checkCancelled(signal);
     const hashes = await Promise.all(Array.from({ length: 256 }, (_, index) => digest(start + index)));
-    signal?.throwIfAborted();
+    checkCancelled(signal);
     const index = hashes.findIndex(matches);
     if (index >= 0) return { token, nonce: start + index };
   }
 }
 
-export async function accountRequest(path, options = {}) {
-  const { method = 'GET', body } = options;
-  const requestSession = sessionRevision;
+export async function accountRequest(path, { method = 'GET', body, signal: parent, timeoutMs = 20_000 } = {}) {
+  checkCancelled(parent);
+  // One controller covers the challenge, submission and response on older WebViews too.
+  const request = new AbortController();
   const verifying = method === 'POST' && challengePaths.has(path);
   if (verifying) {
     verification?.abort();
-    verification = new AbortController();
+    verification = request;
   }
-  const signal = options.signal || (verifying
-    ? AbortSignal.any([verification.signal, AbortSignal.timeout(20_000)])
-    : AbortSignal.timeout(20_000));
+  const cancel = () => request.abort();
+  parent?.addEventListener('abort', cancel, { once: true });
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    request.abort();
+  }, timeoutMs);
+  try {
+    return await sendAccountRequest(path, method, body, request.signal, verifying);
+  } catch (error) {
+    if (timedOut) throw new Error('账号请求超时，请重试。');
+    checkCancelled(request.signal);
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    parent?.removeEventListener('abort', cancel);
+    if (verification === request) verification = null;
+  }
+}
+
+async function sendAccountRequest(path, method, body, signal, verifying) {
+  const requestSession = sessionRevision;
   const payload = verifying
     ? { ...body, proof: body?.proof || await solveAccountChallenge(null, signal) }
     : body;
+  checkCancelled(signal);
   const response = await fetch(prefix + path, {
     method, credentials: 'same-origin', cache: 'no-store', signal,
     ...(payload === undefined ? {} : {
@@ -142,6 +167,7 @@ export async function accountRequest(path, options = {}) {
   });
   let data;
   try { data = await response.json(); } catch { throw new Error('暂时无法连接账号服务，请重试。'); }
+  checkCancelled(signal);
   if (response.status === 401 && requestSession === sessionRevision && path !== '/login-password') setUser(null);
   if (!response.ok) throw new Error(data.error || '操作失败，请重试。');
   return data;
