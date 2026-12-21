@@ -45,3 +45,30 @@ while true; do
 done
 systemctl stop "$SERVICE"
 node "$ROOT/deploy/deployment-state.js" merge-legacy-news "$ROOT" "$RELEASE"
+
+# The knowledge timer may have collected sources while the old slot was still
+# serving a game. Once that process exits, retry a deferred catalog build
+# without blocking this drain unit or interrupting the active slot.
+retry_deferred_catalog() {
+  local state="$ROOT/current/data/auto_update/runner.json"
+  local available
+  [ -f "$state" ] || return 0
+  if ! node - "$state" <<'NODE'
+const fs = require('fs');
+const state = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+process.exit(state.pending_dependencies?.includes('catalogs') ? 0 : 1);
+NODE
+  then
+    return 0
+  fi
+  available="$(awk '/^MemAvailable:/ {print int($2/1024); exit}' /proc/meminfo)"
+  if [ "${available:-0}" -lt 512 ]; then
+    echo "Deferred catalog retry; ${available:-0} MiB available"
+    return 0
+  fi
+  if ! systemctl is-active --quiet umamusume-knowledge.service; then
+    systemctl start --no-block umamusume-knowledge.service
+    echo "Started deferred catalog retry after draining ${SERVICE}"
+  fi
+}
+retry_deferred_catalog

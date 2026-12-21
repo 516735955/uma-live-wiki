@@ -213,5 +213,11 @@ exports.createService = function (deps) {
       finish(body, false);
     }
   }
-  return { httpsGet, sendJson, httpsGetHtml };
+  return {
+    httpsGet, sendJson, httpsGetHtml,
+    releaseCaches() {
+      representations.clear();
+      representationBytes = 0;
+    },
+  };
 };

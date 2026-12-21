@@ -178,7 +178,7 @@ function imageStore(directory, options = {}) {
       attempts.delete(file);
     }
   }
-  return async function load(value, { deferBytes = false, signal } = {}) {
+  const load = async function load(value, { deferBytes = false, signal } = {}) {
     const url = validateUrl(value);
     if (!url) throw new Error('unsupported news image');
     const extension = path.extname(url.pathname).toLowerCase();
@@ -206,6 +206,13 @@ function imageStore(directory, options = {}) {
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
     return refresh(url, file, extension, signal);
   };
+  load.releaseCaches = () => {
+    jobs.cancelAll();
+    pending.clear();
+    attempts.clear();
+    invalidated.clear();
+  };
+  return load;
 }
 
 module.exports = { officialImage, imageStore, fileIdentity, readSnapshot, touchImage, imageAccess };

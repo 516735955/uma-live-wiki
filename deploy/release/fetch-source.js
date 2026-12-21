@@ -9,8 +9,10 @@ const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const execFileAsync = promisify(execFile);
 const repo = '516735955/uma-live-wiki';
-const apiOptions = ['-fsSL', '--compressed', '--connect-timeout', '10', '--max-time', '90', '--retry', '1'];
-const blobOptions = ['-fsSL', '--compressed', '--connect-timeout', '10', '--max-time', '30', '--retry', '1'];
+const userAgent = 'uma-live-wiki-release-fetch/1.0';
+const apiOptions = ['-fsSL', '--compressed', '-A', userAgent, '--connect-timeout', '10', '--max-time', '90', '--retry', '1'];
+const blobOptions = ['-fsSL', '--compressed', '-A', userAgent, '--connect-timeout', '6', '--max-time', '20'];
+let skipBlobAPI = 0;
 const DOWNLOAD_CONCURRENCY = 4;
 
 async function matches(file, blob) {
@@ -21,14 +23,41 @@ async function matches(file, blob) {
   return id.digest('hex') === blob.sha;
 }
 
-async function downloadBlob(blob, commit, target) {
+async function fetchFile(url, options, target) {
+  const started = Date.now();
+  try {
+    const { stdout } = await execFileAsync('curl', [...options, '-w', '\n%{http_code}', '-o', target, url]);
+    const lines = stdout.trim().split(/\n/);
+    const status = Number(lines.at(-1));
+    return { status, elapsed: Date.now() - started };
+  } catch (error) {
+    return {
+      status: Number(error.stdout?.trim().split(/\n/).at(-1)) || 0,
+      elapsed: Date.now() - started,
+      error: error.message.split('\n')[0].slice(0, 160),
+    };
+  }
+}
+
+async function downloadBlob(blob, commit, target, diagnostics) {
   const blobUrl = 'https://api.github.com/repos/' + repo + '/git/blobs/' + blob.sha;
   const rawUrl = 'https://raw.githubusercontent.com/' + repo + '/' + commit + '/' + blob.path.split('/').map(encodeURIComponent).join('/');
-  try {
-    await execFileAsync('curl', [...blobOptions, '-H', 'Accept: application/vnd.github.v3.raw', '-o', target, blobUrl]);
-    if (await matches(target, blob)) return;
-  } catch (_) {}
-  await execFileAsync('curl', [...apiOptions, '-o', target, rawUrl]);
+  const blobResult = skipBlobAPI ? { status: skipBlobAPI, elapsed: 0 } :
+    await fetchFile(blobUrl, [...blobOptions, '-H', 'Accept: application/vnd.github.v3.raw'], target);
+  if (blobResult.status === 403 || blobResult.status === 429) skipBlobAPI = blobResult.status;
+  if (blobResult.status === 200 && await matches(target, blob)) {
+    diagnostics.push({path: blob.path, source: 'blob', ...blobResult});
+    return;
+  }
+  // GitHub's anonymous API quota is shared and can be exhausted by a burst.
+  // Do not spend the full retry window on a rate-limited API request when raw
+  // content remains available.
+  const reason = blobResult.status === 403 || blobResult.status === 429
+    ? 'blob-' + blobResult.status
+    : blobResult.status ? 'blob-' + blobResult.status + '-mismatch' : 'blob-error';
+  const rawResult = await fetchFile(rawUrl, apiOptions, target);
+  diagnostics.push({path: blob.path, source: 'raw', reason, ...rawResult, elapsed: blobResult.elapsed + rawResult.elapsed});
+  if (rawResult.status !== 200) throw new Error('Download failed for ' + blob.path + ' (' + reason + ', raw-' + (rawResult.status || 'error') + ')');
   if (!await matches(target, blob)) throw new Error('Git blob mismatch for ' + blob.path);
 }
 
@@ -60,16 +89,28 @@ async function fetchSource(commit, previous, dest) {
   }
   let bytes = 0;
   let nextIndex = 0;
+  const diagnostics = [];
+  const downloadStarted = Date.now();
   const workerCount = Math.min(DOWNLOAD_CONCURRENCY, toDownload.length);
   await Promise.all(Array.from({ length: workerCount }, async () => {
     while (nextIndex < toDownload.length) {
       const { blob, target } = toDownload[nextIndex++];
-      await downloadBlob(blob, commit, target);
+      await downloadBlob(blob, commit, target, diagnostics);
       fs.chmodSync(target, blob.mode === '100755' ? 0o755 : 0o644);
       bytes += blob.size;
     }
   }));
-  console.log('Reconstructed source for', commit, 'downloaded', toDownload.length, 'files,', bytes, 'bytes');
+  const bySource = diagnostics.reduce((counts, row) => {
+    counts[row.source] = (counts[row.source] || 0) + 1;
+    return counts;
+  }, {});
+  const fallbacks = diagnostics.filter(row => row.source === 'raw');
+  console.log('Reconstructed source for', commit, 'downloaded', toDownload.length, 'files,', bytes,
+    'bytes via', JSON.stringify(bySource), 'fallbacks', fallbacks.length,
+    'total_ms', Date.now() - downloadStarted);
+  for (const row of diagnostics) {
+    console.log('Source file', JSON.stringify(row.path), row.source, row.reason || 'ok', 'status', row.status, 'ms', row.elapsed);
+  }
 }
 
 fetchSource(...process.argv.slice(2)).catch(error => {

@@ -61,6 +61,11 @@ class ImageJobs {
         .finally(() => { this.active--; this.pump(); });
     }
   }
+
+  cancelAll(reason = new Error('image work cancelled while retiring')) {
+    for (const job of this.jobs.values()) job.controller.abort(reason);
+    this.waiting.length = 0;
+  }
 }
 
 module.exports = { ImageJobs };

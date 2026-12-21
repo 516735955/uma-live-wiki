@@ -18,6 +18,7 @@ STARTED=0
 COMPLETE=0
 MEDIA_PUBLISHED=0
 LEGACY_DROPIN=0
+FAST_CODE_ONLY=0
 SERVICE=""
 cleanup() {
   if [ "$COMPLETE" = 0 ] && [ "$STARTED" = 1 ]; then systemctl stop "$SERVICE" || true; fi
@@ -190,7 +191,16 @@ fi
 if [ -f "$SRC/release-delta.json" ]; then
   node "$SRC/deploy/release/release-delta.js" apply "$SRC" "$PREVIOUS_SOURCE" --base "$RUNNING"
   mv "$SRC/release-delta.json" "$WORK/applied-delta.json"
+  FAST_CODE_ONLY="$(node "$SRC/deploy/release/release-scope.js" "$WORK/applied-delta.json")"
 fi
+if [ "$FAST_CODE_ONLY" = 0 ] && [ -z "$ARCHIVE" ] && [ ! -f "$WORK/applied-delta.json" ] &&
+   [ -d "$SRC/data" ] && [ -d "$PREVIOUS_SOURCE/data" ]; then
+  FAST_CODE_ONLY="$(node "$SRC/deploy/release/release-scope.js" "$SRC" "$PREVIOUS_SOURCE")"
+fi
+require_release_memory 640 'code staging'
+STAGED_CODE="$WORK/staged-code"
+mkdir "$STAGED_CODE"
+find "$SRC" -mindepth 1 -maxdepth 1 ! -name data -exec cp -a -t "$STAGED_CODE" -- {} +
 echo 'Waiting for source updates; the old site remains available.'
 mkdir -p "$ROOT/shared/data/auto_update"
 exec 8>"$ROOT/shared/data/auto_update/.lock"
@@ -207,8 +217,7 @@ fi
 require_release_memory 640 'data staging'
 RELEASE="$ROOT/releases/$SHA"
 [ ! -e "$RELEASE" ] || rm -rf "$RELEASE"
-mkdir "$RELEASE"
-find "$SRC" -mindepth 1 -maxdepth 1 ! -name data -exec cp -a -t "$RELEASE" -- {} +
+mv -T "$STAGED_CODE" "$RELEASE"
 GENERATION="$ROOT/shared/datasets/$SHA-$(date +%s)"
 LIVE_SOURCE="$ROOT/shared"
 if [ ! -f "$PREVIOUS_SOURCE/src/web/index.html" ]; then
@@ -231,9 +240,45 @@ for name in trans_cache.json baidu.conf.json; do
   if [ -f "$ROOT/shared/$name" ]; then ln -sfn "$ROOT/shared/$name" "$RELEASE/src/server/$filename"; fi
 done
 node "$SRC/deploy/release/media-sync.js" stage "$SRC" "$PREVIOUS_SOURCE" "$LIVE_SOURCE" "$RELEASE"
-python3 "$RELEASE/pipelines/builders/update_events.py"
-python3 "$RELEASE/pipelines/battle_assets/build_song_pool.py"
-if [ -f "$RELEASE/data/sources/battle/solo-manifest.json" ]; then
+if [ "$FAST_CODE_ONLY" = 1 ]; then
+  if ! node - "$GENERATION/auto_update/runner.json" <<'NODE'
+const state = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));
+if (state.pending_dependencies?.length || state.collecting || state.steps?.catalogs?.status !== 'ok') process.exit(1);
+NODE
+  then
+    echo 'Active sources have pending work. Running full builders.'
+    FAST_CODE_ONLY=0
+  fi
+fi
+if [ "$FAST_CODE_ONLY" = 1 ]; then
+  # data-sync deliberately excludes SQLite and WAL sidecars. Reconstruct the
+  # candidate index from the six staged exports before using the fast path.
+  # Any missing or inconsistent input falls back to the full builders.
+  for catalog_file in \
+    generated/catalog-manifest.json generated/events-catalog.json generated/song-catalog.json \
+    generated/creator-catalog.json generated/appearance-index.json generated/voice-actor-profiles.json \
+    sources/events/venues.json generated/anime-catalog.json generated/anime-relation-index.json \
+    generated/pedigree-data.js sources/battle/song-pool.json; do
+    if [ ! -s "$GENERATION/$catalog_file" ]; then
+      echo "Code-only fast path lacks $catalog_file; falling back to full catalog builders."
+      FAST_CODE_ONLY=0
+      break
+    fi
+  done
+  if [ "$FAST_CODE_ONLY" = 1 ] &&
+     ! python3 "$RELEASE/pipelines/builders/catalog_database.py" "$GENERATION"; then
+    echo 'Code-only catalog reconstruction failed; falling back to full catalog builders.'
+    FAST_CODE_ONLY=0
+    rm -f "$GENERATION/.catalog.sqlite3" "$GENERATION/.catalog.sqlite3-wal" "$GENERATION/.catalog.sqlite3-shm"
+  fi
+fi
+if [ "$FAST_CODE_ONLY" = 0 ]; then
+  python3 "$RELEASE/pipelines/builders/update_events.py"
+  python3 "$RELEASE/pipelines/battle_assets/build_song_pool.py"
+else
+  echo 'Reused staged exports and rebuilt the database for a code-only release.'
+fi
+if [ "$FAST_CODE_ONLY" = 0 ] && [ -f "$RELEASE/data/sources/battle/solo-manifest.json" ]; then
   if ! timeout 1800 python3 "$RELEASE/pipelines/battle_assets/refresh_audible_segments.py" \
       "$RELEASE/data/sources/battle/solo-manifest.json" "$ROOT/shared/assets/battle" \
       --cache "$ROOT/shared/assets/battle/.solo-acoustic-cache.json"; then
@@ -241,14 +286,16 @@ if [ -f "$RELEASE/data/sources/battle/solo-manifest.json" ]; then
     exit 1
   fi
 fi
-if [ ! -f "$RELEASE/data/auto_update/entity_localizations.json" ]; then
+if [ "$FAST_CODE_ONLY" = 0 ] && [ ! -f "$RELEASE/data/auto_update/entity_localizations.json" ]; then
   node "$RELEASE/pipelines/localization/localize-entities.js" --initialize --no-api
 fi
-if ! timeout 120 python3 "$RELEASE/pipelines/synchronization/sync_event_images.py" --missing-only; then
+if [ "$FAST_CODE_ONLY" = 0 ] && ! timeout 120 python3 "$RELEASE/pipelines/synchronization/sync_event_images.py" --missing-only; then
   echo 'Event artwork prefetch incomplete; retaining verified cached artwork and local default covers.'
 fi
-python3 "$RELEASE/pipelines/builders/build_anime_catalog.py"
-python3 "$RELEASE/pipelines/builders/build_pedigree.py"
+if [ "$FAST_CODE_ONLY" = 0 ]; then
+  python3 "$RELEASE/pipelines/builders/build_anime_catalog.py"
+  python3 "$RELEASE/pipelines/builders/build_pedigree.py"
+fi
 node - "$RELEASE/src/server" "$GENERATION" <<'NODE'
 const [tools, data] = process.argv.slice(2);
 const { CatalogStore } = require(tools + '/catalog-store');

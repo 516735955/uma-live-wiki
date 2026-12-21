@@ -40,7 +40,7 @@ function previewStore(directory, python) {
       if (removed) total -= row.size;
     }
   }
-  return async function preview(identity, requestedWidth, read, { signal, invalidate, ifNoneMatch } = {}) {
+  const preview = async function preview(identity, requestedWidth, read, { signal, invalidate, ifNoneMatch } = {}) {
     const width = previewWidth(requestedWidth);
     const key = crypto.createHash('sha256').update('webp78-v2:' + identity + ':' + width).digest('hex');
     const file = path.join(directory, key + '.webp');
@@ -71,6 +71,8 @@ function previewStore(directory, python) {
     }, signal, 15000); }
     catch (error) { if (error.code === 'INVALID_IMAGE' && invalidate) await invalidate(); throw error; }
   };
+  preview.releaseCaches = () => jobs.cancelAll();
+  return preview;
 }
 
 function localImageLoader(root, preview) {

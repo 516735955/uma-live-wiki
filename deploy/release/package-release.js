@@ -54,28 +54,49 @@ if (args.base) {
 }
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'uma-package-'));
 try {
-  const archive = path.join(temporary, 'source.tar');
+  const archive = path.join(temporary, 'source.tar.gz');
   const stage = path.join(temporary, 'stage');
   fs.mkdirSync(stage);
-  const racingFiles = execFileSync('git', ['ls-tree', '-rz', '--name-only', commit, '--', 'data/sources/racing/'],
-    { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
-  const exclusions = racingFiles.filter(file => !racingRuntimePath(file.slice('data/'.length)))
-    .map(file => ':(exclude,literal)' + file);
-  execFileSync('git', ['archive', '--format=tar', '-o', archive, commit, '--', '.', ...exclusions], { cwd: root });
-  execFileSync('tar', ['-xf', archive, '-C', stage]);
-  fs.rmSync(archive);
+  function extract(paths) {
+    execFileSync('git', ['archive', '--format=tar.gz', '-1', '-o', archive, commit, '--', ...paths], { cwd: root });
+    execFileSync('tar', ['-xzf', archive, '-C', stage]);
+    fs.rmSync(archive);
+  }
+  const listing = git(['ls-tree', '-rz', '--name-only', commit, '--', 'data/', 'media/']).split('\0').filter(Boolean);
+  const excluded = new Set(listing.filter(name => name.startsWith('data/sources/racing/') &&
+    !racingRuntimePath(name.slice('data/'.length))));
+  const inputs = listing.filter(name => allowedPath(name) && !excluded.has(name));
+  const diff = filters => git(['diff', '--no-renames', '--name-only', '-z', '--diff-filter=' + filters, base, commit, '--', '.'])
+    .split('\0').filter(Boolean);
+  const modified = new Set(base ? diff('AMT') : []);
+  const deleted = base ? diff('D') : [];
+  if (base) {
+    extract(['.', ':(exclude)data', ':(exclude)media']);
+    // Include unchanged artwork referenced by the committed asset builder.
+    // It needs the exact release bytes for versioned URLs and battle images.
+    const referenced = new Set();
+    for (const name of listFiles(path.join(stage, 'src'), 'src/')) {
+      if (!/\.(?:html|js|css)$/.test(name)) continue;
+      for (const match of fs.readFileSync(path.join(stage, name), 'utf8').matchAll(/\/(media\/[\w./-]+\.(?:png|jpe?g|webp|avif|gif|svg|ico))/g))
+        referenced.add(match[1]);
+    }
+    const needed = inputs.filter(name => modified.has(name) || referenced.has(name));
+    for (let i = 0; i < needed.length; i += 64)
+      extract(needed.slice(i, i + 64).map(name => ':(literal)' + name));
+  } else {
+    extract(['.', ...Array.from(excluded, name => ':(exclude,literal)' + name)]);
+  }
   const ancestors = execFileSync('git', ['rev-list', commit], { cwd: root, encoding: 'utf8' }).trim().split('\n');
   // Use the committed release builder, not an uncommitted local implementation.
   const modules = dependencyRoot();
   require(path.join(stage, 'deploy/release/prepare-release')).prepareRelease(stage, commit, ancestors,
     require(path.join(modules, 'esbuild')), modules);
   if (base) {
-    const inputs = listFiles(stage).filter(allowedPath);
-    const diff = filters => git(['diff', '--no-renames', '--name-only', '-z', '--diff-filter=' + filters, base, commit, '--', '.'])
-      .split('\0').filter(allowedPath);
-    const modified = new Set(diff('AMT'));
     const omitted = inputs.filter(name => !modified.has(name));
-    for (const name of omitted) fs.unlinkSync(path.join(stage, name));
+    for (const name of omitted) {
+      const file = path.join(stage, name);
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+    }
     // Remove empty directories left by omitted data and media files.
     for (const directory of [...new Set(omitted.map(name => path.dirname(name)))].sort((a, b) => b.length - a.length)) {
       const absolute = path.join(stage, directory);
@@ -87,8 +108,11 @@ try {
       commit,
       base,
       changed: inputs.filter(name => modified.has(name)).sort(),
-      deleted: diff('D').sort(),
+      deleted: deleted.filter(allowedPath).sort(),
       fill: omitted.sort(),
+      // Used by the updater to safely avoid data builders for code-only
+      // releases. The restricted lists above remain the transfer contract.
+      source_changed: [...new Set([...modified, ...deleted])].sort(),
     }, null, 2) + '\n');
   }
   // Do not serialize macOS extended attributes into Linux release packages.
