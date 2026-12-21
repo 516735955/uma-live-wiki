@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build_id": "anime-2b10e966df106caf",
+  "build_id": "anime-f10439734bc95902",
   "generated_at": "2026-12-21T00:00:00+08:00",
   "coverage": {
     "works": 11,
@@ -1294,6 +1294,7 @@
           "official-published-anime-umayuru-fullgate-e05"
         ],
         "title_ja": "雪祭りで大盛り上がり！？",
+        "title_zh": "雪祭气氛超热烈！？",
         "summary_ja": "今日は素敵な雪祭り！ウマ娘たちの賑やかな催しが続く中、\nAI搭載型の巨大雪像ユキトンマーチャンになにやら異変の兆しがあらわれて―！？",
         "release_date": "2026-12-20",
         "dates": [
@@ -1310,7 +1311,6 @@
         "auto_source": true,
         "cover": "/media/anime/stills/anime-umayuru-fullgate-e12-auto-01.webp",
         "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/ec9ffaf6b7594fa2b905fe904553a2be/UFG_12_01.jpg",
-        "title_zh": "雪祭りで大盛り上がり！？",
         "music_cues_status": "uncollected"
       },
       "next_unit": null,
@@ -9958,6 +9958,7 @@
         "official-published-anime-umayuru-fullgate-e05"
       ],
       "title_ja": "雪祭りで大盛り上がり！？",
+      "title_zh": "雪祭气氛超热烈！？",
       "summary_ja": "今日は素敵な雪祭り！ウマ娘たちの賑やかな催しが続く中、\nAI搭載型の巨大雪像ユキトンマーチャンになにやら異変の兆しがあらわれて―！？",
       "release_date": "2026-12-20",
       "dates": [
@@ -9974,7 +9975,6 @@
       "auto_source": true,
       "cover": "/media/anime/stills/anime-umayuru-fullgate-e12-auto-01.webp",
       "cover_original": "https://images.microcms-assets.io/assets/599aba6b37a24c4ab72a21ef0a43c585/ec9ffaf6b7594fa2b905fe904553a2be/UFG_12_01.jpg",
-      "title_zh": "雪祭りで大盛り上がり！？",
       "music_cues_status": "uncollected"
     }
   ],
