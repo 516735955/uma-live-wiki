@@ -1,6 +1,6 @@
 # Roadmap — Uma Musume Live Wiki
 
-Reviewed 2026-12-22 against [the production release](https://github.com/516735955/uma-live-wiki/commit/762f38622bf88950c66bad6e8a1eff77e8f436bc). For scope, missing data and operations, see the [product guide](product.md), [content states](content-states.md) and [deployment guide](../deploy/README.md).
+Updated 2026-12-22. For scope, missing data and operations, see the [product guide](product.md), [content states](content-states.md) and [deployment guide](../deploy/README.md).
 
 ## Open work
 
@@ -26,37 +26,15 @@ Reviewed 2026-12-22 against [the production release](https://github.com/51673595
 - Enable the existing server retry for late GitHub runs once repository authorization is available. Verify one delayed run, one successful receipt and the return to normal scheduling without duplicate work.
 - Measure the time from a new cast or setlist entry to its appearance on the event, venue, song and performer pages. Identify which records are waiting when a catalog build is deferred to protect a live match.
 
-## Suggested next features
+## Ideas for future work
 
-These proposals are ranked by the value they could add to existing pages. They have no scheduled release.
+Start with something a fan wants to do. Give priority to a task they cannot finish today or one that requires piecing together several sources. These ideas are unranked.
 
-### 1. What changed between two shows?
-
-Start with the [two 7th EVENT shows in Tokyo](https://umamusumelivewiki.top/zh-Hans/events/live-numbered-7th-event-2026-06-20) on June 20–21, 2026. Both have 26 setlist entries. Seven pairs match by title and nine match by song ID. One performance of *Special Record!* is labeled *Ever After Ver.* Preserve both labels.
-
-Show which songs moved, which were unique to one show and who sang each one. For example, *VOLTAGE* moved from the opener to song 18. Link each difference to its original row.
-
-Match songs by ID, then compare the credited version, live arrangement and performers for each occurrence. For the [Seoul dates](https://umamusumelivewiki.top/zh-Hans/events/live-numbered-7th-event-2027-03-13), compare the announced casts and leave any unpublished setlist out of the comparison. An absent list gives no evidence that a song was dropped.
-
-### 2. What changed since I last checked?
-
-Show the previous and current values when a followed session changes its time, venue or announced cast. Distinguish a new announcement from a correction to the archive. Link to the evidence and the exact session.
-
-Start with one verified schedule change. It should update the existing calendar entry and produce one notice even if the reader follows both the event and a performer. Ignore retries, spelling changes and image refreshes.
-
-### 3. Where did these two characters appear together?
-
-Let a reader select two characters and see shared sessions, recordings and works. Label a shared performance only when the credits name both participants for that song. Open the relevant credit or setlist row directly.
-
-Later add common races, opponents, head-to-head records and pedigree paths in a separate real-horse view. Show the source of each connection and the period covered.
-
-### 4. Why did I miss that question?
+### Game practice
 
 After a round, pair a missed answer with one distinguishing clue and its source. A listening result can open the exact recording and credited singers. A historical clue can open the race result that supports it. Return to the same review position.
 
 Offer a short, unranked practice set built from recurring mistakes. Keep answers out of active matches and keep each game's existing entry points.
-
-## Other opportunities
 
 ### Search and navigation
 
@@ -68,15 +46,13 @@ Offer a short, unranked practice set built from recurring mistakes. Keep answers
 ### Characters and voice actors
 
 - Add missing manga, game, stage and supporting characters. Document dorms, teams, classes, student councils, rivalries and forms of address in the work where they apply.
-- Build character timelines for announcements, game debuts, outfits, appearances and merchandise. Allow comparisons by work or version.
-- Fill public profile and portrait gaps. Add sourced agency history, interviews, official accounts, broadcasts and event photographs. Require a distinct use case before adding agency or label pages.
-- Identify recurring tour partners and duet partners from session and recording credits. Keep those relationships distinct from fictional relationships and private life.
+- Help readers identify an unfamiliar outfit or supporting character from a work or an official illustration.
+- Fill public profile and portrait gaps. Link to the agency, official accounts, interviews, broadcasts and credited event photographs.
 
 ### Real racing, people and places
 
-- Add dated retirement reports, memorial sites, public visiting programs and farm access changes. Track succession, operating entities and historical names with sources.
-- Expand public career histories and relevant appearances for jockeys, trainers and breeders. Keep a jockey's results tied to represented horses.
-- Explore sectional times, historical trends, course changes and winning streaks with an explicit coverage period. Connect race dates, anniversaries and historical highlights to the calendar.
+- Help visitors find public visiting programs and memorial sites. Include the official access rules, source and verification date for each facility.
+- Fill gaps in public profiles and relevant appearances for jockeys, trainers and breeders. Keep a jockey's results tied to represented horses.
 - Assess sire records, progeny results and male-line continuation as a separate research topic. Limit related character lists to represented horses.
 
 ### Manga, game stories and stage works
@@ -86,23 +62,23 @@ Offer a short, unranked practice set built from recurring mistakes. Keep answers
 
 ### Music and recordings
 
+- Let listeners hear the line they found in a lyric search. Open the matching verse and offer a short practice loop when the selected recording has verified timings. Otherwise, show the matching text without guessing a playback position.
 - Fill gaps in digital releases, video discs, live arrangements and credits for musicians, backing vocals, bands, recording and choreography.
-- Document music used in games and promotional videos. Check first and latest performances, lineup changes, official videos, karaoke and regional availability.
-- Extend the creator graph to explain paths through recordings, characters, singers, works and performances. Consider a dedicated player or lyric reader if the additional context needs more space.
+- Help listeners find music they heard in a game, episode or promotional video. Link to the credited recording and any official listening or karaoke options available in their region.
 
 ### Events, programs and travel
 
 - Complete missing sessions, casts, hosts and episode media. Record chapters, segments, outfits and production staff when credited.
-- Connect further official sources and ticketing platforms to the same session. Track application, lottery result, payment, merchandise, doors, replay expiry and disc release dates separately.
-- Add publisher, duration, region, availability and format to streams and replays, including Niconico, ABEMA and ticketed platforms.
+- Show where to apply for tickets, check lottery results, pay and collect merchandise for a selected session. Link each step to the organizer’s instructions.
+- From a setlist entry, help fans find the exact performance on an authorized replay or video release. Include the session, disc or chapter, region and availability where verified. Label studio audio and short clips clearly.
 - Fill venue-specific gaps in seating plans, capacities by layout and dated access information. Link footage and photos to the venue configuration used for that show.
-- Explore a tour by city or adjacent stop. Combine confirmed venue access, tickets, merchandise and schedules into a trip view. Show distances only for reliable coordinates.
+- Put the local venue name, copyable address, transit instructions, admission rules, ticket link and local start time together for the selected session. Let visitors save the essentials before leaving home.
 - Extend regional maps to public farms, memorials, collaboration sites and filming locations. Use dated maps when discussing historical courses.
 
 ### Reporting, galleries and memories
 
 - Connect official posts, appearance comments, backstage photos, interviews and reports to the relevant session and later releases. Preserve the original link and publication date.
-- Build sourced birthday, anniversary and race commemorations. Assemble visual histories by outfit, work and year, including concept art, game cards, manga and collaborations.
+- Organize credited art by character, outfit and work, including concept art, game cards, manga and collaborations.
 - Attach every image to its original context and credit. Agree on submission, attribution and withdrawal rules before accepting fan art or photography.
 
 ### Products, publications and collaborations
@@ -110,7 +86,7 @@ Offer a short, unranked practice set built from recurring mistakes. Keep answers
 - Cover figures, plush, acrylic goods, badges, clothing, household goods, food, stationery, digital goods and publications. Reuse release identities for CDs and discs.
 - Distinguish variants, sets, blind boxes, regional editions and reissues. Record vendor, brand, product number, list price, sales window and availability.
 - Link official stores, pop-ups, onsite sales, bonuses, exclusives, prize campaigns, capsule goods and regional collaborations. Keep past offers discoverable.
-- Add product timelines, release calendars, series checklists and personal collection states from wanted to received.
+- Help collectors find items in a series, check release dates and mark what they want, ordered or received.
 
 ### Game reference and planning tools
 
@@ -120,17 +96,15 @@ Offer a short, unranked practice set built from recurring mistakes. Keep answers
 ### News, calendars and personal features
 
 - Add work, music, agency, venue and vendor sources. Extend calendars to reservations, anniversaries, regional releases and availability windows. Schedule precise reminders only for confirmed times with known time zones.
-- Explore opt-in weekly summaries and external reminders. Let readers restrict them by topic, region and change type.
+- Offer opt-in reminders for ticket applications, payment deadlines and expiring replays, filtered by region.
 - Let readers track attendance, episode and reading progress, and recent visits. Support importing personal schedules and saved items, with selective sharing. Keep personal activity private by default.
 - Explore contributor credits and discussion only with an agreed scope for moderation and withdrawals.
 
 ### Research and maintenance
 
 - Build source-backed topics around classic generations, Triple Crown winners, lineage, tours and creator collaborations. Include random discovery and explain why related records appear.
-- Show coverage and denominators in annual reviews and trend comparisons. Leave out appearance-count rankings.
-- Explore what was publicly known on a selected date. Distinguish the event date, source publication date and the date the archive learned about it.
 - Prioritize high-impact gaps by the number of affected pages. A missing performer credit may affect a session, a song and two profiles. Show one actionable correction with the source and affected records.
-- For new sources, identify which fields they can verify and for which period. Treat an unreachable source as unknown. Keep availability observations separate from the underlying record. Track original image URLs, entity links and verification dates when repairing broken media. Consider a public change history only if record-level notes prove insufficient.
+- For new sources, identify which fields they can verify and for which period. Treat an unreachable source as unknown. Keep availability observations separate from the underlying record. Retain original image URLs, entity links and verification dates when repairing broken media.
 
 ## Long-term boundaries
 
