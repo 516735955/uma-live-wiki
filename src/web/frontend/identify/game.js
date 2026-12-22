@@ -243,7 +243,9 @@ function setup() {
       if(prev) {
         stop();dismiss();
         if(!exiting)tell(prev.phase==='lobby'?'房间已关闭':prev.phase==='load'?'准备超时，已返回首页':'对局已结束');
-        await refresh().catch(()=>tell('暂时无法同步战绩'));
+        // Game selection already belongs to the lobby. A slow stats response
+        // must not keep leave pending or restore a previous tab or question.
+        refresh().catch(()=>{if(!g.value)tell('暂时无法同步战绩');});
       }
       return;
     }
@@ -354,10 +356,8 @@ function setup() {
   }
   async function leave(){
     if(pending.value||exiting||!g.value||(!canExit.value&&g.value.phase!=='end'))return;
-    const mode=g.value.mode,t=g.value.type;
     exiting=true;
     dismiss();try{await act('leave');}finally{exiting=false;}
-    if(!g.value){tab.value=mode;type.value=t;}
   }
   async function again(){
     if(pending.value||!g.value)return;

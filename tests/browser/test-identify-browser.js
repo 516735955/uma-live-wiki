@@ -42,6 +42,25 @@ async function run(browser) {
   await wait(host,'.lock');
   assert.equal(lost.size,0);
   assert.equal(await host.locator('.hud b').innerText(),'2 / 10');
+  // Deliver the previous game's profile only after the user switches modes.
+  let releaseProfile;
+  const hold = new Promise(resolve=>{releaseProfile=resolve;});
+  const refreshed = host.waitForResponse('**/identify/home?*');
+  await host.route('**/identify/home?*',async route=>{
+    const response = await route.fetch();
+    await hold;
+    await route.fulfill({response});
+  },{times:1});
+  await click(host,'退出');
+  await click(host,'确定');
+  await wait(host,'.hub');
+  await click(host,'看耳朵');
+  releaseProfile();
+  await (await refreshed).finished();
+  await host.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  await click(host,'开始挑战');
+  await wait(host,'.lock');
+  assert.equal(await host.locator('.hud h2').innerText(),'看耳朵');
   await click(host,'退出');
   await click(host,'确定');
   await wait(host,'.hub');
