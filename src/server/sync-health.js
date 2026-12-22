@@ -35,6 +35,8 @@ function incidents(sync, now, blocked, delivery) {
       missing.map(([key, row]) => key + (row.status === 'download_failed' ? '（下载或校验失败）' : '（未接收）')).join('、') + '。';
   if (incomplete.length)
     issues.source_collection = 'GitHub 采集返回异常，涉及 ' + incomplete.map(([key]) => key).join('、') + '。';
+  if (sync.sources?.programs?.status === 'fallback')
+    issues.source_channel = 'YouTube 节目采集受限，PakaTube 节目清单与已核实的资料相符。系统会继续重试 YouTube。';
   if (overdue.length && !issues.receiver && sync.manifest_available)
     issues.source_schedule = '采集检查已超过时限，涉及 ' +
       overdue.map(([key, row]) => key + '（' + Math.round((row.check_age || 0) / 60) + ' 分钟）').join('、') + '。';

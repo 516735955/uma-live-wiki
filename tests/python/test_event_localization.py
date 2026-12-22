@@ -9,6 +9,7 @@ from unittest.mock import patch
 from pipelines.localization.event_localization import apply_localizations
 from pipelines.synchronization.publish_event_sources import preserve_collaborator_changes, parse_source, merge_localizations, source_content
 from pipelines.events_pipeline import program_discovery
+from pipelines.collectors.overseas_programs import export_programs
 
 
 class EventLocalizationTests(unittest.TestCase):
@@ -136,6 +137,48 @@ class EventLocalizationTests(unittest.TestCase):
         records = {key: {'metadata_checked_at': 20} for key in retries}
         program_discovery.discard_verified_rechecks(retries, records)
         self.assertEqual(set(retries), {'old', 'unknown'})
+
+    def test_unavailable_channel_uses_channel_verified_uploads(self):
+        channel = program_discovery.pipeline_common.OFFICIAL_CHANNEL_ID
+        xml = f'<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><entry><yt:videoId>abcdefghijk</yt:videoId><yt:channelId>{channel}</yt:channelId><title>Program</title></entry></feed>'
+        with patch.dict(program_discovery._CHANNEL_FEEDS, {}, clear=True), patch.object(
+                program_discovery.pipeline_common.urllib.request, 'urlopen', side_effect=[TimeoutError(), io.BytesIO(xml.encode())]) as get:
+            rows = program_discovery.recent_channel_feed('videos')
+            self.assertEqual([row['id'] for row in rows], ['abcdefghijk'])
+            self.assertTrue(get.call_args.args[0].endswith('playlist_id=UU' + channel[2:]))
+            self.assertEqual(program_discovery._CHANNEL_FEEDS[channel], xml.encode())
+
+    def test_pakatube_recovery_requires_independent_dated_evidence_for_every_program(self):
+        video, title = 'abcdefghijk', 'そこそこぱかライブTV Vol.77'
+        row = {'id': 'sokosoko-paka-live-tv-077', 'title': title, 'video_id': video, 'date': '2020-11-02',
+               'source_kind': 'official_youtube', 'source_url': 'https://www.youtube.com/watch?v=' + video,
+               'cast_status': 'verified', 'metadata_checked_at': 100}
+        observed = dict(programs=[], channel_available=True, portal_titles={video: title}, feed_errors=1,
+                        errors=['feed', 'metadata'], missing_metadata={video}, new_candidates={video})
+        with tempfile.TemporaryDirectory() as folder, patch.object(program_discovery, 'refresh_programs', return_value=observed), \
+                patch.object(program_discovery, 'official_news_programs', return_value=[]) as news:
+            path = Path(folder) / 'programs.json'
+            def collect():
+                path.write_text(json.dumps({'programs': [row]}), encoding='utf-8')
+                export_programs(path)
+                result = json.loads(path.read_bytes())
+                self.assertEqual(result['programs'][0]['metadata_checked_at'], 100)
+                return result
+            self.assertEqual(collect()['fallback'], 'pakatube')
+            observed['portal_titles'] = {video: '「ウマ娘 プリティーダービー」' + title}
+            self.assertEqual(collect()['fallback'], 'pakatube')
+            for titles in ({}, {video: title + ' 延期'}, {video: title, 'lmnopqrstuv': 'ぱかライブTV Vol.99'}):
+                observed['portal_titles'] = titles
+                self.assertTrue(collect()['errors'])
+            observed['portal_titles'] = {video: title}
+            news.return_value = [{**row, 'date': '2020-11-03'}]
+            self.assertTrue(collect()['errors'])
+            news.return_value = []
+            row['date'] = '2099-01-01'
+            self.assertTrue(collect()['errors'])
+            row['date'] = '2020-11-02'
+            observed['errors'].append('channel mismatch')
+            self.assertTrue(collect()['errors'])
 
     def test_changed_source_cannot_reuse_stale_reviewed_translation(self):
         with tempfile.TemporaryDirectory() as folder:

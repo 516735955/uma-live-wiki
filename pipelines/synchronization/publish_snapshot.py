@@ -82,6 +82,7 @@ def publish(directory, sources, attempts=3):
         record = records.setdefault(name, {})
         previous_error = record.get('error', '')
         error = ''
+        record.pop('fallback', None)
         try:
             if not candidate or not candidate.is_file():
                 raise FileNotFoundError()
@@ -94,7 +95,9 @@ def publish(directory, sources, attempts=3):
             if record.get('sha256') != digest:
                 updates[filename] = data
                 record.update(file=filename, sha256=digest, bytes=len(data), updated_at=now)
-            if not error:
+            if not error and name == 'programs' and payload.get('fallback') == 'pakatube':
+                record['fallback'] = 'pakatube'
+            elif not error:
                 record['success_at'] = now
         except FileNotFoundError:
             error = 'collector did not produce a file'
@@ -107,7 +110,7 @@ def publish(directory, sources, attempts=3):
         heartbeat = 1800 if SOURCES[name].interval == DAILY else LIVE_HEARTBEAT
         changed |= previous_error != error or now - record.get('checked_at', 0) >= heartbeat
         record.update(checked_at=now, error=error)
-        print(name, error or 'ok', 'updated' if SOURCES[name].filename in updates else 'retained')
+        print(name, error or record.get('fallback') or 'ok', 'updated' if SOURCES[name].filename in updates else 'retained')
     if updates or changed:
         updates['manifest.json'] = (json.dumps(manifest, sort_keys=True, indent=2) + '\n').encode()
         env = dict(os.environ, GIT_INDEX_FILE=str(directory / 'data.index'))
@@ -187,9 +190,12 @@ def main():
             failed = publish(directory, [(name, collect(directory, name)) for name in names])
         else:
             if args.retry_failed:
-                names = [name for name in names if records.get(name, {}).get('error')
+                names = [name for name in names if records.get(name, {}).get('error') or records.get(name, {}).get('fallback')
                          or not records.get(name, {}).get('file')]
             failed = collect_live(directory, names)
+            if args.defer_retry and 'programs' not in failed and (directory / 'programs.json').is_file():
+                if json.loads((directory / 'programs.json').read_bytes()).get('fallback'):
+                    failed.append('programs')
         if failed:
             # A fresh job has no per-video failure cooldown from the first
             # attempt. Re-read the branch there to skip already recovered inputs.

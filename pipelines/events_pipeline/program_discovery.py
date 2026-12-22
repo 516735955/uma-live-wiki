@@ -322,28 +322,40 @@ def discover_channel_feed(feed: str, limit: int) -> list[dict[str, pipeline_comm
 def recent_channel_feed(feed):
     channel = pipeline_common.OFFICIAL_CHANNEL_ID if not feed.startswith('http') else next(
         (item['channel_id'] for item in EXTERNAL_OFFICIAL_CHANNELS if feed.startswith(item['feed'].rsplit('/', 1)[0] + '/')), '')
-    rows = []
-    try:
-        if not channel:
-            raise ValueError('unknown official channel')
-        if channel not in _CHANNEL_FEEDS:
-            with pipeline_common.urllib.request.urlopen('https://www.youtube.com/feeds/videos.xml?channel_id=' + channel, timeout=15) as response:
-                raw = response.read(2_000_001)
+    if not channel:
+        return DiscoveryRows([], ['unknown official channel'])
+    queries = ['channel_id=' + channel]
+    if channel == pipeline_common.OFFICIAL_CHANNEL_ID and channel.startswith('UC'):
+        queries.append('playlist_id=UU' + channel[2:])
+    for query in queries:
+        try:
+            raw = _CHANNEL_FEEDS.get(channel)
+            if not raw:
+                with pipeline_common.urllib.request.urlopen('https://www.youtube.com/feeds/videos.xml?' + query, timeout=10) as response:
+                    raw = response.read(2_000_001)
             if len(raw) > 2_000_000:
                 raise ValueError('official feed exceeds metadata limit')
+            rows = _channel_rows(raw, channel)
+            if not rows:
+                raise ValueError('official channel feed has no valid entries')
             _CHANNEL_FEEDS[channel] = raw
-        tree = _xml.fromstring(_CHANNEL_FEEDS[channel])
-        ns = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015'}
-        for entry in tree.findall('a:entry', ns):
-            video_id = entry.findtext('yt:videoId', '', ns)
-            if entry.findtext('yt:channelId', '', ns) == channel and pipeline_common.re.fullmatch(r'[\w-]{11}', video_id):
-                rows.append({'id': video_id, 'title': entry.findtext('a:title', '', ns), 'channel_id': channel,
-                             'upload_date': entry.findtext('a:published', '', ns)[:10].replace('-', ''), 'source': 'official_channel_feed'})
-        if not rows:
-            raise ValueError('official channel feed has no valid entries')
-        return DiscoveryRows(rows)
-    except (OSError, ValueError, _xml.ParseError) as error:
-        return DiscoveryRows([], ['official recent feed unavailable: ' + type(error).__name__])
+            return DiscoveryRows(rows)
+        except (OSError, ValueError, _xml.ParseError) as error:
+            _CHANNEL_FEEDS.pop(channel, None)
+            reason = type(error).__name__
+    return DiscoveryRows([], ['official recent feed unavailable: ' + reason])
+
+
+def _channel_rows(raw, channel):
+    rows = []
+    tree = _xml.fromstring(raw)
+    ns = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015'}
+    for entry in tree.findall('a:entry', ns):
+        video_id = entry.findtext('yt:videoId', '', ns)
+        if entry.findtext('yt:channelId', '', ns) == channel and pipeline_common.re.fullmatch(r'[A-Za-z0-9_-]{11}', video_id):
+            rows.append({'id': video_id, 'title': entry.findtext('a:title', '', ns), 'channel_id': channel,
+                         'upload_date': entry.findtext('a:published', '', ns)[:10].replace('-', ''), 'source': 'official_channel_feed'})
+    return rows
 
 
 def discard_verified_rechecks(rechecks, records):
@@ -717,19 +729,30 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
     youtube_available = not portal_only and bool(pipeline_common.shutil_which("yt-dlp"))
     channel_entries = (recent_channel_feed('videos') if recent else discover_official_channel()) if youtube_available else []
     source_errors = list(getattr(channel_entries, 'errors', []))
-    portal_videos = set()
+    feed_errors = len(source_errors)
+    portal_titles = {}
+    missing_metadata = set()
     if video_only:
         # The PakaTube index can still list a new programme during a feed
         # outage. Each candidate must pass the usual channel and date checks.
         try:
             index = fetch_json_url(PAKATUBE_MOVIE_INDEX)
-            known = {row['id'] for row in channel_entries}
+            known = {row['id']: row.get('title', '') for row in channel_entries}
+            if not index.get('latest'):
+                raise ValueError('empty official video listing')
             for movie in index.get('latest', []):
                 video = movie.get('url', '')
-                if pipeline_common.re.fullmatch(r'[A-Za-z0-9_-]{11}', video):
-                    portal_videos.add(video)
-                if pipeline_common.re.fullmatch(r'[A-Za-z0-9_-]{11}', video) and video not in known:
-                    channel_entries.append({'id': video, 'title': movie.get('title', '')})
+                title = movie.get('title', '').strip()
+                if not pipeline_common.re.fullmatch(r'[A-Za-z0-9_-]{11}', video) or not title:
+                    source_errors.append('invalid PakaTube listing')
+                    continue
+                if video in known and _inventory_title(known[video]) != _inventory_title(title):
+                    source_errors.append('conflicting video titles: ' + video)
+                    continue
+                portal_titles[video] = title
+                if video not in known:
+                    channel_entries.append({'id': video, 'title': title})
+                    known[video] = title
         except (ValueError, OSError, TypeError, AttributeError):
             source_errors.append('PakaTube index unavailable')
         for external in EXTERNAL_OFFICIAL_CHANNELS:
@@ -847,7 +870,9 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
                     reason = 'external video metadata unavailable or channel mismatch: ' + futures[future] + ': ' + METADATA_ERRORS.get(futures[future], 'unexpected channel')
                     metadata_rechecks.append(reason)
                     continue
-            elif not metadata or metadata.get("channel_id") != pipeline_common.OFFICIAL_CHANNEL_ID:
+            elif not metadata or metadata.get("channel_id") != pipeline_common.OFFICIAL_CHANNEL_ID or metadata.get('id') != futures[future]:
+                if not metadata and 'mismatch' not in METADATA_ERRORS.get(futures[future], ''):
+                    missing_metadata.add(futures[future])
                 reason = 'official video metadata unavailable: ' + futures[future] + ': ' + METADATA_ERRORS.get(futures[future], 'unexpected channel')
                 metadata_rechecks.append(reason)
                 continue
@@ -1037,7 +1062,9 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
         result = {"programs": list(by_id.values()), "errors": source_errors + metadata_rechecks,
                   "channel_available": bool(channel_entries)}
         if video_only:
-            result['portal_videos'] = portal_videos
+            result.update(portal_titles=portal_titles, missing_metadata=missing_metadata, feed_errors=feed_errors,
+                          new_candidates={key for key, row in candidates.items() if key not in existing_video_ids
+                                          and is_official_program_candidate(row.get('title') or '')})
         return result
 
     # Keep all known episode identities visible even when a retired archive and

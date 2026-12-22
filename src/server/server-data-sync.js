@@ -27,11 +27,14 @@ async function status(root, now = Math.floor(Date.now() / 1000)) {
     let sourceStatus = upstream.failures?.[name] ? 'download_failed' : row.error ? 'partial' : stale ? 'overdue' : 'ok';
     if (sourceStatus === 'overdue' && received && receiverStatus === 'ok' && !upstream.failures?.manifest)
       sourceStatus = 'scheduled_lag';
+    if (name === 'programs' && sourceStatus === 'ok' && row.fallback === 'pakatube' && received)
+      sourceStatus = 'fallback';
     sources[name] = {
       checked_at: checked, success_at: row.success_at || null, updated_at: row.updated_at || null,
       check_age: checkAge, check_deadline: deadline,
       received_at: receivedAt || null, received_age: receivedAge,
       status: sourceStatus, received,
+      ...(sourceStatus === 'fallback' ? { fallback: 'pakatube' } : {}),
       installed_at: upstream.installed_at?.[name] || null,
     };
   }

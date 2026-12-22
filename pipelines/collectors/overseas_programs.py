@@ -8,8 +8,10 @@ if __name__ == "__main__" and not __package__:
 
 import argparse
 import base64
+import datetime
 import hashlib
 import re
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -30,8 +32,8 @@ def trusted_video(row):
             and (row.get('source_url') or row.get('url')) == watch)
 
 
-def portal_matches(ids):
-    from pipelines.events_pipeline.program_discovery import official_news_programs
+def portal_matches(titles, previous):
+    from pipelines.events_pipeline.program_discovery import METADATA_TTL_UPCOMING, _inventory_title, official_news_programs
     archived = read_json(ROOT / 'data/sources/events/official-programs.json')['programs']
     # A PakaTube listing confirms the video ID, never its air time. Require a
     # matching dated announcement or an already verified archive entry.
@@ -39,32 +41,79 @@ def portal_matches(ids):
         announced = official_news_programs(recent=True)
     except (OSError, ValueError):
         announced = []
-    return [row for row in [*archived, *announced] if row.get('video_id') in ids and trusted_video(row)]
+    matches = []
+    for video, title in titles.items():
+        evidence = [row for row in [*previous, *archived, *announced]
+                    if row.get('video_id') == video and trusted_video(row)]
+        if len({(row['id'], row['date']) for row in evidence}) != 1:
+            continue
+        try:
+            date = datetime.date.fromisoformat(evidence[0]['date'])
+        except (TypeError, ValueError):
+            continue
+        if any(_inventory_title(row.get('title', '')) != _inventory_title(title) for row in evidence):
+            continue
+        # PakaTube prefixes some episode names with the series brand.
+        plain = title.removeprefix('「ウマ娘 プリティーダービー」').strip()
+        if not any(plain == row.get('title') or title == row.get('source_title') for row in evidence):
+            continue
+        # An old listing cannot rule out a rescheduled premiere. Require a
+        # recent verification or a matching announcement fetched this run.
+        row = max(evidence, key=lambda item: item.get('metadata_checked_at') or 0)
+        recent = 0 <= time.time() - (row.get('metadata_checked_at') or 0) < METADATA_TTL_UPCOMING
+        if date >= datetime.date.today() and not recent and not any(item in announced for item in evidence):
+            continue
+        if row.get('metadata_status') != 'pending' and row.get('cast_status') not in ('pending', 'partial'):
+            matches.append(row)
+    return matches
 
 
 def export_programs(path):
-    from pipelines.events_pipeline.program_discovery import refresh_programs
+    from pipelines.events_pipeline.program_discovery import _inventory_title, is_official_program_candidate, refresh_programs
     from pipelines.events_pipeline.program_merge import apply_additive_program_refresh
     old = read_json(path, {'programs': []})
     observed = refresh_programs(recent=True, video_only=True)
     if not observed['channel_available']:
         raise RuntimeError('official video feeds unavailable')
+    issues = len(observed['errors'])
     for issue in observed['errors'][:6]:
-        print('video source:', str(issue).split(': ', 2)[0][:90])
+        print('video source:', str(issue).split(': ', 1)[0][:90])
+    if observed['missing_metadata']:
+        print('metadata unavailable:', sorted(observed['missing_metadata']))
     videos = [row for row in observed['programs'] if trusted_video(row)]
-    if observed['errors'] and observed['portal_videos']:
-        missing = observed['portal_videos'] - {row['video_id'] for row in videos}
-        matches = portal_matches(missing)
+    known = {row.get('video_id') for row in old['programs']}
+    titles = {key: title for key, title in observed['portal_titles'].items()
+              if key in known or is_official_program_candidate(title)}
+    verified = {row['video_id'] for row in videos if row['video_id'] in titles
+                and _inventory_title(row['title']) == _inventory_title(titles[row['video_id']])}
+    missing = titles.keys() - {row['video_id'] for row in videos}
+    fallback = {}
+    unresolved = observed['new_candidates'] - {row['video_id'] for row in videos}
+    if issues and titles and issues == observed['feed_errors'] + len(observed['missing_metadata']):
+        matches = portal_matches({key: titles[key] for key in sorted(missing)}, old['programs']) if missing else []
+        matched = {row['video_id'] for row in matches}
         videos.extend(matches)
-        print('verified by PakaTube and dated sources:', len(matches))
+        unresolved -= matched
+        if not unresolved and observed['missing_metadata'] <= matched and (verified | matched) == titles.keys():
+            fallback = {'fallback': 'pakatube', 'youtube_errors': issues, 'verified_videos': sorted(titles)}
+            print('PakaTube listing matched dated sources:', sorted(titles))
+            issues = 0
+    if unresolved:
+        print('unverified new candidates:', sorted(unresolved))
+        issues = max(issues, len(unresolved))
     if not videos and observed['errors'] and not old['programs']:
         raise RuntimeError('no independently verified program observations')
     merged, _ = apply_additive_program_refresh(old, {'programs': videos})
     rows = merged['programs']
-    if source_content(rows) == source_content(old['programs']):
+    # Keep the verification clock of upcoming broadcasts current even when
+    # their content has not changed. Reused rows retain their original time.
+    previous = {row['id']: row.get('metadata_checked_at') or 0 for row in old['programs']}
+    refreshed = any(row['date'] >= datetime.date.today().isoformat()
+                    and (row.get('metadata_checked_at') or 0) - previous.get(row['id'], 0) >= 1800 for row in rows)
+    if not refreshed and source_content(rows) == source_content(old['programs']):
         rows = old['programs']
-    write_json(path, {'schema_version': 1, 'programs': rows, 'errors': len(observed['errors'])})
-    print('verified video observations:', len(videos), 'retained:', len(rows), 'issues:', len(observed['errors']))
+    write_json(path, {'schema_version': 1, 'programs': rows, 'errors': issues, **fallback})
+    print('verified video observations:', len(videos), 'retained:', len(rows), 'issues:', issues)
 
 
 def image_sources(path):

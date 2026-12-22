@@ -67,7 +67,15 @@ async function test() {
     assert.equal(incomplete.sources.images.status, 'not_received');
     assert.match(incidents(incomplete, time, '', null).source_receive, /setlists（下载或校验失败）/);
     delete state.overseas.failures;
+    state.overseas.manifest.programs = {checked_at: time, success_at: time-1550, sha256:'xyz', fallback:'pakatube'};
+    state.overseas.installed.programs = 'xyz';
     await fs.writeFile(path.join(updates, 'runner.json'), JSON.stringify(state));
+    const recovered = await status(root, time);
+    assert.equal(recovered.sources.programs.status, 'fallback');
+    assert.equal(recovered.sources.programs.success_at, time-1550);
+    assert.match(incidents(recovered, time, '', null).source_channel, /PakaTube/);
+    assert.equal(incidents(recovered, time, '', null).source_collection, undefined);
+    assert.equal((await status(root, time+1200)).sources.programs.status, 'overdue');
     assert.equal((await status(root,time)).sources.setlists.status, 'scheduled_lag');
     const stopped = await status(root, time+721);
     assert.equal(stopped.receiver.status, 'receiver_stale');
