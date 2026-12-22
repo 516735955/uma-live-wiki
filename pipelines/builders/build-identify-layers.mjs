@@ -1,94 +1,127 @@
-// node pipelines/builders/build-identify-layers.mjs <directory of stage GLBs named by costumeId>
+// Build private question sprites from the same official artwork used at reveal.
 import fs from 'node:fs';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
-import {chromium} from 'playwright';
-import {meshParts} from './identify-mesh.mjs';
-import {bangs} from './identify-bangs.mjs';
-import {render} from './identify-render.mjs';
-const base=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const source=process.argv[2];
-const target=process.argv[3] || path.join(base,'src/battle/server/identify-layers');
-if(!source)throw Error('Specify GLB directory');
-const models=JSON.parse(fs.readFileSync(path.join(base,'data/sources/battle/model-manifest.json'))).models;
-const requested=new Set((process.argv[4]||'eyes,tail,hair,shoes,ears,ornament,silhouette').split(','));
-const {earLayers}=requested.has('ears')||requested.has('ornament')?await import('./identify-ears.mjs'):{};
-const {shoes}=requested.has('shoes')?await import('./identify-shoes.mjs'):{};
-const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',headless:true});
-const page=await browser.newPage();
-// Costume-specific selections reviewed against the projected mesh islands.
-// A covered ear is not a bare ear. Outfits remain eligible in other categories.
-const otherEar=new Set([102901,103301,103501,103516,104426,105601,105002,108801,110801,111901]);
-const unavailable={
-  ears:new Set([100201,100230,100343,100846,100946,101226,101501,101510,102020,102143,102202,
-    102226,102301,102346,102440,102913,103443,103502,103640,103826,104240,104946,105016,105201,
-    105210,105840,106001,106010,106101,106501,106601,106702,106710,106901,107250,108626,108830,
-    108901,109201,109301,109701,110401,110410,110501,110523,110601,110623,110840,111301,111626,
-    111701,113501,114901]),
-  ornament:new Set([100902,100946,109601,110301,100410,100730,101013,101023,101826,101840,102020,102401,102901,103002,103101,103201,103230,103301,104240,104426,105001,105016,105301,106501,107002,107250,107446,108220,108801,109401,110501,111301,112401]),
-  hair:new Set([100101,100730,101102,101201,101416,102001,102030,102143,102440,102713,102840,103502,103640,104150,104301,104401,104601,104723,105210,106050,106710,108301,108520,108801,109101,109850,110523]),
-  shoes:new Set([103943,109450,110410,113201])
-};
-const index={},gaps={};
-const layer=(parts,pattern)=>parts.filter(p=>pattern.test(p.name)).map(part=>({part,triangles:part.triangles}));
-async function silhouette(id){
-  const bytes=fs.readFileSync(path.join(base,'media/characters/illustrations',id+'.png'));
-  const output=await page.evaluate(async src=>{
-    const img=new Image();img.src=src;await img.decode();
-    const c=document.createElement('canvas'),ctx=c.getContext('2d');
-    c.height=700;c.width=Math.round(700*img.width/img.height);
-    ctx.drawImage(img,0,0,c.width,c.height);
-    ctx.globalCompositeOperation='source-in';ctx.fillStyle='#20203e';ctx.fillRect(0,0,c.width,c.height);
-    return c.toDataURL('image/webp',.92).split(',')[1];
-  },'data:image/png;base64,'+bytes.toString('base64'));
-  return Buffer.from(output,'base64');
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const base = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const target = process.argv[2] || path.join(base, 'src/battle/server/identify-layers');
+const read = file => JSON.parse(fs.readFileSync(path.join(base, file), 'utf8'));
+const { playableUma } = read('data/sources/battle/allowlists.json');
+const parts = ['ears', 'ornament', 'eyes', 'hair', 'tail', 'shoes'];
+const atlas = new Map(playableUma.map(id => [id, { silhouette: {source: 'illustrations'} }]));
+for (const file of ['ears', 'eyes', 'tails', 'fringe', 'boots']) {
+  const masks = read('pipelines/builders/identify-art/' + file + '.json');
+  for (const [id, row] of Object.entries(masks)) {
+    if (!atlas.has(id)) throw Error('Unknown character ' + id);
+    for (const [part, value] of Object.entries(row)) {
+      if (part === 'source' || !value) continue;
+      const { source = row.source, d } = typeof value === 'string' ? {d: value} : value;
+      if (!parts.includes(part) || atlas.get(id)[part] || !['official','illustrations'].includes(source)
+          || !/^M.+z$/i.test(d?.trim() || '')) throw Error('Invalid layer ' + id + '/' + part);
+      atlas.get(id)[part] = {source, d};
+    }
+  }
 }
-async function renderLayer(selected,angle=0,tilt=0,eyes=false){
-  if(!selected?.length)return;
-  const layers=selected.map(({part,triangles})=>{
-    const ids=[...new Set(triangles.flat())],map=new Map(ids.map((id,k)=>[id,k]));
-    return {positions:ids.map(i=>part.positions[i]),uvs:ids.map(i=>part.uvs[i]),image:part.image,
-      triangles:triangles.map(t=>t.map(i=>map.get(i)))};
-  });
-  const result=await page.evaluate(render,{layers,angle,tilt,eyes});
-  if(result)return Buffer.from(result,'base64');
-}
-function save(type,file,bytes){
-  const dir=path.join(target,type);
-  fs.mkdirSync(dir,{recursive:true});
-  fs.writeFileSync(path.join(dir,file+'.webp'),bytes);
-}
-try {
-  for(const m of models){
-    const seen={};
-    if(requested.has('silhouette'))save('silhouette',m.character_id,await silhouette(m.character_id));
-    for(const v of m.variants){
-      const file=path.join(source,v.costumeId+'.glb');
-      if(!fs.existsSync(file)){
-        if(!process.argv[3])throw Error('Missing model '+v.costumeId);
-        continue;
+
+async function project({src, paths}) {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  const sprites = {};
+  for (const [type,d] of Object.entries(paths)) {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', type === 'silhouette' ? {} : {willReadFrequently:true});
+    if (type === 'silhouette') {
+      canvas.height = 700;
+      canvas.width = Math.round(700 * img.width / img.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = '#20203e';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      sprites[type] = canvas.toDataURL('image/webp', .92).split(',')[1];
+      continue;
+    }
+    // Keep the original alpha at the outside edge. The traced path defines
+    // all interior boundaries, including gaps between strands and accessories.
+    canvas.width = img.width;
+    canvas.height = img.height;
+    ctx.clip(new Path2D(d), 'evenodd');
+    ctx.drawImage(img, 0, 0);
+    const image = ctx.getImageData(0,0,img.width,img.height);
+    const pixels = image.data;
+    if (type === 'tail' || type === 'ears' || type === 'shoes') {
+      // The outlines can extend into transparent space. Discard disconnected
+      // fragments of a neighbouring limb, retaining both shoes for stance.
+      const labels = new Int32Array(img.width*img.height);
+      const islands = [];
+      for (let start=0; start<labels.length; start++) {
+        if (labels[start] || !pixels[start*4+3]) continue;
+        const label = islands.length+1;
+        labels[start] = label;
+        const stack = [start];
+        let area = 0;
+        while (stack.length) {
+          const i = stack.pop();
+          area++;
+          for (const j of [i-1,i+1,i-img.width,i+img.width]) {
+            if (!pixels[j*4+3] || labels[j] || (Math.abs(i-j)===1 && Math.abs(i%img.width-j%img.width)!==1)) continue;
+            labels[j] = label;
+            stack.push(j);
+          }
+        }
+        islands.push({label,area});
       }
-      const p=meshParts(fs.readFileSync(file));
-      const ear=earLayers?.(p,otherEar.has(Number(v.costumeId)),Number(v.costumeId));
-      const item=index[v.costumeId]={};
-      for(const type of requested){
-        if(type==='silhouette'||unavailable[type]?.has(Number(v.costumeId)))continue;
-        const tiles={
-          eyes:()=>[layer(p,/_eye_eye/i),0,0,true],tail:()=>[layer(p,/mtail/i),1.05,-.09],
-          hair:()=>[bangs(p,Number(v.costumeId))],shoes:()=>[shoes(p,Number(v.costumeId)),-.56,.09],
-          ears:()=>[ear.ears],ornament:()=>[ear.ornament]
-        };
-        const bytes=await renderLayer(...tiles[type]());
-        if(!bytes){(gaps[type]??=[]).push(v.costumeId);continue;}
-        const variants=seen[type]??=[];
-        const prior=variants.find(row=>row.bytes.equals(bytes));
-        if(prior){item[type]=prior.id;continue;}
-        item[type]=v.costumeId;
-        save(type,v.costumeId,bytes);
-        variants.push({bytes,id:v.costumeId});
+      const keep = islands.sort((a,b)=>b.area-a.area).slice(0,type==='shoes'?2:1);
+      for (let i=0;i<labels.length;i++) {
+        if (labels[i] && labels[i]!==keep[0]?.label && labels[i]!==keep[1]?.label) pixels[i*4+3] = 0;
+      }
+      ctx.putImageData(image,0,0);
+    }
+    let l=img.width, t=img.height, r=-1, b=-1;
+    for (let i=3; i<pixels.length; i+=4) {
+      if (!pixels[i]) continue;
+      const x=(i>>2)%img.width, y=Math.floor((i>>2)/img.width);
+      l=Math.min(l,x); t=Math.min(t,y); r=Math.max(r,x); b=Math.max(b,y);
+    }
+    if (r<=l || b<=t) throw Error('Empty outline for ' + type);
+    const out = document.createElement('canvas');
+    out.width = r-l+5;
+    out.height = b-t+5;
+    out.getContext('2d').drawImage(canvas, 2-l, 2-t);
+    sprites[type] = out.toDataURL('image/webp', 1).split(',')[1];
+  }
+  return sprites;
+}
+
+const index = {};
+const browser = await chromium.launch({channel:process.env.CHROME_CHANNEL || 'chrome', headless:true});
+try {
+  const page = await browser.newPage();
+  for (const type of [...parts,'silhouette']) fs.mkdirSync(path.join(target, type), {recursive:true});
+  for (const [id, layers] of atlas) {
+    index[id] = {};
+    for (const source of new Set(Object.values(layers).map(row=>row.source))) {
+      const paths = {};
+      for (const [type,row] of Object.entries(layers)) if (row.source === source) paths[type] = row.d || '';
+      const bytes = fs.readFileSync(path.join(base,'media/characters',source,id+'.png'));
+      const src = 'data:image/png;base64,' + bytes.toString('base64');
+      const images = await page.evaluate(project,{src,paths}).catch(e=>{ throw Error(id+': '+e.message); });
+      for (const [type,data] of Object.entries(images)) {
+        fs.writeFileSync(path.join(target,type,id+'.webp'), Buffer.from(data,'base64'));
+        index[id][type] = source;
       }
     }
   }
-  fs.writeFileSync(path.join(target,'index.json'),JSON.stringify(index)+'\n');
-  console.log('Rendered',Object.keys(index).length,'costumes. Unavailable layers:',JSON.stringify(gaps));
-}finally{await browser.close()}
+  fs.writeFileSync(path.join(target,'index.json'), JSON.stringify(index, null, 2)+'\n');
+  for (const type of parts) {
+    const dir = path.join(target,type);
+    const expected = new Set(playableUma.filter(id=>index[id][type]).map(id=>id+'.webp'));
+    for (const file of fs.readdirSync(dir)) {
+      if (file.endsWith('.webp') && !expected.has(file)) fs.unlinkSync(path.join(dir,file));
+    }
+    console.log(type,expected.size);
+  }
+} finally {
+  await browser.close();
+}

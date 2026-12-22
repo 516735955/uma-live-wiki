@@ -24,7 +24,8 @@ h2{font-size:1.38em}
 .mast,.logo,.user,.chapter,.hud,.timer,.verdict,.row,.links,.actions,.tools,.join,.choices,.letters,.lanes,.stat{display:flex;align-items:center;gap:.7em}
 .mast{justify-content:space-between;position:relative;flex-shrink:0;min-height:52px;padding-bottom:var(--g);border-bottom:2px solid}
 .logo{gap:.45em;letter-spacing:-.02em;font-weight:1000;font-size:clamp(19px,1.7vw,27px);white-space:nowrap}
-.logo i{display:block;width:1.55em;height:1.48em;transform:skew(-12deg) rotate(-7deg);background:linear-gradient(155deg,#ff6580,#ed234d);clip-path:polygon(0 0,100% 0,100% 73%,76% 100%,59% 100%,59% 25%,42% 25%,42% 100%,15% 100%,15% 25%,0 25%)}
+.mast .logo a{display:block;width:1.7em;height:1.7em;background:var(--red);-webkit-mask:url('/media/battle/hall.svg') center/contain no-repeat;mask:url('/media/battle/hall.svg') center/contain no-repeat}
+html[data-client] main:is(.hub,.arena){padding-top:max(var(--g),env(safe-area-inset-top),var(--native-safe-top,0px));padding-bottom:max(var(--g),env(safe-area-inset-bottom),var(--native-safe-bottom,0px));--safe-l:max(env(safe-area-inset-left),var(--native-safe-left,0px));--safe-r:max(env(safe-area-inset-right),var(--native-safe-right,0px))}
 .mast nav,.sections{display:flex;gap:clamp(10px,2vw,36px)}
 .mast nav button{position:relative;white-space:nowrap;padding:.5em 0}
 .mast nav button.on{color:var(--red)}
@@ -121,6 +122,10 @@ h2{font-size:1.38em}
 .canvas{min-height:0;flex:1;max-width:800px;width:100%;align-self:center;overflow:hidden}
 .canvas{display:grid;place-items:center;container-type:size}
 .canvas img{height:94cqh;width:97cqw;object-fit:contain;max-width:620px;animation:appear .2s both}
+.canvas.eyes img{width:min(42cqw,164px);height:min(57cqh,154px)}
+.canvas:is(.ornament,.ears,.hair) img{width:min(60cqw,240px);height:min(74cqh,225px)}
+.canvas.tail img{height:min(82cqh,340px)}
+.canvas.shoes img{width:min(84cqw,470px);height:min(79cqh,306px)}
 .spectrum{height:min(92cqh,83cqw);aspect-ratio:1.12;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:34fr 43fr 23fr;gap:clamp(4px,1cqw,10px)}
 .spectrum i{grid-column:span 3;border-radius:clamp(8px,2cqw,21px);border:2px solid var(--ink);box-shadow:0 3px var(--ink)}
 .spectrum i:nth-child(n+3):nth-child(-n+5){grid-column:span 2}

@@ -1,5 +1,5 @@
 import './anti-copy.js';
-import { games } from '/src/shared/game-catalog.js';
+import { gameShelf } from '/src/shared/game-catalog.js';
 import { androidVersionCode, androidVersion, androidDownload } from '/src/shared/tracen-install.js';
 import { timeoutSignal } from '/src/web/frontend/request-signal.js';
 import { device } from './device.js';
@@ -7,21 +7,7 @@ import { device } from './device.js';
 const dialog = document.querySelector('dialog');
 const settings = document.getElementById('settings');
 const shelf = document.getElementById('shelf');
-const shortcuts = document.getElementById('shortcuts');
-for (const game of games) {
-  const tile = document.getElementById('tile').content.firstElementChild.cloneNode(true);
-  tile.dataset.game = game.id;
-  tile.href = game.path;
-  tile.querySelector('.record i').style.setProperty('--game-mark', 'url("' + game.mark + '")');
-  tile.querySelector('h2').textContent = game.name;
-  tile.querySelector('p').textContent = game.description;
-  shelf.append(tile);
-  if (game.id === 'battle' && games.length === 1) {
-    shortcuts.hidden = false;
-    for (const link of shortcuts.children) link.href = game.path + '?tab=' + link.dataset.tab;
-  }
-}
-shelf.classList.toggle('many', games.length > 1);
+shelf.innerHTML = gameShelf;
 // Keep link navigation immediate, including on a fast connection.
 let departing;
 function clearDeparture() {
@@ -30,7 +16,7 @@ function clearDeparture() {
   document.querySelector('[aria-busy="true"]')?.removeAttribute('aria-busy');
 }
 document.addEventListener('click', event => {
-  const link = event.target.closest('.game, #shortcuts a');
+  const link = event.target.closest('#shelf a');
   if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   if (departing) return event.preventDefault();
   link.setAttribute('aria-busy', 'true');
@@ -122,9 +108,9 @@ async function refresh() {
     if (!response.ok) return;
     const next = new DOMParser().parseFromString(await response.text(), 'text/html');
     const src = next.querySelector('script[type=module]')?.getAttribute('src');
-    const css = next.querySelector('link[rel=stylesheet]')?.getAttribute('href');
-    const changed = src && css && (new URL(src, location.href).href !== import.meta.url ||
-      new URL(css, location.href).href !== document.querySelector('link[rel=stylesheet]').href);
+    const styles = doc => Array.from(doc.querySelectorAll('link[rel=stylesheet]'), link => link.getAttribute('href')).join('\n');
+    const changed = src && (new URL(src, location.href).href !== import.meta.url ||
+      styles(next) !== styles(document));
     if (changed && !updating && !departing && !document.hidden && !dialog.open) location.reload();
   } catch {} finally { checking = false; }
 }

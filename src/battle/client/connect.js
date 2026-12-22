@@ -19,3 +19,11 @@ if (/\bTracenMobile\/1\b/.test(navigator.userAgent)) {
 } else if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) {
   document.documentElement.dataset.client = 'standalone';
 }
+
+// Only the installed hall and its games opt in to cross-document transitions.
+if (document.documentElement.dataset.client) {
+  const transition = document.createElement('style');
+  transition.media = '(prefers-reduced-motion:no-preference)';
+  transition.textContent = '@view-transition { navigation:auto }';
+  document.head.appendChild(transition);
+}

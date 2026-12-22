@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <style media="(prefers-reduced-motion:no-preference)">@view-transition { navigation:auto }</style>
-  <meta name="theme-color" content="#071f37">
+  <meta name="theme-color" content="#f4f5f8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>特雷森游戏大厅</title>
@@ -13,6 +12,7 @@
   <link rel="icon" href="/media/battle/hall.svg">
   <script src="/src/battle/client/connect.js"></script>
   <link rel="stylesheet" href="/src/battle/client/hall.css">
+  <link rel="stylesheet" href="/src/web/frontend/styles/games.css">
   <script type="module" src="/src/battle/client/hall.js"></script>
 </head>
 <body>
@@ -26,20 +26,7 @@
     </button>
   </header>
   <div id="install" hidden>在 Safari 里点按共享，选择“添加到主屏幕”。</div>
-  <main id="shelf" aria-label="游戏"></main>
-  <template id="tile">
-    <a class="game">
-      <div class="sound" aria-hidden="true">
-        <div class="ripples"></div><div class="record"><i></i></div>
-      </div>
-      <div class="title"><h2></h2><p></p><strong>进入游戏</strong></div>
-    </a>
-  </template>
-  <nav id="shortcuts" aria-label="听音挑战快捷入口" hidden>
-    <a data-tab="multi"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 2a7 7 0 0 1 4 6v1"/></svg>联机对战</a>
-    <a data-tab="rank"><svg viewBox="0 0 24 24"><path d="M3 21V10h6v11m0 0V4h6v17m0 0v-7h6v7M2 21h20"/></svg>排行榜</a>
-    <a data-tab="achievements"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m7 14-2 8 7-3 7 3-2-8M9 9l2 2 4-4"/></svg>荣誉展台</a>
-  </nav>
+  <main id="shelf" class="arcade-shelf" aria-label="游戏"></main>
   <dialog>
     <form method="dialog"><h2>设备设置</h2><button aria-label="关闭">×</button></form>
     <fieldset data-pref="orientation"><legend>屏幕方向</legend>

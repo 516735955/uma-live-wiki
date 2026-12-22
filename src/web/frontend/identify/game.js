@@ -5,6 +5,7 @@ import { kinds, visual, casual, duration, points } from './rules.js';
 import { drawPortrait, decodeLayer } from './portrait.js';
 import { transfer, rememberRelease, savedRelease } from './connection.js';
 import { Glyph } from './glyph.js';
+import { device } from '/src/battle/client/device.js';
 
 const { ref, computed, watch, nextTick, onMounted } = Vue;
 const tabs = {solo:'单人',daily:'每日擂台',room:'联机',rank:'排行',album:'图鉴'};
@@ -411,11 +412,20 @@ function setup() {
   function writeEntry(overlay,replace=false){
     const url=new URL(location.href);
     url.searchParams.delete('room');
+    url.searchParams.delete('tab');
     const state={...history.state,identify:overlay?'overlay':'home',tab:tab.value};
     if(replace)history.replaceState(state,'',url);
     else history.pushState(state,'',url);
   }
-  if(Object.hasOwn(tabs,history.state?.tab))tab.value=history.state.tab;
+  const hall=device.installed?device.hallPath:'/zh-Hans/games';
+  const initialTab=history.state?.tab||new URLSearchParams(location.search).get('tab');
+  if(Object.hasOwn(tabs,initialTab))tab.value=initialTab;
+  device.connect(action=>{
+    if(action!=='back')return;
+    if(layered.value||confirm.value)return back();
+    if(tab.value!=='solo')return visit('solo');
+    location.replace(hall);
+  });
   watch([ready,layered,tab],()=>{
     if(!ready.value||returning)return;
     if(!history.state?.identify)writeEntry(false,true);
@@ -518,7 +528,7 @@ function setup() {
   window.addEventListener('offline',()=>{if(g.value)recovering.value=true;});
   const totalCorrect=computed(()=>g.value?.review?.filter(row=>row.correct).length||0);
   const spent=ms=>(ms/1000).toFixed(2)+' 秒';
-  return {home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,revealScene,loadFailed,canvas,field,hits,query,cursor,letter,pairs,playing,
+  return {hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,revealScene,loadFailed,canvas,field,hits,query,cursor,letter,pairs,playing,
     rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
     mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,canExit,started,typing,observing,
     fraction,seconds,score,matches,boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,answer,pair,

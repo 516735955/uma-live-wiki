@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#fffaf2">
+  <script src="/src/battle/client/connect.js"></script>
   <link rel="icon" href="/media/battle/hall.svg">
   <title>托雷纳识马挑战</title>
   <link rel="stylesheet" href="/src/web/frontend/styles/tokens.css">
@@ -22,7 +23,7 @@
   <main v-if="!ready" class="splash"><b>托雷纳识马挑战</b><button v-if="error" @click="boot">重新载入</button><i v-else></i></main>
   <main v-else-if="!g" class="hub">
     <header class="mast">
-      <div class="logo"><i></i>托雷纳识马挑战</div>
+      <div class="logo"><a :href="hall" aria-label="返回游戏大厅" title="返回游戏大厅"></a>托雷纳识马挑战</div>
       <nav><button v-for="(label,id) in tabs" :key="id" :class="{on:tab===id}" @click="visit(id)">{{label}}</button></nav>
       <button class="user" :disabled="busy" @click="openAccountModal(home.accountId?'settings':'')"><img :src="account.user?.avatar || person(favorite).av"><b>{{home.nickname || '登录'}}</b></button>
     </header>
@@ -128,7 +129,7 @@
         <div class="actions"><button v-if="!g.code||g.host===g.me" class="go" :disabled="!!pending" @click="again">{{g.code?'原房再战':g.mode==='daily'?'再练一次':'再来一局'}}</button><button class="go alt" :disabled="!!pending" @click="leave">返回首页</button></div>
       </article>
       <article v-else-if="g.phase==='reveal'||reviewing" class="result" :style="{'--tone':hero.main}">
-        <div class="portrait"><span>{{hero.en}}</span><div v-if="r.reveal?.modelUrl" class="live" ref="revealScene"></div><img v-if="!r.reveal?.modelUrl||loadFailed" :key="hero.id" :src="r.reveal?.full||hero.img" :class="{full:g.type==='silhouette'}"><i class="preparing" v-if="r.reveal?.modelUrl&&!model&&!loadFailed">加载中</i>
+        <div class="portrait"><span>{{hero.en}}</span><div v-if="r.reveal?.modelUrl" class="live" ref="revealScene"></div><img v-if="!r.reveal?.modelUrl||loadFailed" :key="hero.id" :src="r.reveal?.full||hero.img" :class="{full:r.reveal?.fullBody}"><i class="preparing" v-if="r.reveal?.modelUrl&&!model&&!loadFailed">加载中</i>
           <div v-if="inset && g.type!=='silhouette'" class="inset"><img :src="inset"></div>
         </div>
         <div class="copy" :class="g.type">
@@ -159,7 +160,7 @@
         <div v-if="!started" class="splash"><b>{{imageError|| (g.phase==='load'?(g.ready?'等待其他玩家':'准备题目'):'准备开始')}}</b><button v-if="imageError" class="pill" @click="recover()">重新加载</button><i v-else></i></div>
         <div v-else-if="g.submitted||sending||(!observing&&!typing)" class="splash"><b>{{g.submitted&&g.code?'已作答，等待其他玩家':sending?'已提交':'等待揭晓'}}</b><i></i></div>
         <div class="timer" v-else><b>{{typing?'已锁定':'当前'}} {{score}} 分</b><em>{{seconds}} 秒</em></div>
-        <div v-if="visual.includes(g.type)&&!typing&&!g.submitted" class="canvas" ref="canvas" :class="{hidden:!observing}"></div>
+        <div v-if="visual.includes(g.type)&&!typing&&!g.submitted" class="canvas" ref="canvas" :class="[g.type,{hidden:!observing}]"></div>
         <template v-if="observing">
           <div class="facts" v-if="g.type==='profile'"><div v-for="(label,key) in fields"><span>{{label}}</span><strong>{{g.profile[key]}}</strong></div></div>
           <div class="clues deduction" v-if="g.type==='history'">
