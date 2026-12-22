@@ -29,14 +29,14 @@
       "updated_at": 1797912073
     },
     "programs": {
-      "bytes": 24052,
-      "checked_at": 1797923794,
+      "bytes": 24053,
+      "checked_at": 1797924661,
       "error": "",
       "fallback": "pakatube",
       "file": "programs.json",
-      "sha256": "ab9ad108cec45827df684dfe2d3a0bd9fa585c75b52e984602e60ebcefe037c9",
+      "sha256": "cd4c534569714c37a1b9ea84f34cc8725ad2fc0dd5c84d8e285360eb06bfbe8a",
       "success_at": 1797918249,
-      "updated_at": 1797922318
+      "updated_at": 1797924661
     },
     "setlists": {
       "bytes": 175527,
