@@ -6,8 +6,8 @@
   "start_url": "/src/battle/client/hall.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f4f5f8",
-  "theme_color": "#f4f5f8",
+  "background_color": "#453594",
+  "theme_color": "#453594",
   "icons": [
     {
       "src": "/media/battle/hall-192.png",

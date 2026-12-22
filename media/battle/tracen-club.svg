@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 596 95" fill="none">
+  <title>特雷森游戏大厅</title>
+  <defs>
+    <path id="academy" d="
+      M8 13L5 28M9 19H25M18 6V59M5 42L25 34
+      M34 13H58M46 5V25M30 25H61M30 37H61M52 31V56Q52 60 44 59M33 45L38 51
+      M78 6H124M101 6V25M74 23V15H128V23M82 24H91M111 24H120
+      M79 34H123V58H79ZM101 35V56M80 46H122
+      M146 11H194M170 4V28M164 13Q158 21 143 27M176 13Q183 22 197 26
+      M140 37H164M153 31V59M151 39L139 56M156 40L162 48
+      M174 37H199M186 31V59M183 40L170 56M189 39L200 56"/>
+    <path id="hall" d="
+      M217 6L223 11M215 23L222 28M217 58L223 41
+      M237 5L239 10M231 17H247M235 19C235 40 234 47 229 58M236 29H246L244 54Q244 59 238 58
+      M256 5L252 19M256 12H271M255 26H271L264 35V55Q264 60 257 59M253 41H273
+      M286 13H307Q305 41 283 57M286 24L306 50
+      M313 24L340 20M320 5C320 36 330 58 337 58Q340 58 342 48M336 30Q328 48 312 57M332 6L337 11
+      M355 21H407M381 6Q382 46 353 59M382 22Q387 48 408 59
+      M477 8H428V32Q428 51 421 59M439 26H476M458 27V55Q458 59 447 58"/>
+    <g id="type" stroke="currentColor" stroke-linecap="square" stroke-linejoin="round">
+      <use xlink:href="#academy"/>
+      <use xlink:href="#hall"/>
+    </g>
+  </defs>
+  <g transform="translate(17 10) skewX(-10)">
+    <path fill="#fff" d="M0 17H25L22 24H4ZM7 30H24L22 37H12Z"/>
+    <path fill="#ffcc45" d="M17 5H37L33 18L29 20C22 42 32 55 48 55S74 42 67 20L63 18L59 5H78C93 42 78 72 48 72S3 42 17 5Z"/>
+    <path fill="#fff6c1" d="M17 5H37L36 10H15ZM59 5H78L80 10H60Z"/>
+    <path stroke="#fff" stroke-width="6" stroke-linecap="round" d="M35 30H47M41 24V36"/>
+    <g fill="#fff"><circle cx="59" cy="27" r="4"/><circle cx="55" cy="37" r="4"/></g>
+    <path fill="#fff" d="M83 30Q84 19 95 18Q84 17 83 6Q82 17 71 18Q82 19 83 30Z"/>
+  </g>
+  <g transform="translate(114 14) skewX(-9)" stroke-linecap="square" stroke-linejoin="round">
+    <use xlink:href="#type" color="#29215f" stroke-width="13" y="4"/>
+    <use xlink:href="#type" color="#30266c" stroke-width="12"/>
+    <use xlink:href="#academy" stroke="#fff" stroke-width="6.9"/>
+    <use xlink:href="#hall" stroke="#ffdd72" stroke-width="7.4"/>
+  </g>
+</svg>

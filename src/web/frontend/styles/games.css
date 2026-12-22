@@ -1,37 +1,58 @@
+.tracen-hall {
+  --club:#453594; --club-accent:#ffda72; --club-ink:#352975;
+  background:url('/media/battle/club-track.svg') right top/max(100%,690px) auto no-repeat,
+    linear-gradient(118deg,var(--club),#6351cb 50%,#443087);
+  color:#fff;
+}
 .games-hall {
-  display:grid;
-  gap:clamp(16px,2vw,30px);
-  padding-block:clamp(0px,4vh - 26px,38px);
+  --rim:clamp(14px,1.8vw,28px);
+  display:grid; grid-template-columns:minmax(0,1fr);
+  border-radius:22px;
+  padding:0 var(--rim) var(--rim);
+  box-shadow:0 15px 32px -18px #342b76a1;
 }
-.games-install { display:flex; align-items:center; gap:12px; color:var(--ink-1) }
-.games-install i {
-  width:1.45em; aspect-ratio:1; font-size:clamp(23px,2vw,30px); background:currentColor;
-  -webkit-mask:url('/media/battle/hall.svg') center/contain no-repeat;
-  mask:url('/media/battle/hall.svg') center/contain no-repeat;
+.games-install { display:flex; min-width:0; align-items:center; gap:12px }
+.games-hall .games-install { padding:clamp(14px,1.3vw,20px) 4px }
+.tracen-hall .hall-mark {
+  width:clamp(230px,28vw,420px); min-width:0; margin:0 auto 0 0; line-height:1;
 }
-.games-install h1 { margin:0 auto 0 0; font-size:clamp(20px,2vw,30px); font-weight:850; letter-spacing:.02em }
-.games-install-main {
-  display:flex; gap:8px; align-items:center; justify-content:center; min-height:46px;
-  padding:0 18px; border-radius:12px; font-weight:700; font-size:16px; text-decoration:none;
-  background:#232939; color:#fff; white-space:nowrap;
+.tracen-hall .hall-mark img { width:100%; display:block; aspect-ratio:596/95 }
+.games-install .games-install-main,.games-install button,.games-install #upgrade {
+  flex:none; display:flex; gap:8px; align-items:center; justify-content:center;
+  min-height:44px; padding:0 18px; border-radius:12px;
+  font-weight:800; font-size:16px; text-decoration:none;
+  background:#fff; color:var(--club-ink); white-space:nowrap;
 }
-.games-install .games-install-main:hover { background:#40475c; color:white; opacity:1 }
+.games-install .games-install-main:hover,.games-install button:hover,.games-install #upgrade:hover {
+  background:#fff4cb; color:var(--club-ink); opacity:1
+}
+.games-install #settings { padding:0; width:44px; height:44px }
+.games-install #upgrade,.games-install #update-open { background:var(--club-accent); width:auto }
+@media (max-width:600px) {
+  .tracen-hall { background-size:118% auto,cover; background-position:left top,center }
+  .games-install { gap:9px }
+  .games-install .games-install-main { font-size:15px; min-height:39px; padding:0 11px; gap:5px }
+  .games-hall { --rim:11px; border-radius:17px }
+  .games-hall .games-install { padding:12px 1px }
+  .games-install #upgrade,.games-install #update-open { padding:0 11px }
+  .games-install .hall-mark { width:min(63vw,298px) }
+}
+
 .games-install-main svg,.arcade-game nav svg {
   width:1.32em; height:1.32em; fill:none; stroke:currentColor; stroke-width:1.85;
   stroke-linecap:round; stroke-linejoin:round;
 }
 .arcade-shelf {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:clamp(14px,2vw,28px); color:#262838;
+  display:grid; min-width:0; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(14px,2vw,28px); color:var(--club-ink);
 }
 .arcade-game {
   display:grid; grid-template-rows:minmax(0,1fr) auto; min-height:0;
-  border-radius:16px; overflow:hidden; background:#fff;
-  box-shadow:0 12px 36px -16px #24244442;
+  border-radius:14px; overflow:hidden; background:#fff;
 }
 .games-hall .arcade-game { aspect-ratio:1.25; width:100% }
 .arcade-game:only-child { grid-column:1/-1; grid-row:1/-1 }
-.games-hall .arcade-game:only-child { aspect-ratio:2.1 }
+.games-hall .arcade-game:only-child { aspect-ratio:2.2 }
 .arcade-game a { text-decoration:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
 .arcade-game .game {
   --accent:#8af3f0; --type:#fff; --base:#101833;
@@ -95,19 +116,22 @@
   border-radius:.65em; height:min(11cqw,21cqh); background:var(--accent); color:var(--base);
 }
 .arcade-game nav {
-  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:0 2%;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  background:linear-gradient(white,#f7f6ff); color:var(--club-ink);
 }
+.arcade-game nav svg { color:#6551c6; stroke-width:2.1 }
 .arcade-game nav a {
   position:relative; display:flex; justify-content:center; align-items:center;
   gap:.45em; min-height:clamp(56px,5.8vw,84px); font-size:clamp(14px,1.32vw,20px);
   font-weight:700; color:inherit; white-space:nowrap;
 }
 .arcade-game nav a + a::before {
-  content:""; width:1px; height:34%; background:#e2e4e8; position:absolute; left:0;
+  content:""; width:2px; height:36%; background:#ddd9f0; position:absolute; left:0; transform:skew(-13deg);
 }
 .arcade-game a:focus-visible { outline:3px solid #576ef5; outline-offset:-4px }
-.arcade-game nav a:is(:hover,:focus-visible,[aria-busy]) { background:#f4f5f8; color:#1a295c; opacity:1 }
-.arcade-game .game[aria-busy] .arcade-play { background:#fff; color:#171933 }
+.arcade-game nav a:is(:hover,:focus-visible,[data-opening]) { background:#ece9ff; color:#4b37a2; opacity:1 }
+.arcade-game .game[data-opening] .arcade-play { background:#fff; color:#171933 }
+.arcade-game .game[aria-busy] .arcade-art { visibility:hidden }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .arcade-art { transition:scale .42s cubic-bezier(.2,.75,.2,1); transform-origin:50% 35% }
   .game:is(:hover,:focus-visible) .arcade-art { scale:1.045 }
@@ -115,21 +139,25 @@
 @media (max-width:800px) {
   .games-hall .arcade-shelf { grid-template-columns:1fr }
   .games-hall .arcade-game { aspect-ratio:1.4 }
-  .games-hall .arcade-game:only-child { aspect-ratio:1.5 }
-  .games-install { gap:8px }
-  .games-install h1 { letter-spacing:0 }
-  .games-install-main { padding:0 12px; min-height:42px; gap:6px; font-size:15px }
+  .games-hall .arcade-game:only-child { aspect-ratio:1.4 }
+}
+@media (max-width:540px) and (orientation:portrait) {
+  .games-hall .arcade-game:only-child { aspect-ratio:auto; height:clamp(410px,100svh - 232px,132vw) }
 }
 @media (max-width:440px), (max-height:500px) {
-  .arcade-game nav a { gap:5px; min-height:50px }
+  .arcade-game nav a { gap:5px; min-height:54px }
   .arcade-game nav svg { width:18px; height:18px }
 }
 @container (aspect-ratio > 2/1) {
   .arcade-title h2 { font-size:9cqh }
   .arcade-title { top:34% }
   .arcade-play { min-height:38px; bottom:8%; font-size:16px }
-  .arcade-art { top:1%; width:92cqw }
+  .arcade-art { top:4%; width:min(92cqw,222cqh); left:73% }
   [data-game=identify] .arcade-art { width:68cqw }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .tracen-hall .hall-mark { animation:tracen-arrive .38s cubic-bezier(.2,.75,.25,1) }
+  @keyframes tracen-arrive { from { transform:translateX(-12px); filter:brightness(1.42) } }
 }
 @container (aspect-ratio > 2/1) and (min-height:280px) {
   .arcade-game:only-child .arcade-title { top:39%; left:9% }

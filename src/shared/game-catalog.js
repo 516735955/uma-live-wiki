@@ -15,11 +15,23 @@ const shortcuts = {
   album: ['角色图鉴','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15M5.5 9h3m7 0h3'],
 };
 
+// Wait for a complete cover even when a WebView paints images progressively.
+export function prepareCovers(shelf) {
+  for (const image of shelf.querySelectorAll('.arcade-art')) {
+    const ready = () => {
+      image.hidden = !image.naturalWidth;
+      image.closest('.game').removeAttribute('aria-busy');
+    };
+    if (image.decode) image.decode().then(ready,ready);
+    else if (image.complete) ready();
+    else image.onload = image.onerror = ready;
+  }
+}
 export const gameShelf = games.map(game => `
   <article class="arcade-game" data-game="${game.id}">
-    <a class="game" href="${game.path}" aria-label="进入${game.name}">
+    <a class="game" href="${game.path}" aria-busy="true" aria-label="进入${game.name}">
       <span class="arcade-print" aria-hidden="true"></span>
-      <img class="arcade-art" src="${game.art}" alt="" draggable="false">
+      <img class="arcade-art" src="${game.art}" alt="" draggable="false" fetchpriority="high" decoding="async" hidden>
       <div class="arcade-title">
         <h2>托雷纳<span>${game.name.slice(3)}</span></h2>
         <p>${game.description}</p>

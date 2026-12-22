@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 254" fill="none">
+  <defs>
+    <pattern id="finish" patternUnits="userSpaceOnUse" patternTransform="skewX(-28) rotate(-8)" width="44" height="44">
+      <path fill="white" d="M0 0h22v22H0zM22 22h22v22H22z"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" x2="1">
+      <stop stop-color="white" stop-opacity="0"/>
+      <stop offset=".74" stop-color="white"/>
+    </linearGradient>
+    <mask id="vanish"><path d="M710 0h314v222H710Z" fill="url(#fade)"/></mask>
+  </defs>
+  <path d="M670 0h354v172H670Z" mask="url(#vanish)" fill="url(#finish)" opacity=".1"/>
+  <path fill="#ae97ff" opacity=".23" d="M225 241Q494 142 643 0H1052V68Q719 9 225 241Z"/>
+  <path stroke="#dbdaff" opacity=".37" stroke-width="1.7" d="M283 229Q505 159 635 -8M373 211Q547 145 672 -7M450 196Q600 129 709 -5M518 191Q638 132 746 -3M583 190Q689 123 785 -5"/>
+  <path d="M566 141Q708 73 783 -4H807Q704 90 566 141Z" fill="#b6b7ff" opacity=".57"/>
+  <path d="M566 150Q714 83 807 -4H815Q713 89 566 150Z" fill="#ffda79"/>
+  <path d="M536 61Q537 40 555 40Q537 38 536 19Q535 38 517 40Q535 40 536 61ZM605 23Q605 13 614 13Q605 12 605 3Q604 12 596 13Q604 13 605 23Z" fill="#fff2b6"/>
+</svg>

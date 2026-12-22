@@ -1,5 +1,5 @@
 import './anti-copy.js';
-import { gameShelf } from '/src/shared/game-catalog.js';
+import { gameShelf, prepareCovers } from '/src/shared/game-catalog.js';
 import { androidVersionCode, androidVersion, androidDownload } from '/src/shared/tracen-install.js';
 import { timeoutSignal } from '/src/web/frontend/request-signal.js';
 import { device } from './device.js';
@@ -8,18 +8,19 @@ const dialog = document.querySelector('dialog');
 const settings = document.getElementById('settings');
 const shelf = document.getElementById('shelf');
 shelf.innerHTML = gameShelf;
+prepareCovers(shelf);
 // Keep link navigation immediate, including on a fast connection.
 let departing;
 function clearDeparture() {
   clearTimeout(departing);
   departing = null;
-  document.querySelector('[aria-busy="true"]')?.removeAttribute('aria-busy');
+  document.querySelector('[data-opening]')?.removeAttribute('data-opening');
 }
 document.addEventListener('click', event => {
   const link = event.target.closest('#shelf a');
   if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   if (departing) return event.preventDefault();
-  link.setAttribute('aria-busy', 'true');
+  link.dataset.opening = '';
   device.pulse('tap');
   departing = setTimeout(clearDeparture, 5000);
 });
@@ -86,6 +87,7 @@ for (const field of dialog.querySelectorAll('fieldset')) {
   paint();
 }
 device.connect((type, value) => {
+  if (type === 'connected') device.post('edge', document.querySelector('meta[name="theme-color"]').content);
   if (nativeUpdates && type === 'connected' && newer) device.post('update', 'available');
   if (nativeUpdates && type === 'update') showUpdate(JSON.parse(value));
   if (type === 'back') {
