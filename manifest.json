@@ -30,12 +30,12 @@
     },
     "programs": {
       "bytes": 23790,
-      "checked_at": 1797911002,
+      "checked_at": 1797911004,
       "error": "partial source response",
       "file": "programs.json",
-      "sha256": "5cf80d942a1c5dffcfb64f3b700c9a037cfecd4bfa536c05e7911406a8bddf3d",
+      "sha256": "25b3680afdf01ea9d991e257cfbf0fc9db5b2dd02159e205119093550f15bf97",
       "success_at": 1797909969,
-      "updated_at": 1797911002
+      "updated_at": 1797911004
     },
     "setlists": {
       "bytes": 175527,
