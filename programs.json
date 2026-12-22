@@ -274,10 +274,10 @@
       "broadcast_time_kind": "announced",
       "time_precision": "minute",
       "broadcast_date": "2026-12-26",
-      "metadata_checked_at": 1797868204.9312408,
+      "metadata_checked_at": 1797912067.7678764,
       "video_id": "HMX1wzOPUlI",
       "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
-      "thumbnail": "https://i1.ytimg.com/vi/HMX1wzOPUlI/hqdefault.jpg",
+      "thumbnail": "https://i.ytimg.com/vi/HMX1wzOPUlI/maxresdefault.jpg",
       "duration": null,
       "cast_status": "verified",
       "cast": [
@@ -364,7 +364,9 @@
           "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI"
         }
       ],
-      "summary_translation_status": "stale"
+      "summary_translation_status": "stale",
+      "source_time_text": "2026-12-26T19:30:00+09:00",
+      "time_source_url": "https://www.youtube.com/watch?v=HMX1wzOPUlI"
     },
     {
       "id": "pakatube-20261128-super-bunny-man",
@@ -476,5 +478,5 @@
       ]
     }
   ],
-  "errors": 0
+  "errors": 3
 }
