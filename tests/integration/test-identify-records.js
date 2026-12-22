@@ -1,0 +1,73 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { createStore } = require('../../src/battle/server/battle-store.js');
+const { createRecords } = require('../../src/battle/server/identify-records.js');
+
+const db = path.join(os.tmpdir(), `uma-identify-test-${process.pid}-${Date.now()}.sqlite`);
+const dataDir = path.resolve(__dirname, '../..');
+const assetsDir = path.join(os.tmpdir(), `uma-identify-assets-${process.pid}`);
+const removeDb = () => { for (const suffix of ['', '-wal', '-shm']) { try { fs.unlinkSync(db + suffix); } catch {} } };
+
+removeDb();
+fs.mkdirSync(assetsDir, { recursive: true });
+const players = ids => ids.map(id => ({ id: String(id), nickname: `训练员${id}`, oshi: 'specialweek' }));
+const storeA = createStore(dataDir, { dbPath: db, assetsDir });
+const storeB = createStore(dataDir, { dbPath: db, assetsDir });
+const at = Date.parse('2026-01-01T01:00:00+08:00');
+const recordsA = createRecords({ store: storeA, now: () => at, battlePlayers: players });
+const recordsB = createRecords({ store: storeB, now: () => at, battlePlayers: players });
+
+try {
+  assert.equal(recordsA.reserveDaily({ accountId: '9001', runId: 'identify-1', type: 'quote', startedAt: at }), true);
+  assert.equal(recordsB.reserveDaily({ accountId: '9001', runId: 'identify-2', type: 'quote', startedAt: at }), false);
+  assert.equal(recordsA.finish({ accountId: '9001', runId: 'identify-1', startedAt: at, finishedAt: at + 1000,
+    type: 'quote', score: 1000, daily: true, completed: true,
+    rounds: [{ answer: 'specialweek', correct: true, score: 1000 }] }).scores.quote, 571);
+  assert.deepEqual(storeB.identifyAccounts(), ['9001']);
+  assert.equal(recordsB.ranking({ board: 'type', type: 'quote' })[0].accountId, '9001');
+  assert.deepEqual(recordsB.profile('9001').collection, ['specialweek']);
+  assert.equal(recordsB.profile('9001').badges.includes('identify-seven-days'), false);
+
+  // Room finishes are retained for the player but never raise formal type
+  // scores or enter the public ranking; three room wins unlock the room streak.
+  for (let i = 1; i <= 3; i++) recordsA.finish({ accountId: '9002', runId: `room-${i}`, startedAt: at + i,
+    finishedAt: at + i, type: 'profile', score: 9000, room: true, won: true, completed: true,
+    rounds: [{ answer: 'specialweek', correct: true, score: 9000 }] });
+  assert.equal(recordsB.profile('9002').typeScores.profile, 0);
+  assert.equal(recordsB.profile('9002').badges.includes('identify-room-streak'), true);
+  assert.equal(recordsB.ranking({ board: 'overall' }).some(row => row.accountId === '9002'), false);
+
+  // A reserved but unfinished attempt is consumed, but has no score and no
+  // ranking row. A completed zero-point daily attempt remains visible on the
+  // daily board.
+  assert.equal(recordsA.reserveDaily({ accountId: '9003', runId: 'reserved-only', type: 'ears', startedAt: at }), true);
+  assert.equal(recordsB.ranking({ board: 'overall' }).some(row => row.accountId === '9003'), false);
+  assert.equal(recordsA.reserveDaily({ accountId: '9004', runId: 'zero', type: 'ears', startedAt: at }), true);
+  recordsA.finish({ accountId: '9004', runId: 'zero', startedAt: at, finishedAt: at + 2,
+    type: 'ears', score: 0, daily: true, completed: true, rounds: [{ correct: false }] });
+  assert.equal(recordsB.ranking({ board: 'daily', type: 'ears' }).some(row => row.accountId === '9004'), true);
+
+  // An identify-only account is enumerated for the knowledge board but does not
+  // create a listening career row.
+  assert.equal(storeB.careers().some(row => row[0] === '9001'), false);
+  for (let i=1; i<7; i++) {
+    const startedAt=at+i*86400000, runId='test-'+i;
+    recordsA.reserveDaily({accountId:'9001',type:'quote',startedAt,runId});
+    recordsB.finish({accountId:'9001',type:'quote',startedAt,runId,daily:true,score:1000,completed:true});
+  }
+  assert.equal(recordsB.profile('9001').typeScores.quote,4000);
+  assert.ok(recordsA.profile('9001').badges.includes('identify-seven-days'));
+  recordsA.finish({accountId:'9001',type:'quote',runId:'-solo',completed:true,score:9000});
+  assert.equal(recordsB.profile('9001').typeScores.quote,9400);
+  assert.equal(recordsA.ranking({board:'overall'})[0].nickname,'训练员9001');
+  console.log('identify records integration ok');
+} finally {
+  storeA.close();
+  storeB.close();
+  try { fs.rmdirSync(assetsDir); } catch {}
+  removeDb();
+}

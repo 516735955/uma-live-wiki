@@ -64,6 +64,14 @@ function stage(incoming, previous, live, candidate) {
     if (incomingImages.has(name)) continue;
     const target = path.join(candidate, name);
     if (!fs.existsSync(target) || different(path.join(previous, name), target)) continue;
+    // The retired static companions are no longer used by either game.
+    // Remove only untouched copies and keep the normal rollback journal.
+    if (name.startsWith('media/battle/companions/')) {
+      fs.unlinkSync(target);
+      delete retired[name];
+      removed.push(name);
+      continue;
+    }
     retired[name] ||= { at: Date.now(), bytes: require('crypto').createHash('sha256').update(fs.readFileSync(target)).digest('hex') };
   }
   const cutoff = Date.now() - 7 * 86400000;

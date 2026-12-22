@@ -372,6 +372,12 @@ function jsonRuntime(file) {
       }
       return [...groups].map(([id, matches]) => [id, personalRating(matches)]);
     },
+    // Knowledge-game profiles may exist before a player has a listening score.
+    // Keep this enumeration separate from careers() so the listening leaderboard
+    // and its cached ordering remain unchanged.
+    identifyAccounts() {
+      return Object.keys(read().profiles || {}).filter(id => id && /^\d+$/.test(String(id))).map(String);
+    },
     profile(id) { return mergeProfile(read().profiles?.[id]); },
     syncProfile(id, incoming) {
       let profile;
@@ -515,6 +521,8 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     WHERE s.account_id=? AND instr(s.partition,'?')=0 ORDER BY s.finished_at,s.run_id`);
   const accounts = db.prepare(`SELECT DISTINCT account_id FROM battle_scores
     WHERE account_id IS NOT NULL AND instr(partition,'?')=0`);
+  const identifyAccounts = db.prepare(`SELECT account_id FROM battle_profiles
+    WHERE account_id IS NOT NULL AND account_id <> '' ORDER BY account_id`);
   // A draining instance can still write scores, replays and profiles.
   const version = db.prepare('PRAGMA data_version');
   let seen = version.get().data_version, generation = 0, careers;
@@ -643,6 +651,10 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     careers() {
       revision();
       return careers ??= accounts.all().map(({account_id:id})=>[id,ratingFor(id)]);
+    },
+    identifyAccounts() {
+      revision();
+      return identifyAccounts.all().map(({account_id:id}) => String(id));
     },
     profile,
     syncProfile(id, incoming) {
@@ -1110,6 +1122,10 @@ function createStore(dataDir, options = {}) {
   let careerSource, careerRows;
   return {
     assetsDir, pool, bootstrap, summarizePool, detail, umaAnswers, prepareVoice,
+    identificationRoster() {
+      return [...characterCatalog()].filter(([id]) => rosterRules.canPlay(id))
+        .map(([, row]) => ({ ...row.roster, img: row.illustration }));
+    },
     rebuild(config,r) {
       if (!Array.isArray(r.expected) || !Number.isFinite(r.clip?.at)) fail(404,'audio_unavailable');
       const rows = recordings(config.mode);
@@ -1182,6 +1198,8 @@ function createStore(dataDir, options = {}) {
       }
       return careerRows;
     },
+    identifyAccounts: () => persist().identifyAccounts(),
+    identificationProfile: id => persist().profile(id).stats.identify,
     revision: () => persist().revision?.(),
     pauseSolo: (player, expires, summary, payload) => persist().pauseSolo(player, expires, summary, payload),
     pausedSolo: (player, at, runId) => persist().pausedSolo(player, at, runId),
@@ -1196,6 +1214,7 @@ function createStore(dataDir, options = {}) {
       persist().top(rankingKeys(config), limit),
     profile(id) {
       const profile = persist().profile(id);
+      delete profile.stats.identify;
       profile.stats.ability = persist().ability(id);
       return profile;
     },

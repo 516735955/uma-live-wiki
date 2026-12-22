@@ -39,7 +39,7 @@ export function createQuestionPictures() {
     const sources = retry ? [url] : [url, url];
     if (characterId) {
       const id = encodeURIComponent(characterId);
-      sources.push('/media/characters/official/' + id + '.png', '/media/battle/companions/' + id + '.webp');
+      sources.push('/media/characters/official/' + id + '.png', '/media/characters/avatars/' + id + '.png');
     }
     for (const [index, src] of sources.entries()) {
       if (disposed) break;

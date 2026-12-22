@@ -240,6 +240,7 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
 function createService(options) {
   const now = options.now ?? Date.now;
   const store = createStore(options.DATA_DIR, options);
+  let identify;
   const guard = createGuard({ now, audit: row => store.audit(row) });
   const archive = require('../battle/server/battle-records.js');
   const records = archive.records(store, options);
@@ -808,6 +809,13 @@ function createService(options) {
         });
       }
       const owner = await clientContext(req, res, options.resolveAccount);
+      if (endpoint.startsWith('identify/')) {
+        identify ??= require('../battle/server/identify-game').createGame({
+          ...options, store, now, json, readBody, validateGuest,
+          audio: (source) => assetPath(store.assetsDir, source), serveAsset
+        });
+        return await identify.handle(req, res, endpoint.slice(9), owner, params);
+      }
       if (req.method === 'GET') {
         if (endpoint === 'solo/state' && params.get('recover') !== '1' && params.get('check') !== '1')
           await loadPaused(owner, params.get('runId'));
@@ -900,6 +908,7 @@ function createService(options) {
     handle,
     // A paused game or an open results screen can replay without a live socket.
     hasSessions() {
+      if (identify?.active()) return true;
       if (runs.size) reapRuns();
       if (rooms.hasRooms()) return true;
       for (const run of runs.values()) {
@@ -927,6 +936,7 @@ function createService(options) {
     },
     close() {
       clearInterval(timer);
+      identify?.close();
       rooms.close();
       try {
         for (const run of runs.values()) {

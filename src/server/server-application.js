@@ -229,6 +229,8 @@ exports.createService = function (deps) {
       }
       if (urlPath.startsWith("/assets/battle/") && deps.serveBattleAsset)
         return deps.serveBattleAsset(req, res, urlPath);
+      if (/^\/zh-Hans\/games\/identify\/?$/.test(urlPath))
+        return deps.serveFile(deps.path.join(deps.ROOT, 'src/battle/client/identify.html'), req, res);
       if (routes.isBattlePath(urlPath))
         return serveBattlePage(req, res);
       if (urlPath === '/data/pinyin_dict.js')
