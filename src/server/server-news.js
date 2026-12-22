@@ -58,24 +58,6 @@ exports.createService = function (deps) {
 
   const serveArticleStatus = (key, res) => serveArchivedOnly(key, res, true);
 
-  let alertRunning = false;
-  async function notifyOverdueTranslations() {
-    const { UMA_ACCOUNT_MAIL_KEY: key, UMA_ACCOUNT_MAIL_FROM: from } = process.env;
-    if (alertRunning || deps.NO_AUTO_CRAWL || !key || !from) return;
-    alertRunning = true;
-    try {
-      for (const row of await archive.request('overdue_translations')) {
-        const text = [row.title, '新闻编号：' + row.key, '首次未完成版本：' + row.first_revision,
-          '当前版本：' + row.revision, '开始时间：' + row.started_at, '原因：' + (row.error || '译文尚未完成')].join('\n');
-        await require('./server-account.js').sendSiteMail(key, from, {
-          to: ['alaemiryoung@163.com'], subject: '新闻纠错 · 中文译文已等待超过两小时', text,
-        }, 'news-translation-' + row.key + '-' + row.first_revision);
-        await archive.request('alert_sent', row);
-      }
-    } catch (error) { console.error('[news:translation-alert]', error.message); }
-    finally { alertRunning = false; }
-  }
-
   async function translateArchivedNews() {
     if (translationRunning || deps.NO_AUTO_CRAWL || deps.translationAvailable === false) return;
     translationRunning = true;
@@ -1027,8 +1009,6 @@ exports.createService = function (deps) {
     if (!(deps.AUTO_CRAWL_DISABLED ?? deps.NO_AUTO_CRAWL)) {
       setTimeout(refreshArchivedNews, 10000);
       setInterval(translateArchivedNews, 15000);
-      setTimeout(notifyOverdueTranslations, 60000);
-      setInterval(notifyOverdueTranslations, 5 * 60 * 1000);
       setInterval(refreshArchivedNews, 30 * 60 * 1000);
     }
     try {
@@ -1057,7 +1037,6 @@ exports.createService = function (deps) {
       return information_list.map(item => ({ item, key: articleKey(item), ...summaries[articleKey(item)] }));
     },
     translateArchivedNews,
-    notifyOverdueTranslations,
     close() { archive.close(); },
     releaseCaches() {
       if (!archive.pending.size && !archiveRefreshRunning && !translationRunning) archive.close();

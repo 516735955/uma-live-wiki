@@ -141,7 +141,13 @@ async function normalizeAvatar(image) {
   return { filename, webp };
 }
 
-function renderVerificationEmail(code) {
+function escapeMailHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[character]));
+}
+
+function renderMailShell({ badge, title, summary, content, footer }) {
   return `<!doctype html>
 <html lang="zh-Hans">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -155,23 +161,48 @@ function renderVerificationEmail(code) {
     </tr>
     <tr>
       <td style="padding:28px 28px 24px;">
-        <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#edf2fc;color:#213aa8;font-size:12px;font-weight:700;">邮箱安全验证</div>
-        <h1 style="margin:14px 0 8px;font-size:21px;font-weight:700;color:#161f3d;line-height:1.35;">你的登录验证码</h1>
-        <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#525f7d;">请在页面中输入以下 6 位数字验证码完成登录或首次注册。验证码将在 <strong style="color:#161f3d;">10 分钟</strong> 内有效。</p>
-        <div style="padding:20px 16px;border-radius:14px;background:#f7f9fe;border:1px solid #d5dff8;text-align:center;">
-          <span style="font-size:34px;font-weight:800;letter-spacing:10px;color:#3157ed;font-variant-numeric:tabular-nums;padding-left:10px;">${code}</span>
-        </div>
-        <p style="margin:20px 0 0;font-size:13px;line-height:1.65;color:#7b87a3;">请勿向任何人转发此验证码。若非本人操作，直接忽略本邮件即可，你的账号安全不受影响。</p>
+        ${badge ? `<div style="display:inline-block;padding:4px 10px;border-radius:999px;background:#edf2fc;color:#213aa8;font-size:12px;font-weight:700;">${badge}</div>` : ''}
+        <h1 style="margin:14px 0 8px;font-size:21px;font-weight:700;color:#161f3d;line-height:1.35;">${title}</h1>
+        <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#525f7d;">${summary}</p>
+        ${content}
       </td>
     </tr>
     <tr>
       <td style="padding:14px 28px 18px;border-top:1px solid #eef1f8;background:#fafbfe;font-size:12px;color:#7b87a3;text-align:center;">
-        赛马娘演出综合站 · 非官方演出与音乐资料库
+        ${footer}
       </td>
     </tr>
   </table>
 </body>
 </html>`;
+}
+
+function renderVerificationEmail(code) {
+  return renderMailShell({
+    badge: '邮箱安全验证',
+    title: '你的登录验证码',
+    summary: '请在页面中输入以下 6 位数字验证码完成登录或首次注册。验证码将在 <strong style="color:#161f3d;">10 分钟</strong> 内有效。',
+    content: `<div style="padding:20px 16px;border-radius:14px;background:#f7f9fe;border:1px solid #d5dff8;text-align:center;">
+          <span style="font-size:34px;font-weight:800;letter-spacing:10px;color:#3157ed;font-variant-numeric:tabular-nums;padding-left:10px;">${escapeMailHtml(code)}</span>
+        </div>
+        <p style="margin:20px 0 0;font-size:13px;line-height:1.65;color:#7b87a3;">请勿向任何人转发此验证码。若非本人操作，直接忽略本邮件即可，你的账号安全不受影响。</p>`,
+    footer: '赛马娘演出综合站 · 非官方演出与音乐资料库',
+  });
+}
+
+function renderUpdateEmail({ title, summary, items, footer }) {
+  const safeItems = Array.isArray(items) ? items : [];
+  const list = safeItems.map(item => `<div style="margin:0 0 10px;padding:14px 16px;border-radius:14px;background:#f7f9fe;border:1px solid #d5dff8;">
+          <div style="font-size:13px;font-weight:700;line-height:1.5;color:#213aa8;">${escapeMailHtml(item?.label)}</div>
+          <div style="margin-top:4px;font-size:14px;line-height:1.7;color:#525f7d;overflow-wrap:anywhere;word-break:break-word;">${escapeMailHtml(item?.text).replace(/\n/g, '<br>')}</div>
+        </div>`).join('');
+  return renderMailShell({
+    badge: '站内更新',
+    title: escapeMailHtml(title),
+    summary: escapeMailHtml(summary),
+    content: list,
+    footer: escapeMailHtml(footer || '赛马娘演出综合站 · 非官方演出与音乐资料库'),
+  });
 }
 
 async function sendSiteMail(key, from, message, idempotencyKey) {
@@ -668,4 +699,5 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
     battlePlayers: store?.battlePlayers, nameTaken: store?.nameTaken, close: () => store?.close() };
 }
 
-module.exports = { sendSiteMail, accountConfig, createAccountService, renderVerificationEmail, defaultMaintainers, solveAccountChallenge, parseAtomicTarget };
+module.exports = { sendSiteMail, accountConfig, createAccountService, renderVerificationEmail, renderUpdateEmail,
+  defaultMaintainers, solveAccountChallenge, parseAtomicTarget };

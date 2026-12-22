@@ -493,10 +493,12 @@ class NewsDatabase:
                 JOIN articles a USING(key) JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
                 WHERE julianday(s.started_at)<=julianday('now','-2 hours') AND NOT EXISTS (
                     SELECT 1 FROM translation_alerts t WHERE t.article_key=s.key AND t.first_revision=s.first_revision)
-                ORDER BY s.started_at LIMIT 10""")]
+                ORDER BY s.started_at, s.key""")]
         if operation == 'alert_sent':
+            rows = args.get('rows', [args])
             with self.db:
-                self.db.execute('INSERT OR IGNORE INTO translation_alerts VALUES(?,?)', (args['key'],args['first_revision']))
+                self.db.executemany('INSERT OR IGNORE INTO translation_alerts VALUES(?,?)',
+                                    ((row['key'], row['first_revision']) for row in rows))
             return True
         if operation == 'article_status':
             key = args['key']

@@ -708,10 +708,17 @@ async function apiTest(dir) {
     assert.equal((await other.requestPublic('/shared/private/accounts.sqlite')).status, 404);
 
     // Production pre-creates maintainers without enabling the test password.
-    const { renderVerificationEmail, defaultMaintainers } = require('../../src/server/server-account.js');
+    const { renderVerificationEmail, renderUpdateEmail, defaultMaintainers } = require('../../src/server/server-account.js');
     const { openAccountStore } = require('../../src/server/account-store.js');
     const htmlMail = renderVerificationEmail('849201');
     assert.ok(htmlMail.includes('赛马娘演出综合站') && htmlMail.includes('#3157ed') && htmlMail.includes('849201'));
+    const updateMail = renderUpdateEmail({ title: '资料更新', summary: '本周有新的资料变更。',
+      items: [{ label: '活动', text: '新增 <活动> 条目。' }], footer: '查看站内消息' });
+    assert.match(updateMail, /站内更新/);
+    assert.match(updateMail, /新增 &lt;活动&gt; 条目。/);
+    assert.match(updateMail, /查看站内消息/);
+    assert.doesNotMatch(updateMail, /<活动>/);
+    assert.match(updateMail, /#f7f9fe/);
     for (const seededEmail of defaultMaintainers) {
       await other.request('/login-password', { method: 'POST', body: { email: seededEmail, password: '123456' }, code: 401 });
     }

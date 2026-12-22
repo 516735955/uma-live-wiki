@@ -178,13 +178,15 @@ services.application = require("./server-application.js").createService({
   runNewsSourceRefresh: services.scheduler.runNewsSourceRefresh,
   ensureLantisFresh: services.news.ensureLantisFresh,
 });
-if (process.env.UMA_EXTERNAL_CATALOG_SYNC === '1' && process.env.UMA_ACTIVE_FILE && !NO_AUTO_CRAWL) {
-  const { UMA_ACCOUNT_MAIL_KEY: key, UMA_ACCOUNT_MAIL_FROM: from } = process.env;
+const monitorCatalog = process.env.UMA_EXTERNAL_CATALOG_SYNC === '1' && !!process.env.UMA_ACTIVE_FILE;
+const { UMA_ACCOUNT_MAIL_KEY: key, UMA_ACCOUNT_MAIL_FROM: from } = process.env;
+if (!NO_AUTO_CRAWL && (monitorCatalog || (key && from))) {
   services.syncHealth = require('./sync-health.js').createMonitor({
     root: ROOT, port: PORT, active: () => !autoCrawlDisabled(), translation: services.translation,
-    readStatus: require('./server-data-sync.js').status,
-    send: key && from ? (text, id) => require('./server-account.js').sendSiteMail(key, from, {
-      to: ['alaemiryoung@163.com'], subject: '赛马娘演出综合站 · 更新异常', text
+    readStatus: monitorCatalog ? require('./server-data-sync.js').status : null,
+    archiveRequest: services.news.archiveRequest,
+    send: key && from ? (message, id) => require('./server-account.js').sendSiteMail(key, from, {
+      to: ['alaemiryoung@163.com'], ...message
     }, id) : null,
   });
 }

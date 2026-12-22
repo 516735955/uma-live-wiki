@@ -13,6 +13,21 @@ from pipelines.shared.archive_news import source_article
 
 
 class NewsArchiveTest(unittest.TestCase):
+    def test_translation_digest_acknowledges_only_the_reported_revisions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = NewsDatabase(Path(directory) / 'news.sqlite')
+            for n in range(19):
+                archive.put(f'official-{n}', {'detail': {'title': str(n), 'message': '本文'}})
+            with archive.db:
+                archive.db.execute("UPDATE versions SET created_at=datetime('now','-3 hours')")
+            rows = archive.dispatch('overdue_translations', {})
+            self.assertEqual(len(rows), 19)
+            archive.dispatch('alert_sent', {'rows': rows[:-1]})
+            self.assertEqual(archive.dispatch('overdue_translations', {}), [rows[-1]])
+            archive.dispatch('alert_sent', {'rows': rows})
+            self.assertEqual(archive.dispatch('overdue_translations', {}), [])
+            archive.db.close()
+
     def test_public_readers_keep_original_for_pending_and_deduplicate_republished_ids(self):
         with tempfile.TemporaryDirectory() as directory:
             archive = NewsDatabase(Path(directory) / 'news.sqlite')
