@@ -330,6 +330,8 @@ function createGame(options) {
       return json(res,409,{message:e.message});
     }
   }
-  return { handle,active:()=>[...games.values()].some(g=>g.phase!=='end'),close(){clearInterval(timer);for(const g of games.values())remove(g);records.close?.();} };
+  // A finished game still owns the original clues and replay tickets until
+  // everyone leaves or the five-minute results window closes.
+  return { handle,active:()=>games.size>0,close(){clearInterval(timer);for(const g of games.values())remove(g);records.close?.();} };
 }
 module.exports={createGame};

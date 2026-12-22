@@ -55,6 +55,7 @@ const advance=ms=>{clock+=ms;};
     res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'next'});
     assert.equal(res.status,200); state=res.value;
     assert.equal(state.phase,'end');
+    assert.equal(game.active(),true,'an open review keeps its serving process alive');
     res=await request('GET','review',owner,{id:state.id,index:'0'});
     assert.equal(res.status,200);
     assert.equal(res.value.timeout,true);
@@ -65,6 +66,7 @@ const advance=ms=>{clock+=ms;};
     res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'leave'});
     assert.equal(res.status,200);
     assert.equal((await request('GET','state')).value,null);
+    assert.equal(game.active(),false,'the final exit releases the process');
 
     // If one device cannot load the question, preserve the remaining room.
     const room=(await request('POST','begin',owner,{}, {type:'history',mode:'room'})).value;
