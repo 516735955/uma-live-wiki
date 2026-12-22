@@ -73,6 +73,57 @@ async function run(browser) {
   await host.reload({waitUntil:'domcontentloaded'});
   await wait(host,'.hub');
   assert.equal(await host.locator('.types .active b').innerText(),'看耳朵');
+  // On mobile a tap on the lock button can end over a newly mounted name.
+  // Interrupt a delayed lock, then discard the first successful leave response.
+  const actions = [];
+  let releaseLock;
+  const slowLock = new Promise(resolve=>{releaseLock=resolve;});
+  const intercept = async route=>{
+    const action = route.request().postDataJSON().action;
+    const first = !actions.includes(action);
+    actions.push(action);
+    if(first && action==='lock'){
+      const response = await route.fetch();
+      await slowLock;
+      return route.fulfill({response});
+    }
+    if(first && action==='leave'){
+      await route.fetch();
+      return route.abort();
+    }
+    return route.continue();
+  };
+  await host.route('**/identify/act?*',intercept);
+  await click(host,'档案');
+  await click(host,'开始挑战');
+  await wait(host,'.lock');
+  const tap = text=>host.getByText(text,{exact:true}).first().tap();
+  const box = await host.locator('.lock').boundingBox();
+  const locked = host.waitForRequest(req=>req.url().includes('/identify/act?')&&req.postDataJSON().action==='lock',{timeout:5000});
+  await host.touchscreen.tap(box.x+box.width*.35,box.y+box.height/2);
+  await locked;
+  await wait(host,'.search input');
+  assert.equal(actions.includes('answer'),false);
+  await host.setViewportSize({width:393,height:398}); // remaining viewport above the keyboard
+  await tap('退出');
+  await tap('取消');
+  assert.ok(await host.locator('.search input').evaluate(el=>document.activeElement===el));
+  await tap('重开');
+  await host.setViewportSize({width:393,height:755});
+  await tap('确定');
+  await wait(host,'.lock');
+  releaseLock();
+  assert.equal(await host.locator('.hud b').innerText(),'1 / 10');
+  assert.equal(await host.locator('.hud h2').innerText(),'角色档案');
+  await tap('作答');
+  await host.locator('.search input').fill('tbz');
+  await host.locator('.search button').first().tap();
+  await wait(host,'.result');
+  assert.equal(actions.filter(action=>action==='answer').length,1);
+  await tap('退出');
+  await tap('确定');
+  await wait(host,'.hub');
+  await host.unroute('**/identify/act?*',intercept);
   const peer = await open(852,393);
   await click(host,'联机');
   await click(host,'史实');

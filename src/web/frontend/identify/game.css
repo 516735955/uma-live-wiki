@@ -111,6 +111,7 @@ html[data-client] main:is(.hub,.arena){padding-top:max(var(--g),env(safe-area-in
 @keyframes load{to{background-position:100% 0}}
 .arena{max-width:1250px}
 .hud{flex:none;white-space:nowrap}
+.hud button.pill{min-height:44px;min-width:56px}
 .hud h2{margin-left:.4em}
 .hud b,.timer em{font-variant-numeric:tabular-nums}
 .meter{overflow:hidden;flex:none;background:#e7e2dc;height:10px;border-radius:9px}
@@ -234,7 +235,8 @@ html[data-client] main:is(.hub,.arena){padding-top:max(var(--g),env(safe-area-in
 .headline img{position:absolute;right:5%;height:95%;top:3%;object-fit:contain}
 .headline h1{color:#ffdc65;margin:.1em 0}
 .actions>*{flex:1}
-.veil{position:fixed;inset:0;background:#14132980;display:grid;place-items:center;z-index:10;backdrop-filter:blur(7px);padding:20px}
+.veil{position:absolute;inset:0;background:#14132980;display:grid;place-items:center;z-index:10;backdrop-filter:blur(7px);padding:20px}
+.veil .splash{color:white}
 .dialog{width:min(480px,100%);background:var(--paper);padding:clamp(20px,4vw,40px);display:grid;gap:1.25em;border-radius:20px;border:2px solid;box-shadow:0 6px 0;position:relative}
 .card-id,.card-grade{display:flex;align-items:center;gap:.65em;min-width:0}
 .card-id .pill{margin-left:auto}
@@ -462,7 +464,7 @@ html[data-client] main:is(.hub,.arena){padding-top:max(var(--g),env(safe-area-in
   .types .tick{display:none}
   .types button:has(.tick){background:#ffefbc}
   .seal{display:none}
-  .typing .hud,.typing .lanes{display:none}
+  .typing .lanes{display:none}
 }
 @media(max-aspect-ratio:1/1) and (max-height:800px){
   .hub .spread:not(.wide){grid-template-rows:minmax(0,33fr) minmax(0,67fr);gap:14px}
@@ -484,7 +486,11 @@ html[data-client] main:is(.hub,.arena){padding-top:max(var(--g),env(safe-area-in
   .copy:has(.solution) h1{display:none}
 }
 .compact .typing{gap:7px;padding-block:max(6px,env(safe-area-inset-top)) 12px}
-.compact .typing :is(.lanes,.hud){display:none}
+.compact .typing .lanes{display:none}
+.compact .typing .hud button.pill{min-height:40px;padding:.3em .65em}
+.compact.keyboard .typing .hud{font-size:15px;gap:7px}
+.compact.keyboard .typing .hud h2{font-size:16px;margin:0}
+.compact.keyboard .typing .hud em{font-size:16px}
 .compact .typing :is(.question,.search){gap:7px}
 .compact .typing .question{padding:9px 12px}
 .compact .typing .timer{font-size:16px}

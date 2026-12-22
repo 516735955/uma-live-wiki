@@ -21,6 +21,7 @@
 <body>
 <div id="issue" v-cloak>
   <main v-if="!ready" class="splash"><b>托雷纳识马挑战</b><button v-if="error" @click="boot">重新载入</button><i v-else></i></main>
+  <main v-else-if="!g&&leaving" class="splash" role="status"><b>{{leaving}}</b><i></i></main>
   <main v-else-if="!g" class="hub">
     <header class="mast">
       <div class="logo"><a :href="hall" aria-label="返回游戏大厅" title="返回游戏大厅"></a>托雷纳识马挑战</div>
@@ -83,10 +84,10 @@
       </article>
     </section>
   </main>
-  <main v-else class="arena" :class="{room:g.code&&!reviewing,typing:typing}">
+  <main v-else class="arena" :inert="!!(confirm||leaving)" :class="{room:g.code&&!reviewing,typing:typing}">
     <header v-if="g.phase!=='end'||reviewing" class="hud">
-      <button class="pill" v-if="canExit" :disabled="!!pending" @click="confirm='exit'">退出</button>
-      <button class="pill" v-if="canExit&&g.mode==='solo'&&g.phase!=='lobby'" :disabled="!!pending" @click="confirm='again'">重开</button>
+      <button class="pill" v-if="canExit" @mousedown.prevent @click="ask('exit')">退出</button>
+      <button class="pill" v-if="canExit&&g.mode==='solo'&&g.phase!=='lobby'" @mousedown.prevent @click="ask('again')">重开</button>
       <h2>{{kinds[g.type]}}</h2><b v-if="g.phase!=='lobby'">{{(reviewing?answerIndex:g.index)+1}} / {{g.count}}</b>
       <em v-if="reviewing">{{r.timeout?'超时':spent(r.elapsed)}}</em>
       <em v-else-if="g.phase!=='lobby'">{{own.total}} 分</em>
@@ -126,7 +127,7 @@
           </button>
         </div>
         <button v-if="home.accountId&&!g.practice&&!g.saved" class="pill" @click="act('save')">重试保存战绩</button>
-        <div class="actions"><button v-if="!g.code||g.host===g.me" class="go" :disabled="!!pending" @click="again">{{g.code?'原房再战':g.mode==='daily'?'再练一次':'再来一局'}}</button><button class="go alt" :disabled="!!pending" @click="leave">返回首页</button></div>
+        <div class="actions"><button v-if="!g.code||g.host===g.me" class="go" :disabled="!!pending" @click="again">{{g.code?'原房再战':g.mode==='daily'?'再练一次':'再来一局'}}</button><button class="go alt" :disabled="!!pending" @click="leave()">返回首页</button></div>
       </article>
       <article v-else-if="g.phase==='reveal'||reviewing" class="result" :style="{'--tone':hero.main}">
         <div class="portrait"><span>{{hero.en}}</span><div v-if="r.reveal?.modelUrl" class="live" ref="revealScene"></div><img v-if="!r.reveal?.modelUrl||loadFailed" :key="hero.id" :src="r.reveal?.full||hero.img" :class="{full:r.reveal?.fullBody}"><i class="preparing" v-if="r.reveal?.modelUrl&&!model&&!loadFailed">加载中</i>
@@ -158,7 +159,7 @@
       </article>
       <article v-else class="question">
         <div v-if="!started" class="splash"><b>{{imageError|| (g.phase==='load'?(g.ready?'等待其他玩家':'准备题目'):'准备开始')}}</b><button v-if="imageError" class="pill" @click="recover()">重新加载</button><i v-else></i></div>
-        <div v-else-if="g.submitted||sending||(!observing&&!typing)" class="splash"><b>{{g.submitted&&g.code?'已作答，等待其他玩家':sending?'已提交':'等待揭晓'}}</b><i></i></div>
+        <div v-else-if="g.submitted||sending||(!observing&&!typing)" class="splash"><b>{{g.submitted&&g.code?'已作答，等待其他玩家':sending?'正在提交':'等待揭晓'}}</b><i></i></div>
         <div class="timer" v-else><b>{{typing?'已锁定':'当前'}} {{score}} 分</b><em>{{seconds}} 秒</em></div>
         <div v-if="visual.includes(g.type)&&!typing&&!g.submitted" class="canvas" ref="canvas" :class="[g.type,{hidden:!observing}]"></div>
         <template v-if="observing">
@@ -179,10 +180,11 @@
           <button v-else class="go lock" @pointerdown.prevent="lock" @click="lock">作答</button>
         </template>
         <template v-if="typing">
-          <div class="choices last" v-if="finalChoice"><button v-for="id in g.choices" @pointerdown.prevent="answer(id,$event)" @click="answer(id)">{{name(id)}}</button></div>
+          <div class="choices last" v-if="finalChoice"><button v-for="id in g.choices" :key="id"
+            @pointerdown="candidateDown(id,$event)" @pointercancel="candidateDown(null,$event)" @click="chooseCandidate(id,$event)">{{name(id)}}</button></div>
           <div v-else class="search"><input ref="field" v-model="query" placeholder="输入角色名、拼音或简称" enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" @keydown="navigate">
             <div class="list" ref="hits" v-memo="[matches,cursor]">
-              <button v-for="(hit,i) in matches" :key="hit.row.id" :class="{on:i===cursor}" @mousedown.prevent
+              <button v-for="(hit,i) in matches" :key="hit.row.id" :class="{on:query.trim()&&i===cursor}" @mousedown.prevent
                 @pointerdown="candidateDown(hit.row.id,$event)" @pointercancel="candidateDown(null,$event)" @click="chooseCandidate(hit.row.id,$event)">
                 <search-label :text="hit.row.zh" :range="hit.field==='zh'?hit.range:null"></search-label>
               </button>
@@ -193,10 +195,11 @@
       </article>
     </section>
   </main>
-  <div class="veil" v-if="confirm||card" @click.self="dismiss">
+  <div class="veil" v-if="leaving&&g"><div class="splash" role="status"><b>{{leaving}}</b><i></i></div></div>
+  <div class="veil" v-else-if="confirm||card" @click.self="cancelDialog">
     <article class="dialog" v-if="confirm"><h2>{{confirm==='again'?'重新开始本局？':g.code&&g.host===g.me&&g.phase==='lobby'?'退出并关闭房间？':g.code&&g.phase!=='lobby'&&g.players.length===2?'退出并结束比赛？':'退出本局？'}}</h2>
       <p v-if="g.mode==='daily'&&!g.practice">今日首战机会已使用。</p>
-      <div class="actions"><button class="go alt" @click="dismiss">取消</button><button class="go" @click="confirm==='again'?again():leave()">确定</button></div></article>
+      <div class="actions"><button class="go alt" @click="cancelDialog">取消</button><button class="go" @click="confirm==='again'?again():leave()">确定</button></div></article>
     <article class="dialog card" v-else>
       <div class="card-id"><img :src="person(card.characterId).av"><h2>{{card.nickname}}</h2><button class="pill" @click="dismiss">关闭</button></div>
       <div class="card-grade"><img :src="badge(card.level)" :alt="card.level"><h1>{{card.points}} 分</h1></div>

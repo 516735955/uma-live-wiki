@@ -35,7 +35,7 @@ const session = startAccount();
 function setup() {
   const home=ref(), g=ref(), tab=ref('solo'), type=ref('colors'), code=ref(''), board=ref('overall'), shelf=ref('album');
   const rankType=ref('colors'), rankFailed=ref(false), ready=ref(false), recovering=ref(false);
-  const pending=ref(''), sending=ref(false), imageError=ref(false), painted=ref(false);
+  const pending=ref(''), sending=ref(null), leaving=ref(''), imageError=ref(false), painted=ref(false);
   const review=ref(null), fetchingReview=ref(-1), reviewClue=ref(), answerIndex=ref(0);
   const ranking=ref([]), card=ref(), loadingBoard=ref(false), error=ref(''), confirm=ref(''), busy=ref(false);
   const clue=ref(null), pet=ref(), revealScene=ref(), loadFailed=ref(false), model=ref(false), canvas=ref(), field=ref(), hits=ref();
@@ -75,7 +75,8 @@ function setup() {
   const line=computed(()=>(r.value||g.value)?.lines?.[letter.value]);
   const hero=computed(()=>person(line.value?.characterId||first(r.value?.answer)));
   const horseLink=computed(()=>'/zh-Hans/database/horses/'+encodeURIComponent(r.value.reveal.horseId||hero.value.id));
-  const canExit=computed(()=>g.value && g.value.phase!=='end'&&!sending.value&&!(g.value.index+1===g.value.count&&(g.value.submitted||g.value.phase==='reveal')));
+  const canExit=computed(()=>g.value && g.value.phase!=='end'&&
+    !(g.value.index+1===g.value.count&&(sending.value||g.value.submitted||g.value.phase==='reveal')));
   const clock=ref(0);
   let offset=0;
   const time=()=>performance.now()+offset;
@@ -108,7 +109,7 @@ function setup() {
     const active=['state','watch','act','review'].includes(op);
     const release=active&&(g.value?.release||savedRelease());
     const url=api+op+'?'+new URLSearchParams({...params,...(release?{battle_release:release}:{})});
-    const replayable=op==='act'&&['ready','lock','answer','next','save'].includes(body?.action);
+    const replayable=op==='act'&&['ready','lock','answer','next','save','leave'].includes(body?.action);
     return transfer(url,{body,signal,decode:res=>res.json(),retry:replayable||op==='home'||op==='review',
       // Two attempts still fit inside the six-second input window.
       limit:op==='watch'?17000:replayable?2400:8000});
@@ -223,7 +224,17 @@ function setup() {
     try{home.value.mine=await request('feature',{}, {ids:f.includes(id)?f.filter(k=>k!==id):f.concat(id)});}
     catch{tell('保存失败，请重试');}finally{busy.value=false;}
   }
+  function ask(action){
+    if(!canExit.value||leaving.value)return;
+    pressed=null;
+    confirm.value=action;
+    field.value?.blur();
+  }
+  function focusSearch(){
+    if(typing.value&&!confirm.value&&!leaving.value)field.value?.focus({preventScroll:true});
+  }
   function dismiss(){confirm.value='';card.value=null;cardRequest++;}
+  function cancelDialog(){dismiss();nextTick(focusSearch);}
   function stop(){
     if(audio){audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();audio=null;}
     playing.value=false;
@@ -268,6 +279,7 @@ function setup() {
     if(next && prev && prev.id===next.id && next.version<prev.version)return follow();
     const changed=!prev||!next||prev.id!==next.id||prev.index!==next.index;
     if(changed){
+      pressed=null;sending.value=null;
       closeReview(false);painted.value=false;imageError.value=false;
       if(clue.value){URL.revokeObjectURL(clue.value);clue.value=null;}
       // A backgrounded tab may miss the entire reveal and reuse its canvas.
@@ -277,7 +289,7 @@ function setup() {
       g.value=null;rememberRelease(null);
       if(prev) {
         stop();dismiss();
-        if(!exiting)tell(prev.phase==='lobby'?'房间已关闭':prev.phase==='load'?'准备超时，已返回首页':'对局已结束');
+        if(!leaving.value)tell(prev.phase==='lobby'?'房间已关闭':prev.phase==='load'?'准备超时，已返回首页':'对局已结束');
         // Game selection already belongs to the lobby. A slow stats response
         // must not keep leave pending or restore a previous tab or question.
         refresh().catch(()=>{if(!g.value)tell('暂时无法同步战绩');});
@@ -287,16 +299,18 @@ function setup() {
     if(!prev||prev.release!==next.release)rememberRelease(next.release);
     if(changed){
       type.value=next.type;tab.value=next.mode;
-      query.value='';pairs.value=[null,null,null];letter.value=0;provisional.value=null;stop();dismiss();
+      query.value='';pairs.value=[null,null,null];letter.value=0;provisional.value=null;stop();
+      if(prev?.id!==next.id)dismiss();
     }
     if(next.phase==='reveal'&&prev?.phase!=='reveal'){
-      switchLine(firstLetter(next.result)); dismiss();
+      pressed=null;switchLine(firstLetter(next.result));
     }
-    if(next.phase==='end'&&prev?.phase!=='end'){stop();dismiss();}
+    if(next.phase==='end'&&prev?.phase!=='end')stop();
     const at=performance.now();
     if(sent!=null||!prev)offset=next.now-at+(sent==null?0:Math.min(175,(at-sent)/2));
     clock.value=time();
     g.value=next;
+    if(!canExit.value)dismiss();
     ready.value=true;
     provisional.value=null;
     if(!animation)runClock();
@@ -323,7 +337,7 @@ function setup() {
         return;
       }
     }
-    if(next.phase==='play'&&next.lock&&!prev?.lock&&!sending.value){await nextTick();field.value?.focus({preventScroll:true});}
+    if(next.phase==='play'&&next.lock&&!prev?.lock&&!sending.value){await nextTick();focusSearch();}
     if(ticket===generation)follow();
   }
   async function recover(retryReady=true){
@@ -333,68 +347,88 @@ function setup() {
     try{const data=await request('state');if(token===generation)await receive(data,sent,retryReady);}
     catch{if(token===generation){recovering.value=true;retryTimer=setTimeout(()=>{if(token===generation)recover();},1400);}}
   }
-  async function begin(joinCode){
+  async function begin(joinCode,restart=false){
     if(busy.value||g.value||!ready.value||recovering.value)return;
     busy.value=true;error.value='';
+    if(restart)leaving.value='正在重开';
+    let next;
     try{
-      const next=await request('begin',{}, {type:type.value,mode:tab.value,code:joinCode,favorite:favorite.value,nickname:guestName});
+      next=await request('begin',{}, {type:type.value,mode:tab.value,code:joinCode,favorite:favorite.value,nickname:guestName});
       code.value='';
-      await receive(next);
     }catch(e){
       await recover();
       if(!g.value)tell(e.status?e.message:'未能开始，请检查网络');
+      return;
+    }finally{
+      busy.value=false;
+      if(restart)leaving.value='';
     }
-    finally{busy.value=false;}
+    return receive(next);
   }
   function join(){if(/^\d{6}$/.test(code.value))return begin(code.value);tell('请输入六位房间号');}
-  let lockRequest,exiting=false,pressed;
+  let lockRequest,operation,pressed;
   async function act(action,value){
-    if(!g.value||pending.value)return;
+    if(!g.value||(pending.value&&action!=='leave'))return;
     const game=g.value,ms=action==='lock'?provisional.value.ms:Math.max(0,Math.round(time()-game.start));
+    // Leave is scoped to the match ID. It can interrupt a slow round request,
+    // even if the server has already moved to the next question.
+    operation?.abort();
+    const current=operation=new AbortController();
     cancelWatch();pending.value=action;
-    const token=generation, sent=performance.now();
+    const sent=performance.now();
+    let next;
     try{
-      const next=await request('act',{}, {action,value,id:game.id,index:game.index,ms});
-      if(token===generation){pending.value='';await receive(next,sent);}
+      next=await request('act',{}, {action,value,id:game.id,index:game.index,ms},current.signal);
     }catch(e){
-      if(token!==generation)return;
-      pending.value='';
+      if(current!==operation)return;
+      operation=null;pending.value='';
       await recover(action!=='ready');
-      if(e.status && !imageError.value && g.value?.phase===game.phase && g.value?.index===game.index && !g.value?.submitted)tell(e.message);
+      if(g.value?.id!==game.id)return;
+      if(action==='leave')tell(e.status?e.message:'退出失败，请重试');
+      else if(e.status && !imageError.value && g.value.phase===game.phase && g.value.index===game.index && !g.value.submitted)tell(e.message);
+      return;
     }
+    if(current!==operation)return;
+    operation=null;pending.value='';
+    await receive(next,sent);
   }
   function lock(event){
-    if(!observing.value||pending.value||confirm.value||event?.button>0||
+    if(!observing.value||pending.value||confirm.value||leaving.value||event?.button>0||
        event?.type==='pointerdown'&&event.isPrimary===false)return;
+    pressed=null;
     const ms=Math.min(duration(g.value.type)-1,Math.max(0,Math.floor(clock.value-g.value.start)));
     provisional.value={score:points(g.value.type,ms),ms,until:g.value.start+ms+6000};
-    nextTick(()=>field.value?.focus({preventScroll:true}));
+    nextTick(focusSearch);
     lockRequest=act('lock');
   }
-  // A scroll cancels the pointer. Only a confirmed tap on the same candidate
-  // can use the time visible at touch-down, within the server's grace period.
+  // Mobile browsers can retarget the lock button's click after the list
+  // appears. A physical click must start on this choice in this round.
   function candidateDown(id,event){
-    pressed=id&&event.isPrimary&&event.button===0&&remaining.value>0
-      ? {id,target:event.currentTarget,at:event.timeStamp} : null;
+    pressed=id&&event.isPrimary&&event.button===0&&remaining.value>0&&typing.value
+      ? {id,game:g.value.id,round:g.value.index,pointer:event.pointerId,type:event.pointerType,target:event.currentTarget,at:event.timeStamp} : null;
   }
   function chooseCandidate(id,event){
-    const inTime=pressed?.id===id&&pressed.target===event.currentTarget&&
-      event.detail>0&&event.timeStamp-pressed.at<350;
+    const down=pressed;
     pressed=null;
-    answer(id,null,inTime);
+    if(!typing.value)return;
+    if(!event.detail&&!event.pointerType)return answer(id);
+    // WebKit reports a compatibility mouse click for a touch pointer.
+    if(down?.id!==id||down.target!==event.currentTarget||down.game!==g.value.id||down.round!==g.value.index||
+       (event.pointerType===down.type&&event.pointerId!==down.pointer))return;
+    answer(id,event.timeStamp-down.at<350);
   }
-  async function answer(value,event,pressedInTime=false){
-    if(confirm.value || !started.value || g.value.submitted || sending.value || (!remaining.value&&!pressedInTime) ||
-       event?.isPrimary===false || event?.button>0)return;
+  async function answer(value,pressedInTime=false){
+    if(confirm.value || leaving.value || !started.value || g.value.submitted || sending.value || (!remaining.value&&!pressedInTime))return;
     const id=g.value.id, round=g.value.index;
-    sending.value=true;
+    const attempt=sending.value=Symbol();
+    pressed=null;
     try {
       field.value?.blur();
       if(provisional.value)await lockRequest;
-      if(g.value?.id!==id||g.value.index!==round||g.value.phase!=='play'||g.value.submitted)return;
+      if(leaving.value||g.value?.id!==id||g.value.index!==round||g.value.phase!=='play'||g.value.submitted)return;
       if(!g.value.lock&&!casual.includes(g.value.type))return;
       await act('answer',value);
-    }finally{sending.value=false;}
+    }finally{if(sending.value===attempt)sending.value=null;}
   }
   function pair(id){
     const selected=pairs.value.indexOf(id);
@@ -403,16 +437,18 @@ function setup() {
     const next=pairs.value.indexOf(null);
     if(next>=0)letter.value=next;
   }
-  async function leave(){
-    if(pending.value||exiting||!g.value||(!canExit.value&&g.value.phase!=='end'))return;
-    exiting=true;
-    dismiss();try{await act('leave');}finally{exiting=false;}
+  async function leave(restart=false){
+    if(leaving.value||!g.value||(!canExit.value&&g.value.phase!=='end'))return;
+    leaving.value=restart?'正在重开':'正在退出';
+    pressed=null;
+    dismiss();stop();
+    try{await act('leave');}finally{leaving.value='';}
+    if(!g.value&&restart)return begin(undefined,true);
   }
-  async function again(){
-    if(pending.value||!g.value)return;
-    dismiss();
+  function again(){
+    if(!g.value||leaving.value)return;
     if(g.value.code)return act('rematch');
-    await leave();if(!g.value)begin();
+    return leave(true);
   }
   let reviewScroll=0;
   function closeReview(restore=true){
@@ -455,7 +491,7 @@ function setup() {
   }
   // Keep one browser entry for a match or overlay. Browser back follows the
   // same exit rules as the on-screen controls, including the last-round lock.
-  const layered=computed(()=>!!(g.value||accountModal.open||card.value));
+  const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value));
   let returning=false;
   function writeEntry(overlay,replace=false){
     const url=new URL(location.href);
@@ -484,12 +520,13 @@ function setup() {
     }else if(history.state.tab!==tab.value)writeEntry(false);
   });
   function back(){
+    if(leaving.value)return;
     if(accountModal.open)return closeAccountModal();
-    if(card.value||confirm.value)return dismiss();
+    if(card.value||confirm.value)return cancelDialog();
     if(review.value||fetchingReview.value>=0)return closeReview();
     if(!g.value)return;
     if(g.value.phase==='end')return leave();
-    if(canExit.value)confirm.value='exit';
+    if(canExit.value)ask('exit');
     else if(g.value.phase==='reveal'&&!g.value.code)next();
   }
   window.addEventListener('popstate',e=>{
@@ -502,7 +539,7 @@ function setup() {
       if(e.state.identify==='overlay')writeEntry(false,true);
     }
   });
-  watch(query,()=>{cursor.value=0;if(hits.value)hits.value.scrollTop=0;});
+  watch(query,()=>{pressed=null;cursor.value=0;if(hits.value)hits.value.scrollTop=0;});
   function navigate(e){
     if(e.isComposing||e.keyCode===229)return;
     if(e.key==='Enter'){
@@ -524,7 +561,7 @@ function setup() {
     }
   }
   document.addEventListener('keydown',e=>{
-    if(e.isComposing||e.keyCode===229||e.defaultPrevented||accountModal.open||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.isComposing||e.keyCode===229||e.defaultPrevented||accountModal.open||leaving.value||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==='Escape'){e.preventDefault();if(!e.repeat)back();return;}
     if(e.target.matches('input,select,textarea,[contenteditable]')||confirm.value||card.value)return;
     if(e.key==='Enter'){
@@ -589,7 +626,7 @@ function setup() {
     rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
     mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,canExit,started,typing,observing,
     fraction,seconds,score,matches,finalChoice,letterResult,boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,answer,pair,candidateDown,chooseCandidate,
-    leave,again,navigate,account,openAccountModal,kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,intros,awards,formal,badge,link,first,abc,dateLabel};
+    ask,cancelDialog,leaving,leave,again,navigate,account,openAccountModal,kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,intros,awards,formal,badge,link,first,abc,dateLabel};
 }
 const app=Vue.createApp({setup,components:{SearchLabel,Glyph}});
 registerAccountControls(app,window.UmaRoutes);
