@@ -6,8 +6,7 @@ export const prefetchRequest = routeRequest;
 export function installNavigationPrefetch(api) {
   const queued = new Map();
   const waiting = [];
-  let active = 0, hoverTimer;
-  const warmedGames = new Set();
+  let active = 0, hoverTimer, battleReady = false;
   const connection = navigator.connection;
   const slow = () => connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '');
   function enqueue(anchor) {
@@ -15,14 +14,10 @@ export function installNavigationPrefetch(api) {
     const url = new URL(anchor.href, location.href);
     if (url.origin !== location.origin || !url.pathname.startsWith('/zh-Hans/')) return;
     // The game boots in a separate document. Only warm static files on intent.
-    const identify = url.pathname === '/zh-Hans/games/identify';
-    if (identify || window.UmaRoutes.isBattlePath(url.pathname)) {
-      if (warmedGames.has(url.pathname)) return;
-      warmedGames.add(url.pathname);
-      const files = identify
-        ? ['/src/web/frontend/identify/game.js', '/src/web/frontend/identify/game.css']
-        : ['/src/battle/client/boot.js', '/src/battle/client/battle.css', '/src/web/frontend/styles/challenge.css'];
-      for (const href of files) {
+    if (window.UmaRoutes.isBattlePath(url.pathname)) {
+      if (battleReady) return;
+      battleReady = true;
+      for (const href of ['/src/battle/client/boot.js', '/src/battle/client/battle.css', '/src/web/frontend/styles/challenge.css']) {
         const link = document.createElement('link');
         link.rel = 'prefetch';
         link.href = href;

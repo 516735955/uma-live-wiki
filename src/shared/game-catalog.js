@@ -5,11 +5,6 @@ export const games = [
     art: '/media/characters/illustrations/daitakuhelios.png',
     description: '听旋律，辨声线', tabs: ['multi','rank','achievements'],
   },
-  {
-    id: 'identify', name: '托雷纳识马挑战', path: '/zh-Hans/games/identify',
-    art: '/media/interface/backgrounds/daring-tact-stand-107501.png',
-    description: '看线索，猜马娘', tabs: ['room','rank','album'],
-  },
 ];
 
 const multiplayer = ['联机对战','M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 2a7 7 0 0 1 4 6v1M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0'];

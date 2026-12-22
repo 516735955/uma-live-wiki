@@ -30,6 +30,8 @@
   box-shadow:0 12px 36px -16px #24244442;
 }
 .games-hall .arcade-game { aspect-ratio:1.25; width:100% }
+.arcade-game:only-child { grid-column:1/-1; grid-row:1/-1 }
+.games-hall .arcade-game:only-child { aspect-ratio:2.1 }
 .arcade-game a { text-decoration:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
 .arcade-game .game {
   --accent:#8af3f0; --type:#fff; --base:#101833;
@@ -113,6 +115,7 @@
 @media (max-width:800px) {
   .games-hall .arcade-shelf { grid-template-columns:1fr }
   .games-hall .arcade-game { aspect-ratio:1.4 }
+  .games-hall .arcade-game:only-child { aspect-ratio:1.5 }
   .games-install { gap:8px }
   .games-install h1 { letter-spacing:0 }
   .games-install-main { padding:0 12px; min-height:42px; gap:6px; font-size:15px }
@@ -127,4 +130,22 @@
   .arcade-play { min-height:38px; bottom:8%; font-size:16px }
   .arcade-art { top:1%; width:92cqw }
   [data-game=identify] .arcade-art { width:68cqw }
+}
+@container (aspect-ratio > 2/1) and (min-height:280px) {
+  .arcade-game:only-child .arcade-title { top:39%; left:9% }
+  .arcade-game:only-child .arcade-title h2 { font-size:min(5cqw,11cqh) }
+  .arcade-game:only-child .arcade-title p { margin-top:5cqh }
+  .arcade-game:only-child .arcade-play { bottom:10%; left:9%; font-size:clamp(18px,5cqh,24px); height:15cqh }
+  .arcade-game:only-child .arcade-art { width:min(88cqw,178cqh); left:73%; top:4% }
+}
+@container (aspect-ratio < 9/10) {
+  .arcade-game:only-child .arcade-title { top:6%; transform:none }
+  .arcade-game:only-child .arcade-title h2 { font-size:min(8cqw,5cqh) }
+  .arcade-game:only-child .arcade-title p { margin-top:3.5cqw; font-size:clamp(16px,4.6cqw,26px) }
+  .arcade-game:only-child .arcade-print { width:125%; top:65%; right:-39% }
+  .arcade-game:only-child .arcade-art { width:min(212cqw,129cqh); left:65%; top:29% }
+  .arcade-game:only-child .arcade-play {
+    bottom:5%; right:7%; height:clamp(48px,9cqh,76px); font-size:clamp(18px,5cqw,24px);
+    box-shadow:0 8px 28px #10183355;
+  }
 }
