@@ -65,9 +65,16 @@ class PublishSnapshotTests(unittest.TestCase):
             return [name for name, path in batch if not path]
 
         with patch.object(publish_snapshot, 'publish', publish), patch.object(publish_snapshot, 'collect', collect):
-            self.assertEqual(publish_snapshot.collect_live(Path('.')), [])
+            self.assertEqual(publish_snapshot.collect_live(Path('.'), ['setlists', 'programs', 'images']), ['images'])
+            self.assertEqual(publish_snapshot.collect_live(Path('.'), ['images']), [])
         self.assertEqual(sorted(publications), ['images', 'programs', 'setlists'])
         self.assertEqual(calls.count('images'), 2)
+
+    def test_retried_video_refresh_also_rechecks_thumbnails_but_not_the_sheet(self):
+        with patch.object(publish_snapshot, 'publish', return_value=[]), \
+             patch.object(publish_snapshot, 'collect') as collect:
+            self.assertEqual(publish_snapshot.collect_live(Path('.'), ['programs']), [])
+        self.assertEqual([call.args[1] for call in collect.call_args_list], ['programs', 'images'])
 
     def test_git_ref_uses_pinned_cdn_and_survives_exhausted_rest_quota(self):
         old, new = 'a' * 40, 'b' * 40

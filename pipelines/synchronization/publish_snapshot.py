@@ -133,24 +133,21 @@ def publish(directory, sources, attempts=3):
     return unhealthy
 
 
-def collect_live(directory):
+def collect_live(directory, names):
     # Collect the sheet and videos independently. Only artwork needs the
     # updated video list. Keep a single writer to the Git index and branch.
     failed = []
     with ThreadPoolExecutor(max_workers=2) as pool:
-        pending = {pool.submit(collect, directory, name): (name, 1) for name in ('setlists', 'programs')}
+        # When the video list is retried, also check thumbnails for newly
+        # verified videos, even if the previous artwork batch succeeded.
+        initial = [name for name in names if name != 'images' or 'programs' not in names]
+        pending = {pool.submit(collect, directory, name): name for name in initial}
         while pending:
             ready, _ = wait(pending, return_when=FIRST_COMPLETED)
             batch = {pending.pop(task): task.result() for task in ready}
-            unhealthy = publish(directory, [(name, path) for (name, _), path in batch.items()])
-            for name, attempt in batch:
-                if name in unhealthy:
-                    if attempt == 1:
-                        pending[pool.submit(collect, directory, name)] = (name, 2)
-                        continue
-                    failed.append(name)
-                if name == 'programs':
-                    pending[pool.submit(collect, directory, 'images')] = ('images', 1)
+            failed.extend(publish(directory, list(batch.items())))
+            if 'programs' in batch:
+                pending[pool.submit(collect, directory, 'images')] = 'images'
     return failed
 
 
@@ -169,7 +166,10 @@ def due(records, interval, now):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--deep', action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--deep', action='store_true')
+    mode.add_argument('--defer-retry', action='store_true')
+    mode.add_argument('--retry-failed', action='store_true')
     parser.add_argument('--if-due', action='store_true')
     args = parser.parse_args()
     names = [name for name, src in SOURCES.items() if (src.interval == DAILY) == args.deep]
@@ -186,8 +186,18 @@ def main():
         if args.deep:
             failed = publish(directory, [(name, collect(directory, name)) for name in names])
         else:
-            failed = collect_live(directory)
+            if args.retry_failed:
+                names = [name for name in names if records.get(name, {}).get('error')
+                         or not records.get(name, {}).get('file')]
+            failed = collect_live(directory, names)
         if failed:
+            # A fresh job has no per-video failure cooldown from the first
+            # attempt. Re-read the branch there to skip already recovered inputs.
+            if args.defer_retry and os.environ.get('GITHUB_OUTPUT'):
+                with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+                    print('retry=true', file=output)
+                print('Retrying on a fresh runner: ' + ', '.join(failed))
+                return False
             print('::warning::Incomplete sources: ' + ', '.join(failed))
         return bool(failed) if not args.deep else len(failed) == len(names)
 

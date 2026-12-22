@@ -29,7 +29,10 @@ jobs:
     timeout-minutes: 12
     outputs:
       archive_due: ${{ steps.live.outputs.archive_due }}
-    steps:
+      retry: ${{ steps.live.outputs.retry }}
+    env:
+      LIVE_MODE: --defer-retry
+    steps: &live_steps
       - uses: actions/checkout@v4
         with:
           sparse-checkout-cone-mode: false
@@ -49,7 +52,19 @@ jobs:
         id: live
         run: |
           python -m pip install openpyxl Pillow beautifulsoup4 yt-dlp
-          python pipelines/synchronization/publish_snapshot.py ${{ github.event_name == 'schedule' && '--if-due' || '' }}
+          python pipelines/synchronization/publish_snapshot.py "$LIVE_MODE" ${{ github.event_name == 'schedule' && '--if-due' || '' }}
+
+  retry:
+    needs: collect
+    if: needs.collect.outputs.retry == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: verified-data-sync-false
+      cancel-in-progress: false
+    timeout-minutes: 12
+    env:
+      LIVE_MODE: --retry-failed
+    steps: *live_steps
 
   archive:
     needs: collect
