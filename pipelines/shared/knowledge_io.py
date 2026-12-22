@@ -79,11 +79,17 @@ def write_text(path, text):
     path = Path(path)
     if path.exists() and path.read_text(encoding='utf-8') == text:
         return
+    replace_bytes(path, text.replace('\n', os.linesep).encode('utf-8'))
+
+
+def replace_bytes(path, data):
+    """Replace a file atomically without interpreting its encoding or line endings."""
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix='.' + path.name, suffix='.tmp', dir=path.parent)
     try:
-        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
-            handle.write(text)
+        with os.fdopen(fd, 'wb') as handle:
+            handle.write(data)
         os.chmod(temporary, 0o644)
         os.replace(temporary, path)
     finally:

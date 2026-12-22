@@ -11,15 +11,39 @@ async function status(root, now = Math.floor(Date.now() / 1000)) {
   const upstream = state.overseas;
   if (!upstream) return null;
   const sources = {};
-  for (const [name, row] of Object.entries(upstream.manifest || {})) {
+  const receivedAt = upstream.received_at || 0;
+  const receivedAge = receivedAt ? Math.max(0, now - receivedAt) : null;
+  const manifest = upstream.manifest || {};
+  const fastSources = ['programs', 'images', 'setlists'];
+  const receiverDeadline = 720;
+  const receiverStatus = !receivedAt ? 'waiting' : receivedAge >= receiverDeadline ? 'receiver_stale' : 'ok';
+  for (const [name, row] of Object.entries(manifest)) {
     if (!/^[a-z-]+$/.test(name)) continue;
     const checked = row.checked_at || 0;
-    const stale = now - checked >= (['programs','images','setlists'].includes(name) ? 1200 : 108000);
+    const deadline = fastSources.includes(name) ? 1200 : 108000;
+    const checkAge = checked ? Math.max(0, now - checked) : null;
+    const stale = !checked || checkAge >= deadline;
+    const received = !!row.sha256 && row.sha256 === upstream.installed?.[name];
+    let sourceStatus = upstream.failures?.[name] ? 'download_failed' : row.error ? 'partial' : stale ? 'overdue' : 'ok';
+    if (sourceStatus === 'overdue' && received && receiverStatus === 'ok' && !upstream.failures?.manifest)
+      sourceStatus = 'scheduled_lag';
     sources[name] = {
       checked_at: checked, success_at: row.success_at || null, updated_at: row.updated_at || null,
-      status: upstream.failures?.[name] ? 'download_failed' : stale ? 'overdue' : row.error ? 'partial' : 'ok',
-      received: !!row.sha256 && row.sha256 === upstream.installed?.[name],
+      check_age: checkAge, check_deadline: deadline,
+      received_at: receivedAt || null, received_age: receivedAge,
+      status: sourceStatus, received,
       installed_at: upstream.installed_at?.[name] || null,
+    };
+  }
+  // A received manifest is expected to contain every fast-moving source. Do
+  // not report these before the first receiver update, when an empty runner
+  // is normal during startup or a fresh installation.
+  if (receivedAt) for (const name of fastSources) if (!sources[name]) {
+    sources[name] = {
+      checked_at: null, success_at: null, updated_at: null,
+      check_age: null, check_deadline: 1200,
+      received_at: receivedAt, received_age: receivedAge,
+      status: 'not_received', received: false, installed_at: null,
     };
   }
   const publication = {};
@@ -35,8 +59,10 @@ async function status(root, now = Math.floor(Date.now() / 1000)) {
     };
   }
   const delivery = await require('./sync-health.js').readDelivery(root);
-  return {ref: upstream.ref, received_at: upstream.received_at,
-    manifest_available: !!Object.keys(sources).length && !upstream.failures?.manifest,
+  return {ref: upstream.ref, received_at: upstream.received_at, received_age: receivedAge,
+    receiver: {status: receiverStatus, received_at: receivedAt || null, age: receivedAge,
+      deadline: receiverDeadline},
+    manifest_available: !!Object.keys(manifest).length && !upstream.failures?.manifest,
     alerts_configured: !!(process.env.UMA_ACCOUNT_MAIL_KEY && process.env.UMA_ACCOUNT_MAIL_FROM),
     manifest_changed_at: upstream.manifest_changed_at || null, sources, publication, delivery,
     dispatch: { configured: !!upstream.dispatcher, last_at: upstream.dispatch_at || null,

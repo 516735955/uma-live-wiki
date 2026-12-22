@@ -15,12 +15,14 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
-from pipelines.maintenance.data_sources import DAILY, SOURCES, validate
+from pipelines.maintenance.data_sources import DAILY, FAST, SOURCES, validate
 from pipelines.shared.knowledge_io import ROOT
 
 BRANCH = 'refs/heads/data-sync'
+LIVE_HEARTBEAT = FAST - 120
 
 
 def git(*args, env=None, data=None):
@@ -50,6 +52,7 @@ def restore(directory, names):
         if hashlib.sha256(data).hexdigest() != record['sha256']:
             raise ValueError('previous snapshot mismatch: ' + name)
         (directory / file).write_bytes(data)
+    return manifest['sources']
 
 
 def collect(directory, name):
@@ -101,7 +104,7 @@ def publish(directory, sources, attempts=3):
             unhealthy.append(name)
         # A successful unchanged live check must reach the receiver before
         # its 20 minute watchdog fires, including small cron timing jitter.
-        heartbeat = 1800 if SOURCES[name].interval == DAILY else 480
+        heartbeat = 1800 if SOURCES[name].interval == DAILY else LIVE_HEARTBEAT
         changed |= previous_error != error or now - record.get('checked_at', 0) >= heartbeat
         record.update(checked_at=now, error=error)
         print(name, error or 'ok', 'updated' if SOURCES[name].filename in updates else 'retained')
@@ -130,23 +133,63 @@ def publish(directory, sources, attempts=3):
     return unhealthy
 
 
+def collect_live(directory):
+    # Collect the sheet and videos independently. Only artwork needs the
+    # updated video list. Keep a single writer to the Git index and branch.
+    failed = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = {pool.submit(collect, directory, name): (name, 1) for name in ('setlists', 'programs')}
+        while pending:
+            ready, _ = wait(pending, return_when=FIRST_COMPLETED)
+            batch = {pending.pop(task): task.result() for task in ready}
+            unhealthy = publish(directory, [(name, path) for (name, _), path in batch.items()])
+            for name, attempt in batch:
+                if name in unhealthy:
+                    if attempt == 1:
+                        pending[pool.submit(collect, directory, name)] = (name, 2)
+                        continue
+                    failed.append(name)
+                if name == 'programs':
+                    pending[pool.submit(collect, directory, 'images')] = ('images', 1)
+    return failed
+
+
+def due(records, interval, now):
+    for name, src in SOURCES.items():
+        if src.interval != interval:
+            continue
+        record = records.get(name, {})
+        threshold = DAILY if interval == DAILY else LIVE_HEARTBEAT
+        if not record.get('file') or now - record.get('checked_at', 0) >= threshold:
+            return True
+        if interval == FAST and record.get('error'):
+            return True
+    return False
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--deep', action='store_true')
+    parser.add_argument('--if-due', action='store_true')
     args = parser.parse_args()
     names = [name for name, src in SOURCES.items() if (src.interval == DAILY) == args.deep]
     with tempfile.TemporaryDirectory() as temp:
         directory = Path(temp)
-        restore(directory, names)
-        # Publish the sheet first. Video metadata and image hosts may be slow.
-        groups = [names] if args.deep else [['setlists'], ['programs', 'images']]
-        failed = []
-        for group in groups:
-            candidates = [(name, collect(directory, name)) for name in group]
-            failed.extend(publish(directory, candidates))
+        records = restore(directory, names)
+        now = int(time.time())
+        if not args.deep and os.environ.get('GITHUB_OUTPUT') and due(records, DAILY, now):
+            with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
+                print('archive_due=true', file=output)
+        if args.if_due and not due(records, DAILY if args.deep else FAST, now):
+            print('A recent run already checked these sources.')
+            return False
+        if args.deep:
+            failed = publish(directory, [(name, collect(directory, name)) for name in names])
+        else:
+            failed = collect_live(directory)
         if failed:
             print('::warning::Incomplete sources: ' + ', '.join(failed))
-        return len(failed) == len(names)
+        return bool(failed) if not args.deep else len(failed) == len(names)
 
 
 if __name__ == '__main__':

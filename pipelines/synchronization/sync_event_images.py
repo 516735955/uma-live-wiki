@@ -135,7 +135,8 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
         complete = bool(old and old.get('source_image') == source and
                         all(cached_file(key).is_file() for key in ('image_url','hero_image_url','original_url')))
         youtube = urllib.parse.urlsplit(source).hostname in {'i.ytimg.com', 'i2.ytimg.com', 'i4.ytimg.com', 'img.youtube.com'}
-        if not force and complete and (youtube or source in overseas or missing_only or (checked_at > 0 and time.time()-checked_at < REFRESH_AFTER_SECONDS)):
+        replaced = source in overseas and complete and overseas[source].get('sha256') != old.get('sha256')
+        if not force and complete and not replaced and (youtube or source in overseas or missing_only or (checked_at > 0 and time.time()-checked_at < REFRESH_AFTER_SECONDS)):
             if youtube:
                 errors.pop(event_id, None)
             continue
@@ -144,7 +145,8 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
             deferred += 1
             continue
         candidates.append((complete,event))
-    candidates.sort(key=lambda item:item[0])
+    # Install verified local bytes before spending the live batch on remote hosts.
+    candidates.sort(key=lambda item: (item[1]['image'] not in overseas, item[0]))
     for _,event in candidates:
         event_id,source=event['id'],event['image']
         if checked>=limit or time.monotonic()>=deadline:

@@ -3,15 +3,8 @@ name: verified-data-sync
 on:
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/event-sync.yml'
-      - 'pipelines/synchronization/publish_snapshot.py'
-      - 'pipelines/synchronization/receive_snapshot.py'
-      - 'pipelines/maintenance/data_sources.py'
-      - 'pipelines/collectors/overseas_programs.py'
-      - 'pipelines/synchronization/auto_setlists.py'
   schedule:
-    - cron: '7-59/10 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
     - cron: '23 2 * * *'
   workflow_dispatch:
     inputs:
@@ -23,17 +16,19 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: verified-data-sync-${{ inputs.deep == true || github.event.schedule == '23 2 * * *' }}
-  cancel-in-progress: false
+env:
+  PYTHONUTF8: '1'
 
 jobs:
   collect:
+    if: inputs.deep != true
     runs-on: ubuntu-latest
-    timeout-minutes: 22
-    env:
-      DEEP: ${{ inputs.deep == true || github.event.schedule == '23 2 * * *' }}
-      PYTHONUTF8: '1'
+    concurrency:
+      group: verified-data-sync-false
+      cancel-in-progress: false
+    timeout-minutes: 12
+    outputs:
+      archive_due: ${{ steps.live.outputs.archive_due }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,14 +42,40 @@ jobs:
             /data/sources/characters/character-index-data.js
             /data/generated/events-catalog.json
             /data/sources/events/events-data.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect and publish live sources
+        id: live
+        run: |
+          python -m pip install openpyxl Pillow beautifulsoup4 yt-dlp
+          python pipelines/synchronization/publish_snapshot.py ${{ github.event_name == 'schedule' && '--if-due' || '' }}
+
+  archive:
+    needs: collect
+    if: >-
+      !cancelled() && (inputs.deep == true || github.event.schedule == '23 2 * * *' ||
+      (github.event_name != 'workflow_dispatch' && needs.collect.outputs.archive_due == 'true'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: verified-data-sync-true
+      cancel-in-progress: false
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /pipelines/
+            /data/overrides/
+            /data/sources/events/
             /data/generated/voice-actor-profiles.json
             /data/sources/horses/pedigree-source.json
-            ${{ env.DEEP == 'true' && '/data/generated/racing/catalog.json' || '' }}
+            /data/generated/racing/catalog.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Renew the public channel notification subscription
-        if: env.DEEP == 'true'
         continue-on-error: true
         run: |
           curl --fail --silent --show-error --max-time 15 \
@@ -62,12 +83,7 @@ jobs:
             --data-urlencode 'hub.callback=https://umamusumelivewiki.top/api/video-notification' \
             --data-urlencode 'hub.topic=https://www.youtube.com/feeds/videos.xml?channel_id=UCAWxPGGuIfWME2KTLUmSCHw' \
             https://pubsubhubbub.appspot.com/subscribe
-      - name: Collect and publish changed inputs
+      - name: Collect and publish archive sources
         run: |
-          if [ "$DEEP" = true ]; then
-            python -m pip install Pillow beautifulsoup4 lxml
-            python pipelines/synchronization/publish_snapshot.py --deep
-          else
-            python -m pip install openpyxl Pillow beautifulsoup4 yt-dlp
-            python pipelines/synchronization/publish_snapshot.py
-          fi
+          python -m pip install Pillow beautifulsoup4 lxml
+          python pipelines/synchronization/publish_snapshot.py --deep ${{ inputs.deep != true && github.event.schedule != '23 2 * * *' && '--if-due' || '' }}

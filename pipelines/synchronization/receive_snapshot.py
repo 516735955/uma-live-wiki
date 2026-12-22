@@ -9,8 +9,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from urllib import request
 
-from pipelines.maintenance.data_sources import DAILY, MAX_BYTES, SOURCES, validate
-from pipelines.shared.knowledge_io import USER_AGENT, read_json, write_json, write_text
+from pipelines.maintenance.data_sources import DAILY, FAST, MAX_BYTES, SOURCES, validate
+from pipelines.shared.knowledge_io import USER_AGENT, read_json, replace_bytes, write_json
 
 REPO = '516735955/uma-live-wiki'
 REFS = 'https://github.com/' + REPO + '.git/info/refs?service=git-upload-pack'
@@ -112,28 +112,49 @@ def download(ref, name, record):
         if len(body) != size or hashlib.sha256(body).hexdigest() != record['sha256']:
             raise ValueError('mismatched snapshot')
         validate(name, body)
-        return body.decode('utf-8')
+        return body
 
     return fetch(ref, filename, size, checked)
+
+
+def matches_disk(path, record):
+    try:
+        size = path.stat().st_size
+        return (0 < size <= MAX_BYTES and size == record.get('bytes')
+                and hashlib.sha256(path.read_bytes()).hexdigest() == record.get('sha256'))
+    except OSError:
+        return False
 
 
 def dispatch_if_stale(state, now, token):
     # A repository-scoped Actions token is optional. Never use developer
     # credentials for unattended requests or pass the token to collectors.
     sources = state.get('manifest', {})
-    due = [name for name, src in SOURCES.items()
-           if now - sources.get(name, {}).get('checked_at', 0)
-           >= (30 * 3600 if src.interval == DAILY else 20 * 60)]
-    if not due:
+    # A local manifest outage is not evidence of a missed GitHub run.
+    if state.get('failures', {}).get('manifest'):
+        return
+    kinds = set()
+    for name, src in SOURCES.items():
+        record = sources.get(name, {})
+        delay = DAILY + 3600 if src.interval == DAILY else FAST + 120
+        if record.get('error'):
+            delay = 3600 if src.interval == DAILY else 300
+        if now - record.get('checked_at', 0) >= delay:
+            kinds.add(src.interval == DAILY)
+    if not kinds:
         state.update(dispatch_failures=0, dispatch_due=0, dispatch_waiting_since=0)
         return
     state['dispatch_waiting_since'] = state.get('dispatch_waiting_since') or now
-    if not token or now < state.get('dispatch_due', 0):
+    # A slow archive run must never delay a live refresh (or vice versa).
+    cooldowns = state.setdefault('dispatch_cooldowns', {})
+    def allowed_at(kind):
+        return cooldowns.get('deep' if kind else 'live', 0)
+
+    deep = min(kinds, key=lambda kind: (allowed_at(kind), kind))
+    retry_at = state.get('dispatch_retry_at', state.get('dispatch_due', 0) if not cooldowns else 0)
+    state['dispatch_due'] = max(retry_at, allowed_at(deep))
+    if not token or now < state['dispatch_due']:
         return
-    # The two workflows collect disjoint sources. Give live data priority,
-    # then alternate if both groups are still overdue at the next attempt.
-    kinds = {SOURCES[name].interval == DAILY for name in due}
-    deep = True in kinds and (False not in kinds or state.get('last_dispatch_deep') is False)
     payload = json.dumps({'ref': 'main', 'inputs': {'deep': str(deep).lower()}}).encode()
     req = request.Request(API + '/actions/workflows/event-sync.yml/dispatches', data=payload,
                           headers={'Authorization': 'Bearer ' + token, 'User-Agent': USER_AGENT,
@@ -143,7 +164,9 @@ def dispatch_if_stale(state, now, token):
         with request.urlopen(req, timeout=6) as response:
             state['dispatch_status'] = response.status
             state['dispatch_failures'] = 0
-            state['dispatch_due'] = now + 900
+            state['dispatch_retry_at'] = 0
+            cooldowns['deep' if deep else 'live'] = now + (1800 if deep else 600)
+            state['dispatch_due'] = min(map(allowed_at, kinds))
     except (OSError, ValueError) as error:
         state['dispatch_status'] = getattr(error, 'code', 'unavailable')
         failures = state.get('dispatch_failures', 0) + 1
@@ -153,7 +176,10 @@ def dispatch_if_stale(state, now, token):
         retry = headers.get('Retry-After', '')
         if retry.isdigit():
             delay = max(delay, min(int(retry), 86400))
-        state['dispatch_due'] = now + delay
+        reset = headers.get('X-RateLimit-Reset', '')
+        if headers.get('X-RateLimit-Remaining') == '0' and reset.isdigit():
+            delay = max(delay, min(int(reset) - now, 86400))
+        state['dispatch_due'] = state['dispatch_retry_at'] = now + delay
 
 
 def refresh(runner, token=None, now=None):
@@ -187,13 +213,16 @@ def refresh(runner, token=None, now=None):
             for name, source in SOURCES.items():
                 row = entries.get(name, {})
                 path = directory / source.filename
-                if not row.get('file') or (installed.get(name) == row.get('sha256') and path.is_file()):
+                if not row.get('file'):
                     continue
+                if installed.get(name) == row.get('sha256') and matches_disk(path, row):
+                    continue
+                installed.pop(name, None)
                 downloads[name] = pool.submit(download, ref, name, row)
             for name, task in downloads.items():
                 source = SOURCES[name]
                 try:
-                    write_text(directory / source.filename, task.result())
+                    replace_bytes(directory / source.filename, task.result())
                     installed[name] = entries[name]['sha256']
                     status.setdefault('installed_at', {})[name] = int(time.time())
                     if source.step:

@@ -2,7 +2,9 @@ import hashlib
 import json
 import subprocess
 import tempfile
+import threading
 import unittest
+from urllib.error import HTTPError
 from pathlib import Path
 from unittest.mock import patch
 
@@ -11,21 +13,61 @@ from pipelines.synchronization import receive_snapshot
 
 
 class PublishSnapshotTests(unittest.TestCase):
-    def test_dispatch_waits_twenty_minutes_then_backs_off_and_recovers(self):
+    def test_dispatch_precedes_alert_then_backs_off_and_recovers(self):
         state = {'manifest': {name: {'checked_at': 100000} for name in receive_snapshot.SOURCES}}
         with patch.object(receive_snapshot.request, 'urlopen', side_effect=TimeoutError()) as send:
-            receive_snapshot.dispatch_if_stale(state, 101199, 'fixture')
+            receive_snapshot.dispatch_if_stale(state, 100719, 'fixture')
             send.assert_not_called()
-            for now in (101200, 101201, 101499, 101500):
+            for now in (100720, 100721, 101019, 101020):
                 receive_snapshot.dispatch_if_stale(state, now, 'fixture')
             self.assertEqual(send.call_count, 2)
-            self.assertEqual(state['dispatch_due'], 102100)
+            self.assertEqual(state['dispatch_due'], 101620)
             self.assertNotIn('fixture', json.dumps(state))
         for item in state['manifest'].values():
             item['checked_at'] = 101501
         receive_snapshot.dispatch_if_stale(state, 101502, 'fixture')
         self.assertEqual(state['dispatch_failures'], 0)
         self.assertEqual(state['dispatch_due'], 0)
+
+    def test_dispatch_respects_manifest_outage_missing_token_and_rate_limit(self):
+        state = {'manifest': {name: {'checked_at': 100000} for name in receive_snapshot.SOURCES}}
+        state['manifest']['images']['error'] = 'partial source response'
+        error = HTTPError('https://example.invalid', 403, 'quota',
+                          {'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '102000'}, None)
+        with patch.object(receive_snapshot.request, 'urlopen', side_effect=error) as send:
+            receive_snapshot.dispatch_if_stale(state, 100300, None)
+            state['failures'] = {'manifest': 'TimeoutError'}
+            receive_snapshot.dispatch_if_stale(state, 100300, 'fixture')
+            send.assert_not_called()
+            state['failures'] = {}
+            for now in (100301, 100750, 101999):
+                receive_snapshot.dispatch_if_stale(state, now, 'fixture')
+            self.assertEqual(send.call_count, 1)
+            self.assertEqual(state['dispatch_due'], 102000)
+
+    def test_images_use_new_programs_and_retry_without_blocking_other_sources(self):
+        sheet = threading.Event()
+        calls, publications = [], []
+
+        def collect(directory, name):
+            calls.append(name)
+            if name == 'setlists':
+                self.assertTrue(sheet.wait(4))
+            if name == 'images':
+                self.assertIn('programs', publications)
+                sheet.set()
+                if calls.count('images') == 1:
+                    return None
+            return directory / name
+
+        def publish(directory, batch):
+            publications.extend(name for name, path in batch if path)
+            return [name for name, path in batch if not path]
+
+        with patch.object(publish_snapshot, 'publish', publish), patch.object(publish_snapshot, 'collect', collect):
+            self.assertEqual(publish_snapshot.collect_live(Path('.')), [])
+        self.assertEqual(sorted(publications), ['images', 'programs', 'setlists'])
+        self.assertEqual(calls.count('images'), 2)
 
     def test_git_ref_uses_pinned_cdn_and_survives_exhausted_rest_quota(self):
         old, new = 'a' * 40, 'b' * 40
@@ -54,10 +96,10 @@ class PublishSnapshotTests(unittest.TestCase):
         state = {}
         with patch.object(receive_snapshot.request, 'urlopen') as send:
             send.return_value.__enter__.return_value.status = 204
-            for now in (200000, 201000):
+            for now in (200000, 200060, 200120, 200599, 200600):
                 receive_snapshot.dispatch_if_stale(state, now, 'test-token')
         self.assertEqual([json.loads(call.args[0].data)['inputs']['deep']
-                          for call in send.call_args_list], ['false', 'true'])
+                          for call in send.call_args_list], ['false', 'true', 'false'])
 
     def test_feed_time_never_replaces_a_confirmed_premiere(self):
         from pipelines.events_pipeline import program_discovery as discovery
@@ -100,6 +142,19 @@ class PublishSnapshotTests(unittest.TestCase):
                 self.assertEqual(get.call_count, 1)
                 self.assertEqual(stale.read_bytes(), programs)
                 self.assertEqual(json.loads(runner.read_text())['pending_dependencies'], ['programs', 'setlists'])
+                stale.write_bytes(b'!' + programs[1:])
+                receive_snapshot.refresh(runner, now=280)
+                self.assertEqual(get.call_count, 2)
+                self.assertEqual(stale.read_bytes(), programs)
+
+    def test_late_cron_skips_fresh_live_checks_but_recovers_missing_archive(self):
+        records = {name: {'checked_at': 100000, 'file': src.filename}
+                   for name, src in receive_snapshot.SOURCES.items()}
+        records['voices']['checked_at'] = 11000
+        self.assertTrue(publish_snapshot.due(records, publish_snapshot.DAILY, 100050))
+        self.assertFalse(publish_snapshot.due(records, publish_snapshot.FAST, 100050))
+        records['images']['error'] = 'partial source response'
+        self.assertTrue(publish_snapshot.due(records, publish_snapshot.FAST, 100050))
 
     def test_first_publish_and_failure_preserve_previous_file(self):
         with tempfile.TemporaryDirectory() as temp:

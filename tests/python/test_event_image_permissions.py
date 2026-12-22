@@ -1,3 +1,5 @@
+import base64
+import hashlib
 import io
 import json
 import os
@@ -13,6 +15,28 @@ from pipelines.synchronization import sync_event_images
 
 @unittest.skipIf(os.name == 'nt', 'POSIX permissions are enforced by nginx on Linux')
 class EventImagePermissions(unittest.TestCase):
+    def test_new_snapshot_wins_over_remote_retries_and_refreshes_same_url(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/'data/generated').mkdir(parents=True)
+            target = root/'data/auto_update/overseas/images.json'
+            target.parent.mkdir(parents=True)
+            url = 'https://i.ytimg.com/vi/example/hqdefault.jpg'
+            (root/'data/generated/events-catalog.json').write_text(json.dumps({'events': [
+                {'id': 'remote', 'image': 'https://example.test/slow.jpg'},
+                {'id': 'video', 'image': url}]}))
+            with patch.object(sync_event_images, 'fetch') as fetch:
+                for color in ('red', 'blue'):
+                    image = io.BytesIO()
+                    Image.new('RGB', (40, 30), color).save(image, 'JPEG')
+                    digest = hashlib.sha256(image.getvalue()).hexdigest()
+                    target.write_text(json.dumps({'images': {url: {
+                        'sha256': digest, 'data': base64.b64encode(image.getvalue()).decode()}}}))
+                    self.assertEqual(sync_event_images.run(root, missing_only=True, limit=1)['updated'], 1)
+                    state = json.loads((root/'data/auto_update/event-images.json').read_text())
+                    self.assertEqual(state['items']['video']['sha256'], digest)
+                fetch.assert_not_called()
+
     def test_publication_reuses_old_cache_and_a_partial_batch_saves_progress(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);(root/'data/generated').mkdir(parents=True)

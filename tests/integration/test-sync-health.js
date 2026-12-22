@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
-const { createMonitor } = require('../../src/server/sync-health');
+const { createMonitor, incidents } = require('../../src/server/sync-health');
 const { status } = require('../../src/server/server-data-sync');
 
 async function test() {
@@ -37,6 +37,8 @@ async function test() {
     const waiting = await status(root, time);
     assert.equal(waiting.publication.catalogs.deferred, 'memory');
     assert.equal(waiting.sources.setlists.status, 'overdue');
+    assert.equal(waiting.sources.setlists.received_age, null);
+    assert.equal(waiting.receiver.status, 'waiting');
     assert.equal(waiting.delivery.readable_at, null);
     assert.deepEqual(alerts, ['sync-catalog-200000']);
     time += 610;
@@ -45,7 +47,31 @@ async function test() {
     await monitor.check();
     assert.equal((await status(root,time)).delivery.readable_at, time);
     assert.equal(reads,2);
-    assert.deepEqual(alerts, ['sync-catalog-200000','sync-sources-200000']);
+    assert.deepEqual(alerts, ['sync-catalog-200000','sync-source_schedule-200000']);
+    const scheduled = { ...waiting, sources: {
+      ...waiting.sources,
+      setlists: { ...waiting.sources.setlists, status: 'scheduled_lag', check_age: 2400, received: true }
+    }};
+    assert.match(incidents(scheduled, time, '', scheduled.delivery).source_schedule, /GitHub/);
+    const failed = { ...waiting, manifest_available: true, sources: {
+      programs: { status: 'partial', received: true, check_age: 30 }
+    }};
+    assert.match(incidents(failed, time, '', null).source_collection, /返回异常/);
+    const stalled = { ...waiting, receiver: { status: 'receiver_stale', deadline: 720,
+      received_at: time - 721 } };
+    assert.match(incidents(stalled, time, '', null).receiver, /接收端/);
+    state.overseas.received_at = time;
+    state.overseas.failures = {setlists:'ValueError'};
+    await fs.writeFile(path.join(updates, 'runner.json'), JSON.stringify(state));
+    const incomplete = await status(root, time);
+    assert.equal(incomplete.sources.images.status, 'not_received');
+    assert.match(incidents(incomplete, time, '', null).source_receive, /setlists（下载或校验失败）/);
+    delete state.overseas.failures;
+    await fs.writeFile(path.join(updates, 'runner.json'), JSON.stringify(state));
+    assert.equal((await status(root,time)).sources.setlists.status, 'scheduled_lag');
+    const stopped = await status(root, time+721);
+    assert.equal(stopped.receiver.status, 'receiver_stale');
+    assert(!incidents(stopped, time+721, '', null).source_schedule);
   } finally {
     server.close();
     await fs.rm(root, {force:true,recursive:true});

@@ -19,9 +19,28 @@ async function readDelivery(root) {
 function incidents(sync, now, blocked, delivery) {
   const issues = {};
   const sources = Object.entries(sync.sources || {});
-  const delayed = sources.filter(([, row]) => row.status !== 'ok' || !row.received);
-  if (!sync.manifest_available || !sources.length || delayed.length)
-    issues.sources = '采集或接收异常，涉及 ' + (delayed.map(([key]) => key).join(', ') || 'data-sync');
+  const incomplete = sources.filter(([, row]) => row.status === 'partial');
+  const missing = sources.filter(([, row]) =>
+    row.status === 'download_failed' || (!row.received && row.status !== 'partial'));
+  const scheduled = sources.filter(([, row]) => row.status === 'scheduled_lag');
+  const overdue = sources.filter(([, row]) => row.status === 'overdue' && row.received);
+  if (sync.receiver?.status === 'receiver_stale')
+    issues.receiver = '国内接收端已超过 ' + Math.round((sync.receiver.deadline || 0) / 60) +
+      ' 分钟未成功检查快照，接收链路可能中断（最近检查 ' +
+      (sync.receiver.received_at ? new Date(sync.receiver.received_at * 1000).toISOString() : '无') + '）。';
+  if (!sync.manifest_available || !sources.length)
+    issues.source_receive = '无法读取 data-sync 清单，接收端将继续重试。';
+  else if (missing.length)
+    issues.source_receive = '采集结果未完整接收，涉及 ' +
+      missing.map(([key, row]) => key + (row.status === 'download_failed' ? '（下载或校验失败）' : '（未接收）')).join('、') + '。';
+  if (incomplete.length)
+    issues.source_collection = 'GitHub 采集返回异常，涉及 ' + incomplete.map(([key]) => key).join('、') + '。';
+  if (overdue.length && !issues.receiver && sync.manifest_available)
+    issues.source_schedule = '采集检查已超过时限，涉及 ' +
+      overdue.map(([key, row]) => key + '（' + Math.round((row.check_age || 0) / 60) + ' 分钟）').join('、') + '。';
+  else if (scheduled.length)
+    issues.source_schedule = 'GitHub 采集调度延迟，已接收旧快照，涉及 ' +
+      scheduled.map(([key, row]) => key + '（' + Math.round((row.check_age || 0) / 60) + ' 分钟）').join('、') + '。';
   if (sync.dispatch?.failures >= 2)
     issues.dispatch = 'GitHub 采集补触发连续失败，请检查仓库权限与令牌有效期。';
   const catalog = sync.publication?.catalogs;
@@ -80,7 +99,8 @@ function createMonitor({ root, port, active, translation, readStatus, send, cloc
         const alert = alerts[key] ||= { since: now };
         if (alert.sent || now < (alert.retry || 0) || !active()) continue;
         // Let a second push of the independent video/artwork batch arrive.
-        if ((key === 'sources' || key === 'publication') && now - alert.since < 600) continue;
+        if ((key.startsWith('source_') || key === 'publication') &&
+            now - alert.since < 600) continue;
         try {
           if (!send) throw new Error('mail unavailable');
           await send(message, 'sync-' + key + '-' + alert.since);
