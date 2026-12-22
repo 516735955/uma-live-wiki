@@ -478,5 +478,12 @@
       ]
     }
   ],
-  "errors": 3
+  "errors": 0,
+  "fallback": "pakatube",
+  "youtube_errors": 3,
+  "verified_videos": [
+    "9yqgwmWVSlI",
+    "HMX1wzOPUlI",
+    "VRz6ccj8Rlk"
+  ]
 }
