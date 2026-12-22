@@ -8,7 +8,7 @@ const { createStore } = require('../../src/battle/server/battle-store.js');
 const { createRecords } = require('../../src/battle/server/identify-records.js');
 
 const db = path.join(os.tmpdir(), `uma-identify-test-${process.pid}-${Date.now()}.sqlite`);
-const dataDir = path.resolve(__dirname, '../..');
+const dataDir = path.resolve(__dirname, '../../data');
 const assetsDir = path.join(os.tmpdir(), `uma-identify-assets-${process.pid}`);
 const removeDb = () => { for (const suffix of ['', '-wal', '-shm']) { try { fs.unlinkSync(db + suffix); } catch {} } };
 
@@ -61,9 +61,25 @@ try {
   }
   assert.equal(recordsB.profile('9001').typeScores.quote,4000);
   assert.ok(recordsA.profile('9001').badges.includes('identify-seven-days'));
-  recordsA.finish({accountId:'9001',type:'quote',runId:'-solo',completed:true,score:9000});
+  const growth=recordsA.finish({accountId:'9001',type:'quote',runId:'-solo',completed:true,score:9000});
+  assert.ok(growth.best && growth.gain > 0);
   assert.equal(recordsB.profile('9001').typeScores.quote,9400);
+  assert.equal(recordsB.ranking({board:'type',type:'quote'})[0].score,9400);
   assert.equal(recordsA.ranking({board:'overall'})[0].nickname,'训练员9001');
+  const night=Date.parse('2026-12-31T23:59:59+08:00');
+  recordsA.reserveDaily({accountId:'9005',type:'ears',startedAt:night,runId:'before'});
+  recordsB.reserveDaily({accountId:'9005',type:'tail',startedAt:night+2000,runId:'after'});
+  assert.ok(recordsA.finish({accountId:'9005',type:'ears',daily:true,startedAt:night,finishedAt:night+3000,score:700,completed:true,runId:'before'}));
+  assert.equal(recordsB.ranking({board:'daily',date:'2026-12-31',type:'ears'})[0].score,700);
+  assert.equal(recordsB.ranking({board:'daily',date:'2027-01-01',type:'ears'}).length,0);
+  for(let i=0;i<32;i++) recordsA.finish({accountId:String(5000+i),type:'history',runId:'leader-'+i,
+    score:i===1?8500:8500-i*100,completed:true});
+  const board=recordsB.ranking({board:'type',type:'history',viewerId:'5031'});
+  assert.equal(board.length,31);
+  assert.deepEqual(board.slice(0,3).map(r=>r.rank),[1,1,3]);
+  assert.equal(board.at(-1).rank,32);
+  assert.equal(recordsB.ranking({board:'type',type:'history',viewerId:'5001'}).length,30);
+  assert.equal(recordsB.ranking({board:'type',type:'history'}).length,30);
   console.log('identify records integration ok');
 } finally {
   storeA.close();

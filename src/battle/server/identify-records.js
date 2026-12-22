@@ -69,8 +69,9 @@ function normalized(raw) {
 function trimDays(data, today) {
   const days = Object.keys(data.daily).sort();
   while (days.length > MAX_DAYS) delete data.daily[days.shift()];
-  const reservations = Object.keys(data.reservations).sort();
-  for (const key of reservations) if (key.slice(0, 10) < days[0] || key.slice(0, 10) < today.slice(0, 4) + '-01-01') delete data.reservations[key];
+  // A player can still be finishing yesterday's last attempt across midnight.
+  const yesterday = dateAt(Date.parse(today+'T00:00:00+08:00') - 86400000);
+  for (const key of Object.keys(data.reservations)) if (key.slice(0,10) < yesterday) delete data.reservations[key];
 }
 
 function typeScores(data) {
@@ -173,8 +174,11 @@ function createRecords(options = {}) {
     const points = integer(input.score,0,daily?1000:10000), rounds = Array.isArray(input.rounds) ? input.rounds : [];
     return transaction(id, data => {
       if (data.history.some(row => row.runId === runId)) return { save: false, value: publicProfile(data, at) };
-      const reservation = Object.keys(data.reservations).find(key => key.endsWith(`:${runId}`));
-      if (daily && (!reservation || reservation.slice(0, 10) !== day)) return null;
+      const reservation = `${day}:${type}:${runId}`;
+      if (daily && !data.reservations[reservation]) return {save:false,value:null};
+      const before = publicProfile(data,at).points;
+      const oldCount = Object.keys(data.collection).length;
+      const best = !daily && !input.room && points > data.types[type].best;
       const correct = rounds.filter(row => row && row.correct === true).length;
       let chain = 0, bestChain = 0;
       for (const round of rounds) { if (round?.correct === true) { chain++; bestChain = Math.max(bestChain, chain); } else chain = 0; }
@@ -185,10 +189,9 @@ function createRecords(options = {}) {
         const target = data.types[type] ??= { best: 0, dailyBest: 0, score: 0, attempts: 0, correct: 0, wins: 0 };
         target.attempts++; target.correct += correct; if (!daily) target.best = Math.max(target.best, points);
         if (daily) { data.daily[day] ??= {}; data.daily[day][type] = points; target.dailyBest = Math.max(target.dailyBest, points); }
-        target.score = typeScores(data)[type];
         data.hasFormal = true;
       }
-      if (reservation) delete data.reservations[reservation];
+      if (daily) delete data.reservations[reservation];
 
       for (const round of rounds) {
         if (!round?.correct) continue;
@@ -205,9 +208,12 @@ function createRecords(options = {}) {
       if (daily) {
         data.bestSevenDayByType[type] = Math.max(data.bestSevenDayByType[type], sevenDayBestForType(data, type));
       }
+      if (contributes) data.types[type].score = typeScores(data)[type];
       const prior=data.badges;
       data.badges = badgesFor(data); trimDays(data, day);
-      return {...publicProfile(data, at),earned:data.badges.filter(b=>!prior.includes(b))};
+      const result=publicProfile(data,at);
+      return {...result,earned:data.badges.filter(b=>!prior.includes(b)),best,
+        gain:result.points-before,collected:Object.keys(data.collection).length-oldCount};
     });
   }
   function profile(id) {
@@ -222,32 +228,47 @@ function createRecords(options = {}) {
     const result = profile(id);
     return { accountId: account(id), nickname: user.nickname || '', characterId: user.oshi || '', level: result.level, points: result.points, domains: result.domains, badges: result.badges.filter(key => result.featured.includes(key)).slice(0, 3) };
   }
+  // Only the numerical standings are stable. Resolve names and favorites for
+  // the visible rows at request time, including after a profile edit.
+  let standings;
   function ranking(input = {}) {
-    const type = input.type, board = input.board || 'overall', viewerId = account(input.viewerId);
-    const ids = store.identifyAccounts?.() || store.careers?.()?.map(row => row[0]) || [];
-    const rows = ids.map(id => ({ id: account(id), data: read(id) })).filter(row => row.id);
-    const users = new Map((options.battlePlayers?.(rows.map(row => row.id)) || []).map(user => [String(user.id), user]));
-    const day = input.date || dateAt(now());
-    const scored = rows.map(row => {
-      const p = publicProfile(row.data, now());
-      const scoreValue = board === 'type' ? (FORMAL_TYPES.includes(type) ? typeScores(row.data)[type] : 0)
-        : board === 'daily' ? score(row.data.daily[day]?.[type]) : p.points;
-      return { ...row, score: scoreValue, level: p.level };
-    }).filter(row => {
-      const played = board === 'type' ? Boolean(FORMAL_TYPES.includes(type) && row.data.types[type]?.attempts)
-        : board === 'daily' ? Object.hasOwn(row.data.daily[day] || {}, type)
-        : Boolean(row.data.hasFormal);
-      return played;
-    }).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-    const result = []; let rank = 0, previous;
-    for (let i = 0; i < scored.length; i++) {
-      const row = scored[i]; if (row.score !== previous) rank = i + 1; previous = row.score;
-      if (i < 30 || row.id === viewerId) {
-        const user = users.get(row.id) || {};
-        result.push({ rank, accountId: row.id, nickname: user.nickname || '', characterId: user.oshi || '', score: row.score, level: row.level });
+    const {type, board = 'overall'} = input;
+    const viewerId = account(input.viewerId), at = now(), day = input.date || dateAt(at);
+    const revision = store.revision?.();
+    if (revision == null || revision !== standings?.revision || day !== standings.day) {
+      const rows = store.identificationRows?.() ??
+        (store.identifyAccounts?.() || store.careers?.()?.map(row => row[0]) || []).map(id => [id,store.identificationProfile(id)]);
+      const players = [];
+      for (const [id,raw] of rows) {
+        const data = normalized(raw);
+        if (!account(id) || !data.hasFormal) continue;
+        const {level,points} = publicProfile(data,at);
+        const scores = typeScores(data);
+        for (const key of FORMAL_TYPES) if (!data.types[key].attempts) delete scores[key];
+        players.push({id:String(id),level,points,scores,daily:data.daily[day] || {}});
       }
+      standings = {revision,day,players,boards:new Map()};
     }
-    return result;
+    const key = board==='overall' ? board : board+':'+type;
+    if (!standings.boards.has(key)) {
+      const rows = [];
+      for (const p of standings.players) {
+        const n = board==='overall' ? p.points : board==='daily' ? p.daily[type] : p.scores[type];
+        if (Number.isFinite(n)) rows.push({accountId:p.id,level:p.level,score:n});
+      }
+      rows.sort((a,b)=>b.score-a.score || a.accountId.localeCompare(b.accountId));
+      rows.forEach((row,i)=>{row.rank = row.score===rows[i-1]?.score ? rows[i-1].rank : i+1;});
+      standings.boards.set(key,rows);
+    }
+    const sorted = standings.boards.get(key);
+    const visible = sorted.slice(0,30);
+    const own = viewerId && sorted.find(row=>row.accountId===viewerId);
+    if (own && !visible.includes(own)) visible.push(own);
+    const users = new Map((options.battlePlayers?.(visible.map(row=>row.accountId)) || []).map(user=>[String(user.id),user]));
+    return visible.map(row=>{
+      const user = users.get(row.accountId);
+      return {...row,nickname:user?.nickname || '',characterId:user?.oshi || ''};
+    });
   }
   function feature(id, ids) {
     const user = account(id); if (!user) return null;

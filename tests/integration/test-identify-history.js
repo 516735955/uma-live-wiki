@@ -39,7 +39,13 @@ function matches(h, hint) {
 for (const row of first) {
   const afterTwo=runners.filter(([,h])=>matches(h,row.clues[0])&&matches(h,row.clues[1]));
   assert.ok(afterTwo.length>=2,row.answer);
+  assert.ok(afterTwo.some(([id])=>id!==row.answer && row.choices.includes(id)));
   assert.deepEqual(afterTwo.filter(([,h])=>matches(h,row.clues[2])).map(([id])=>id),[row.answer]);
+}
+for(const run of [first,historyDeck({count:138,seed:'alternate'})])for(const row of run){
+  const h=horses[row.answer];
+  if (h.races.length>1 && h.races.some(r=>r.place===1 && ['G1','JpnⅠ'].includes(r.grade)))
+    assert.match(row.clues[3],/(G1|JpnⅠ) 第 1 名/);
 }
 assert.deepEqual(
   historyDeck({ count: 30, seed: 'same' }),

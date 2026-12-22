@@ -7,8 +7,12 @@ const costumes = new Map(require('../../../data/sources/battle/model-manifest.js
   .map(m=>[m.character_id,m.variants]));
 const TYPES=['colors','ears','ornament','tail','eyes','hair','shoes','silhouette'];
 function variants(id,type) {
-  if(type==='silhouette')return [null];
-  return costumes.get(id).filter(v=>type==='colors'?palettes[v.costumeId]:layers[v.costumeId]?.[type]);
+  // A roster row can briefly arrive before its model manifest during a data
+  // refresh. Exclude that row cleanly instead of turning a whole game request
+  // into a server error.
+  const rows=costumes.get(id)||[];
+  if(type==='silhouette')return rows.length?[null]:[];
+  return rows.filter(v=>type==='colors'?Array.isArray(palettes[v.costumeId]):Boolean(layers[v.costumeId]?.[type]));
 }
 
 function buildVisual({type,count=10,seed}){

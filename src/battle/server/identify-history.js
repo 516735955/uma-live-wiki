@@ -24,21 +24,31 @@ for (const [id,h] of Object.entries(horses)) {
   }
 }
 
-function question(id,rnd) {
-  const h=horses[id];
-  const facts=shuffle(clues.get(id),rnd);
+// Precompute only valid two-clue intersections; no enumeration of the
+// entire roster on the request path, even when several rooms start together.
+const openings = new Map();
+for(const [id,facts] of clues) {
   const pairs=[];
   for (const a of facts) for (const b of facts) {
     if (a===b || (a.includes('出生')&&b.includes('出生') && !a.includes('出生于')&&!b.includes('出生于'))) continue;
     const candidates=[...index.get(a)].filter(k=>index.get(b).has(k));
     if(candidates.length>=2 && candidates.length<index.get(a).size)pairs.push({a,b,candidates});
   }
-  const {a,b,candidates}=pairs.find(pair=>pair.candidates.length<=12&&/出生|毛色/.test(pair.a))||pairs[0];
+  const preferred=pairs.filter(pair=>pair.candidates.length<=12&&/出生|毛色/.test(pair.a));
+  openings.set(id,preferred.length?preferred:pairs);
+}
+const tier={G1:1,'JpnⅠ':1,G2:2,'JpnⅡ':2,G3:3,'JpnⅢ':3};
+function question(id,rnd) {
+  const h=horses[id];
+  const starts=openings.get(id);
+  const {a,b,candidates}=starts[Math.floor(rnd()*starts.length)];
   const unique=text=>candidates.filter(k=>index.get(text).has(k)).length===1;
   const races=shuffle(h.races,rnd);
-  const third=races.find(r=>unique(result(r)));
-  const highlights=races.filter(r=>r!==third).sort((l,r)=>l.place-r.place);
-  const fourth=highlights[0];
+  // Save a signature win for the easier fourth clue. Break ties by race
+  // grade, with the seeded shuffle choosing among equally strong results.
+  const highlights=races.slice().sort((l,r)=>l.place-r.place || tier[l.grade]-tier[r.grade]);
+  const third=races.find(r=>r!==highlights[0]&&unique(result(r)))||races.find(r=>unique(result(r)));
+  const fourth=highlights.find(r=>r!==third);
   const best=h.races.filter(r=>r.place===1&&['G1','JpnⅠ'].includes(r.grade));
   const hints=landmark[id] || [
     third ? result(third) : born(h),
@@ -46,7 +56,11 @@ function question(id,rnd) {
     h.award ? h.award.year+' 年获评「'+h.award.title.split('/')[0]+'」' :
       best.length ? '赢过「'+best[0].name+'」，生涯共 '+h.wins+' 胜' : fourth ? record(h) : born(h)
   ];
-  const choices=shuffle([id,...shuffle(ids.filter(k=>k!==id),rnd).slice(0,3)],rnd);
+  const plausible=shuffle(candidates.filter(k=>k!==id),rnd);
+  const others=shuffle([...index.get(a)].filter(k=>!candidates.includes(k)),rnd);
+  const pool=[...plausible,...others];
+  if(pool.length<3)pool.push(...shuffle(ids.filter(k=>!index.get(a).has(k)),rnd));
+  const choices=shuffle([id,...pool.slice(0,3)],rnd);
   return {type:'history',answer:id,choices,clues:[a,b,...hints],
     reveal:{horseId:id,raceId:third?.id||fourth?.id}};
 }

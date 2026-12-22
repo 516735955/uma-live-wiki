@@ -30,10 +30,13 @@ function createGame(options) {
       nickname:owner.account?.nickname || input.nickname || '游客'+owner.guestId.slice(0,3),
       favorite:allowed.has(favorite) ? favorite : 'daringtact', total:0, rows:[], seen:now()};
   }
-  function result(g,p) {
-    const q=g.deck[g.index], row=p.rows[g.index];
+  function resultAt(g,p,index) {
+    const q=g.deck[index], row=p.rows[index];
+    check(q && row,'题目记录不存在');
+    const visual = q.visual?.asset ? {kind:'layer',
+      asset:prefix+'image?'+new URLSearchParams({ticket:g.ticket,index,id:g.id,battle_release:release})} : q.visual;
     return {type:g.type,answer:q.answer, choices:q.choices, correctIndex:q.correctIndex,
-      clues:q.clues, profile:q.profile, lines:q.lines, target:q.target, reveal:q.reveal,...row};
+      clues:q.clues, profile:q.profile, lines:q.lines, target:q.target, visual, reveal:q.reveal,...row};
   }
   function expose(g,p) {
     const q=g.deck?.[g.index], at=now();
@@ -47,7 +50,7 @@ function createGame(options) {
       })) };
     if (!q) return state;
     if (revealed) {
-      state.result=result(g,p);
+      state.result=resultAt(g,p,g.index);
       if (finished) {
         state.review=p.rows;
         state.progress=p.progress;
@@ -75,6 +78,7 @@ function createGame(options) {
     if (members.get(p.key)===g) members.delete(p.key);
     if (!g.code || (p===g.people[0] && g.phase==='lobby')) return remove(g);
     g.people.splice(g.people.indexOf(p),1);
+    for(const w of g.watches)if(w.player===p)w.respond(null);
     if (!g.people.length || (g.phase!=='lobby' && g.phase!=='end' && !g.standings && g.people.length<2)) return remove(g);
     touch(g);
   }
@@ -95,7 +99,7 @@ function createGame(options) {
       score:p.total,daily:g.mode==='daily',room:g.mode==='room',practice:g.practice,completed:true,
       won:!!g.code && g.standings?.every(other=>p.id===other.id || p.total>other.total),rounds:p.rows});
     p.saved=!!saved;
-    if(saved) p.progress={level:saved.level,points:saved.points,awards:saved.earned||[]};
+    if(saved) p.progress={level:saved.level,points:saved.points,awards:saved.earned||[],gain:saved.gain||0,best:saved.best||false,collected:saved.collected||0};
   }
   function finishScores(g) {
     g.finished??=now();
@@ -122,7 +126,10 @@ function createGame(options) {
     if (g.phase==='lobby' || g.phase==='end') {
       if (at>=g.until) return remove(g);
     } else if (g.phase==='load') {
-      if (at>=g.until) return remove(g);
+      if (at>=g.until) {
+        if (!g.code || g.people.filter(t=>t.ready).length<2) return remove(g);
+        for (const t of g.people.filter(t=>!t.ready)) detach(g,t);
+      }
       if (g.people.every(t=>t.ready)) {
         g.phase='play'; g.start=at+(g.code?1100:320);
         g.until=g.start+duration(g.type); touch(g);
@@ -158,7 +165,7 @@ function createGame(options) {
     if (p.lock) return;
     const elapsed=now()-g.start;
     check(elapsed>=0 && elapsed<=duration(g.type)+grace,'观察时间已结束');
-    const ms=Math.round(Math.min(duration(g.type),elapsed,Math.max(0,elapsed-grace,Number(input.ms)||elapsed)));
+    const ms=Math.round(Math.min(duration(g.type),elapsed,Math.max(0,elapsed-grace,Number.isFinite(input.ms)?input.ms:elapsed)));
     p.lock={ms,score:points(g.type,ms),until:g.start+ms+inputMs};
     touch(g);
   }
@@ -192,8 +199,18 @@ function createGame(options) {
     return expose(g,p);
   }
   function action(g,p,b) {
+    // A lost response can leave the client retrying a transition after the
+    // server has already moved on. These retries are idempotent for old and
+    // new clients alike.
+    if (b.action==='rematch' && b.id===g.previousId && g.phase==='lobby' && g.people[0]===p)
+      return expose(g,p);
     check(b.id===g.id);
-    if (b.action==='leave') {detach(g,p);return null;}
+    if (b.action==='start' && g.phase!=='lobby' && g.people[0]===p && b.index===-1)
+      return expose(g,p);
+    if (b.action==='leave') {
+      check(!(g.index===g.count-1 && g.phase!=='end' && (p.done || g.phase==='reveal')),'最后一题已完成，不能退出');
+      detach(g,p);return null;
+    }
     if (b.action==='start' && g.phase==='lobby') {
       check(p===g.people[0] && g.people.length>=2,'至少两人才能开始');
       deal(g);return expose(g,p);
@@ -201,12 +218,16 @@ function createGame(options) {
     if (b.action==='rematch' && g.phase==='end' && g.code) {
       check(p===g.people[0],'等待房主再战');
       for (const t of g.people) Object.assign(t,{total:0,rows:[],ready:false,done:false,lock:null,saved:false,progress:null});
-      games.delete(g.id);g.id=uid();games.set(g.id,g);
+      games.delete(g.id);g.previousId=g.id;g.id=uid();games.set(g.id,g);
       g.standings=null;g.finished=null;g.created=now();g.phase='lobby';g.until=now()+900000;g.index=-1;g.deck=null;touch(g);
       return expose(g,p);
     }
+    // The response to "next" may be lost after the server has already moved
+    // to the next loading phase. Retrying that exact transition is harmless.
+    if (b.action==='next' && b.id===g.id && b.index===g.index-1 && g.phase==='load' && !g.code)
+      return expose(g,p);
     check(b.index===g.index && b.id===g.id);
-    if(b.action==='ready' && g.phase==='load') {p.ready=true;touch(g);}
+    if(b.action==='ready' && g.phase==='load' && !p.ready) {p.ready=true;touch(g);}
     if(b.action==='lock' && !casual.includes(g.type) && !p.done) lock(g,p,b);
     if(b.action==='answer' && g.phase==='play' && !p.done) {
       if (casual.includes(g.type)) lock(g,p,b);
@@ -222,12 +243,15 @@ function createGame(options) {
     }
     if(b.action==='save' && g.phase==='end') {commit(g,p);touch(g);}
     tick(g);
-    return expose(g,p);
+    return members.get(p.key)===g ? expose(g,p) : null;
   }
   const timer=setInterval(()=>{
-    try {
-      for(const g of games.values()) tick(g);
-    } catch(e) {console.error('[identify] clock',e.name);}
+    // Isolate clocks so one malformed or stale game cannot starve every
+    // other room until the next interval.
+    for (const g of games.values()) {
+      try { tick(g); }
+      catch(e) { console.error('[identify] clock',e.name); }
+    }
   },80);
   timer.unref();
   async function handle(req,res,op,owner,params) {
@@ -258,10 +282,17 @@ function createGame(options) {
         }
         if(op==='state') return out(g?expose(g,p):null);
         check(g && p,'对局已结束');
+        if(op==='review') {
+          check(g.phase==='end' && params.get('id')===g.id && params.has('index'),'对局尚未结束');
+          const index=Number(params.get('index'));
+          check(Number.isInteger(index) && index>=0 && index<g.count,'题目不存在');
+          return out(resultAt(g,p,index));
+        }
         if(op==='watch') {
+          if (params.has('id')) check(params.get('id')===g.id,'对局已切换');
           const v=Number(params.get('v'));
           if(v!==g.version) return out(expose(g,p));
-          const watch={v,until:now()+12000,respond:cur=>{
+          const watch={v,player:p,until:now()+12000,respond:cur=>{
             g.watches.delete(watch);
             if(!res.destroyed)out(cur&&cur.people.includes(p)?expose(cur,p):null);
           }};
@@ -269,9 +300,12 @@ function createGame(options) {
           res.once('close',()=>g.watches.delete(watch));return;
         }
         if(op==='image') {
-          const tile=g.deck?.[g.index]?.visual;
-          check(!p.lock && !p.done && g.ticket===params.get('ticket') && tile?.asset);
-          const file=path.join(__dirname,'identify-layers',tile.asset);
+          const reviewIndex=params.has('index') ? Number(params.get('index')) : g.index;
+          const selected=g.deck?.[reviewIndex]?.visual;
+          const reviewing=params.get('id')===g.id && (g.phase==='end' || (g.phase==='reveal' && reviewIndex===g.index));
+          check(Number.isInteger(reviewIndex) && g.ticket===params.get('ticket') && selected?.asset &&
+            (reviewing || (!p.lock && !p.done && reviewIndex===g.index)));
+          const file=path.join(__dirname,'identify-layers',selected.asset);
           const bytes=await readFile(file);
           res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'private, no-store'});
           return res.end(bytes);

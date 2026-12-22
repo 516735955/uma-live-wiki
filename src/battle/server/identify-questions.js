@@ -42,6 +42,9 @@ function buildQuestions({ type = 'history', count = 10, seed = 1 } = {}) {
   const eligible = type === 'profile' ? all : all.filter(id => lines.has(id));
   const random = rng(seed);
   const ids = shuffle(eligible, random).slice(0, Math.max(0, Math.min(eligible.length, Number(count) || 0)));
+  // A three-question feature has nine distinct speakers. Otherwise the
+  // previous reveal can identify a subsequent answer by elimination.
+  const guests = ['match','reverse'].includes(type)?distinct(eligible,ids,ids.length*2,random):[];
   return ids.map((target, n) => {
     const character = chars.get(target);
     const common = { id: `identify-${type}-${String(seed)}-${n + 1}`, type, answer: target, clues: [], choices: [], lines: [], target: null, correctIndex: null, reveal: {} };
@@ -51,12 +54,12 @@ function buildQuestions({ type = 'history', count = 10, seed = 1 } = {}) {
       return { ...common, lines: [line] };
     }
     if (type === 'match') {
-      const lineIds = [target, ...distinct([...lines.keys()], [target], 2, random)];
+      const lineIds = [target, ...(guests.length>=2?guests.splice(0,2):distinct(eligible,[target],2,random))];
       const lineSet = lineIds.map(id => chooseLine(lines.get(id), random));
       return { ...common, answer: lineIds, choices: shuffle(lineIds, random), lines: lineSet, reveal: { pair: lineIds } };
     }
     const targetLine = chooseLine(lines.get(target), random);
-    const decoyIds = distinct([...lines.keys()], [target], 2, random);
+    const decoyIds = guests.length>=2?guests.splice(0,2):distinct(eligible,[target],2,random);
     const options = shuffle([{ id: target, line: targetLine }, ...decoyIds.map(id => ({ id, line: chooseLine(lines.get(id), random) }))], random);
     return { ...common, choices: [], target, lines: options.map(option => option.line), correctIndex: options.findIndex(option => option.id === target), reveal: { target, answer: targetLine } };
   });

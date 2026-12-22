@@ -1,0 +1,77 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { chromium, webkit } = require('playwright');
+const url = 'http://127.0.0.1:' + (process.argv[2] || '49262') + '/zh-Hans/games/identify';
+const click = (p, text) => p.getByText(text, {exact:true}).first().click();
+const wait = (p, selector) => p.locator(selector).first().waitFor({timeout:10000});
+
+async function run(browser) {
+  const errors = [];
+  async function open(width, height) {
+    const p = await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true});
+    p.on('pageerror', e=>errors.push(e.message));
+    await p.goto(url,{waitUntil:'domcontentloaded'});
+    await wait(p,'.hub');
+    return p;
+  }
+  const host = await open(393,755);
+  let drops = 0;
+  await host.route('**/identify/image?*', route => ++drops===1 ? route.abort() : route.continue());
+  const lost = new Set(['lock','answer','next']);
+  await host.route('**/identify/act?*', async route => {
+    if (!lost.delete(route.request().postDataJSON().action)) return route.continue();
+    // Commit the action on the server, then discard its response.
+    await route.fetch();
+    await route.abort();
+  });
+  await click(host,'看眼睛');
+  await click(host,'开始挑战');
+  await wait(host,'.lock');
+  assert.equal(drops,2);
+  await host.reload({waitUntil:'domcontentloaded'});
+  await wait(host,'.lock');
+  assert.ok(await host.locator('.canvas img').evaluate(img=>img.naturalWidth));
+  await click(host,'作答');
+  await host.locator('.search input').fill('tbz');
+  await host.keyboard.press('Enter');
+  await wait(host,'.result');
+  await host.goBack();
+  await click(host,'取消');
+  await host.keyboard.press('Enter');
+  await wait(host,'.lock');
+  assert.equal(lost.size,0);
+  assert.equal(await host.locator('.hud b').innerText(),'2 / 10');
+  await click(host,'退出');
+  await click(host,'确定');
+  await wait(host,'.hub');
+
+  const peer = await open(852,393);
+  await click(host,'联机');
+  await click(host,'史实');
+  await click(host,'创建房间');
+  const code = (await host.locator('.waiting h1').innerText()).match(/\d{6}/)[0];
+  await click(peer,'联机');
+  await peer.locator('.join input').fill(code);
+  await click(peer,'加入房间');
+  await click(host,'开始比赛');
+  await wait(host,'.lock');
+  await click(host,'作答');
+  await wait(peer,'.lanes .writing');
+  assert.equal(await host.locator('.deduction').count(),0);
+  assert.equal(await peer.locator('.deduction').count(),1);
+  await host.locator('.search button').first().click();
+  await wait(peer,'.lanes .answered');
+  await click(peer,'退出');
+  await click(peer,'确定');
+  await wait(host,'.hub');
+  assert.deepEqual(errors,[]);
+}
+
+(async()=>{
+  const engine=process.argv.includes('--webkit')?webkit:chromium;
+  const browser=await engine.launch(engine===chromium?{channel:process.env.BROWSER_CHANNEL}:undefined);
+  try {await run(browser);}
+  finally {await browser.close();}
+  console.log('identify browser recovery and multiplayer ok',engine.name());
+})().catch(e=>{console.error(e);process.exitCode=1;});

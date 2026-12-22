@@ -1,5 +1,23 @@
-// Decode the anonymous tile while the preparation screen still covers it.
-export async function drawPortrait(container, visual) {
+import { transfer } from './connection.js';
+
+// Decoding is part of preparation. Never put a stale response in the next round.
+export function decodeLayer(url, signal) {
+  return transfer(url,{signal,limit:4500,retry:true,async decode(res,attempt){
+    const img=new Image();
+    img.alt='';
+    img.src=URL.createObjectURL(await res.blob());
+    try {
+      await img.decode();
+      if (attempt.aborted || !img.naturalWidth) throw new Error('题图已失效');
+      return img;
+    } catch (error) {
+      URL.revokeObjectURL(img.src);
+      throw error;
+    }
+  }});
+}
+
+export async function drawPortrait(container, visual, signal) {
   if(visual.kind==='swatches'){
     const grid=document.createElement('div');
     grid.className='spectrum';
@@ -11,13 +29,11 @@ export async function drawPortrait(container, visual) {
     container.replaceChildren(grid);
     return;
   }
-  const img=new Image();
-  img.alt='';
-  const res=await fetch(visual.asset,{cache:'no-store',signal:AbortSignal.timeout(12000)});
-  if(!res.ok)throw new Error("Missing clue");
-  img.src=URL.createObjectURL(await res.blob());
-  try { await img.decode(); }
-  catch(e) { URL.revokeObjectURL(img.src); throw e; }
+  const img=await decodeLayer(visual.asset,signal);
+  if(signal.aborted || !container?.isConnected) {
+    URL.revokeObjectURL(img.src);
+    return;
+  }
   container.replaceChildren(img);
   return img.src;
 }

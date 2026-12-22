@@ -522,7 +522,9 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
   const accounts = db.prepare(`SELECT DISTINCT account_id FROM battle_scores
     WHERE account_id IS NOT NULL AND instr(partition,'?')=0`);
   const identifyAccounts = db.prepare(`SELECT account_id FROM battle_profiles
-    WHERE account_id IS NOT NULL AND account_id <> '' ORDER BY account_id`);
+    WHERE account_id IS NOT NULL AND account_id <> '' AND json_type(stats,'$.identify')='object' ORDER BY account_id`);
+  const identifyRows = db.prepare(`SELECT account_id, json_extract(stats,'$.identify') AS game FROM battle_profiles
+    WHERE account_id IS NOT NULL AND account_id <> '' AND json_type(stats,'$.identify')='object'`);
   // A draining instance can still write scores, replays and profiles.
   const version = db.prepare('PRAGMA data_version');
   let seen = version.get().data_version, generation = 0, careers;
@@ -655,6 +657,9 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     identifyAccounts() {
       revision();
       return identifyAccounts.all().map(({account_id:id}) => String(id));
+    },
+    *identificationRows() {
+      for (const row of identifyRows.iterate()) yield [String(row.account_id), JSON.parse(row.game)];
     },
     profile,
     syncProfile(id, incoming) {
@@ -1199,6 +1204,7 @@ function createStore(dataDir, options = {}) {
       return careerRows;
     },
     identifyAccounts: () => persist().identifyAccounts(),
+    identificationRows: () => persist().identificationRows?.(),
     identificationProfile: id => persist().profile(id).stats.identify,
     revision: () => persist().revision?.(),
     pauseSolo: (player, expires, summary, payload) => persist().pauseSolo(player, expires, summary, payload),
