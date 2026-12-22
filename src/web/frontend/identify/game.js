@@ -1,7 +1,7 @@
 import { account, accountModal, openAccountModal, closeAccountModal, startAccount } from '../account-state.js';
 import { registerAccountControls } from '../account-controls.js';
 import { createSelectionSearch, SearchLabel } from '../selection-search.js';
-import { kinds, visual, casual, duration, points } from './rules.js';
+import { kinds, visual, casual, duration, points, stage as clueStage } from './rules.js';
 import { drawPortrait, decodeLayer } from './portrait.js';
 import { transfer, rememberRelease, savedRelease } from './connection.js';
 import { Glyph } from './glyph.js';
@@ -62,6 +62,16 @@ function setup() {
     return previous>position(p)?'升'+(previous-position(p)):'';
   }
   const r=computed(()=>review.value||g.value?.result);
+  function letterResult(i){
+    const row=r.value;
+    if(!row||row.timeout)return '';
+    if(row.type==='match')return row.pick[i]===row.answer[i]?'right':'wrong';
+    return i===row.correctIndex?'right':i===row.pick?'wrong':'';
+  }
+  function firstLetter(row){
+    if(row.type==='match'&&row.pick&&!row.correct)return row.answer.findIndex((id,i)=>id!==row.pick[i]);
+    return row.correctIndex??0;
+  }
   const line=computed(()=>(r.value||g.value)?.lines?.[letter.value]);
   const hero=computed(()=>person(line.value?.characterId||first(r.value?.answer)));
   const horseLink=computed(()=>'/zh-Hans/database/horses/'+encodeURIComponent(r.value.reveal.horseId||hero.value.id));
@@ -77,6 +87,7 @@ function setup() {
   const fraction=computed(()=>g.value.phase==='reveal'&&!g.value.code?1:Math.min(1,remaining.value/(typing.value?6000:g.value.phase==='reveal'?7500:duration(g.value.type))));
   const seconds=computed(()=>(Math.ceil(remaining.value/100)/10).toFixed(1));
   const score=computed(()=>g.value.lock?.score??provisional.value?.score??points(g.value.type,clock.value-g.value.start));
+  const finalChoice=computed(()=>g.value.type==='history'&&clueStage((g.value.lock||provisional.value)?.ms)===4);
   const matches=computed(()=>query.value.trim()?search(query.value):home.value.roster.map(row=>({row})));
   function runClock() {
     animation=0;
@@ -99,7 +110,8 @@ function setup() {
     const url=api+op+'?'+new URLSearchParams({...params,...(release?{battle_release:release}:{})});
     const replayable=op==='act'&&['ready','lock','answer','next','save'].includes(body?.action);
     return transfer(url,{body,signal,decode:res=>res.json(),retry:replayable||op==='home'||op==='review',
-      limit:op==='watch'?17000:replayable?1800:8000});
+      // Two attempts still fit inside the six-second input window.
+      limit:op==='watch'?17000:replayable?2400:8000});
   }
   async function refresh() {
     const token=++homeRequest;
@@ -128,7 +140,7 @@ function setup() {
       await Promise.all([session,window.UmaSearch.ready()]);
       await refresh();
       const inviteCode=new URLSearchParams(location.search).get('room');
-      if(inviteCode&&/^\d{6}$/.test(inviteCode)){tab.value='room';code.value=inviteCode;}
+      if(inviteCode&&/^\d{6}$/.test(inviteCode)){tab.value='room';restoreType('room');code.value=inviteCode;}
       if(home.value.active||savedRelease())await recover();
       ready.value=true;
       if(!g.value&&tab.value==='rank')rank();
@@ -159,15 +171,35 @@ function setup() {
       }
     } catch { if(!cancelled&&target===(pet.value||revealScene.value))loadFailed.value=true; }
   },{flush:'post'});
-  let lastVisual='colors';
-  watch(type,t=>{if(visual.includes(t))lastVisual=t;});
+  const choices = {};
+  function preference(mode) {
+    try {return choices[mode]||localStorage.getItem('identify.type.'+mode);}catch{return choices[mode];}
+  }
+  function remember(mode,t) {
+    choices[mode]=t;
+    try {localStorage.setItem('identify.type.'+mode,t);}catch{}
+  }
+  let lastVisual=preference('visual');
+  if(!visual.includes(lastVisual))lastVisual='colors';
+  function restoreType(mode) {
+    if(!Object.hasOwn(titles,mode))return;
+    const saved=preference(mode);
+    if(formal.includes(saved)||mode==='solo'&&casual.includes(saved))type.value=saved;
+    else if(mode!=='solo'&&casual.includes(type.value))type.value='quote';
+  }
+  watch(type,t=>{
+    if(visual.includes(t))lastVisual=t;
+    if(g.value||!menu.value)return;
+    remember(tab.value,t);
+    if(visual.includes(t))remember('visual',t);
+  });
   function selectGroup(id){type.value=id==='visual'?lastVisual:id;}
   function visit(id) {
     if(busy.value||g.value)return;
     dismiss();
     tab.value=id;
-    if(id!=='solo'&&casual.includes(type.value))type.value='quote';
-    if(id==='rank'){rankType.value=type.value;rank();}
+    restoreType(id);
+    if(id==='rank'){rankType.value=casual.includes(type.value)?'quote':type.value;rank();}
   }
   async function rank(){
     const token=++boardRequest;
@@ -238,6 +270,8 @@ function setup() {
     if(changed){
       closeReview(false);painted.value=false;imageError.value=false;
       if(clue.value){URL.revokeObjectURL(clue.value);clue.value=null;}
+      // A backgrounded tab may miss the entire reveal and reuse its canvas.
+      canvas.value?.replaceChildren();
     }
     if(!next){
       g.value=null;rememberRelease(null);
@@ -256,7 +290,7 @@ function setup() {
       query.value='';pairs.value=[null,null,null];letter.value=0;provisional.value=null;stop();dismiss();
     }
     if(next.phase==='reveal'&&prev?.phase!=='reveal'){
-      switchLine(next.result.correctIndex??0); dismiss();
+      switchLine(firstLetter(next.result)); dismiss();
     }
     if(next.phase==='end'&&prev?.phase!=='end'){stop();dismiss();}
     const at=performance.now();
@@ -268,10 +302,10 @@ function setup() {
     if(!animation)runClock();
     const ticket=generation;
     imageError.value=false;
-    if(next.phase==='load'||(next.phase==='play'&&next.visual&&!canvas.value?.firstChild)){
+    if(next.phase==='load'||(next.phase==='play'&&next.visual&&(!canvas.value?.firstChild||!painted.value))){
       await nextTick();
       if(ticket!==generation)return;
-      if(next.visual&&!canvas.value?.firstChild){
+      if(next.visual&&(!canvas.value?.firstChild||!painted.value)){
         painted.value=false;
         watcher=new AbortController();
         try{
@@ -313,7 +347,7 @@ function setup() {
     finally{busy.value=false;}
   }
   function join(){if(/^\d{6}$/.test(code.value))return begin(code.value);tell('请输入六位房间号');}
-  let lockRequest,exiting=false;
+  let lockRequest,exiting=false,pressed;
   async function act(action,value){
     if(!g.value||pending.value)return;
     const game=g.value,ms=action==='lock'?provisional.value.ms:Math.max(0,Math.round(time()-game.start));
@@ -330,14 +364,28 @@ function setup() {
     }
   }
   function lock(event){
-    if(!observing.value||pending.value||confirm.value||event?.isPrimary===false||event?.button>0)return;
+    if(!observing.value||pending.value||confirm.value||event?.button>0||
+       event?.type==='pointerdown'&&event.isPrimary===false)return;
     const ms=Math.min(duration(g.value.type)-1,Math.max(0,Math.floor(clock.value-g.value.start)));
     provisional.value={score:points(g.value.type,ms),ms,until:g.value.start+ms+6000};
     nextTick(()=>field.value?.focus({preventScroll:true}));
     lockRequest=act('lock');
   }
-  async function answer(value){
-    if(confirm.value || !started.value || g.value.submitted || sending.value || !remaining.value)return;
+  // A scroll cancels the pointer. Only a confirmed tap on the same candidate
+  // can use the time visible at touch-down, within the server's grace period.
+  function candidateDown(id,event){
+    pressed=id&&event.isPrimary&&event.button===0&&remaining.value>0
+      ? {id,target:event.currentTarget,at:event.timeStamp} : null;
+  }
+  function chooseCandidate(id,event){
+    const inTime=pressed?.id===id&&pressed.target===event.currentTarget&&
+      event.detail>0&&event.timeStamp-pressed.at<350;
+    pressed=null;
+    answer(id,null,inTime);
+  }
+  async function answer(value,event,pressedInTime=false){
+    if(confirm.value || !started.value || g.value.submitted || sending.value || (!remaining.value&&!pressedInTime) ||
+       event?.isPrimary===false || event?.button>0)return;
     const id=g.value.id, round=g.value.index;
     sending.value=true;
     try {
@@ -394,7 +442,7 @@ function setup() {
         return;
       }
       answerIndex.value=i;reviewClue.value=img?.src;
-      switchLine(row.correctIndex??0);review.value=row;
+      switchLine(firstLetter(row));review.value=row;
     }catch(e){
       if(!ctrl.signal.aborted)tell(e.status===409?'本场复盘已结束':'未能载入原题，请重试');
     }finally{if(reviewRequest===ctrl)fetchingReview.value=-1;}
@@ -420,6 +468,7 @@ function setup() {
   const hall=device.installed?device.hallPath:'/zh-Hans/games';
   const initialTab=history.state?.tab||new URLSearchParams(location.search).get('tab');
   if(Object.hasOwn(tabs,initialTab))tab.value=initialTab;
+  restoreType(tab.value);
   device.connect(action=>{
     if(action!=='back')return;
     if(layered.value||confirm.value)return back();
@@ -492,8 +541,16 @@ function setup() {
         lock();
       }
     }
-    if(!started.value||e.repeat)return;
     const choice=Number(e.key)-1;
+    if((reviewing.value||g.value?.phase==='reveal')&&r.value?.lines?.length>1){
+      if(!e.repeat&&choice>=0&&choice<3)switchLine(choice);
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();
+        switchLine((letter.value+(e.key==='ArrowRight'?1:2))%3);
+      }
+      return;
+    }
+    if(!started.value||e.repeat)return;
     if(typing.value&&g.value.choices?.[choice])answer(g.value.choices[choice]);
     else if(observing.value&&casual.includes(g.value.type)){
       if(choice>=0&&choice<3)g.value.type==='match'?pair(g.value.choices[choice]):switchLine(choice);
@@ -531,7 +588,7 @@ function setup() {
   return {hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,revealScene,loadFailed,canvas,field,hits,query,cursor,letter,pairs,playing,
     rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
     mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,canExit,started,typing,observing,
-    fraction,seconds,score,matches,boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,answer,pair,
+    fraction,seconds,score,matches,finalChoice,letterResult,boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,answer,pair,candidateDown,chooseCandidate,
     leave,again,navigate,account,openAccountModal,kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,intros,awards,formal,badge,link,first,abc,dateLabel};
 }
 const app=Vue.createApp({setup,components:{SearchLabel,Glyph}});

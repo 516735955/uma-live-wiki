@@ -31,9 +31,12 @@ async function run(browser) {
   assert.equal(drops,2);
   await host.reload({waitUntil:'domcontentloaded'});
   await wait(host,'.lock');
+  const firstClue = await host.locator('.canvas img').getAttribute('src');
   assert.ok(await host.locator('.canvas img').evaluate(img=>img.naturalWidth));
   await click(host,'作答');
   await host.locator('.search input').fill('tbz');
+  await host.locator('.search input').dispatchEvent('keydown',{key:'Enter',isComposing:true,bubbles:true});
+  assert.equal(await host.locator('.search input').count(),1);
   await host.keyboard.press('Enter');
   await wait(host,'.result');
   await host.goBack();
@@ -42,6 +45,8 @@ async function run(browser) {
   await wait(host,'.lock');
   assert.equal(lost.size,0);
   assert.equal(await host.locator('.hud b').innerText(),'2 / 10');
+  assert.notEqual(await host.locator('.canvas img').getAttribute('src'),firstClue,
+    'the next round must replace the previous clue image');
   // Deliver the previous game's profile only after the user switches modes.
   let releaseProfile;
   const hold = new Promise(resolve=>{releaseProfile=resolve;});
@@ -65,6 +70,9 @@ async function run(browser) {
   await click(host,'确定');
   await wait(host,'.hub');
 
+  await host.reload({waitUntil:'domcontentloaded'});
+  await wait(host,'.hub');
+  assert.equal(await host.locator('.types .active b').innerText(),'看耳朵');
   const peer = await open(852,393);
   await click(host,'联机');
   await click(host,'史实');
@@ -80,7 +88,7 @@ async function run(browser) {
   assert.equal(await host.locator('.deduction').count(),0);
   assert.equal(await peer.locator('.deduction').count(),1);
   await host.locator('.search button').first().click();
-  await wait(peer,'.lanes .answered');
+  await peer.locator('.lanes .answered').first().waitFor({timeout:3000});
   await click(peer,'退出');
   await click(peer,'确定');
   await wait(host,'.hub');

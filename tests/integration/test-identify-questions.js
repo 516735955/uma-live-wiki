@@ -2,6 +2,8 @@
 
 const assert = require('node:assert/strict');
 const { buildQuestions } = require('../../src/battle/server/identify-questions');
+const { dailyQuestion } = require('../../src/battle/server/identify-daily');
+const { TYPES } = require('../../src/battle/server/identify-visual');
 const lines = require('../../data/sources/battle/identify-voice-lines.json');
 const selfNames = {
   mayanotopgun:/マヤ|Maya|摩耶重炮/i,
@@ -40,4 +42,15 @@ assert.deepEqual(
   buildQuestions({type:'quote', count:30, seed:'same'}),
   'same seed must reproduce the same quote deck',
 );
+for (const type of [...TYPES,'history','quote','profile']) {
+  const recent=[];
+  for (let i=-6;i<45;i++) {
+    const date=new Date(Date.UTC(2026,11,23+i)).toISOString().slice(0,10);
+    const q=dailyQuestion(type,date);
+    assert.deepEqual(dailyQuestion(type,date),q);
+    if(i>=0)assert.ok(!recent.includes(q.answer),type+' repeats on '+date);
+    recent.push(q.answer);
+    if(recent.length>6)recent.shift();
+  }
+}
 console.log('identify question quality integration ok', first.length);

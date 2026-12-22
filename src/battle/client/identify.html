@@ -141,9 +141,9 @@
           <div v-else-if="g.type==='history'" class="clues list"><p v-for="c in r.clues">{{c}}</p></div>
           <div v-else-if="g.type==='profile'" class="facts"><b v-for="(v,key) in r.profile">{{v}}{{key==='height'?' cm':''}}</b></div>
           <template v-else-if="r.lines?.length">
-            <div v-if="r.lines.length>1" class="letters solution"><button v-for="(l,i) in r.lines" :class="{on:i===letter}" @click="switchLine(i)">{{abc(i)}} {{name(l.characterId)}}</button></div>
-            <b v-if="g.type==='match'&&r.pick&&!r.correct" class="mispaired">你配给了{{name(r.pick[letter])}}</b>
-            <b v-if="g.type==='reverse'">正确答案 {{abc(r.correctIndex)}} {{r.pick!=null?'你的选择 '+abc(r.pick):''}}</b>
+            <div v-if="r.lines.length>1" class="letters solution"><button v-for="(l,i) in r.lines" :class="[letterResult(i),{on:i===letter}]" @click="switchLine(i)">{{abc(i)}} {{name(l.characterId)}}</button></div>
+            <b v-if="g.type==='match'&&r.pick&&!r.correct" class="mispaired">{{letterResult(letter)==='right'?'这封配对正确':'你配给了'+name(r.pick[letter])}}</b>
+            <b v-if="g.type==='reverse'">正确答案 {{abc(r.correctIndex)}} {{r.pick!=null&&!r.correct?'你的选择 '+abc(r.pick):''}}</b>
             <div class="bilingual"><p>{{line.ja}}</p><b>{{line.zh}}</b></div>
           </template>
           <p v-else class="jp">{{hero.ja}}</p>
@@ -179,9 +179,15 @@
           <button v-else class="go lock" @pointerdown.prevent="lock" @click="lock">作答</button>
         </template>
         <template v-if="typing">
-          <div class="choices last" v-if="g.choices?.length"><button v-for="id in g.choices" @click="answer(id)">{{name(id)}}</button></div>
+          <div class="choices last" v-if="finalChoice"><button v-for="id in g.choices" @pointerdown.prevent="answer(id,$event)" @click="answer(id)">{{name(id)}}</button></div>
           <div v-else class="search"><input ref="field" v-model="query" placeholder="输入角色名、拼音或简称" enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" @keydown="navigate">
-            <div class="list" ref="hits" v-memo="[matches,cursor]"><button v-for="(hit,i) in matches" :key="hit.row.id" :class="{on:i===cursor}" @mousedown.prevent @click="answer(hit.row.id)"><search-label :text="hit.row.zh" :range="hit.field==='zh'?hit.range:null"></search-label></button><p v-if="!matches.length">没有匹配的角色</p></div>
+            <div class="list" ref="hits" v-memo="[matches,cursor]">
+              <button v-for="(hit,i) in matches" :key="hit.row.id" :class="{on:i===cursor}" @mousedown.prevent
+                @pointerdown="candidateDown(hit.row.id,$event)" @pointercancel="candidateDown(null,$event)" @click="chooseCandidate(hit.row.id,$event)">
+                <search-label :text="hit.row.zh" :range="hit.field==='zh'?hit.range:null"></search-label>
+              </button>
+              <p v-if="!matches.length">没有匹配的角色</p>
+            </div>
           </div>
         </template>
       </article>

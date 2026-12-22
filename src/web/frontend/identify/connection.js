@@ -19,7 +19,8 @@ export async function transfer(url, {body, signal, limit, retry=false, decode}) 
     else signal?.addEventListener('abort',abort,{once:true});
     const timer = setTimeout(abort,limit);
     try {
-      const res = await fetch(url,{cache:'no-store',signal:controller.signal,
+      const res = await fetch(url,{cache:'no-store',credentials:'same-origin',
+        priority:body?'high':'auto',signal:controller.signal,
         ...(body && {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
       if (!res.ok) {
         const message = (await res.json().catch(()=>null))?.message;

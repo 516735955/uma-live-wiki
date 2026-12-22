@@ -180,6 +180,14 @@ html[data-client] main:is(.hub,.arena){padding-top:max(var(--g),env(safe-area-in
 .receipt p{font-variant-numeric:tabular-nums}
 .outfit{font-weight:700;color:#675b66}
 .copy .solution button{font-size:clamp(15px,1.22vw,19px);padding:.45em .25em}
+.solution .right{background:#d7f7e7;color:#08613e;border-color:#5bb790}
+.solution .wrong{background:#ffe3e8;color:#b41740;border-color:#e28b9b}
+.solution .right.on{background:#08613e;border-color:#08613e;color:white}
+.solution .wrong.on{background:#b41740;border-color:#b41740;color:white}
+.solution .on{box-shadow:0 3px 0 var(--ink);transform:translateY(-2px)}
+.lanes .self{border-color:#cc6329;box-shadow:inset 3px 0 0 #ed864e}
+.lanes .self.writing{border-color:var(--red)}
+.lanes strong,.lanes span{font-variant-numeric:tabular-nums;white-space:nowrap}
 .copy .go{flex-shrink:0}
 .portrait:after{top:73%}
 .copy:is(.ornament,.ears,.eyes,.tail,.shoes,.hair,.silhouette,.colors) .links{margin-top:auto}

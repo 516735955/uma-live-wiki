@@ -6,6 +6,7 @@ const {readFile} = require('node:fs/promises');
 const { createRecords } = require('./identify-records');
 const { buildVisual } = require('./identify-visual');
 const { buildQuestions,getVoice } = require('./identify-questions');
+const { dailyQuestion } = require('./identify-daily');
 
 const uid = () => randomBytes(14).toString('base64url');
 const day = ms => new Date(ms + 28800000).toISOString().slice(0,10);
@@ -62,6 +63,8 @@ function createGame(options) {
     if (finalHint) state.choices=q.choices;
     if (p.lock) return state;
     if (q.visual) state.visual = q.visual.asset ? {kind:'layer',asset:prefix+'image?ticket='+g.ticket+'&battle_release='+release} : q.visual;
+    // Only images need preloading. Text clues wait for the shared start.
+    if (g.phase==='load') return state;
     if (q.clues) state.clues=q.clues.slice(0,g.step+1);
     if (q.profile) state.profile=q.profile;
     if (q.lines) state.lines=q.lines.map(({ja,zh})=>({ja,zh}));
@@ -88,9 +91,9 @@ function createGame(options) {
     touch(g);
   }
   function deal(g) {
-    const seed=g.mode==='daily' ? g.type+'-'+g.date : uid();
-    g.deck=(visual.includes(g.type)?buildVisual:buildQuestions)({type:g.type,count:g.count,seed});
-    check(g.deck?.length===g.count,'题库正在整理，请稍后再试');
+    const build=visual.includes(g.type)?buildVisual:buildQuestions;
+    g.deck=g.mode==='daily' ? [dailyQuestion(g.type,g.date)] : build({type:g.type,count:g.count,seed:uid()});
+    check(g.deck?.length===g.count && g.deck.every(Boolean),'题库正在整理，请稍后再试');
     prepare(g);
   }
   function commit(g,p) {
@@ -324,6 +327,7 @@ function createGame(options) {
         records.feature(owner.accountId,b.ids);return out(records.profile(owner.accountId));
       }
       check(g && p && op==='act' && members.get(player)===g && g.people.includes(p),'对局已结束');
+      check(['start','ready','lock','answer','next','leave','rematch','save'].includes(b.action),'未知操作');
       return out(action(g,p,b));
     }catch(e){
       if(!e.game)throw e;

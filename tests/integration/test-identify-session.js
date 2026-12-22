@@ -35,6 +35,7 @@ const advance=ms=>{clock+=ms;};
     let res=await request('POST','begin',owner,{}, {type:'profile',mode:'daily',nickname:'测试'});
     assert.equal(res.status,200); let state=res.value;
     assert.equal(state.phase,'load');
+    assert.equal(state.profile,undefined);
     res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'ready'});
     assert.equal(res.status,200); state=res.value;
     // Give the loading phase a second heartbeat, then let the question time
@@ -43,6 +44,7 @@ const advance=ms=>{clock+=ms;};
     res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'ready'});
     assert.equal(res.status,200); state=res.value;
     assert.equal(state.phase,'play');
+    assert.ok(state.profile.height);
     advance(13000);
     res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'ready'});
     assert.equal(res.status,200); state=res.value;
@@ -68,12 +70,22 @@ const advance=ms=>{clock+=ms;};
     assert.equal((await request('GET','state')).value,null);
     assert.equal(game.active(),false,'the final exit releases the process');
 
+    // Invalid transition inputs must be rejected instead of silently
+    // refreshing the current state.
+    const invalid=(await request('POST','begin',owner,{}, {type:'profile',mode:'daily',nickname:'测试'})).value;
+    res=await request('POST','act',owner,{}, {id:invalid.id,index:invalid.index,action:'unknown'});
+    assert.equal(res.status,409);
+    res=await request('GET','voice',owner,{voice:'missing'});
+    assert.equal(res.status,409);
+    res=await request('POST','act',owner,{}, {id:invalid.id,index:invalid.index,action:'leave'});
+    assert.equal(res.status,200);
+
     // If one device cannot load the question, preserve the remaining room.
     const room=(await request('POST','begin',owner,{}, {type:'history',mode:'room'})).value;
     const a={guestId:'a'},b={guestId:'b'},c={guestId:'c'};
     for(const guest of [a,b,c])await request('POST','begin',guest,{}, {code:room.code});
     const act=async(who,action,value,index=0)=>request('POST','act',who,{}, {id:room.id,index,action,value});
-    await act(owner,'start',null,-1);
+    assert.equal((await act(owner,'start',null,-1)).value.clues,undefined);
     for(const guest of [a,b,c])assert.equal((await act(guest,'ready')).value.phase,'load');
     advance(45001);
     for(const guest of [a,b,c])await request('GET','state',guest);
