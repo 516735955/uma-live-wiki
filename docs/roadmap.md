@@ -1,139 +1,131 @@
-# Roadmap — Uma Musume Live Wiki
+# 赛马娘演出综合站 · 开发路线图
 
-Updated 2026-12-22. For scope, missing data and operations, see the [product guide](product.md), [content states](content-states.md) and [deployment guide](../deploy/README.md).
+更新于 2026 年 12 月 22 日
 
-## Open work
+先选想解决的问题，再看对应的 PR。**每个编号只解决一个问题，可以单独评审和验收。** 例如，做 A2 只需让人点一下搜到的歌词就能听到对应片段，不必同时做完整的跟唱功能。
 
-### Racing and horse records
+- **收尾** 表示已有功能仍缺的部分，**待授权** 表示还缺必要权限。没有标记的都是候选，选定后再排期。
+- A1、B2 等是本文的任务编号，方便直接点名讨论。字母表示方向，数字不代表优先级，也不对应 GitHub 上的实际 PR 号。
+- 同一方向可以分几次做。每次只改约定范围，保留原入口和原始资料，方便单独回退。上线验收通过后，从这里移除对应条目。
 
-- Fill gaps in full results, actual earnings and historical odds. Separate unpublished and inapplicable values from missing imports, parsing errors and conflicting sources.
-- Resolve ambiguous runner identities and missing parents. Check the conflicting reports of Fair Breeze’s birth date against the original registration. Preserve reviewed corrections and old links.
-- Check remaining honor criteria, qualifying races and course layouts for the year in question. Verify the date, source and attribution of portraits and farm photographs.
+| 想解决的问题 | 方向 | 已有工作待收尾 |
+| --- | --- | --- |
+| 只记得一句歌词，能直接听到那一句吗？ | [A 音乐与跟唱](#音乐与跟唱) | 歌词跟随播放 |
+| 去现场要准备什么？错过现场去哪里看？ | [B 演出与远征](#演出与远征) | — |
+| 刚喜欢上一个角色，从哪部作品开始看？ | [C 作品与入坑](#作品与入坑) | — |
+| 怎么把喜欢的角色推荐给朋友，整理自己的收藏？ | [D 本命与收藏](#本命与收藏) | — |
+| 猜错之后，能听原曲、看依据、再练几题吗？ | [E 游戏与练习](#游戏与练习) | 曲库和出题片段 |
+| 想查原型马的成绩，或找允许参观的牧场？ | [F 原型马与赛马](#原型马与赛马) | 赛果、身份、荣誉和场地资料 |
+| 怎样让中文资料更完整，让新阵容和歌单及时显示？ | [G 中文与数据维护](#中文与数据维护) | 译文、页面更新，采集补触发待授权 |
 
-### Chinese coverage
+[项目边界](#项目边界) · [资料来源](#资料来源) · [产品说明](product.md) · [内容状态规范](content-states.md) · [部署指南](../deploy/README.md)
 
-- Complete Chinese translations of the remaining horse biographies and review new racing records. Prioritize paragraphs used on public detail pages, including dates, names, amounts and units.
-- Fill missing Chinese event summaries and descriptions of voice actors’ birthplaces and agencies from public sources. Keep original titles, credits and lyrics alongside any verified Chinese text.
-- Review translations whose source text changed. Preserve human edits and flag the affected passages.
+## 音乐与跟唱
 
-### Listening challenge and music
+| PR | 这次做什么 | 怎样算完成 |
+| --- | --- | --- |
+| A1 歌词跟随播放 **收尾** | 歌词页高亮当前句，点击有时间标记的歌词可以跳转。 | 手动翻看时暂停自动滚动。切换录音后只用新版本的时间标记。 |
+| A2 搜到就能听 | 搜索结果显示命中的歌词和录音版本。点开后定位到这一句。 | 用《#ウマRAP》验证。动画短版可以跳到对应片段，缺少时间标记的完整版只定位文字。 |
+| A3 选段跟唱 | 选几句反复练习，可切换假名、罗马音和中文释义。 | 循环只播放所选片段，退出后能继续正常听歌。缺少读音的地方保留原文。 |
+| A4 应援预习 | 先选一首有可靠资料的歌，在对应段落提示应援口号和时机。 | 能单独开关提示，分清官方指引和粉丝整理的唱法。 |
+| A5 个人歌单 | 把选好的录音保存成多份歌单，可按实际演唱角色筛选。 | 重开歌单仍是原来选的版本和顺序。某首无法播放时保留曲名和出处。 |
+| A6 找到插曲 | 从动画单集、游戏或宣传片进入对应录音，补充正式发行、试听和卡拉 OK 入口。 | 能核实曲名、演唱者和可用地区。没有证据时不指定录音版本。 |
 
-- Fill gaps in full tracks, concert recordings and character credits. Check pickups and tempo changes against the exact recording used for each question.
-- On the song page, highlight the current line and let readers jump to it. Pause automatic scrolling when they scroll away. Enable seeking only for lines timed to the active recording.
+## 演出与远征
 
-### Collection and publication
+| PR | 这次做什么 | 怎样算完成 |
+| --- | --- | --- |
+| B1 找到这场演出的完整版 | 在歌单曲目旁提供正版回放或影像碟入口，先做一场有正式收录目录的演出。 | 能找到具体场次、碟号或章节。标明地区和观看条件，区分现场全片、短片与录音室试听。 |
+| B2 远征随身卡 | 先用首尔公演做一张可保存的场次卡，放入当地文字的场馆名、地址、交通、入场要求、票务入口和当地开演时间。 | 选中第二天后，卡片只显示当天安排。可复制韩文地址，断网后仍能查看已保存的信息。 |
+| B3 购票与取货指引 | 按场次整理申请、查中签、付款和领取周边的条件与官方入口。 | 每一步都有对应的主办方说明。尚未公布的规则留空或注明状态。 |
+| B4 开票与截止提醒 | 让用户按地区自选开票、付款、回放到期等提醒，补充场馆、厂商和事务所的官方来源。 | 有明确时间和时区才发送定时提醒。仅有日期的事项按天显示，同一事项只提醒一次。 |
+| B5 节目资料 | 每批补齐一期节目的出演者、主持、环节、服装、制作署名及相关报道。 | 可以从节目打开有出处的片段、出演感言、后台照片或报道原文，看到发布时间。 |
+| B6 场馆座位与交通 | 每批补齐一座场馆的座位图、不同布局下的容量、现场照片和交通说明。 | 能分清哪些资料适用于这一场，哪些只是场馆通用信息，并能查看来源和核实日期。 |
 
-- Enable the existing server retry for late GitHub runs once repository authorization is available. Verify one delayed run, one successful receipt and the return to normal scheduling without duplicate work.
-- Measure the time from a new cast or setlist entry to its appearance on the event, venue, song and performer pages. Identify which records are waiting when a catalog build is deferred to protect a live match.
+## 作品与入坑
 
-## Ideas for future work
+| PR | 这次做什么 | 怎样算完成 |
+| --- | --- | --- |
+| C1 入坑指南 | 先做一条从喜欢的角色出发的推荐路线，精选一集动画、一首歌和一场演出。 | 每项有简短的推荐理由和可用的观看、试听或资料入口，不提前揭露剧情。 |
+| C2 漫画与舞台 | 先选一部漫画或一部舞台作品，按卷、话或实际场次收录标题、简介、发行信息、署名和音乐。 | 能顺着阅读顺序或演出场次找到官方渠道。只有资料明确支持时才关联角色、歌曲和真实比赛。 |
+| C3 认角色与服装 | 补齐漫画、游戏、舞台的配角和造型，按作品标明宿舍、班级、队伍、称呼等设定。 | 从一张有出处的图片能回到角色及对应作品。不同作品里的设定分开呈现。 |
+| C4 跨栏目搜索 | 每次扩展一个栏目，从单集、会场或已有资料的商品中选一个，支持中日英文别名、昵称和罗马音。 | 结果显示匹配的名称。点开可直达目标，返回后保留搜索词和位置。 |
+| C5 声优与幕后人员 | 每次补一组声优的公开资料、肖像和采访，或一张专辑的演奏、和声、乐队、录音和编舞署名。 | 署名能回到具体节目、录音或演出。公开照片注明出处，只展示有依据的分工。 |
+| C6 直达资料位置 | 先让歌单中的单曲可以单独分享，再逐类支持录音版本、媒体署名和血统图中的马匹。 | 改名或调整排序后，旧链接依然指向原条目。返回时保留阅读位置。 |
 
-Start with something a fan wants to do. Give priority to a task they cannot finish today or one that requires piecing together several sources. These ideas are unranked.
+## 本命与收藏
 
-### Game practice
+| PR | 这次做什么 | 怎样算完成 |
+| --- | --- | --- |
+| D1 本命安利卡 | 选一张可用的角色图、几首歌和一段演出，写一小段推荐语，生成可分享的卡片。 | 朋友无需登录就能查看公开内容，点进对应歌曲和演出。卡片只展示主动选中的内容。 |
+| D2 官方图集 | 按角色、服装和作品整理设定图、游戏卡面、漫画彩页、联动图和演出照片。 | 每张图能找到原作或原帖、署名与发布时间。同一张图出现在不同入口时共用一份资料。 |
+| D3 周边目录 | 从一个系列开始，列出款式、套装、盲盒、再版、地区版本、特典与官方销售渠道。 | 用商品编号找到正确规格、定价、预约期和销售状态。已结束的销售仍可查，唱片与影像碟沿用原发行资料。 |
+| D4 收藏清单 | 在有商品资料的系列里，标记想要、已订和到货。 | 能看出一套中还缺哪些款式，再版与原版分开记录。清单默认仅自己可见。 |
+| D5 观看与阅读进度 | 先做动画单集的观看标记。阅读章节和参加过的场次可以另做。 | 能从上次停下的地方继续看，用户可以清除记录并决定是否分享。 |
 
-After a round, pair a missed answer with one distinguishing clue and its source. A listening result can open the exact recording and credited singers. A historical clue can open the race result that supports it. Return to the same review position.
+周边可按系列扩展到手办、玩偶、亚克力制品、徽章、服饰、生活用品、食品、文具、数字商品和出版物，补充快闪店、场贩、抽奖、扭蛋和地区联动。
 
-Offer a short, unranked practice set built from recurring mistakes. Keep answers out of active matches and keep each game's existing entry points.
+个人日程和收藏导入、最近浏览、投稿署名及讨论另行评估。个人活动默认仅自己可见。开放同人画或摄影投稿前，先明确授权、署名、审核和撤回方式。
 
-### Search and navigation
+## 游戏与练习
 
-- Expand the search across catalogs to episodes, venues and future products. Check Chinese, Japanese and English aliases, nicknames and romanizations. Show which name matched and where it occurs.
-- Link directly to individual performances, media credits, recording versions and pedigree nodes. Keep the selection and return position after a rename or a change in sort order.
-- Generate link previews for people, works, events, products and places that lack them. Keep racing pages free of share buttons.
-- Add language and region fields where releases differ. Give new products, organizations, social accounts and artwork stable identities.
+| PR | 这次做什么 | 怎样算完成 |
+| --- | --- | --- |
+| E1 听音题库 **收尾** | 补缺少的整曲、现场录音和角色演唱信息，用实际出题音源校正弱起与变速段。 | 用同一首歌在练习、正式答题、复盘中试听，确认版本、起点和答案都正确。 |
+| E2 错题讲解 | 结算后给出一条能辨认答案的线索。听音题可回听原版，史实题可打开对应赛果。 | 对局中不提前显示答案，查看依据后能回到原来的复盘位置。 |
+| E3 错题短练习 | 用玩家本人反复答错的内容组成一组短练习。 | 没有错题时说明原因，完成练习不改变正式战绩和排名。 |
+| E4 游戏资料查询 | 先选一个地区和一组育成角色，整理对应版本的支援卡、服装、稀有度、实装日期与故事出处。 | 在选定地区能查到对应版本的资料。游戏赛事与真实比赛的关联有明确依据。 |
 
-### Characters and voice actors
+技能、适性、成长率、育成选项与奖励、商店、兑换和复刻可分题材补充。确定可靠的数据来源和更新方式后，再考虑配队、歌曲解锁和收集工具。
 
-- Add missing manga, game, stage and supporting characters. Document dorms, teams, classes, student councils, rivalries and forms of address in the work where they apply.
-- Help readers identify an unfamiliar outfit or supporting character from a work or an official illustration.
-- Fill public profile and portrait gaps. Link to the agency, official accounts, interviews, broadcasts and credited event photographs.
+## 原型马与赛马
 
-### Real racing, people and places
+| PR | 这次做什么 | 怎样算完成 |
+| --- | --- | --- |
+| F1 赛果补全 **收尾** | 分批补齐完整名次、实得奖金和历史赔率。 | 核对赛事与参赛马两侧的显示，区分未公开、不适用、尚未采集、解析遗漏和来源冲突。 |
+| F2 身份与血统 **收尾** | 核对同名马和缺失亲本，复核「和煦微风」（Fair Breeze）的出生日期争议。 | 以登记资料核实身份。冲突无法解决时保留来源与疑点，人工订正和旧链接继续有效。 |
+| F3 荣誉与赛道 **收尾** | 核对荣誉评选条件、资格赛及当届比赛使用的赛道参数。 | 资料能追溯到适用年份和规则。历史赛道使用对应时期的地图。 |
+| F4 从业者与牧场资料 **收尾** | 补骑师、练马师、育马者的公开资料，核实人物与牧场照片。 | 照片有拍摄或发布依据、出处和署名。骑师成绩只围绕已收录的原型马展示。 |
+| F5 公开参观指引 | 从一处允许参观的牧场或纪念设施开始，提供位置、开放条件和官方预约入口。 | 显示核实日期和官方规定。无法确认开放状态时不建议直接前往。 |
 
-- Help visitors find public visiting programs and memorial sites. Include the official access rules, source and verification date for each facility.
-- Fill gaps in public profiles and relevant appearances for jockeys, trainers and breeders. Keep a jockey's results tied to represented horses.
-- Assess sire records, progeny results and male-line continuation as a separate research topic. Limit related character lists to represented horses.
+地区地图还可收录联动地点和取景地。种公马成绩、子嗣成绩和父系传承单独评估。经典世代、三冠马、血统、巡演或创作者专题可提供随机阅读入口，并说明每条推荐的依据。
 
-### Manga, game stories and stage works
+## 中文与数据维护
 
-- Index series, volumes, chapters, productions and actual performances with verified release dates, summaries, credits, music and official access links.
-- Link chapters and stage performances to characters, songs, events and real races where sources establish the connection. Add a reading order and serialization calendar.
+| PR | 这次做什么 | 怎样算完成 |
+| --- | --- | --- |
+| G1 原型马中文传记 **收尾** | 按详情页分批翻译缺失段落，复核新增赛马资料。 | 对照原文逐段检查译名、日期、金额和单位，保留原文和人工修订。 |
+| G2 活动与声优中文资料 **收尾** | 补活动摘要、声优出生地和事务所说明。只复核原文发生变化的段落。 | 页面直接显示已有中文。自动更新不会覆盖人工译文，待核实内容有明确标记。 |
+| G3 采集补触发 **待授权** | 仓库授权就绪后，启用服务器已有的 GitHub Actions 逾期补触发。 | 验证一次调度延迟、补触发、国内接收及恢复正常调度的全过程，确认没有重复执行。 |
+| G4 页面更新核验 **收尾** | 选一条新增阵容或歌单记录，测量从采集到相关页面可见的耗时。 | 活动、会场、歌曲和出演者页显示一致。因对局暂缓更新时能查到待处理项，资源恢复后能自动完成。 |
+| G5 资料缺口定位 | 将同一条缺失署名产生的多个问题合并，列出涉及的资料页和订正依据。 | 维护者只需订正一次，就能核对所有受影响的页面。 |
 
-### Music and recordings
+接入作品、音乐、事务所、场馆和厂商的新闻时，注明来源能证明哪些字段、适用哪个地区和时期。预约、纪念日和地区发行可按实际日期加入日历。来源暂时无法访问时，保留已核实资料，单独记录可用状态。修复图片时保留原始地址、关联对象和核实日期。
 
-- Let listeners hear the line they found in a lyric search. Open the matching verse and offer a short practice loop when the selected recording has verified timings. Otherwise, show the matching text without guessing a playback position.
-- Fill gaps in digital releases, video discs, live arrangements and credits for musicians, backing vocals, bands, recording and choreography.
-- Help listeners find music they heard in a game, episode or promotional video. Link to the credited recording and any official listening or karaoke options available in their region.
+## 项目边界
 
-### Events, programs and travel
+- **内容范围**围绕《赛马娘》及直接相关的音乐、演出、作品、真实赛马和商品。优先解决粉丝今天办不到、或必须来回查好几个网站才能办到的事。
+- **资料维护**为新商品、组织、公开账号和图片分配稳定编号。保留现有编号、原始依据、人工译文、经 Google 文档核实的资料及精校歌单。修改原始资料或订正记录，再用现有工具生成目录和详情，确保同一事实在各页保持一致。
+- **人物与角色**分开记录虚构设定、真实马匹、表演和制作署名。原型马的血缘不能套用到角色的家庭关系。人物只收录与企划有关的公开资料，未公开的年份不推测，不收录隐私和传闻。
+- **赛马资料**不设马主目录或马主独立页。厩舍和训练基地只作马匹字段，俱乐部只收录真实组织。奖金只归属于马匹和比赛。非原型参赛马仅保留基础卡片及必要关联，完整赛果不自动生成独立页面。牧场、俱乐部、骑师和练马师关联列表聚焦已收录的原型马。
+- **选题限制**不做场次对比、资料变更追踪、双角色关系探索、出现次数排名或以时间线为主的功能。不设动画公司独立页和机构筛选，不做逐镜头考据、作品解读或剧透模块。动画单集与赛事只关联有明确依据的记录。
+- **服务范围**不提供投注、预测、赔率推荐或博彩引流。赔率只用于记录历史赛果。商品不做二手估价和交易。游戏工具不自动操作游戏，不破坏公平性。
+- **开发方式**沿用现有导航、页头、分区、筛选、人物标签、图片和播放器组件，保留 Vue、Node.js、Python 的免构建开发方式和跨平台支持。新增分享预览可覆盖人物、作品、活动、商品和地点，赛马页不加分享按钮。验证范围与实际风险相称。
 
-- Complete missing sessions, casts, hosts and episode media. Record chapters, segments, outfits and production staff when credited.
-- Show where to apply for tickets, check lottery results, pay and collect merchandise for a selected session. Link each step to the organizer’s instructions.
-- From a setlist entry, help fans find the exact performance on an authorized replay or video release. Include the session, disc or chapter, region and availability where verified. Label studio audio and short clips clearly.
-- Fill venue-specific gaps in seating plans, capacities by layout and dated access information. Link footage and photos to the venue configuration used for that show.
-- Put the local venue name, copyable address, transit instructions, admission rules, ticket link and local start time together for the selected session. Let visitors save the essentials before leaving home.
-- Extend regional maps to public farms, memorials, collaboration sites and filming locations. Use dated maps when discussing historical courses.
+## 资料来源
 
-### Reporting, galleries and memories
+下表用于查找依据。录入前仍需核对具体页面、版本和适用日期。社区资料可以帮助发现线索，已核实的事实以对应来源为准。
 
-- Connect official posts, appearance comments, backstage photos, interviews and reports to the relevant session and later releases. Preserve the original link and publication date.
-- Organize credited art by character, outfit and work, including concept art, game cards, manga and collaborations.
-- Attach every image to its original context and credit. Agree on submission, attribution and withdrawal rules before accepting fan art or photography.
-
-### Products, publications and collaborations
-
-- Cover figures, plush, acrylic goods, badges, clothing, household goods, food, stationery, digital goods and publications. Reuse release identities for CDs and discs.
-- Distinguish variants, sets, blind boxes, regional editions and reissues. Record vendor, brand, product number, list price, sales window and availability.
-- Link official stores, pop-ups, onsite sales, bonuses, exclusives, prize campaigns, capsule goods and regional collaborations. Keep past offers discoverable.
-- Help collectors find items in a series, check release dates and mark what they want, ordered or received.
-
-### Game reference and planning tools
-
-- Connect training versions, support cards, outfits, rarity, release dates and story credits. Link in-game races to historical ones only with evidence.
-- Index skills, aptitude, growth, event choices, rewards, shops, exchanges, reruns and version changes by region. Define update sources before adding team planning, song unlock or collection tools.
-
-### News, calendars and personal features
-
-- Add work, music, agency, venue and vendor sources. Extend calendars to reservations, anniversaries, regional releases and availability windows. Schedule precise reminders only for confirmed times with known time zones.
-- Offer opt-in reminders for ticket applications, payment deadlines and expiring replays, filtered by region.
-- Let readers track attendance, episode and reading progress, and recent visits. Support importing personal schedules and saved items, with selective sharing. Keep personal activity private by default.
-- Explore contributor credits and discussion only with an agreed scope for moderation and withdrawals.
-
-### Research and maintenance
-
-- Build source-backed topics around classic generations, Triple Crown winners, lineage, tours and creator collaborations. Include random discovery and explain why related records appear.
-- Prioritize high-impact gaps by the number of affected pages. A missing performer credit may affect a session, a song and two profiles. Show one actionable correction with the source and affected records.
-- For new sources, identify which fields they can verify and for which period. Treat an unreachable source as unknown. Keep availability observations separate from the underlying record. Retain original image URLs, entity links and verification dates when repairing broken media.
-
-## Long-term boundaries
-
-- Build around the Uma Musume franchise and directly related music, performances, works, real racing, and products. A future capability becomes an implementation batch only after the user selects it.
-- Preserve stable identities, source facts, sources, human Chinese, Google Doc-verified material, and tuned setlists; do not overwrite existing work in bulk for a unified model.
-- Represent characters, real horses, performance/production participation, and fictional settings separately; real-horse kinship is not a character family relationship.
-- Never build an owner catalog or atomic owner pages. Stables and training bases are horse fields only. Clubs mean real clubs/groups; prize money belongs to horses and races.
-- Non-prototype runners receive only a base card and necessary relationships; full results must not automatically create standalone pages. Farm, club, jockey, and trainer lists focus on represented prototype horses.
-- Do not restore anime timelines, standalone animation-company pages/institution filters, shot-by-shot research, work interpretation, or spoiler modules. Current anime links connect only explicit races and episodes.
-- Do not provide betting, prediction, odds recommendations, or gambling referrals; odds in historical results are data fields.
-- People records contain public franchise-relevant data only, not private life or rumors; farm visits follow official rules and verification dates.
-- Products do not provide second-hand valuation or trading; game tools must not automate gameplay or undermine fair play.
-- Content pages continue reusing site navigation, Hero, sections, filters, person tags, colors, images, and player components. The zero-build Vue/Node/Python and cross-platform maintenance baseline remains.
-- Verification remains proportional to actual project risk; do not add compliance programs, source migrations, credential governance, or enterprise release engineering for hypothetical scenarios.
-
-## Source responsibilities and research references
-
-The following preserves the original map’s research entry points and source responsibilities; it does not claim that every external page is currently rechecked. Verify the exact page and fact at implementation time.
-
-- **Characters and official content**: official Uma Musume character, Contents, and work sites determine public facts and formal identities; use the relevant publisher/producer for manga, stage, and regional versions. [Characters](https://umamusume.jp/character), [Contents](https://umamusume.jp/contents/)
-- **Work participation and viewing**: work sites, per-episode original credits, and official platform data determine titles, dates, Cast/Staff, and viewing links; maintain official resources and relationship evidence separately. [RTTT](https://umamusume.jp/contents/anime/roadtothetop/)
-- **Music and releases**: official release pages such as Lantis determine tracks and credits; J-WID resolves ambiguity, and MusicBrainz supplies open identifiers without overriding confirmed data. [Lantis](https://www.lantis.jp/release-item/LACA-9814.html), [J-WID](https://www2.jasrac.or.jp/eJwid/main?trxID=F00100), [MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API)
-- **Races and horses**: JRA/NAR determine results; JBIS, registration data, and other reliable sources supplement pedigree, breeder, and historical identity. Wikidata is a cross-catalog clue. The racing archive uses free public sources and does not depend on paid Windows-only databases. [JRA](https://www.jra.go.jp/), [NAR](https://www.keiba.go.jp/), [JBIS](https://www.jbis.or.jp/), [Wikidata](https://www.wikidata.org/wiki/Wikidata:Data_access/en)
-- **Farms and visits**: visitor guides, farm sites, and official project notices determine public location, programs, and current access conditions. [Racehorse hometown guide](https://uma-furusato.com/)
-- **Events and programs**: organizers determine names, schedules, and venues; official franchise material proves appearances; ticket sources determine sales conditions only. Public channels provide program identity and media metadata. Tuned setlists retain their established source priority. [YouTube data](https://developers.google.com/youtube/v3/docs/playlistItems)
-- **People**: the person, agency, and label determine public fields and accounts; do not fill unpublished years. [Haikyo example](https://haikyo.co.jp/profile/profile.php?ActorID=12722), [Machico profile](https://columbia.jp/artist-info/machico/prof.html)
-- **Products and channels**: official releases prove collaborations and launches; vendors determine SKU, specification, and reissue; sales pages determine channel status. Keep catalog facts separate from temporary sales status. [Official goods](https://umamusume.jp/goods/), [RTTT goods](https://umamusume.jp/contents/anime/roadtothetop/goods)
-- **Social and maps**: public accounts, original posts, and official facility data establish identity and time; OpenStreetMap may supplement coordinates. Retain photo and post context. [Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API), [X query documentation](https://docs.x.com/x-api/posts/search/introduction)
-- **Community and Chinese clues**: Umamusu Wiki, Fandom, Moegirl, and GameTora help find gaps, Chinese search terms, and relationships; they do not directly overwrite canonical entities. [Umamusu Wiki](https://umamusu.wiki/), [Fandom](https://umamusume.fandom.com/wiki/Umamusume_Wiki)
-- **Experience references**: LL-Fans, Bandori.Fans, and Bandori Party inform dates, indexes, outfits, and cross-links; genchi.collector informs event/session/timeline handling, and SeatView provides an external venue-view entry. Borrow only what is needed; do not copy platform or approval workflows. [LL-Fans](https://www.ll-fans.jp/data), [Bandori.Fans](https://bandori.fans/zh-Hans/database), [Bandori Party](https://bandori.party/costumes/), [genchi.collector](https://github.com/StarSailAI/genchi.collector), [SeatView](https://seat.genchi.top/zh/)
-
-After normalization, existing generators provide the catalogs and details required by pages. Generated data is not a second editing entry; multiple sources verify one fact and must not produce conflicting answers in the frontend.
+| 资料类型 | 查什么、去哪里查 |
+| --- | --- |
+| 角色与作品 | 用[官方角色页](https://umamusume.jp/character)和[官方作品目录](https://umamusume.jp/contents/)确认正式名称和身份。漫画、舞台和地区版本查对应出版社或制作方。 |
+| 演职员与观看渠道 | 查作品官网、单集原始署名和官方播出平台，分别核实参与信息与观看入口。可参考[《ROAD TO THE TOP》官网](https://umamusume.jp/contents/anime/roadtothetop/)。 |
+| 音乐与发行 | 曲目和署名以[Lantis 发行页](https://www.lantis.jp/release-item/LACA-9814.html)等正式目录为准。[J-WID](https://www2.jasrac.or.jp/eJwid/main?trxID=F00100)用于核对同名作品，[MusicBrainz](https://musicbrainz.org/doc/MusicBrainz_API)用于补充开放编号。 |
+| 比赛与马匹 | [JRA](https://www.jra.go.jp/) 和 [NAR](https://www.keiba.go.jp/) 核实赛果。[JBIS](https://www.jbis.or.jp/) 和登记资料补充血统、育马者和身份。[维基数据](https://www.wikidata.org/wiki/Wikidata:Data_access/en)只作跨库线索。使用免费公开来源，无需依赖仅限 Windows 的付费数据库。 |
+| 牧场与参观 | 查[赛马故乡指南](https://uma-furusato.com/)、牧场官网和官方公告，确认对外地址、参观项目及当前开放条件。 |
+| 活动与节目 | 主办方确认名称、场次和地点，官方公告核实出演者，票务页只证明销售条件。[YouTube 官方频道数据](https://developers.google.com/youtube/v3/docs/playlistItems)可核实节目身份和视频信息。精校歌单沿用原有来源优先级。 |
+| 声优与相关人员 | 查本人、事务所和唱片公司公开的资料与账号，例如[俳协资料页](https://haikyo.co.jp/profile/profile.php?ActorID=12722)和[唱片公司艺人页](https://columbia.jp/artist-info/machico/prof.html)。 |
+| 商品与渠道 | [官方商品目录](https://umamusume.jp/goods/)和[作品商品页](https://umamusume.jp/contents/anime/roadtothetop/goods)核实发行与联动。厂商确认商品编号、规格和再版，销售页只确认该渠道当下的销售状态。 |
+| 公开动态与地图 | 查原帖、公开账号和设施官网，保留照片出处与发布时间。可用 [OpenStreetMap 查询工具](https://wiki.openstreetmap.org/wiki/Overpass_API)补充坐标，查询公开动态可参考 [X 搜索文档](https://docs.x.com/x-api/posts/search/introduction)。 |
+| 中文检索与资料线索 | [Umamusu Wiki](https://umamusu.wiki/)、[Fandom](https://umamusume.fandom.com/wiki/Umamusume_Wiki)、萌娘百科和 GameTora可帮助发现缺项、中文别名和待核实的关联。 |
+| 页面与工具参考 | [LL-Fans](https://www.ll-fans.jp/data)、[Bandori.Fans](https://bandori.fans/zh-Hans/database) 和 [Bandori Party](https://bandori.party/costumes/) 可参考目录与页面跳转方式。[genchi.collector](https://github.com/StarSailAI/genchi.collector) 可参考活动与场次的组织方式，[SeatView](https://seat.genchi.top/zh/) 提供外部座位视角。 |
