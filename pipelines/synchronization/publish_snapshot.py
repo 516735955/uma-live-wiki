@@ -81,6 +81,7 @@ def publish(directory, sources, attempts=3):
         records = manifest['sources']
         record = records.setdefault(name, {})
         previous_error = record.get('error', '')
+        previous_fallback = record.get('fallback')
         error = ''
         record.pop('fallback', None)
         try:
@@ -108,7 +109,8 @@ def publish(directory, sources, attempts=3):
         # A successful unchanged live check must reach the receiver before
         # its 20 minute watchdog fires, including small cron timing jitter.
         heartbeat = 1800 if SOURCES[name].interval == DAILY else LIVE_HEARTBEAT
-        changed |= previous_error != error or now - record.get('checked_at', 0) >= heartbeat
+        changed |= (previous_error != error or previous_fallback != record.get('fallback')
+                    or now - record.get('checked_at', 0) >= heartbeat)
         record.update(checked_at=now, error=error)
         print(name, error or record.get('fallback') or 'ok', 'updated' if SOURCES[name].filename in updates else 'retained')
     if updates or changed:
@@ -160,9 +162,9 @@ def due(records, interval, now):
             continue
         record = records.get(name, {})
         threshold = DAILY if interval == DAILY else LIVE_HEARTBEAT
+        if record.get('error'):
+            threshold = 3600 if interval == DAILY else 300
         if not record.get('file') or now - record.get('checked_at', 0) >= threshold:
-            return True
-        if interval == FAST and record.get('error'):
             return True
     return False
 
@@ -183,7 +185,7 @@ def main():
         if not args.deep and os.environ.get('GITHUB_OUTPUT') and due(records, DAILY, now):
             with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
                 print('archive_due=true', file=output)
-        if args.if_due and not due(records, DAILY if args.deep else FAST, now):
+        if args.if_due and not args.retry_failed and not due(records, DAILY if args.deep else FAST, now):
             print('A recent run already checked these sources.')
             return False
         if args.deep:

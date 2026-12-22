@@ -69,6 +69,8 @@ async function status(root, now = Math.floor(Date.now() / 1000)) {
     alerts_configured: !!(process.env.UMA_ACCOUNT_MAIL_KEY && process.env.UMA_ACCOUNT_MAIL_FROM),
     manifest_changed_at: upstream.manifest_changed_at || null, sources, publication, delivery,
     dispatch: { configured: !!upstream.dispatcher, last_at: upstream.dispatch_at || null,
+      run_id: upstream.dispatch_run_id || null, deep: upstream.last_dispatch_deep ?? null,
+      expires_soon: !!upstream.dispatch_expires_at && upstream.dispatch_expires_at <= now + 7 * 86400,
       status: upstream.dispatch_status || null, next_at: upstream.dispatch_due || null,
       waiting_since: upstream.dispatch_waiting_since || null, failures: upstream.dispatch_failures || 0 }};
 }

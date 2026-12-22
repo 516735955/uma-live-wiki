@@ -53,6 +53,11 @@ async function test() {
       setlists: { ...waiting.sources.setlists, status: 'scheduled_lag', check_age: 2400, received: true }
     }};
     assert.match(incidents(scheduled, time, '', scheduled.delivery).source_schedule, /GitHub/);
+    const dispatchIssues = dispatch => incidents({ ...scheduled, dispatch }, time, '', null);
+    assert.match(dispatchIssues({ configured: false, waiting_since: time - 30 }).dispatch, /缺少/);
+    assert.match(dispatchIssues({ configured: true, status: 401, failures: 1 }).dispatch, /撤销/);
+    assert.match(dispatchIssues({ configured: true, expires_soon: true }).dispatch_expiry, /七天/);
+    assert.equal(dispatchIssues({ configured: true, status: 200, failures: 0 }).dispatch, undefined);
     const failed = { ...waiting, manifest_available: true, sources: {
       programs: { status: 'partial', received: true, check_age: 30 }
     }};

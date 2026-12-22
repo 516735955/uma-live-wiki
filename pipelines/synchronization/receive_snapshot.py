@@ -1,7 +1,9 @@
 """Fetch only changed data-sync inputs, under the existing active-release lock."""
 
 import csv
+from datetime import datetime
 import hashlib
+from http.client import HTTPException
 import json
 import re
 import subprocess
@@ -126,6 +128,27 @@ def matches_disk(path, record):
         return False
 
 
+def record_dispatch(state, response):
+    # Store only the public run ID and expiry time. Older API responses have
+    # no body. Losing optional metadata must not cause another POST.
+    state.pop('dispatch_expires_at', None)
+    expiry = response.headers.get('github-authentication-token-expiration', '')
+    if isinstance(expiry, str) and expiry:
+        try:
+            parsed = datetime.fromisoformat(expiry.replace(' UTC', '+00:00').replace('Z', '+00:00'))
+            if parsed.tzinfo:
+                state['dispatch_expires_at'] = int(parsed.timestamp())
+        except (ValueError, OverflowError, OSError):
+            pass
+    if response.status == 200:
+        try:
+            run_id = json.loads(response.read(4096)).get('workflow_run_id')
+            if type(run_id) is int and run_id > 0:
+                state['dispatch_run_id'] = run_id
+        except (OSError, HTTPException, ValueError, TypeError, AttributeError):
+            pass
+
+
 def dispatch_if_stale(state, now, token):
     # A repository-scoped Actions token is optional. Never use developer
     # credentials for unattended requests or pass the token to collectors.
@@ -155,19 +178,24 @@ def dispatch_if_stale(state, now, token):
     state['dispatch_due'] = max(retry_at, allowed_at(deep))
     if not token or now < state['dispatch_due']:
         return
-    payload = json.dumps({'ref': 'main', 'inputs': {'deep': str(deep).lower()}}).encode()
+    payload = json.dumps({'ref': 'main', 'inputs': {'deep': str(deep).lower(), 'recovery': 'true'}}).encode()
     req = request.Request(API + '/actions/workflows/event-sync.yml/dispatches', data=payload,
-                          headers={'Authorization': 'Bearer ' + token, 'User-Agent': USER_AGENT,
-                                   'Content-Type': 'application/json'})
+                          headers={'User-Agent': USER_AGENT, 'Accept': 'application/vnd.github+json',
+                                   'X-GitHub-Api-Version': '2026-03-10', 'Content-Type': 'application/json'})
+    req.add_unredirected_header('Authorization', 'Bearer ' + token)
     state.update(dispatch_at=now, last_dispatch_deep=deep)
+    state.pop('dispatch_run_id', None)
     try:
         with request.urlopen(req, timeout=6) as response:
+            if response.status not in (200, 204) or response.geturl() != req.full_url:
+                raise ValueError('unexpected dispatch response')
             state['dispatch_status'] = response.status
             state['dispatch_failures'] = 0
             state['dispatch_retry_at'] = 0
             cooldowns['deep' if deep else 'live'] = now + (1800 if deep else 600)
             state['dispatch_due'] = min(map(allowed_at, kinds))
-    except (OSError, ValueError) as error:
+            record_dispatch(state, response)
+    except (OSError, HTTPException, ValueError) as error:
         state['dispatch_status'] = getattr(error, 'code', 'unavailable')
         failures = state.get('dispatch_failures', 0) + 1
         state['dispatch_failures'] = failures
@@ -232,6 +260,8 @@ def refresh(runner, token=None, now=None):
                     status['failures'][name] = type(error).__name__
     except ERRORS as error:
         status['failures'] = {'manifest': type(error).__name__}
-    dispatch_if_stale(status, now, token)
     state['pending_dependencies'] = sorted(pending)
-    write_json(runner, state)
+    try:
+        dispatch_if_stale(status, now, token)
+    finally:
+        write_json(runner, state)

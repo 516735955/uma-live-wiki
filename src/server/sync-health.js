@@ -43,8 +43,15 @@ function incidents(sync, now, blocked, delivery) {
   else if (scheduled.length)
     issues.source_schedule = 'GitHub 采集调度延迟，已接收旧快照，涉及 ' +
       scheduled.map(([key, row]) => key + '（' + Math.round((row.check_age || 0) / 60) + ' 分钟）').join('、') + '。';
-  if (sync.dispatch?.failures >= 2)
+  const dispatch = sync.dispatch;
+  if (dispatch?.configured === false && dispatch.waiting_since && sync.manifest_available)
+    issues.dispatch = '采集已逾期，服务器缺少 GitHub 补触发凭据，仍在等待上游定时任务。';
+  else if (dispatch?.failures && dispatch.status === 401)
+    issues.dispatch = 'GitHub 拒绝了采集补触发凭据，请检查令牌是否到期或已撤销。';
+  else if (dispatch?.failures >= 2)
     issues.dispatch = 'GitHub 采集补触发连续失败，请检查仓库权限与令牌有效期。';
+  else if (dispatch?.configured && dispatch.expires_soon)
+    issues.dispatch_expiry = 'GitHub 采集补触发令牌将在七天内到期或已过期，请更换。';
   const catalog = sync.publication?.catalogs;
   const failed = Object.entries(sync.publication || {}).filter(([, step]) => step.status === 'failed');
   if (failed.length) issues.publication = '本地更新步骤失败，请检查 ' + failed.map(([name]) => name).join(', ') + '。';

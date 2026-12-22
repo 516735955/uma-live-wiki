@@ -13,6 +13,31 @@ from pipelines.synchronization import receive_snapshot
 
 
 class PublishSnapshotTests(unittest.TestCase):
+    def test_recovery_records_only_public_metadata_and_waits_for_the_manifest(self):
+        state = {'manifest': {name: {'checked_at': 100000} for name in receive_snapshot.SOURCES}}
+        with patch.object(receive_snapshot.request, 'urlopen') as send:
+            response = send.return_value.__enter__.return_value
+            response.status = 200
+            response.geturl.return_value = receive_snapshot.API + '/actions/workflows/event-sync.yml/dispatches'
+            response.headers = {'github-authentication-token-expiration': '2027-01-01 00:00:00 UTC'}
+            response.read.return_value = b'{"workflow_run_id":12345,"message":"never persist this"}'
+            receive_snapshot.dispatch_if_stale(state, 100720, 'fixture')
+            receive_snapshot.dispatch_if_stale(state, 100780, 'fixture')
+            send.assert_called_once()
+            req = send.call_args.args[0]
+            self.assertEqual(json.loads(req.data)['inputs'], {'deep': 'false', 'recovery': 'true'})
+            self.assertNotIn('Authorization', req.headers)
+            self.assertEqual(req.get_header('Authorization'), 'Bearer fixture')
+            self.assertEqual(state['dispatch_run_id'], 12345)
+            self.assertEqual(state['dispatch_expires_at'], 1798761600)
+            self.assertNotIn('fixture', json.dumps(state))
+            self.assertNotIn('never persist', json.dumps(state))
+            self.assertTrue(state['dispatch_waiting_since'])
+            for record in state['manifest'].values():
+                record['checked_at'] = 100800
+            receive_snapshot.dispatch_if_stale(state, 100801, 'fixture')
+            self.assertEqual(state['dispatch_waiting_since'], 0)
+
     def test_dispatch_precedes_alert_then_backs_off_and_recovers(self):
         state = {'manifest': {name: {'checked_at': 100000} for name in receive_snapshot.SOURCES}}
         with patch.object(receive_snapshot.request, 'urlopen', side_effect=TimeoutError()) as send:
@@ -103,6 +128,7 @@ class PublishSnapshotTests(unittest.TestCase):
         state = {}
         with patch.object(receive_snapshot.request, 'urlopen') as send:
             send.return_value.__enter__.return_value.status = 204
+            send.return_value.__enter__.return_value.geturl.return_value = receive_snapshot.API + '/actions/workflows/event-sync.yml/dispatches'
             for now in (200000, 200060, 200120, 200599, 200600):
                 receive_snapshot.dispatch_if_stale(state, now, 'test-token')
         self.assertEqual([json.loads(call.args[0].data)['inputs']['deep']
@@ -161,7 +187,11 @@ class PublishSnapshotTests(unittest.TestCase):
         self.assertTrue(publish_snapshot.due(records, publish_snapshot.DAILY, 100050))
         self.assertFalse(publish_snapshot.due(records, publish_snapshot.FAST, 100050))
         records['images']['error'] = 'partial source response'
-        self.assertTrue(publish_snapshot.due(records, publish_snapshot.FAST, 100050))
+        self.assertFalse(publish_snapshot.due(records, publish_snapshot.FAST, 100050))
+        self.assertTrue(publish_snapshot.due(records, publish_snapshot.FAST, 100300))
+        records['voices'].update(checked_at=100000, error='partial source response')
+        self.assertFalse(publish_snapshot.due(records, publish_snapshot.DAILY, 103599))
+        self.assertTrue(publish_snapshot.due(records, publish_snapshot.DAILY, 103600))
 
     def test_first_publish_and_failure_preserve_previous_file(self):
         with tempfile.TemporaryDirectory() as temp:

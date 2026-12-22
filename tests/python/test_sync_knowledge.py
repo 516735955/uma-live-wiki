@@ -18,6 +18,34 @@ import pipelines.synchronization.sync_pedigree_sources as pedigree
 
 
 class KnowledgeTests(unittest.TestCase):
+    def test_dispatch_credential_is_optional_and_not_exported_to_collectors(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {}, clear=True):
+            self.assertIsNone(runner.dispatch_token())
+            os.environ.update(CREDENTIALS_DIRECTORY=folder, UMA_DISPATCH_TOKEN='legacy')
+            self.assertEqual(runner.dispatch_token(), 'legacy')
+            (Path(folder) / 'uma-dispatch-token').write_text('scoped\n')
+            os.environ.update(CREDENTIALS_DIRECTORY=folder, UMA_DISPATCH_TOKEN='legacy')
+            self.assertEqual(runner.dispatch_token(), 'scoped')
+            self.assertNotIn('UMA_DISPATCH_TOKEN', os.environ)
+            self.assertNotIn('CREDENTIALS_DIRECTORY', os.environ)
+
+    def test_deferred_archive_does_not_discard_completed_live_probes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'release.json').write_text('{}')
+            state = root / 'runner.json'
+            state.write_text(json.dumps({'pending_dependencies': ['horse-backfill', 'programs'], 'steps': {}}))
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', state), \
+                 patch.object(runner, 'STEPS', [('horse-backfill', ['overseas_profiles.py']), ('programs', ['crawl_official_programs.py'])]), \
+                 patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}), \
+                 patch.object(runner, 'available_memory_mib', return_value=420):
+                runner.run_updates(recent=True, run=lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, 'ok', ''),
+                                   clock=lambda: 100)
+                result = json.loads(state.read_text())
+                self.assertEqual(result['pending_dependencies'], ['horse-backfill'])
+                self.assertEqual(result['steps']['programs']['status'], 'ok')
+                self.assertNotIn('collecting', result)
+
     def test_deferred_catalog_remains_visible_until_memory_recovers(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

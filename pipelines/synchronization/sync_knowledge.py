@@ -362,6 +362,10 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                     deferred[name] = 'memory'
                     write_json(STATE, state)
                 print(f'[knowledge:{name}] deferred under memory pressure', flush=True)
+                # Recent probes have already run. Save their results even
+                # when an earlier archive builder must wait for more memory.
+                if recent and batch:
+                    continue
                 break
             if probe or name in BACKFILLS:
                 state['collecting'] = name
@@ -429,6 +433,21 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
     return sum(row['status'] == 'failed' for row in results)
 
 
+def dispatch_token():
+    # Keep both the legacy environment token and the credential directory
+    # out of collector subprocess environments. An absent token is optional.
+    legacy = os.environ.pop('UMA_DISPATCH_TOKEN', None)
+    directory = os.environ.pop('CREDENTIALS_DIRECTORY', None)
+    if directory:
+        try:
+            token = (Path(directory) / 'uma-dispatch-token').read_text(encoding='ascii').strip()
+            if token and not any(c.isspace() for c in token):
+                return token
+        except (OSError, UnicodeError):
+            pass
+    return legacy
+
+
 def run_scheduled():
     # The deployment lock on the source directory is held by main(). A timer
     # that started just before cutover must not update a retired generation.
@@ -437,7 +456,7 @@ def run_scheduled():
         return 0
     if Path(active).read_text(encoding='utf-8').strip().rsplit(':', 1)[0] != str(ROOT):
         return 0
-    token = os.environ.pop('UMA_DISPATCH_TOKEN', None)
+    token = dispatch_token()
     if available_memory_mib() >= SOURCE_HEADROOM_MIB and (ROOT / 'release.json').is_file():
         try:
             refresh(STATE, token)
