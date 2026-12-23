@@ -14,6 +14,7 @@ const { createEditorial, schema, validatePatch } = require('./editorial-override
 
 const API = '/api/account';
 const maxBody = 96 * 1024;
+const maxPlaylistBody = 512 * 1024;
 const avatarRaw = 12 * 1024 * 1024;
 const avatarBody = Math.ceil(avatarRaw / 3) * 4 + 1024;
 const avatarFilename = /^[a-f0-9]{32}\.webp$/;
@@ -59,6 +60,32 @@ function sourceLink(value) {
   try { url = new URL(raw); } catch {}
   check(url && ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password, 400, '来源请填写完整的网页链接。');
   return url.href;
+}
+
+function validatePlaylistTracks(tracks) {
+  check(tracks == null || Array.isArray(tracks), 400, '曲目列表格式无效。');
+  if (!tracks) return;
+  check(tracks.length <= 1000, 400, '一次添加的曲目过多。');
+  for (const track of tracks) {
+    check(track && typeof track === 'object' && !Array.isArray(track), 400, '曲目资料无效。');
+    check(String(track.songId || track.id || '').length <= 160 && String(track.versionId || '').length <= 180, 400, '曲目编号无效。');
+    check(JSON.stringify(track).length <= 16 * 1024, 400, '单首曲目资料过大。');
+    for (const key of ['url', 'sourceUrl', 'cover']) if (track[key]) {
+      let parsed;
+      try {
+        const value = String(track[key]);
+        parsed = value.startsWith('/') && !value.startsWith('//')
+          ? new URL(value, 'https://wiki.invalid') : new URL(value);
+      } catch { /* Reject malformed track resources below. */ }
+      check(parsed && ['http:', 'https:'].includes(parsed.protocol) && !parsed.username && !parsed.password, 400, '资源地址无效。');
+    }
+  }
+}
+
+function validatePlaylistImportId(value) {
+  if (value == null || value === '') return '';
+  check(typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(value), 400, '导入来源编号无效。');
+  return value;
 }
 
 function sitePage(value, origin) {
@@ -387,6 +414,16 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       if (route === '/editorial/all' && method === 'GET') {
         return send(200, { overrides: editorial.snapshot().rows });
       }
+      // Music comments are readable without an account. Writes remain behind the
+      // normal account session below so the public player can render immediately.
+      if (method === 'GET' && route === '/music-comments') {
+        const songId = clean(query.get('song_id'), 160);
+        check(songId, 400, '歌曲编号无效。');
+        return send(200, store ? store.comments(songId, {
+          before: query.get('before') || Number.MAX_SAFE_INTEGER,
+          limit: Number(query.get('limit') || 30), sort: query.get('sort') === 'hot' ? 'hot' : 'new', user: store.userForToken(token)?.id || 0,
+        }) : { items: [], next: null });
+      }
       check(store, 503, '登录功能暂未开放。');
       if (method === 'POST' && (route === '/send-code' || route === '/verify')) {
         check(deliver, 503, '邮箱验证码登录暂未开放。');
@@ -425,7 +462,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
           check(store.userForToken(token), 401, '请先登录。');
           body = await jsonBody(req, avatarBody, 400);
         } else {
-          body = await jsonBody(req);
+          body = await jsonBody(req, route.startsWith('/playlists') ? maxPlaylistBody : maxBody);
         }
       }
       if (method === 'POST' && ['/send-code', '/verify', '/login-password'].includes(route)) {
@@ -487,6 +524,131 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       }
       const user = store.userForToken(token);
       check(user, 401, '请先登录。');
+      if (route === '/playlists' && method === 'GET') return send(200, { items: store.playlists(user.id) });
+      if (route === '/playlists' && method === 'POST') {
+        check(
+          typeof body.name === 'string' && body.name.trim() && body.name.trim().length <= 80,
+          400,
+          '歌单名称无效。',
+        );
+        validatePlaylistTracks(body.tracks);
+        const importId = validatePlaylistImportId(body.importId);
+        if (importId) {
+          const result = store.importPlaylist(user.id, { ...body, importId });
+          return send(result.created ? 201 : 200, { playlist: result.playlist, imported: result.created });
+        }
+        return send(201, { playlist: store.createPlaylist(user.id, body) });
+      }
+      const playlistMatch = route.match(/^\/playlists\/(\d+)$/);
+      const playlistItemsMatch = route.match(/^\/playlists\/(\d+)\/items$/);
+      const playlistReorderMatch = route.match(/^\/playlists\/(\d+)\/reorder$/);
+      if (playlistMatch) {
+        const id = Number(playlistMatch[1]);
+        const existing = store.playlist(user.id, id);
+        check(existing, 404, '歌单不存在。');
+        if (method === 'GET') return send(200, { playlist: existing });
+        if (method === 'PATCH') return send(200, { playlist: store.updatePlaylist(user.id, id, body) });
+        if (method === 'DELETE') {
+          check(store.deletePlaylist(user.id, id), 404, '歌单不存在。');
+          return send(200, { ok: true });
+        }
+      }
+      if (playlistItemsMatch || playlistReorderMatch) {
+        check(
+          store.playlist(user.id, Number((playlistItemsMatch || playlistReorderMatch)[1])),
+          404,
+          '歌单不存在。',
+        );
+      }
+      if (playlistItemsMatch && method === 'POST') {
+        const tracks = Array.isArray(body.tracks) ? body.tracks : [];
+        validatePlaylistTracks(tracks);
+        const { restorePositions, previousIds } = body;
+        if (restorePositions !== undefined) {
+          check(Array.isArray(restorePositions) && restorePositions.length === tracks.length &&
+            restorePositions.every((pos, i) => Number.isInteger(pos) && pos > 0 && pos <= 2147483647 &&
+              (!i || pos > restorePositions[i - 1])), 400, '曲目位置无效。');
+        }
+        const result = store.addPlaylistItems(user.id, Number(playlistItemsMatch[1]), tracks, {
+          replace: body.replace === true, restorePositions, previousIds,
+        });
+        check(result, 404, '歌单不存在。');
+        check(!result.conflict, 409, '歌单已更新，无法撤销。');
+        return send(200, { playlist: result });
+      }
+      if (playlistItemsMatch && method === 'DELETE') {
+        check(Array.isArray(body.ids) && body.ids.length <= 1000, 400, '曲目编号无效。');
+        const result = store.removePlaylistItems(user.id, Number(playlistItemsMatch[1]), body.ids, true);
+        check(result, 404, '歌单不存在。');
+        return send(200, result);
+      }
+      if (playlistReorderMatch && method === 'PUT') {
+        check(Array.isArray(body.ids) && body.ids.length <= 1000, 400, '排序编号无效。');
+        if (body.previousIds !== undefined)
+          check(Array.isArray(body.previousIds) && body.previousIds.length <= 1000, 400, '原始排序编号无效。');
+        const result = store.reorderPlaylist(
+          user.id,
+          Number(playlistReorderMatch[1]),
+          body.ids,
+          body.previousIds,
+          { minimal: body.minimal === true },
+        );
+        check(result, 404, '歌单已删除');
+        check(!result.conflict, 409, '歌单已在其他设备更新，未保存本次排序');
+        check(!result?.invalid, 400, '排序编号无效。');
+        return send(200, { playlist: result });
+      }
+      if (route === '/music-comments' && method === 'POST') {
+        const snapshot = await catalogStore.get();
+        check(typeof body.songId === 'string' && snapshot.songsById?.has(body.songId), 404, '歌曲不存在。');
+        if (body.recordingId) {
+          const song = snapshot.songsById.get(body.songId);
+          check(
+            song.versions?.some((version) => version.id === body.recordingId),
+            400,
+            '这段录音不属于当前歌曲。',
+          );
+        }
+        const result = store.addComment(user.id, body);
+        check(!result.rejected, 400, result.rejected || '评论未通过安全检查。');
+        check(!result.limited, 429, '评论过于频繁，请稍后再试。');
+        return send(201, result);
+      }
+      const commentLike = route.match(/^\/music-comments\/(\d+)\/like$/);
+      const commentReport = route.match(/^\/music-comments\/(\d+)\/report$/);
+      const commentDelete = route.match(/^\/music-comments\/(\d+)$/);
+      if (commentLike && method === 'PUT')
+        return send(200, { ok: store.likeComment(user.id, Number(commentLike[1]), body.value !== false) });
+      if (commentReport && method === 'POST')
+        return send(201, { ok: store.reportComment(user.id, Number(commentReport[1]), clean(body.reason, 200)) });
+      if (commentDelete && method === 'DELETE')
+        return send(200, { ok: store.deleteComment(user.id, Number(commentDelete[1])) });
+      if (route === '/music-comments/moderation' && method === 'PUT') {
+        check(config.maintainers.has(user.email), 403, '仅维护者可以审核评论。');
+        check(['visible', 'hidden', 'deleted'].includes(body.status), 400, '审核状态无效。');
+        check(Number.isInteger(Number(body.id)), 400, '评论编号无效。');
+        return send(200, {
+          ok: store.moderateComment(Number(body.id), body.status, user.id, clean(body.reason, 500)),
+        });
+      }
+      if (route === '/music-comments/moderation' && method === 'GET') {
+        check(config.maintainers.has(user.email), 403, '仅维护者可以审核评论。');
+        const limit = Number(query.get('limit') || 50);
+        return send(200, {
+          items: store.moderationQueue({ limit }),
+          reported: store.reportedComments({ limit }),
+          muted: store.mutedUsers(),
+        });
+      }
+      const muteMatch = route.match(/^\/music-comments\/moderation\/users\/(\d+)$/);
+      if (muteMatch && method === 'PUT') {
+        check(config.maintainers.has(user.email), 403, '仅维护者可以管理静音用户。');
+        const target = Number(muteMatch[1]);
+        check(target > 0 && target !== user.id, 400, '静音目标无效。');
+        if (body.muted === false) return send(200, { ok: store.unmuteUser(target) });
+        check(store.muteUser(target, clean(body.reason, 500)), 404, '用户不存在。');
+        return send(200, { ok: true });
+      }
       if (route === '/editorial' || route.startsWith('/editorial/')) {
         check(config.maintainers.has(user.email), 403, '仅维护者可以编辑。');
         if (method === 'GET' && route === '/editorial/schema') return send(200, schema);
@@ -620,7 +782,8 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       }
       if (method === 'GET' && route === '/export') {
         res.setHeader('Content-Disposition', 'attachment; filename="uma-account-data.json"');
-        return send(200, { schema: 1, email: user.email, created: user.created, items: store.personal(user.id),
+        return send(200, { schema: 2, email: user.email, created: user.created, items: store.personal(user.id),
+          playlists: store.playlists(user.id), comments: store.userComments(user.id),
           subscriptions:store.subscriptions(user.id), subscriptionsEnabled:store.subscriptionsEnabled(user.id), readNotifications: store.reads(user.id), submissions: store.submissions(user.id) });
       }
       if (method === 'PUT' && route === '/item') {

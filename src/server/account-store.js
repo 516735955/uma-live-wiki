@@ -1,7 +1,7 @@
 'use strict';
 
 const fs = require('node:fs');
-const { nameKey, validName } = require('../shared/display-name.js');
+const { nameKey, validName, moderateText: sharedModerateText } = require('../shared/display-name.js');
 const { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } = require('node:crypto');
 const { dirname } = require('node:path');
 
@@ -115,6 +115,45 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       old_override INTEGER, new_override INTEGER
     );
     CREATE INDEX IF NOT EXISTS editorial_history ON editorial_audit(kind, entity, id DESC);
+    CREATE TABLE IF NOT EXISTS playlists (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', cover TEXT NOT NULL DEFAULT '',
+      created INTEGER NOT NULL, updated INTEGER NOT NULL, import_id TEXT NOT NULL DEFAULT ''
+    );
+    CREATE INDEX IF NOT EXISTS playlists_user ON playlists(user_id, updated DESC, id DESC);
+    CREATE TABLE IF NOT EXISTS playlist_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, playlist_id INTEGER NOT NULL REFERENCES playlists(id) ON DELETE CASCADE,
+      position INTEGER NOT NULL, track_json TEXT NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS playlist_item_position ON playlist_items(playlist_id, position);
+    CREATE TABLE IF NOT EXISTS music_comments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, song_id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      parent_id INTEGER REFERENCES music_comments(id) ON DELETE CASCADE, content TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'visible', timestamp_ms INTEGER, recording_id TEXT NOT NULL DEFAULT '',
+      created INTEGER NOT NULL, updated INTEGER NOT NULL, likes INTEGER NOT NULL DEFAULT 0, submission_id TEXT
+    );
+    CREATE INDEX IF NOT EXISTS music_comments_song ON music_comments(song_id, status, created DESC, id DESC);
+    CREATE INDEX IF NOT EXISTS music_comments_user ON music_comments(user_id, created DESC);
+    CREATE TABLE IF NOT EXISTS music_comment_likes (
+      comment_id INTEGER NOT NULL REFERENCES music_comments(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, created INTEGER NOT NULL,
+      PRIMARY KEY(comment_id,user_id)
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS music_comment_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, comment_id INTEGER NOT NULL REFERENCES music_comments(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, reason TEXT NOT NULL, created INTEGER NOT NULL,
+      UNIQUE(comment_id,user_id)
+    );
+    CREATE INDEX IF NOT EXISTS music_comment_reports_queue ON music_comment_reports(created DESC);
+    CREATE TABLE IF NOT EXISTS music_user_mutes (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      reason TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL, updated INTEGER NOT NULL
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS music_comment_moderation (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, comment_id INTEGER NOT NULL REFERENCES music_comments(id) ON DELETE CASCADE,
+      moderator_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, status TEXT NOT NULL,
+      reason TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL
+    );
   `);
   const statements = new Map();
   const sql = source => {
@@ -144,6 +183,12 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     // Give legacy accounts a non-sensitive, editable display name immediately; users can replace it in settings.
     db.exec("UPDATE users SET nickname=game_nickname, game_nickname='' WHERE game_nickname<>''");
     db.exec("UPDATE users SET nickname='用户' || substr(CAST(id AS TEXT), -6) WHERE nickname=''");
+    const playlistColumns = new Set(db.prepare('PRAGMA table_info(playlists)').all().map(col => col.name));
+    if (!playlistColumns.has('import_id')) db.exec("ALTER TABLE playlists ADD COLUMN import_id TEXT NOT NULL DEFAULT ''");
+    db.exec("CREATE UNIQUE INDEX IF NOT EXISTS playlists_user_import ON playlists(user_id, import_id) WHERE import_id<>''");
+    if (!db.prepare('PRAGMA table_info(music_comments)').all().some(col => col.name === 'submission_id'))
+      db.exec('ALTER TABLE music_comments ADD COLUMN submission_id TEXT');
+    db.exec('CREATE UNIQUE INDEX IF NOT EXISTS music_comments_submission ON music_comments(user_id, submission_id) WHERE submission_id IS NOT NULL');
   });
 
   // Writers hold BEGIN IMMEDIATE across both name columns, including first registration.
@@ -358,6 +403,428 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     });
   }
 
+  function normalizePlaylistTrack(track) {
+    const value = track && typeof track === 'object' ? track : {};
+    const clean = {};
+    for (const key of [
+      'id',
+      'songId',
+      'versionId',
+      'versionLabel',
+      'durationMs',
+      'releaseId',
+      'albumId',
+      'album',
+      'trackNumber',
+      'discNumber',
+      'url',
+      'sourceUrl',
+      'artist',
+      'name',
+      'cover',
+      'vocalists',
+      'performanceId',
+      'sessionId',
+      'setlistNo',
+      'sourceContext',
+      'recordingLabel',
+      'playable',
+      'unplayable',
+    ]) {
+      if (value[key] !== undefined && value[key] !== null) clean[key] = value[key];
+    }
+    return clean;
+  }
+  function playlistRows(user) {
+    return sql(
+      'SELECT id,name,description,cover,created,updated,import_id FROM playlists WHERE user_id=? ORDER BY updated DESC,id DESC',
+    )
+      .all(user)
+      .map((row) => ({
+        ...row,
+        items: sql(
+          'SELECT id,position,track_json,created,updated FROM playlist_items WHERE playlist_id=? ORDER BY position,id',
+        )
+          .all(row.id)
+          .map((item) => ({
+            id: item.id,
+            position: item.position,
+            track: parsePlaylistTrack(item.track_json, item.id),
+            created: item.created,
+            updated: item.updated,
+          })),
+      }));
+  }
+  function parsePlaylistTrack(value, itemId) {
+    try {
+      const track = JSON.parse(value);
+      return track && typeof track === 'object' && !Array.isArray(track)
+        ? track
+        : { id: 'playlist-item-' + itemId, name: '资料暂不可用', unplayable: true };
+    } catch {
+      return { id: 'playlist-item-' + itemId, name: '资料暂不可用', unplayable: true };
+    }
+  }
+  function playlist(user, id) {
+    const row = sql(
+      'SELECT id,name,description,cover,created,updated,import_id FROM playlists WHERE user_id=? AND id=?',
+    ).get(user, id);
+    if (!row) return null;
+    row.items = sql(
+      'SELECT id,position,track_json,created,updated FROM playlist_items WHERE playlist_id=? ORDER BY position,id',
+    )
+      .all(id)
+      .map((item) => ({
+        id: item.id,
+        position: item.position,
+        track: parsePlaylistTrack(item.track_json, item.id),
+        created: item.created,
+        updated: item.updated,
+      }));
+    return row;
+  }
+  function createPlaylist(user, fields = {}) {
+    return transaction(() => {
+      const now = clock();
+      const name =
+        String(fields.name || '')
+          .trim()
+          .slice(0, 80) || '我的歌单';
+      const row = sql(
+        'INSERT INTO playlists(user_id,name,description,cover,created,updated,import_id) VALUES (?,?,?,?,?,?,?) RETURNING id',
+      ).get(
+        user,
+        name,
+        String(fields.description || '')
+          .trim()
+          .slice(0, 240),
+        String(fields.cover || '').slice(0, 1000),
+        now,
+        now,
+        String(fields.importId || '').slice(0, 120),
+      );
+      let position = 1;
+      for (const raw of Array.isArray(fields.tracks) ? fields.tracks : []) {
+        const track = normalizePlaylistTrack(raw);
+        if (!track.id && !track.songId) continue;
+        sql('INSERT INTO playlist_items(playlist_id,position,track_json,created,updated) VALUES (?,?,?,?,?)').run(
+          row.id,
+          position++,
+          JSON.stringify(track),
+          now,
+          now,
+        );
+      }
+      return playlist(user, row.id);
+    });
+  }
+  // Imports are keyed by the guest browser's stable playlist id. A retry returns
+  // the existing account playlist and never replaces edits made after import.
+  function importPlaylist(user, fields = {}) {
+    const importId = String(fields.importId || '').slice(0, 120);
+    if (!importId) return { playlist: createPlaylist(user, fields), created: true };
+    const existing = sql('SELECT id FROM playlists WHERE user_id=? AND import_id=?').get(user, importId);
+    if (existing) return { playlist: playlist(user, existing.id), created: false };
+    try {
+      return { playlist: createPlaylist(user, { ...fields, importId }), created: true };
+    } catch (error) {
+      if (!String(error?.message || '').includes('UNIQUE')) throw error;
+      const retry = sql('SELECT id FROM playlists WHERE user_id=? AND import_id=?').get(user, importId);
+      if (!retry) throw error;
+      return { playlist: playlist(user, retry.id), created: false };
+    }
+  }
+  function updatePlaylist(user, id, fields = {}) {
+    return transaction(() => {
+      const old = playlist(user, id);
+      if (!old) return null;
+      const now = clock();
+      sql('UPDATE playlists SET name=?,description=?,cover=?,updated=? WHERE id=? AND user_id=?').run(
+        fields.name == null ? old.name : String(fields.name).trim().slice(0, 80) || old.name,
+        fields.description == null ? old.description : String(fields.description).trim().slice(0, 240),
+        fields.cover == null ? old.cover : String(fields.cover).slice(0, 1000),
+        now,
+        id,
+        user,
+      );
+      return playlist(user, id);
+    });
+  }
+  function deletePlaylist(user, id) {
+    return Boolean(sql('DELETE FROM playlists WHERE id=? AND user_id=?').run(id, user).changes);
+  }
+  function addPlaylistItems(user, id, tracks = [], { replace = false, restorePositions, previousIds } = {}) {
+    return transaction(() => {
+      const row = playlist(user, id);
+      if (!row) return null;
+      if (restorePositions) {
+        if (replace || !Array.isArray(previousIds) || previousIds.length !== row.items.length ||
+            row.items.some((item, i) => item.id !== previousIds[i])) return { conflict: true };
+        const occupied = new Set(row.items.map(item => item.position));
+        if (restorePositions.some(pos => occupied.has(pos))) return { conflict: true };
+      }
+      if (replace) sql('DELETE FROM playlist_items WHERE playlist_id=?').run(id);
+      let position = replace ? 1 : Number(row.items.at(-1)?.position || 0) + 1;
+      const now = clock();
+      for (const [index, raw] of tracks.entries()) {
+        const track = normalizePlaylistTrack(raw);
+        if (!track.id && !track.songId) continue;
+        sql('INSERT INTO playlist_items(playlist_id,position,track_json,created,updated) VALUES (?,?,?,?,?)').run(
+          id,
+          restorePositions ? restorePositions[index] : position++,
+          JSON.stringify(track),
+          now,
+          now,
+        );
+      }
+      sql('UPDATE playlists SET updated=? WHERE id=? AND user_id=?').run(now, id, user);
+      return playlist(user, id);
+    });
+  }
+  function reorderPlaylist(user, id, ids = [], previousIds, { minimal = false } = {}) {
+    return transaction(() => {
+      if (!sql('SELECT 1 FROM playlists WHERE id=? AND user_id=?').get(id, user)) return null;
+      const current = sql('SELECT id,position FROM playlist_items WHERE playlist_id=? ORDER BY position').all(id);
+      const currentIds = current.map(item => String(item.id));
+      if (previousIds !== undefined && (
+        !Array.isArray(previousIds) || previousIds.length !== currentIds.length ||
+        previousIds.some((value, index) => String(value) !== currentIds[index])
+      )) return { conflict: true, currentIds };
+
+      const requested = ids.map(String);
+      const selected = new Set(requested);
+      const byId = new Map(current.map(item => [String(item.id), item]));
+      if (selected.size !== requested.length || requested.some(key => !byId.has(key))) return { invalid: true };
+      const ordered = requested.concat(currentIds.filter(key => !selected.has(key)));
+      const changes = [];
+      for (const [index, key] of ordered.entries()) {
+        if (key !== currentIds[index]) changes.push({ id: byId.get(key).id, position: current[index].position });
+      }
+      if (changes.length) {
+        const now = clock();
+        // Vacate only the changed positions before swapping them under the unique position index.
+        const vacate = sql('UPDATE playlist_items SET position=-position WHERE id=? AND playlist_id=?');
+        const move = sql('UPDATE playlist_items SET position=?,updated=? WHERE id=? AND playlist_id=?');
+        for (const item of changes) vacate.run(item.id, id);
+        for (const item of changes) move.run(item.position, now, item.id, id);
+        sql('UPDATE playlists SET updated=? WHERE id=?').run(now, id);
+      }
+      return minimal ? { id } : playlist(user, id);
+    });
+  }
+  function removePlaylistItems(user, id, ids = [], returnRemoved = false) {
+    return transaction(() => {
+      const row = playlist(user, id);
+      if (!row) return null;
+      const list = [...new Set(ids.map(Number).filter(Number.isInteger))];
+      if (list.length)
+        sql(
+          'DELETE FROM playlist_items WHERE playlist_id=? AND id IN (' + list.map(() => '?').join(',') + ')',
+        ).run(id, ...list);
+      const now = clock();
+      sql('UPDATE playlists SET updated=? WHERE id=?').run(now, id);
+      const result = playlist(user, id);
+      if (!returnRemoved) return result;
+      const selected = new Set(list);
+      return { playlist: result, removed: row.items.filter(item => selected.has(item.id)) };
+    });
+  }
+
+  const moderateText = (value) => sharedModerateText(value, 2000);
+  function comments(songId, { before = Number.MAX_SAFE_INTEGER, limit = 30, user = 0, sort = 'new' } = {}) {
+    const pageSize = Math.min(50, Math.max(1, Number(limit) || 30));
+    const hot = sort === 'hot';
+    const legacyBefore = typeof before !== 'string' || !before.includes(':');
+    const cursor =
+      typeof before === 'string' && before.includes(':')
+        ? before.split(':').map(Number)
+        : [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER];
+    const cursorLikes = hot ? (Number.isFinite(cursor[0]) ? cursor[0] : Number.MAX_SAFE_INTEGER) : null;
+    const cursorId = legacyBefore
+      ? (Number(before) || Number.MAX_SAFE_INTEGER)
+      : (Number.isFinite(cursor[1]) ? cursor[1] : Number.MAX_SAFE_INTEGER);
+    const cursorCreated = hot ? null : (
+      typeof before === 'string' && before.includes(':')
+        ? (Number.isFinite(cursor[0]) ? cursor[0] : Number.MAX_SAFE_INTEGER)
+        : Number.MAX_SAFE_INTEGER
+    );
+    const order = hot ? 'c.likes DESC,c.id DESC' : 'c.created DESC,c.id DESC';
+    const predicate = hot
+      ? '(c.likes<? OR (c.likes=? AND c.id<?))'
+      : legacyBefore ? 'c.id<?' : '(c.created<? OR (c.created=? AND c.id<?))';
+    const rows =
+      sql(`SELECT c.id,c.song_id,c.user_id,c.parent_id,c.content,c.timestamp_ms,c.recording_id,c.created,c.updated,c.likes,
+      u.nickname,u.avatar_kind,u.avatar_value,p.content AS parent_content,pu.nickname AS parent_nickname,
+      EXISTS(SELECT 1 FROM music_comment_likes l WHERE l.comment_id=c.id AND l.user_id=?) AS liked
+      FROM music_comments c JOIN users u ON u.id=c.user_id
+      LEFT JOIN music_comments p ON p.id=c.parent_id AND p.song_id=c.song_id AND p.status='visible'
+        AND NOT EXISTS(SELECT 1 FROM music_user_mutes pm WHERE pm.user_id=p.user_id)
+      LEFT JOIN users pu ON pu.id=p.user_id
+      WHERE c.song_id=? AND c.status='visible' AND NOT EXISTS(SELECT 1 FROM music_user_mutes m WHERE m.user_id=c.user_id) AND ${predicate}
+      ORDER BY ${order} LIMIT ?`).all(
+        ...(hot
+          ? [user, songId, cursorLikes, cursorLikes, cursorId, pageSize + 1]
+          : (legacyBefore
+            ? [user, songId, cursorId, pageSize + 1]
+            : [user, songId, cursorCreated, cursorCreated, cursorId, pageSize + 1])),
+      );
+    const hasNext = rows.length > pageSize;
+    rows.splice(pageSize);
+    const total = sql(
+      "SELECT COUNT(*) AS n FROM music_comments c WHERE c.song_id=? AND c.status='visible' AND NOT EXISTS(SELECT 1 FROM music_user_mutes m WHERE m.user_id=c.user_id)",
+    ).get(songId).n;
+    const last = rows.at(-1);
+    return {
+      items: rows.map((row) => ({ ...row, liked: Boolean(row.liked) })),
+      total,
+      next: hasNext ? (hot ? `${last.likes}:${last.id}` : `${last.created}:${last.id}`) : null,
+    };
+  }
+  function addComment(user, fields = {}) {
+    return transaction(() => {
+      if (sql('SELECT 1 FROM music_user_mutes WHERE user_id=?').get(user))
+        return { rejected: '此账号暂时无法发表评论。' };
+      const checkText = moderateText(fields.content);
+      if (!checkText.ok) return { rejected: checkText.reason };
+      const now = clock();
+      const songId = String(fields.songId || '').slice(0, 160);
+      if (!songId) return { rejected: '歌曲不存在。' };
+      const parent = fields.parentId == null ? null : Number(fields.parentId);
+      if (parent != null && (!Number.isSafeInteger(parent) || parent < 1)) return { rejected: '回复目标不存在。' };
+      if (
+        parent &&
+        !sql("SELECT 1 FROM music_comments WHERE id=? AND song_id=? AND status='visible'").get(parent, songId)
+      )
+        return { rejected: '回复目标不存在。' };
+      const timestamp =
+        fields.timestampMs == null ? null : Math.max(0, Math.min(86_400_000, Number(fields.timestampMs) || 0));
+      const recording = String(fields.recordingId || '').slice(0, 180);
+      const submission = fields.submissionId ?? null;
+      // A lost response can cause the same submission to be sent twice.
+      if (submission !== null) {
+        if (typeof submission !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(submission))
+          return { rejected: '评论提交编号无效。' };
+        const saved = sql('SELECT id,song_id,parent_id,content,timestamp_ms,recording_id FROM music_comments WHERE user_id=? AND submission_id=?').get(user, submission);
+        if (saved) {
+          if (saved.song_id !== songId || saved.parent_id !== parent || saved.content !== checkText.text ||
+              saved.timestamp_ms !== timestamp || saved.recording_id !== recording)
+            return { rejected: '评论内容已更改，请重新提交。' };
+          return { id: saved.id };
+        }
+      }
+      if (sql('SELECT COUNT(*) n FROM music_comments WHERE user_id=? AND created>?').get(user, now - 60).n >= 6)
+        return { limited: true };
+      const row = sql(
+        'INSERT INTO music_comments(song_id,user_id,parent_id,content,timestamp_ms,recording_id,created,updated,submission_id) VALUES (?,?,?,?,?,?,?,?,?) RETURNING id',
+      ).get(
+        songId,
+        user,
+        parent,
+        checkText.text,
+        timestamp,
+        recording,
+        now,
+        now,
+        submission,
+      );
+      return { id: row.id };
+    });
+  }
+  function deleteComment(user, id) {
+    return Boolean(
+      sql(
+        "UPDATE music_comments SET status='deleted',updated=? WHERE id=? AND user_id=? AND status='visible'",
+      ).run(clock(), id, user).changes,
+    );
+  }
+  function likeComment(user, id, value) {
+    return transaction(() => {
+      const exists = sql("SELECT 1 FROM music_comments WHERE id=? AND status='visible'").get(id);
+      if (!exists) return false;
+      if (value) {
+        const added = sql('INSERT OR IGNORE INTO music_comment_likes VALUES (?,?,?)').run(
+          id,
+          user,
+          clock(),
+        ).changes;
+        if (added) sql('UPDATE music_comments SET likes=likes+1 WHERE id=?').run(id);
+      } else {
+        const removed = sql('DELETE FROM music_comment_likes WHERE comment_id=? AND user_id=?').run(
+          id,
+          user,
+        ).changes;
+        if (removed) sql('UPDATE music_comments SET likes=MAX(0,likes-1) WHERE id=?').run(id);
+      }
+      return true;
+    });
+  }
+  function reportComment(user, id, reason = '') {
+    return transaction(() => {
+      if (!sql("SELECT 1 FROM music_comments WHERE id=? AND status='visible'").get(id)) return false;
+      return Boolean(
+        sql('INSERT OR IGNORE INTO music_comment_reports(comment_id,user_id,reason,created) VALUES (?,?,?,?)').run(
+          id,
+          user,
+          String(reason).slice(0, 200),
+          clock(),
+        ).changes,
+      );
+    });
+  }
+  function moderateComment(id, status, moderator = 0, reason = '') {
+    return transaction(() => {
+      const now = clock();
+      const changed = Boolean(
+        sql("UPDATE music_comments SET status=?,updated=? WHERE id=? AND status<>'deleted'").run(status, now, id)
+          .changes,
+      );
+      if (changed && status === 'visible') sql('DELETE FROM music_comment_reports WHERE comment_id=?').run(id);
+      if (changed && moderator)
+        sql(
+          'INSERT INTO music_comment_moderation(comment_id,moderator_id,status,reason,created) VALUES (?,?,?,?,?)',
+        ).run(id, moderator, status, String(reason).slice(0, 500), now);
+      return changed;
+    });
+  }
+  function muteUser(id, reason = '') {
+    if (!sql('SELECT 1 FROM users WHERE id=?').get(id)) return false;
+    const now = clock();
+    return Boolean(
+      sql(`INSERT INTO music_user_mutes(user_id,reason,created,updated) VALUES (?,?,?,?)
+      ON CONFLICT(user_id) DO UPDATE SET reason=excluded.reason,updated=excluded.updated`).run(
+        id,
+        String(reason).slice(0, 200),
+        now,
+        now,
+      ),
+    );
+  }
+  function unmuteUser(id) {
+    return Boolean(sql('DELETE FROM music_user_mutes WHERE user_id=?').run(id).changes);
+  }
+  function mutedUsers() {
+    return sql('SELECT user_id,reason,created,updated FROM music_user_mutes ORDER BY updated DESC').all();
+  }
+  function moderationQueue({ limit = 50 } = {}) {
+    return sql(`SELECT c.id,c.song_id,c.parent_id,c.content,c.status,c.timestamp_ms,c.recording_id,c.created,c.updated,c.likes,
+      c.user_id,u.nickname,COUNT(r.id) AS reports,GROUP_CONCAT(DISTINCT r.reason) AS reasons FROM music_comments c JOIN users u ON u.id=c.user_id
+      LEFT JOIN music_comment_reports r ON r.comment_id=c.id WHERE c.status='hidden'
+      GROUP BY c.id ORDER BY reports DESC,c.updated DESC LIMIT ?`).all(
+      Math.min(100, Math.max(1, Number(limit) || 50)),
+    );
+  }
+  function reportedComments({ limit = 50 } = {}) {
+    return sql(`SELECT c.id,c.song_id,c.user_id,c.content,c.status,c.created,c.updated,c.likes,u.nickname,
+      COUNT(r.id) AS reports,GROUP_CONCAT(DISTINCT r.reason) AS reasons FROM music_comments c JOIN users u ON u.id=c.user_id
+      JOIN music_comment_reports r ON r.comment_id=c.id WHERE c.status='visible' GROUP BY c.id
+      ORDER BY reports DESC,c.updated DESC LIMIT ?`).all(Math.min(100, Math.max(1, Number(limit) || 50)));
+  }
+  function userComments(user) {
+    return sql(
+      'SELECT id,song_id,parent_id,content,status,timestamp_ms,recording_id,created,updated,likes FROM music_comments WHERE user_id=? ORDER BY created DESC,id DESC',
+    ).all(user);
+  }
+
   let cachedEditorial;
   function editorialSnapshot() {
     const version = sql('PRAGMA data_version').get().data_version;
@@ -458,6 +925,9 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
   return {
     battlePlayers, nameTaken, issueCode, verifyCode, loginWithPassword, setPassword, seedAccounts, userForToken, updateProfile, removeUnusedAvatar,
     updateFavorite, submissions, submit, addEvidence, queue, review,
+    playlists: playlistRows, playlist, createPlaylist, importPlaylist, updatePlaylist, deletePlaylist, addPlaylistItems, reorderPlaylist, removePlaylistItems,
+    comments, userComments, addComment, deleteComment, likeComment, reportComment, moderateComment, moderationQueue,
+    reportedComments, muteUser, unmuteUser, mutedUsers,
     consumeChallenge(nonce, expiry, now) {
       return transaction(() => {
         sql('DELETE FROM used_challenges WHERE expires<=?').run(now);
