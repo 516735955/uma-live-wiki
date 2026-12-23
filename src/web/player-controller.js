@@ -60,7 +60,7 @@
     }).filter(Boolean);
   }
 
-  const AUDIO_QUALITIES = ['standard', 'exhigh', 'lossless', 'hires'];
+  const AUDIO_QUALITIES = ['standard', 'higher', 'exhigh', 'lossless', 'hires'];
   const DEFAULT_QUALITY = 'exhigh';
 
   function normalizeTrack(track) {

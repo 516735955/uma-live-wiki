@@ -83,6 +83,7 @@ STEPS = [
     ('events', ['crawl_events.py']),
     ('programs', ['crawl_official_programs.py']),
     ('albums', ['auto_albums.py']),
+    ('music-radio', ['sync_music_radio.py']),
     ('setlists', ['auto_setlists.py']),
     ('voice-backfill', ['overseas_profiles.py', 'apply', 'voices', 'data/auto_update/overseas/voices.json']),
     ('venue-backfill', ['overseas_references.py', 'apply', 'venues']),
@@ -139,6 +140,7 @@ STEP_OUTPUTS = {
                             'generated/anime-catalog.json', 'generated/anime-relation-index.json'],
     'music-metadata': ['sources/music/credits.json', 'sources/music/creators.json', 'sources/music/lyrics.json', 'sources/music/lyric-timings.json'],
     'music-readings': ['sources/music/lyrics.json'],
+    'music-radio': ['sources/music/radio.json'],
     'voice-profiles': ['sources/events/voice-actor-details.json'],
     'music-build': ['generated/song-catalog.json', 'generated/creator-catalog.json', 'generated/appearance-index.json'],
     'song-pool': ['sources/battle/song-pool.json'],
@@ -351,6 +353,8 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             'event-localization': {'catalogs'},
             'event-images': {'catalogs'},
             'entity-localization': {'characters', 'horse-profiles', 'anime', 'anime-build'},
+            'music-radio': {'albums'},
+            'music-metadata': {'albums'},
             'music-readings': {'music-metadata'},
             'music-build': {'catalogs', 'music-metadata', 'music-readings', 'voice-profiles'},
             'song-pool': {'catalogs', 'music-build'},
@@ -408,6 +412,8 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             entry['next_at'] = previous.get('next_at', finished)
         elif production and name == 'albums':
             entry['next_at'] = finished + (30 * 60 if ok else 10 * 60)
+        elif production and name in {'music-radio', 'music-metadata'}:
+            entry['next_at'] = finished + (3 * 3600 if ok else RETRY)
         if ok and name == 'programs' and not probe:
             coverage = read_json(ROOT/'data/sources/events/official-programs.json', {}).get('coverage', {})
             messages = coverage.get('metadata_recheck_pending', [])

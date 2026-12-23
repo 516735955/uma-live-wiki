@@ -124,6 +124,7 @@ exports.createService = function (deps) {
   async function handleAudioProxy(req, res, params, options = {}) {
     let target = params.get("url");
     let selected = null;
+    let retrySource;
     if (params.has('track')) {
       const id = params.get('track');
       const quality = params.get('quality') || 'auto';
@@ -142,6 +143,16 @@ exports.createService = function (deps) {
       }
       const expectedDuration = track.duration || (options.playToEnd ? Math.round(options.durationSec * 1000) || 0 : 0);
       selected = await deps.neteaseAudio.lookup(id, quality, expectedDuration, info, info && params.get('levels') === '1').catch(() => null);
+      if (selected && !info) {
+        retrySource = async () => {
+          deps.neteaseAudio.failed?.(selected);
+          // Byte positions from different encodings cannot be spliced. A seek
+          // after an upstream failure must reload at the player's media time.
+          if (req.headers.range && !/^bytes=0-/.test(req.headers.range)) return null;
+          const replacement = await deps.neteaseAudio.lookup(id, quality, expectedDuration, false, false);
+          return replacement?.status === 'full' && replacement.url !== selected.url ? replacement : null;
+        };
+      }
       if (res.destroyed) return;
       if (options.playToEnd && selected?.status === 'preview') {
         res.writeHead(404, { 'Cache-Control': 'private, no-store' });
@@ -151,7 +162,8 @@ exports.createService = function (deps) {
       if (info) {
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
         return res.end(JSON.stringify(selected ? {
-          actual: selected.actual, status: selected.status, duration: selected.duration, levels: selected.levels
+          actual: selected.actual, status: selected.status, duration: selected.duration, levels: selected.levels,
+          source: selected.program ? 'radio' : 'album', hasAlternative: !!selected.hasAlternative
         } : { actual: '', status: fallback ? 'unknown' : 'unavailable', duration: 0, levels: [] }));
       }
       target = selected?.url || fallback;
@@ -178,8 +190,18 @@ exports.createService = function (deps) {
       else res.destroy();
     }, 18000);
 
-    function tryNext() {
+    async function tryNext() {
       if (clientClosed) return;
+      if (idx >= candidates.length && retrySource) {
+        const retry = retrySource;
+        retrySource = null;
+        const replacement = await retry().catch(() => null);
+        if (clientClosed) return;
+        if (replacement) {
+          selected = replacement;
+          candidates.push(replacement.url);
+        }
+      }
       if (idx >= candidates.length) {
         clearTimeout(deadline);
         try {
@@ -274,6 +296,7 @@ exports.createService = function (deps) {
             deps.pipeline(r, res, function (streamError) {
               activeResponse = null;
               if (streamError && !clientClosed && !res.writableEnded) {
+                if (selected && !res.destroyed) deps.neteaseAudio.failed?.(selected);
                 try {
                   res.destroy(streamError);
                 } catch (e) {}

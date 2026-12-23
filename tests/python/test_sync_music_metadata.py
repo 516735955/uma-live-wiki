@@ -13,6 +13,16 @@ SPEC.loader.exec_module(SYNC)
 
 
 class MusicMetadataSyncTest(unittest.TestCase):
+    def test_split_refrain_uses_first_real_timestamp_and_retains_repeat_order(self):
+        from pipelines.music_pipeline.lyrics import align_provider_lines
+        source = [{"text": text, "start_ms": index * 1500}
+                  for index, text in enumerate(["intro", "rain", "fall", "wind", "rainfall"])]
+        rows = align_provider_lines(source, ["rainfall", "wind", "rainfall"])
+        self.assertEqual([row["start_ms"] for row in rows], [1500, 4500, 6000])
+        self.assertFalse(align_provider_lines(source, ["unrelated words"]))
+        joined = align_provider_lines([{"text": "Sky cloud", "start_ms": 810}], ["Sky", "cloud"])
+        self.assertEqual([row["start_ms"] for row in joined], [810, 810])
+
     def test_lyrimuse_candidate_prefers_timed_high_score_result(self):
         from pipelines.music_pipeline.lyrimuse import _candidate, _matches_identity
         result = _candidate({"candidates": [

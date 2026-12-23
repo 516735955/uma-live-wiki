@@ -2,7 +2,8 @@
 
 const fs = require('node:fs/promises');
 
-const LEVELS = ['standard', 'exhigh', 'lossless', 'hires'];
+const LEVELS = ['standard', 'higher', 'exhigh', 'lossless', 'hires'];
+const MP3_LEVELS = new Map([[128, 'standard'], [192, 'higher'], [320, 'exhigh']]);
 const ORIGIN = 'https://music.163.com';
 const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36';
 
@@ -29,10 +30,36 @@ function neteaseCdn(value) {
   }
 }
 
-function createNetEaseAudio({ sessionFile, fetchJson } = {}) {
+function createNetEaseAudio({ sessionFile, radioFile, fetchJson } = {}) {
   let playback = { session: '', cache: new Map() };
   const anonymous = { session: '', cache: new Map() };
   const metadata = new Map();
+  const failures = new Map();
+  let radio = {}, nextRead = 0, pendingRadio;
+
+  async function programFor(id, duration) {
+    if (!radioFile || !duration) return null;
+    if (Date.now() >= nextRead) {
+      pendingRadio ||= fs.readFile(radioFile, 'utf8').then(text => {
+        const doc = JSON.parse(text);
+        if (doc.radio === '968692409' && doc.tracks) radio = doc.tracks;
+      }).catch(() => {}).finally(() => { pendingRadio = null; nextRead = Date.now() + 60_000; });
+      await pendingRadio;
+    }
+    const item = radio[id];
+    return item && /^\d{1,16}$/.test(item.track) && item.track !== id &&
+      Math.abs(1000 * item.seconds - duration) <= 1300 ? item.track : null;
+  }
+
+  function failed(stream) {
+    if (!stream?.key) return;
+    if (stream.hasAlternative) {
+      if (failures.size >= 128) failures.delete(failures.keys().next().value);
+      failures.set(stream.key, Date.now() + 45_000);
+    }
+    playback.cache.delete(stream.key);
+    anonymous.cache.delete(stream.key);
+  }
   async function readSession() {
     if (!sessionFile) return '';
     return fs.readFile(sessionFile, 'utf8').then(value => value.trim(), error => {
@@ -71,9 +98,11 @@ function createNetEaseAudio({ sessionFile, fetchJson } = {}) {
     return response.json();
   });
 
-  function resolve(id, quality, state) {
+  function resolve(id, quality, state, program = false) {
     const wanted = quality === 'auto' ? 'exhigh' : quality;
-    return cached(state.cache, id + ':' + wanted, async () => {
+    const key = id + ':' + wanted;
+    if (failures.get(key) > Date.now()) return Promise.resolve(null);
+    return cached(state.cache, key, async () => {
       const params = new URLSearchParams({
         ids: JSON.stringify([Number(id)]), level: wanted,
         encodeType: wanted === 'lossless' || wanted === 'hires' ? 'flac' : 'mp3'
@@ -84,9 +113,16 @@ function createNetEaseAudio({ sessionFile, fetchJson } = {}) {
       if (!row || row.code !== 200 || !neteaseCdn(row.url)) return null;
       const url = new URL(row.url);
       url.protocol = 'https:';
-      const actual = LEVELS.includes(row.level) ? row.level : '';
+      let actual = LEVELS.includes(row.level) ? row.level : '';
+      let duration = Number(row.time) || 0;
+      if (program) {
+        // DJ programs carry MP3 bitrate and size, often without level or time.
+        actual = MP3_LEVELS.get(Math.round(row.br / 1000));
+        if (!actual || (row.type && row.type !== 'mp3') || !(row.size > 0) || row.freeTrialInfo) return null;
+        duration ||= Math.round(row.size * 8000 / row.br);
+      }
       if (['lossless', 'hires'].includes(actual) && row.type !== 'flac') return null;
-      return { url: url.href, actual, duration: Number(row.time) || 0, trial: !!row.freeTrialInfo, cookie: state.session };
+      return { key, url: url.href, actual, duration, trial: !!row.freeTrialInfo, cookie: state.session, program };
     });
   }
 
@@ -107,18 +143,31 @@ function createNetEaseAudio({ sessionFile, fetchJson } = {}) {
       const publicRow = await resolve(id, level, anonymous).catch(() => null);
       return publicRow && (!member || !publicRow.trial) ? publicRow : member;
     }
-    let row = await preferred(quality);
-    if ((!row || row.trial) && !['auto', 'exhigh'].includes(quality)) {
-      const fallback = await preferred('auto');
-      if (fallback && (!row || !fallback.trial)) row = fallback;
-    }
-    if (!row) return null;
     const expected = await duration;
     const classify = stream => stream.trial || (expected > 0 && stream.duration > 0 && stream.duration < expected - 2000) ? 'preview'
       : stream.duration > 0 ? 'full' : 'unknown';
-    const result = { ...row, status: classify(row), levels: [] };
+    const program = await programFor(id, expected);
+    async function pick(level) {
+      const primary = await preferred(level);
+      if (!program || ['lossless','hires'].includes(level) ||
+          (primary && classify(primary) === 'full' && primary.actual === level)) return primary;
+      const alternate = await resolve(program, level, anonymous, true).catch(() => null);
+      if (alternate && alternate.actual === level && Math.abs(alternate.duration - expected) <= 1000) return alternate;
+      return primary;
+    }
+    let row = await pick(quality === 'auto' ? 'exhigh' : quality);
+    if ((!row || classify(row) !== 'full') && !['auto', 'exhigh'].includes(quality)) {
+      const fallback = await pick('exhigh');
+      if (fallback && (!row || classify(fallback) === 'full')) row = fallback;
+    }
+    if (program && (!row || classify(row) !== 'full') && quality !== 'standard') {
+      const fallback = await pick('standard');
+      if (fallback && classify(fallback) === 'full') row = fallback;
+    }
+    if (!row) return null;
+    const result = { ...row, status: classify(row), hasAlternative: !!program, levels: [] };
     if (includeLevels && result.status === 'full') {
-      const available = await Promise.allSettled(LEVELS.map(level => resolve(id, level, row.cookie ? current : anonymous)));
+      const available = await Promise.allSettled(LEVELS.map(pick));
       result.levels = LEVELS.filter((level, index) => {
         const item = available[index];
         return item.status === 'fulfilled' && item.value?.actual === level && classify(item.value) === 'full';
@@ -127,7 +176,7 @@ function createNetEaseAudio({ sessionFile, fetchJson } = {}) {
     return result;
   }
 
-  return { lookup };
+  return { lookup, failed };
 }
 
 module.exports = { LEVELS, neteaseTrackId, neteaseCdn, createNetEaseAudio, USER_AGENT };

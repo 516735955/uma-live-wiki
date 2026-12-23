@@ -51,7 +51,8 @@ async function status(root, now = Math.floor(Date.now() / 1000)) {
   }
   const publication = {};
   for (const name of ['events','programs','setlists','catalogs','event-localization','event-images',
-    'voice-backfill','horse-backfill','pedigree-build','venue-backfill','song-pool','music-build','search-pronunciations']) {
+    'voice-backfill','horse-backfill','pedigree-build','venue-backfill','song-pool','music-radio',
+    'music-metadata','music-readings','music-build','search-pronunciations']) {
     const row = state.steps?.[name];
     const pending = !!state.pending_dependencies?.includes(name);
     if (row || pending) publication[name] = {

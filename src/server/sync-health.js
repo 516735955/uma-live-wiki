@@ -6,6 +6,7 @@ const { createNotifier } = require('./update-alerts.js');
 const sourceNames = {
   images: '节目缩略图', programs: '官方节目', setlists: '活动歌单', history: '历史资料',
   voices: '声优', venues: '会场', horses: '原型马',
+  'music-radio': '音乐电台', 'music-metadata': '音乐与歌词', 'music-readings': '歌词读音',
   events: '活动', catalogs: '目录发布', 'event-localization': '活动翻译', 'event-images': '活动图片',
   'voice-backfill': '声优补录', 'horse-backfill': '原型马补录', 'pedigree-build': '血统表',
   'venue-backfill': '会场补录', 'song-pool': '曲库', 'music-build': '音乐资料', 'search-pronunciations': '搜索读音',

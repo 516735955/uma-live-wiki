@@ -35,8 +35,14 @@ function kanaFor(token) {
 function tokenReading(token) {
   const text = token.surface_form || '';
   const kana = token.pronunciation || token.reading || (/[぀-ヿ]/.test(text) ? text : '');
-  const romaji = kana ? kanaToRomaji(kana) : (/^[A-Za-z0-9][A-Za-z0-9'_-]*$/.test(text) ? text : '');
+  const romaji = kana ? romanize(kana) : (/^[A-Za-z0-9][A-Za-z0-9'_-]*$/.test(text) ? text : '');
   return { text, kana, romaji };
+}
+
+function romanize(kana) {
+  const reading = kanaToRomaji(kana.replace(/[ぢヂ]([ゃゅょャュョ])/g, 'ジ$1')
+    .replace(/[ふフ][ゅュ]/g, 'fyu').replace(/[゛゜]/g, ''));
+  return /[ぁ-ヿ一-龯]/.test(reading) ? '' : reading;
 }
 
 function readingGroups(tokens) {
@@ -47,16 +53,32 @@ function readingGroups(tokens) {
     const previous = groups.at(-1);
     // Keep a geminate with the consonant it doubles. Attach common endings
     // to their stem so a conjugation cannot wrap in the middle of a word.
-    if (previous && /^[ァ-ヿ]+$/.test(part.kana) &&
-        (/ッ$/.test(previous.kana) || (token.pos === '助動詞' && /^(た|だ|たい|ない|ます|れる|られる)$/.test(part.text) && /[ぁ-ヿ一-龯]$/.test(previous.text)))) {
+    if (previous?.kana && /^[ぁ-ゖァ-ヺー]+$/.test(part.kana) &&
+        (/^[ゃゅょャュョ]/.test(part.kana) || /[っッ]$/.test(previous.kana) ||
+         (token.pos === '助動詞' && /^(た|だ|たい|ない|ます|れる|られる)$/.test(part.text) && /[ぁ-ヿ一-龯]$/.test(previous.text)))) {
       previous.text += part.text;
       previous.kana += part.kana;
-      previous.romaji = kanaToRomaji(previous.kana);
+      previous.romaji = romanize(previous.kana);
     } else {
       groups.push(part);
     }
   }
-  return groups;
+  // A repeated sound effect can span several dictionary tokens. Keep each
+  // complete mora group together above the matching characters.
+  const result = [];
+  for (const part of groups) {
+    const prefix = result.at(-1);
+    if (prefix && /^[ぁ-ゖ]$/.test(prefix.text) && /^([ぁ-ゖ][ゃゅょ]ん)[ぁ-ゖ]\1/.test(part.text)) {
+      prefix.text += part.text.slice(0, 3);
+      prefix.kana += part.kana.slice(0, 3);
+      prefix.romaji = romanize(prefix.kana);
+      part.text = part.text.slice(3);
+      part.kana = part.kana.slice(3);
+      part.romaji = romanize(part.kana);
+    }
+    result.push(part);
+  }
+  return result;
 }
 
 // Most incremental runs have no missing readings. Load the dictionary only
@@ -81,7 +103,8 @@ for (const row of Object.values(value.versions || {})) {
     const manual = row.reading_source_by_id?.[id] && row.reading_source_by_id[id] !== 'kuromoji';
     if (manual) continue;
     if (!rebuild && row.kana_by_id?.[id] && row.romaji_by_id?.[id] &&
-        existingTokens?.length && existingTokens.map(token => token.text).join('') === text) continue;
+        existingTokens?.length && existingTokens.map(token => token.text).join('') === text &&
+        !existingTokens.some(token => /[ぁ-ヿ一-龯゙]/.test(token.romaji))) continue;
     if (!text || !/[\u3040-\u30ff\u3400-\u9fff]/.test(text)) continue;
     if (!pending.has(text)) pending.set(text, []);
     pending.get(text).push({ row, id });

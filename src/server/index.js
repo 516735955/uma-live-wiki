@@ -98,6 +98,7 @@ services.audio = require("./server-audio.js").createService({
   http, https, pipeline,
   catalogAudioTrack: async id => (await catalogStore.get()).audioTracks.get(id),
   neteaseAudio: createNetEaseAudio({
+    radioFile: path.join(DATA_DIR, 'sources/music/radio.json'),
     sessionFile: process.env.UMA_NETEASE_SESSION_FILE ||
       (process.env.NEWS_RUNTIME_DIR && path.join(process.env.NEWS_RUNTIME_DIR, 'netease-audio-session'))
   })

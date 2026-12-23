@@ -31,13 +31,16 @@ def repair_lyrics(version_id, result, lyrics, timings):
     expected = pipeline_lyrics.lyric_document_lines(lyrics, version_id)
     timed = [line for line in lines if isinstance(line.get("start_ms"), int)]
     if expected:
-        positions = pipeline_lyrics.timing_line_positions([line["text"] for line in timed], expected)
-        matched = sum(position is not None for position in positions)
-        if matched < max(len(timed), len(expected)) * 0.9:
+        timed = pipeline_lyrics.align_provider_lines(timed, expected)
+        matched = len(timed)
+        # Allow provider line splits, but require almost all catalog lines.
+        if matched < len(expected) * 0.9:
             return False
         previous = timing.get("lines") or []
         if previous and timing.get("timing_quality") != "out_of_range":
             old_count = sum(bool(line.get("line_id") or line.get("text")) for line in previous)
+            if sum(bool(row.get("words")) for row in timed) < sum(bool(row.get("words")) for row in previous):
+                return False
             if matched < old_count or (matched == old_count and not (
                     any(line.get("words") for line in timed) and not any(line.get("words") for line in previous))):
                 return False
@@ -421,7 +424,15 @@ def main(argv: list[str] | None = None) -> int:
             candidates = []
         print(f"LyriMuse candidates: {len(candidates)}", flush=True)
         with pipeline_common.concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
-            futures = {pool.submit(pipeline_lyrimuse.search, recording, binary=engine): version_id for version_id, recording in candidates}
+            futures = {
+                pool.submit(
+                    pipeline_lyrimuse.search,
+                    recording,
+                    binary=engine,
+                    expected_lines=pipeline_lyrics.lyric_document_lines(lyrics, version_id),
+                ): version_id
+                for version_id, recording in candidates
+            }
             for index, future in enumerate(pipeline_common.concurrent.futures.as_completed(futures), 1):
                 version_id = futures[future]
                 result, error = future.result()

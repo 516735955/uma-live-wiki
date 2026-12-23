@@ -48,6 +48,7 @@ jobs:
           node tests/integration/test-accounts.js
           node tests/integration/test-music-library.js
           node tests/integration/test-player-controller.js
+          node --test tests/integration/test-netease-audio.js
           node tests/integration/test-battle-server.js
           node tests/integration/test-battle-rooms-flow.js
           python3 -m unittest discover -s tests/python -p 'test_*.py'

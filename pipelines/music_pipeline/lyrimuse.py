@@ -10,9 +10,10 @@ import os
 import re
 import shutil
 import subprocess
+from difflib import SequenceMatcher
 
 from . import common
-from .lyrics import parse_lyric
+from .lyrics import align_provider_lines, parse_lyric
 
 
 def executable() -> str:
@@ -92,7 +93,7 @@ def _candidate_lines(candidate: dict) -> list[dict]:
     return lines
 
 
-def _candidate(result: dict, recording: dict | None = None) -> dict | None:
+def _candidate(result: dict, recording: dict | None = None, expected_lines: list[str] | None = None) -> dict | None:
     rows = result.get("candidates") if isinstance(result, dict) else None
     if not isinstance(rows, list):
         return None
@@ -102,15 +103,34 @@ def _candidate(result: dict, recording: dict | None = None) -> dict | None:
             continue
         if recording and not _matches_identity(row, recording):
             continue
-        lines = _candidate_lines(row)
+        try:
+            lines = _candidate_lines(row)
+        except (ValueError, TypeError, OverflowError):
+            continue
+        for line in lines:
+            if line.get("words") and not _valid_timing([line], recording or {}):
+                line.pop("words")
         if recording and not _valid_timing(lines, recording):
             continue
         if not lines:
             continue
         row = dict(row)
         row["_lines"] = lines
+        if expected_lines:
+            expected = common.re.sub(r"\s+", "", "".join(expected_lines))
+            actual = common.re.sub(r"\s+", "", "".join(line.get("text", "") for line in lines))
+            row["_text_similarity"] = SequenceMatcher(None, expected, actual, autojunk=False).ratio()
+            aligned = align_provider_lines([line for line in lines if isinstance(line.get("start_ms"), int)], expected_lines)
+            row["_line_coverage"] = len(aligned) / len(expected_lines)
+        else:
+            row["_text_similarity"] = 0.0
+            row["_line_coverage"] = 0.0
         usable.append(row)
     usable.sort(key=lambda row: (
+        row["_line_coverage"] >= .90,
+        row["_line_coverage"],
+        sum(bool(line.get("words")) for line in row["_lines"]),
+        float(row.get("_text_similarity") or 0),
         bool(any("start_ms" in line for line in row["_lines"])),
         float(row.get("score") or 0),
     ), reverse=True)
@@ -129,6 +149,12 @@ def _matches_identity(candidate: dict, recording: dict) -> bool:
         return False
     if title and expected and common.re.sub(r"\W+", "", str(title).casefold()) != common.re.sub(r"\W+", "", str(expected).casefold()):
         return False
+    album = candidate.get("album") or candidate.get("album_name") or candidate.get("albumName")
+    expected_albums = [release.get("album_name") for release in recording.get("releases") or [] if release.get("album_name")]
+    album_key = common.re.sub(r"\W+", "", str(album or "").casefold())
+    album_match = bool(album_key and any(
+        album_key == re.sub(r"\W+", "", str(value).casefold()) for value in expected_albums
+    ))
     artist = candidate.get("artist") or candidate.get("artist_name") or candidate.get("artistName")
     if recording.get("artists") and not artist:
         return False
@@ -136,7 +162,11 @@ def _matches_identity(candidate: dict, recording: dict) -> bool:
         names = [common.re.sub(r"\W+", "", str(item).casefold()) for item in recording["artists"]]
         source = common.re.sub(r"\W+", "", str(artist).casefold())
         matches = sum(bool(name and name in source) for name in set(names))
-        if matches < min(2, len(set(names))):
+        # Some official recording metadata lists the full cast while the
+        # source catalog credits only the lead vocalist.  An exact title,
+        # duration and album identity makes that single-artist result safe.
+        required = 1 if album_match and title and duration and reported else min(2, len(set(names)))
+        if matches < required:
             return False
     return True
 
@@ -169,7 +199,8 @@ def _valid_timing(lines: list[dict], recording: dict) -> bool:
     return True
 
 
-def search(recording: dict, *, timeout: int = 35, binary: str | None = None) -> tuple[dict | None, str]:
+def search(recording: dict, *, timeout: int = 35, binary: str | None = None,
+           expected_lines: list[str] | None = None) -> tuple[dict | None, str]:
     """Search LyriMuse and return a normalized candidate or an error string."""
     command = binary or executable()
     args = [command, "search-lyrics", "--title", str(recording.get("version_title") or recording.get("song_title") or "")]
@@ -196,7 +227,7 @@ def search(recording: dict, *, timeout: int = 35, binary: str | None = None) -> 
             continue
         if isinstance(value, dict):
             last = value
-    chosen = _candidate(last or {}, recording)
+    chosen = _candidate(last or {}, recording, expected_lines)
     if not chosen:
         return None, "no verified LyriMuse candidate"
     lines = chosen.pop("_lines")
@@ -208,5 +239,5 @@ def search(recording: dict, *, timeout: int = 35, binary: str | None = None) -> 
         "source_url": str(chosen.get("source_url") or chosen.get("url") or ""),
         "source_id": str(chosen.get("source_id") or chosen.get("id") or chosen.get("source") or ""),
         "score": chosen.get("score"),
-        "candidate": {key: value for key, value in chosen.items() if key not in {"lyrics", "lyrics_lrc", "lyrics_yrc", "lyrics_text", "body"}},
+        "candidate": {key: value for key, value in chosen.items() if key not in {"lyrics", "lyrics_lrc", "lyrics_yrc", "lyrics_text", "body", "_text_similarity", "_line_coverage", "_line_precision"}},
     }, ""

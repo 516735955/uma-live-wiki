@@ -1,6 +1,8 @@
 """Lyrics responsibilities for the canonical catalog pipeline."""
 from __future__ import annotations
 
+from difflib import SequenceMatcher
+
 from . import common as pipeline_common
 from . import credits as pipeline_credits
 from . import recordings as pipeline_recordings
@@ -101,6 +103,85 @@ def timing_line_positions(lines: list[str], document: list[str]) -> list[int | N
                     break
         positions.append(found)
     return positions
+
+
+def align_provider_lines(timed: list[dict], expected: list[str]) -> list[dict]:
+    """Attach existing provider cues to the canonical text in performance order.
+
+    Anchor both sides of a line in the complete transcript. This disambiguates
+    repeated choruses and tolerates split lines, elongated vowels and small
+    differences in punctuation. Never interpolate a missing start time.
+    """
+    def key(text):
+        return pipeline_common.re.sub("ー+", "ー", lyric_line_key(text))
+
+    source = [key(row["text"]) for row in timed]
+    targets = [key(text) for text in expected]
+    starts, ends = {}, {}
+    cursor = 0
+    for i, text in enumerate(source):
+        if text:
+            starts[cursor] = i
+            cursor += len(text)
+            ends[cursor] = i
+    matcher = SequenceMatcher(None, "".join(targets), "".join(source), autojunk=False)
+    matched = {a + i: b + i for a, b, size in matcher.get_matching_blocks() for i in range(size)}
+    aligned = []
+    cursor = 0
+    previous = -1
+    for index, (text, target) in enumerate(zip(expected, targets)):
+        start = cursor
+        cursor += len(target)
+        if not target:
+            continue
+        hits = [i for i in range(start, cursor) if i in matched]
+        if len(hits) < len(target) * .84:
+            continue
+        first = matched[hits[0]] - (hits[0] - start)
+        last = matched[hits[-1]] + cursor - hits[-1]
+        # A single provider cue can span multiple rows of the transcript.
+        # Highlight those rows together unless a real word timestamp is available.
+        if first in starts and starts[first] > previous and last not in ends:
+            pos = starts[first]
+            combined = target
+            for stop in range(index + 1, min(len(targets), index + 4)):
+                combined += targets[stop]
+                if combined != source[pos]:
+                    continue
+                cue = timed[pos]
+                words = cue.get("words") or []
+                boundaries = {}
+                length = 0
+                for word in words:
+                    boundaries[length] = word["start_ms"]
+                    length += len(key(word["text"]))
+                offsets = [sum(map(len, targets[index:i])) for i in range(index, stop + 1)]
+                precise = all(offset in boundaries for offset in offsets)
+                for offset, part in zip(offsets, expected[index:stop+1]):
+                    at = boundaries[offset] if precise else cue["start_ms"]
+                    aligned.append({"text": part, "start_ms": at})
+                previous = pos
+                break
+            continue
+        if first not in starts or last not in ends:
+            continue
+        lo, hi = starts[first], ends[last]
+        if lo <= previous or hi < lo or hi - lo > 4:
+            continue
+        actual = "".join(source[lo:hi+1])
+        if actual != target and SequenceMatcher(None, target, actual, autojunk=False).ratio() < .84:
+            continue
+        previous = hi
+        row = {"text": text, "start_ms": timed[lo]["start_ms"]}
+        if "end_ms" in timed[hi]:
+            row["end_ms"] = timed[hi]["end_ms"]
+        parts = timed[lo:hi+1]
+        if all(p.get("words") for p in parts):
+            words = [word for part in parts for word in part["words"]]
+            if lyric_line_key("".join(word["text"] for word in words)) == lyric_line_key(text):
+                row["words"] = words
+        aligned.append(row)
+    return aligned
 
 
 def canonicalize_lyrics(
