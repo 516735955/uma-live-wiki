@@ -14,7 +14,7 @@ jobs:
         shell: bash
     env:
       PYTHONUTF8: '1'
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,7 +61,15 @@ jobs:
           node tests/deployment/test-release-scope.js
           node tests/deployment/test-deployment-state.js
           bash -n deploy/scripts/update.sh
-      - run: ./node_modules/.bin/playwright install --with-deps webkit
+      - name: Install WebKit and system dependencies
+        run: |
+          # The Azure mirror can time out partway through WebKit's dependency list.
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do
+            if [[ -f "$source" ]] && grep -q 'azure.archive.ubuntu.com' "$source"; then
+              sudo sed -i -E 's|https?://azure\.archive\.ubuntu\.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
+            fi
+          done
+          ./node_modules/.bin/playwright install --with-deps webkit
       - name: Muted desktop and mobile battle checks
         env:
           BROWSER_CHANNEL: chrome
