@@ -1,4 +1,5 @@
 # Local builds and backups
+/build/lyrimuse-engine
 /android/.gradle/
 /android/.kotlin/
 /android/build/

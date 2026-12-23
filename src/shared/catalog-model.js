@@ -15,8 +15,9 @@
     }
     const playable = song?.playable;
     if (playable?.audio_url && (!versionId || playable.version_id === versionId)) return {
-      version: {id:playable.version_id, title:playable.version_title},
-      release: {audio_url:playable.audio_url, artist:playable.artist, cover:playable.cover,
+      version: {id:playable.version_id, title:playable.version_title, version_label:playable.version_label},
+      release: {audio_url:playable.audio_url, artist:playable.artist, cover:playable.cover, vocalists:playable.vocalists,
+        disc_number:playable.disc_number, track_number:playable.track_number, duration_ms:playable.duration_ms,
         album_id:playable.album_id, album_name:playable.album_name,
         voice_actor_ids:playable.voice_actor_ids || song.voice_actor_ids || []},
     };

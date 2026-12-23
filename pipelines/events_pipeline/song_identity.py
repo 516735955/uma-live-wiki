@@ -298,5 +298,6 @@ def effective_music_metadata(
             timing = None
         version["lyrics_ref"] = lyric_source_id if lyric and (lyric.get("uses_all_lines") or lyric.get("line_ids") or lyric.get("lines")) else ""
         version["has_lyrics"] = bool(version["lyrics_ref"])
-        version["has_timing"] = bool(version["lyrics_ref"] and timing and timing.get("lines"))
+        version["has_timing"] = bool(version["lyrics_ref"] and timing and timing.get("timing_quality") != "out_of_range"
+                                     and any(line.get("line_id") for line in timing.get("lines") or []))
     return original_id

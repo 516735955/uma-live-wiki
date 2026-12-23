@@ -7,6 +7,14 @@ from . import lyrics as pipeline_lyrics
 from . import recordings as pipeline_recordings
 
 
+def protected(lyrics: dict, timings: dict, version_id: str) -> bool:
+    row = lyrics.get(version_id) or {}
+    timing = timings.get(version_id) or {}
+    return bool(row.get("manual") or row.get("source") == "manual" or timing.get("manual")
+                or timing.get("source") == "manual" or row.get("translation_by_id")
+                or row.get("translation_lines") or row.get("kana_by_id") or row.get("romaji_by_id"))
+
+
 def build_documents(
     recordings: dict[str, dict[str, pipeline_common.Any]],
     fetched: dict[str, dict[str, pipeline_common.Any] | None],
@@ -35,7 +43,7 @@ def build_documents(
             }
         if recording["instrumental"]:
             continue
-        if lines and (version_id not in lyric_versions or version_id in refresh):
+        if lines and (version_id not in lyric_versions or version_id in refresh) and not protected(lyric_versions, timing_versions, version_id):
             lyric_versions[version_id] = {
                 "language": pipeline_lyrics.language_of(lines),
                 "lines": [line["text"] for line in lines],
@@ -84,7 +92,8 @@ def apply_utaten_results(
                     "source": current.get("source") or "utaten",
                     "source_url": current.get("source_url") or result["source_url"],
                 }
-        if result.get("lines") and (version_id not in lyric_versions or version_id in refresh) and not recording["instrumental"]:
+        if (result.get("lines") and (version_id not in lyric_versions or version_id in refresh)
+                and not recording["instrumental"] and not protected(lyric_versions, timings.get("versions") or {}, version_id)):
             lyric_versions[version_id] = {
                 "language": pipeline_lyrics.language_of([{"text": line} for line in result["lines"]]),
                 "lines": list(result["lines"]),

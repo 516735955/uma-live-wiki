@@ -92,6 +92,19 @@ async function main() {
   assert(song && song.song && Array.isArray(song.song.versions), 'song detail is incomplete');
   const girlsLegend = await store.song('song-girls-legend-u-a4a797abe1');
   assert(girlsLegend.song.versions.some((version) => version.lyrics && version.lyrics.lines.length > 0), 'canonical lyric documents were not hydrated');
+  const blaze = await store.song('song-blaze-b4bd8fc766');
+  const blazeLyrics = blaze.song.versions.find((version) => version.id === 'song-blaze-b4bd8fc766-v-b4bd8fc766').lyrics;
+  const blazeLine = blazeLyrics.lines.findIndex((line) => line === 'あぁ光のその先へ');
+  const blazeLineId = blazeLyrics.line_ids[blazeLine];
+  assert.deepStrictEqual(blazeLyrics.reading_tokens_by_id[blazeLineId].map((token) => token.romaji),
+    ['aa', 'hikari', 'no', 'sono', 'saki', 'e'], 'Japanese lyric readings keep word boundaries and particle pronunciation');
+  const blazeSearch = await store.songs(new URLSearchParams('q=aa hikari'));
+  assert(blazeSearch.items.some((row) => row.id === 'song-blaze-b4bd8fc766'), 'spaced romaji lyric search reaches the canonical song');
+  const words = blaze.song.versions.flatMap(version => version.lyrics?.timings || []).filter(row => row.words?.length);
+  assert(words.length, 'verified word timings must remain usable');
+  for (const row of words) {
+    assert.equal(row.words.map(word => word.text).join(''), row.text, 'highlighting must preserve the exact lyric text');
+  }
   const girlsLegendLegacy = await store.song('song-girls-legend-u-68f74d7b92');
   assert.strictEqual(girlsLegendLegacy.song.id, girlsLegend.song.id, 'merged song legacy IDs must keep resolving');
   for (const method of ['songs', 'albums', 'creators']) {
@@ -139,7 +152,15 @@ async function main() {
   const lastPage = await store.songs(new URLSearchParams('page=999&page_size=30'));
   assert.strictEqual(lastPage.page, Math.ceil(lastPage.total / 30), 'invalid pages clamp to the last real page');
   const lyricsMatch = await store.songs(new URLSearchParams('q=アタシたちは必ず掴む勝利'));
-  assert(lyricsMatch.items.some((song) => song.title.includes('ウマRAP')), 'lyrics search results must survive list projection');
+  const rap = lyricsMatch.items.find(song => song.title.includes('ウマRAP'));
+  assert(rap, 'lyrics search results must survive list projection');
+  const cut = rap.lyric_matches.find(hit => hit.label.includes('Anime Size'));
+  assert(cut && cut.start_ms >= 0, 'timed excerpts preserve the exact cut');
+  const recording = rap.lyric_recordings[cut.version_id];
+  assert.strictEqual(recording.version_id, cut.version_id);
+  assert(recording.audio_url && cut.line_id);
+  const bulk = await store.songs(new URLSearchParams('q=アタシたちは必ず掴む勝利&excerpts=0'));
+  assert(!bulk.items[0].lyric_matches, 'bulk queue requests skip per-line data');
 
   store.fileSignature = async () => { throw new Error('file being replaced'); };
   const fallbacks = await Promise.all([store.get(), store.get()]);

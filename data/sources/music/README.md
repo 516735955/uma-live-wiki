@@ -1,5 +1,38 @@
 # 音乐版本元数据
 
+## 歌词派生字段
+
+`lyrics.json` 中的录音版本可以包含 `translation_by_id`、`kana_by_id`、
+`romaji_by_id` 和 `reading_source_by_id`。这些对象都以规范歌词行的
+`lyric_line_id` 为键，不能改变正文的行序。`kana_by_id` 和
+`romaji_by_id` 是辅助显示层，缺失时页面保留日文原文。人工或来源确认
+的字段优先于自动生成字段。
+
+```bash
+# 使用已安装的 kuromoji 词典补充缺失的假名和罗马音
+npm run build:lyric-readings
+
+# 通过独立的 LyriMuse 引擎补缺失歌词或时间轴
+UMA_LYRIMUSE_BIN=/opt/lyrimuse/bin/lyrimuse-engine \
+  python3 pipelines/synchronization/sync_music_metadata.py --lyrimuse --limit 40
+```
+
+服务器的增量同步依次运行音乐元数据、读音补全和目录生成。
+运行 `bash deploy/scripts/build-lyrimuse.sh` 可从上游源码构建独立的 Linux 命令行程序。
+设置 `UMA_LYRIMUSE_BIN` 指向该程序，或将它放进服务的 PATH。没有可执行文件时，
+其余数据源继续更新。二进制、缓存、账号和第三方凭据不入库。
+
+从同一录音 ID 获取的已有中文译文，只有在原文和时间都核对通过后才填入空行。
+手工补译写入 `translation_by_id`，并给对应的 `translation_source_by_id` 写入
+`manual`。纯文本和部分对时歌词仍能阅读，未对时的行不能定位播放。
+
+LyriMuse 通过 `search-lyrics` 的 JSONL 输出接入。采集端不会复制其缓存、
+登录态或私有数据，也不会把 LyriMuse 进程常驻在页面服务中。候选只有在
+有歌词正文并通过版本身份校验后才进入本站，现有人工字段始终保留。
+
+时间轴行可以附带 `end_ms` 和 `words`。`words` 的每项包含 `text`、
+`start_ms` 和 `end_ms`，不会把仅有逐行时间的歌词伪装成逐字歌词。
+
 这个目录保存不能从专辑和演出目录本身推导出来的版本级资料。`update_events.py` 会把它们合并到生成的歌曲与创作者目录中。
 
 数据模型区分四个层级：
@@ -48,4 +81,19 @@ python3 pipelines/synchronization/sync_music_metadata.py --normalize-lyrics-only
 python3 pipelines/builders/update_events.py --music-only
 ```
 
-`source-status.json` 仅记录已成功查询过的资料源 ID，重复运行只查询新版本或上次网络失败的项目。需要重新获取单个版本时使用 `--refresh VERSION_ID`。
+考察 `source-status.json` 中的查询时间和状态，优先处理新录音，再轮流回查缺失的歌词和译文。
+使用 `--refresh VERSION_ID` 可重新核对指定录音，已标记人工维护的内容会保留。
+
+### 从本地源码构建 LyriMuse
+
+脚本默认使用 [LyriMuse v1.15.1](https://github.com/Yudaotor/lyrimuse/tree/v1.15.1)。
+Linux 适配只在临时目录中替换桌面应用的 macOS 目录监听和磁盘检测，采集使用上游搜索接口。
+也可指定已经检出的源码目录和编译目标位置。
+
+```bash
+LYRIMUSE_SOURCE=/path/to/lyrimuse/lyrimuse-engine \
+LYRIMUSE_OUTPUT=/path/to/lyrimuse-engine \
+deploy/scripts/build-lyrimuse.sh
+```
+
+编译目标为 Linux amd64。只在采集任务执行期间启动，网页服务无需加载引擎。

@@ -113,6 +113,18 @@ function prepareRelease(root, commit, ancestors = [], compiler, modules = path.j
   if (fs.existsSync(identify)) fs.writeFileSync(identify, rewrite(fs.readFileSync(identify, 'utf8')));
   if (fs.existsSync(hall)) fs.writeFileSync(hall, rewrite(fs.readFileSync(hall, 'utf8')));
   // The runtime release does not carry the build machine's node_modules.
+  const readings = path.join(root, 'pipelines/builders/build-lyric-readings.js');
+  if (fs.existsSync(readings)) {
+    const engine = compiler || require('../../node_modules/esbuild');
+    const dictionary = path.join(path.dirname(readings), 'kuromoji-dict');
+    const kuromoji = path.join(modules, 'kuromoji');
+    engine.buildSync({ entryPoints: [readings], platform: 'node', format: 'cjs',
+      bundle: true, nodePaths: [modules], outfile: readings, allowOverwrite: true });
+    fs.cpSync(path.join(kuromoji, 'dict'), dictionary, { recursive: true });
+    for (const license of ['NOTICE.md', 'LICENSE-2.0.txt']) {
+      fs.copyFileSync(path.join(kuromoji, license), path.join(dictionary, license));
+    }
+  }
   const names = path.join(root, 'src/shared/display-name.js');
   if (fs.existsSync(names)) {
     const engine = compiler || require('../../node_modules/esbuild');

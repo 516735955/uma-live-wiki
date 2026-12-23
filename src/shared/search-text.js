@@ -26,7 +26,7 @@
   var PINYIN = {
     '北部玄驹':'beibuxuanju','特别周':'tebiezhou','无声铃鹿':'wushenglinglu','东海帝王':'donghaidiwang',
     '小栗帽':'xiaolimao','黄金船':'huangjinchuan','大和赤骥':'dahechiji','樱花千代王':'yinghuaqiandaiwang',
-    '成田白仁':'chengtianbairen','鲁道夫象征':'ludaofuxiangzheng','北部玄驹':'beibuxuanju','真诚':'zhencheng'
+    '成田白仁':'chengtianbairen','鲁道夫象征':'ludaofuxiangzheng','真诚':'zhencheng'
   };
   var PINYIN_INITIALS = {'北部玄驹':'bbxj','特别周':'tbz','无声铃鹿':'wsll','东海帝王':'dhdiw','小栗帽':'xlm','黄金船':'hjc','大和赤骥':'dhcj','樱花千代王':'yhcdw','成田白仁':'ctbr','鲁道夫象征':'ldfxz','真诚':'zc'};
   var PRONUNCIATIONS = (typeof window !== 'undefined' && window.UmaSearchPronunciations) || {};

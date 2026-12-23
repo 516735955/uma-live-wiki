@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-16T10:13:56+00:00",
+  "generated_at": "2026-12-22T11:16:10+00:00",
   "coverage": {
     "songs": 1045,
     "versions": 2178,
@@ -8,9 +8,9 @@
     "release_tracks": 2259,
     "live_performances": 1279,
     "credited_songs": 594,
-    "lyric_songs": 257,
+    "lyric_songs": 258,
     "credited_versions": 1697,
-    "lyric_versions": 533
+    "lyric_versions": 551
   },
   "songs": [
     {
@@ -3883,9 +3883,9 @@
             "creator-ae568b1ff4",
             "creator-f06e754dba"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-blaze-b4bd8fc766-v-2ea18e5c89",
+          "has_lyrics": true,
+          "has_timing": true
         }
       ],
       "version_count": 2,
@@ -52371,7 +52371,7 @@
           ],
           "lyrics_ref": "song-lightningfast-1ca8f6c83c-v-1ca8f6c83c",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -64645,9 +64645,9 @@
             "creator-2d70bee353",
             "creator-844ff2e6e4"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-never-looking-back-d2ca0c4311-v-90bc20a6d1",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-never-looking-back-d2ca0c4311-v-a56e2a3ca8",
@@ -71516,9 +71516,9 @@
           "creator_ids": [
             "creator-motokiyo-f316ca29d4"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-overrunner-39c89e20aa-v-929dc8e4c5",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-overrunner-39c89e20aa-v-2df07089fc",
@@ -79494,9 +79494,9 @@
             "creator-apis-7e6674d509",
             "creator-takt-04e4ec1684"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-seven-a00bbe560e-v-9ff0d67fe8",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-seven-a00bbe560e-v-d82456030e",
@@ -81294,9 +81294,9 @@
             "creator-corochi-3d0a352bef",
             "creator-d6ffd6ef42"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-silent-star-5582fe43d4-v-f24295f050",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-silent-star-5582fe43d4-v-6e09b0b6fa",
@@ -84579,9 +84579,9 @@
             "creator-a0d84fd99d",
             "creator-ce924538d1"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-special-record-c828cf2dc0-v-c63435c8b8",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-special-record-c828cf2dc0-v-7850562b7e",
@@ -99424,7 +99424,7 @@
           ],
           "lyrics_ref": "song-unbreakable-8c599c4256-v-c15a5f0836",
           "has_lyrics": true,
-          "has_timing": true
+          "has_timing": false
         }
       ],
       "version_count": 2,
@@ -128388,7 +128388,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-e184b96765",
           "has_lyrics": true,
-          "has_timing": true
+          "has_timing": false
         },
         {
           "id": "song-228f943b49-v-98d9d87379",
@@ -128873,7 +128873,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-cae8ea5d45",
           "has_lyrics": true,
-          "has_timing": true
+          "has_timing": false
         },
         {
           "id": "song-228f943b49-v-fa3c0681da",
@@ -129390,7 +129390,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-2a061d886e",
           "has_lyrics": true,
-          "has_timing": true
+          "has_timing": false
         },
         {
           "id": "song-228f943b49-v-115f12d608",
@@ -132461,8 +132461,8 @@
           "creator_ids": [
             "creator-eaf94340d3"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
+          "lyrics_ref": "song-228f943b49-v-91b02b83cb",
+          "has_lyrics": true,
           "has_timing": false
         },
         {
@@ -148872,8 +148872,8 @@
           "creator_ids": [
             "creator-eaf94340d3"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
+          "lyrics_ref": "song-228f943b49-v-fe813262d8",
+          "has_lyrics": true,
           "has_timing": false
         },
         {
@@ -149167,7 +149167,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-bcccce7f9a",
           "has_lyrics": true,
-          "has_timing": true
+          "has_timing": false
         },
         {
           "id": "song-228f943b49-v-5667211566",
@@ -152142,7 +152142,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-91e5fa0086",
           "has_lyrics": true,
-          "has_timing": true
+          "has_timing": false
         },
         {
           "id": "song-228f943b49-v-1a834bf759",
@@ -152728,7 +152728,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-02584bf6f6",
           "has_lyrics": true,
-          "has_timing": true
+          "has_timing": false
         },
         {
           "id": "song-228f943b49-v-f576c97033",
@@ -156951,7 +156951,7 @@
           ],
           "lyrics_ref": "song-7427a5b772-v-7427a5b772",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -160627,7 +160627,7 @@
           ],
           "lyrics_ref": "song-7d143234cb-v-7d143234cb",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -173448,7 +173448,7 @@
           ],
           "lyrics_ref": "song-0a4a8944a9-v-0a4a8944a9",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -178747,7 +178747,7 @@
           ],
           "lyrics_ref": "song-de771d359f-v-1d797699c6",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-de771d359f-v-f9cb25c0ac",
@@ -180823,9 +180823,9 @@
             "creator-500b86dc49",
             "creator-89616fb5dd"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-15e2b8f183-v-876d9eafa4",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-15e2b8f183-v-4014467ec7",
@@ -181845,9 +181845,9 @@
           "instrumental": false,
           "credits": [],
           "creator_ids": [],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-c835fd614d-v-c835fd614d",
+          "has_lyrics": true,
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -181855,7 +181855,7 @@
       "performance_count": 0,
       "original_version_id": "song-c835fd614d-v-c835fd614d",
       "creator_ids": [],
-      "has_lyrics": false
+      "has_lyrics": true
     },
     {
       "id": "song-de-30b5adaa61",
@@ -186784,9 +186784,9 @@
             "creator-eaf94340d3",
             "creator-lucas-nainemoutou-2d8686f23a"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-a6384dba1c-v-41ab41ca81",
+          "has_lyrics": true,
+          "has_timing": true
         }
       ],
       "version_count": 24,
@@ -189989,7 +189989,7 @@
           ],
           "lyrics_ref": "song-f1db21d075-v-f1db21d075",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -199362,7 +199362,7 @@
           "creator_ids": [],
           "lyrics_ref": "song-73e5eac0cb-v-73e5eac0cb",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -199719,7 +199719,7 @@
           ],
           "lyrics_ref": "song-dda655c89b-v-dda655c89b",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -200240,9 +200240,9 @@
             "creator-a6966e5b7a",
             "creator-d5ab77589e"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-afd96da13c-v-efbac15f3e",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-afd96da13c-v-b781b2ec8b",
@@ -200315,9 +200315,9 @@
             "creator-a6966e5b7a",
             "creator-d5ab77589e"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-afd96da13c-v-b781b2ec8b",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-afd96da13c-v-4b2e10f2b9",
@@ -200393,9 +200393,9 @@
             "creator-a6966e5b7a",
             "creator-d5ab77589e"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-afd96da13c-v-4b2e10f2b9",
+          "has_lyrics": true,
+          "has_timing": true
         }
       ],
       "version_count": 4,
@@ -203624,7 +203624,7 @@
           ],
           "lyrics_ref": "song-f4ab00a70a-v-8beae374d4",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-f4ab00a70a-v-40d352f01a",
@@ -203854,7 +203854,7 @@
           ],
           "lyrics_ref": "song-c77fa60b77-v-c77fa60b77",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -207759,7 +207759,7 @@
           "creator_ids": [],
           "lyrics_ref": "song-5e40339d93-v-5e40339d93",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -224651,9 +224651,9 @@
             "creator-6a67bd9755",
             "creator-8a468db22c"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-851301c67f-v-a296fea02d",
+          "has_lyrics": true,
+          "has_timing": true
         }
       ],
       "version_count": 3,
@@ -225342,7 +225342,7 @@
           ],
           "lyrics_ref": "song-405777870e-v-405777870e",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -228043,9 +228043,9 @@
             "creator-eaf94340d3",
             "creator-fb9599021b"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-phantasia-81aafc5f7e-v-036237679a",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-phantasia-81aafc5f7e-v-608fd2d8d4",
@@ -240389,7 +240389,7 @@
           ],
           "lyrics_ref": "song-496f508d38-v-339cf450c6",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-496f508d38-v-ffe5568a9a",
@@ -241432,9 +241432,9 @@
             "creator-8c08f3d71e",
             "creator-ef51bae9ce"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-aad00d3081-v-4c55bbeaf0",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-aad00d3081-v-5dadd56b3d",
@@ -253185,7 +253185,7 @@
           ],
           "lyrics_ref": "song-d375262b50-v-d375262b50",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 1,
@@ -257682,9 +257682,9 @@
           "creator_ids": [
             "creator-0c7880053b"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-82faef5370-v-d0b79b0f74",
+          "has_lyrics": true,
+          "has_timing": true
         }
       ],
       "version_count": 5,
@@ -263891,5 +263891,5 @@
       "has_lyrics": false
     }
   ],
-  "build_id": "1376572cb3b497db7821"
+  "build_id": "5cdad03e4cfdf93dbf0f"
 }

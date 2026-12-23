@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-16T10:13:56+00:00",
+  "generated_at": "2026-12-22T11:16:10+00:00",
   "coverage": {
     "creators": 311,
     "credited_works": 589,
@@ -66123,5 +66123,5 @@
       "collaborators": []
     }
   ],
-  "build_id": "1376572cb3b497db7821"
+  "build_id": "5cdad03e4cfdf93dbf0f"
 }

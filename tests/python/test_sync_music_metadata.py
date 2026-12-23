@@ -13,6 +13,58 @@ SPEC.loader.exec_module(SYNC)
 
 
 class MusicMetadataSyncTest(unittest.TestCase):
+    def test_lyrimuse_candidate_prefers_timed_high_score_result(self):
+        from pipelines.music_pipeline.lyrimuse import _candidate, _matches_identity
+        result = _candidate({"candidates": [
+            {"score": 99, "lyrics": "plain line"},
+            {"score": 20, "lyrics": "[00:01.00]timed line"},
+        ]})
+        self.assertEqual(result["_lines"][0]["text"], "timed line")
+        self.assertEqual(result["_lines"][0]["start_ms"], 1000)
+        self.assertTrue(_matches_identity({"title": "Song A", "artist": "Singer"}, {
+            "version_title": "Song A", "artists": ["Singer"],
+        }))
+        self.assertFalse(_matches_identity({"title": "Other Song"}, {"version_title": "Song A"}))
+
+    def test_lyrimuse_yrc_keeps_word_timing(self):
+        from pipelines.music_pipeline.lyrimuse import _candidate, _valid_timing
+        result = _candidate({"candidates": [{
+            "score": 10,
+            "lyrics_yrc": "[1000,500](1000,200,0)逐(1200,300,0)字",
+        }]})
+        self.assertEqual(result["_lines"][0]["text"], "逐字")
+        self.assertEqual(result["_lines"][0]["end_ms"], 1500)
+        self.assertEqual(result["_lines"][0]["words"][1]["start_ms"], 1200)
+        self.assertTrue(_valid_timing(result["_lines"], {"duration_ms": 2000}))
+        self.assertFalse(_valid_timing([{"start_ms": 100, "end_ms": 500,
+                                         "words": [{"start_ms": 100, "end_ms": 600, "text": "x"}]}],
+                                       {"duration_ms": 2000}))
+
+    def test_lyrimuse_allows_simultaneous_harmony_lines(self):
+        from pipelines.music_pipeline.lyrimuse import _valid_timing
+        self.assertTrue(_valid_timing([
+            {"text": "Lead", "start_ms": 100, "end_ms": 600},
+            {"text": "Harmony", "start_ms": 100, "end_ms": 600},
+        ], {"duration_ms": 2000}))
+
+    def test_engine_health_is_explicit_when_lyrimuse_is_missing(self):
+        from pipelines.music_pipeline import cli
+        status = cli.lyrimuse_engine_status("/definitely/missing/lyrimuse-engine")
+        self.assertEqual(status["status"], "unavailable")
+        self.assertNotIn("binary", status)
+
+    def test_repair_cannot_transfer_another_versions_timing_or_replace_manual_text(self):
+        from pipelines.music_pipeline.cli import repair_lyrics
+        lyrics = {"versions": {"v": {"manual": True, "lines": ["One", "Two"]}}}
+        clocks = {"versions": {}}
+        unrelated = {"lines": [{"text": "Other", "start_ms": 1000}]}
+        self.assertFalse(repair_lyrics("v", unrelated, lyrics, clocks))
+        self.assertNotIn("v", clocks["versions"])
+        self.assertEqual(lyrics["versions"]["v"]["lines"], ["One", "Two"])
+        clocks["versions"]["v"] = {"manual": True}
+        self.assertFalse(repair_lyrics("v", {"lines": [{"text": "One", "start_ms": 200},
+                                                      {"text": "Two", "start_ms": 400}]}, lyrics, clocks))
+
     def test_recording_credits_are_not_sung_lines(self):
         from pipelines.music_pipeline.recordings import choose_candidate
         recording = {'tracks': ['one'], 'artists': ['Alice', 'Bob']}
@@ -40,8 +92,23 @@ class MusicMetadataSyncTest(unittest.TestCase):
         self.assertEqual(len(normalized["documents"]), 1)
         self.assertEqual(normalized["versions"]["joined"]["raw_lines"], ["Hello world!", "Next"])
         self.assertEqual([line["start_ms"] for line in aligned["versions"]["joined"]["lines"]], [100, 900])
-        self.assertEqual(aligned["versions"]["joined"]["alignment"], "complete")
+        # A split second line has no independent seek point.
+        self.assertEqual(aligned["versions"]["joined"]["alignment"], "partial")
         self.assertEqual(SYNC.timing_line_positions(["A", "missing", "C"], ["A", "B", "C"]), [0, None, 2])
+
+    def test_canonicalization_preserves_word_timing_and_flags_bad_duration(self):
+        recordings = {"song": {"duration_ms": 1200}}
+        lyrics = {"versions": {"song": {"lines": ["A", "B"]}}}
+        timings = {"versions": {"song": {"lines": [
+            {"text": "A", "start_ms": 100, "end_ms": 500,
+             "words": [{"text": "A", "start_ms": 100, "end_ms": 500}]},
+            {"text": "B", "start_ms": 600, "end_ms": 4000},
+        ]}}}
+        _, aligned = SYNC.canonicalize_lyrics(recordings, lyrics, timings)
+        row = aligned["versions"]["song"]
+        self.assertEqual(row["lines"][0]["words"][0]["end_ms"], 500)
+        self.assertEqual(row["alignment"], "partial")
+        self.assertEqual(row["timing_quality"], "out_of_range")
 
     def test_lyric_normalization_unifies_source_punctuation(self):
         self.assertEqual(
@@ -82,6 +149,12 @@ class MusicMetadataSyncTest(unittest.TestCase):
         self.assertEqual(len(migrated_lyrics["versions"]["short"]["line_ids"]), 2)
         self.assertEqual([line["start_ms"] for line in migrated_timings["versions"]["short"]["lines"]], [100, 300])
         self.assertEqual(migrated_timings["versions"]["short"]["alignment"], "complete")
+
+        line = next(iter(migrated_lyrics["documents"].values()))["lines"][0]
+        reading = [{"text": line["text"], "kana": "", "romaji": "a"}]
+        migrated_lyrics["reading_tokens_by_id"] = {line["id"]: reading, "deleted-line": reading}
+        rebuilt, _ = SYNC.canonicalize_lyrics(recordings, migrated_lyrics, migrated_timings)
+        self.assertEqual(rebuilt["reading_tokens_by_id"], {line["id"]: reading})
 
     def test_credit_merge_only_fills_blank_roles(self):
         existing = {"versions": {"recording": {

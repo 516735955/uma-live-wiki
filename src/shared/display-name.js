@@ -55,6 +55,7 @@ function validName(value) {
   if (typeof value !== 'string' || !nicknamePattern.test(value)) return false;
   const key = nameKey(value);
   if (!nicknamePattern.test(key)) return false;
+  if (!moderateText(value).ok) return false;
   const folded = screeningForm(key);
   const letters = folded.replace(/\p{N}/gu, '');
   const digits = folded.replace(/[013457]/g, d => ({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'})[d]);
@@ -65,4 +66,15 @@ function validName(value) {
   return !phonetic(foldSound(letters));
 }
 
-module.exports = { nameKey, validName };
+function moderateText(value, maxLength = 2000) {
+  const text = typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]/gu, '').trim() : '';
+  if (!text || text.length > maxLength) return { ok: false, reason: `内容不能为空且不能超过 ${maxLength} 字。` };
+  const folded = screeningForm(text.normalize('NFKC').toLowerCase());
+  const compact = folded.replace(/[\p{P}\p{Z}\p{Cf}\s]+/gu, '');
+  if (blocked(compact) || phonetic(foldSound(compact)) || /[操艹肏][你妳尼][妈嗎馬马媽]/u.test(compact) || /(https?:\/\/|www\.|加[微薇]|群聊|返利|博彩|赌场|裸聊|色情)/iu.test(text)) {
+    return { ok: false, reason: '内容包含广告或不安全信息。' };
+  }
+  return { ok: true, text };
+}
+
+module.exports = { nameKey, validName, moderateText };
