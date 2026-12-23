@@ -29,13 +29,13 @@
       "updated_at": 1797912073
     },
     "programs": {
-      "bytes": 23920,
-      "checked_at": 1798047523,
+      "bytes": 23919,
+      "checked_at": 1798048306,
       "error": "",
       "file": "programs.json",
-      "sha256": "83ebaa02ec89c382010e7048e6128b0f33858767041d562020b25ba0755a3560",
-      "success_at": 1798047523,
-      "updated_at": 1798045963
+      "sha256": "26a9c020b2c9a3cedc6d7b92dac8f747aca76216072ace7f3101ac3e406d8136",
+      "success_at": 1798048306,
+      "updated_at": 1798048306
     },
     "setlists": {
       "bytes": 175527,
