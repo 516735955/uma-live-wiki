@@ -7,6 +7,7 @@ import { transfer, rememberRelease, savedRelease } from './connection.js';
 import { useAlbum } from './album.js';
 import { Glyph } from './glyph.js';
 import { device } from '/src/battle/client/device.js';
+import { prefetchBattleAsset } from '../battle/asset-cache.js';
 
 const { ref, computed, watch, nextTick, onMounted } = Vue;
 const tabs = {solo:'单人',daily:'每日擂台',room:'联机',rank:'排行',album:'图鉴'};
@@ -32,6 +33,7 @@ const first = id=>Array.isArray(id)?id[0]:id;
 const abc = i=>'ABC'[i];
 const dateLabel = at=>new Date(at).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai',month:'short',day:'numeric'});
 const session = startAccount();
+const companionAnimation='/api/battle/stage/anm_min_eve_type00_music01_loop.umac';
 
 function setup() {
   const home=ref(), g=ref(), tab=ref('solo'), type=ref('colors'), code=ref(''), board=ref('overall'), shelf=ref('album');
@@ -146,7 +148,7 @@ function setup() {
       favorite=f?.id||f?.character_id||(typeof f==='string'?f:'');
       guestName=typeof profile?.nickname==='string'?profile.nickname:'';
     }catch{}
-    const h=await request('home',{favorite});
+    const [h]=await Promise.all([request('home',{favorite}),window.UmaSearch.ready()]);
     if(token!==homeRequest)return;
     if(!home.value || h.release!==home.value.release) {
       index=new Map(h.roster.map(p=>[p.id,p]));
@@ -164,8 +166,7 @@ function setup() {
     try {
       const campus=new Image();
       campus.src='/media/interface/backgrounds/identify-campus.webp';
-      await Promise.all([session,window.UmaSearch.ready(),campus.decode().catch(()=>{})]);
-      await refresh();
+      await Promise.all([session.then(refresh),campus.decode().catch(()=>{})]);
       const inviteCode=new URLSearchParams(location.search).get('room');
       if(inviteCode&&/^\d{6}$/.test(inviteCode)){tab.value='room';restoreType('room');code.value=inviteCode;}
       if(home.value.active||savedRelease())await recover();
@@ -181,22 +182,30 @@ function setup() {
     }).catch(()=>tell('账号同步失败'));
   });
   watch([()=>pet.value,()=>home.value?.pet?.modelUrl],async ([target,url],previous,onCleanup)=>{
+    const preload=new AbortController();
     let cancelled=false;
-    onCleanup(()=>{cancelled=true;});
+    onCleanup(()=>{cancelled=true;preload.abort();});
     stage?.dispose(); stage=null; model.value=false; loadFailed.value=false;
     if(!target||!url)return;
+    // The actor and its animation share the stage cache, including in-flight reads.
+    // A restored question has no lobby canvas, so it never starts these downloads.
+    const timer=setTimeout(()=>preload.abort(),12000);
+    for(const asset of [url,companionAnimation]){
+      prefetchBattleAsset(asset,{priority:'high',signal:preload.signal}).catch(()=>{});
+    }
     try {
       const {BattleStage3D}=await import('../battle/stage-3d.js');
       if(cancelled||target!==pet.value)return;
       const current=stage=new BattleStage3D(target,{mode:'pet',onTap:()=>current.triggerReadyPose()});
       const id=favorite.value;
       await current.setActors([{id,characterId:id,label:name(id),modelUrl:url,expression:'happy',
-        animUrl:'/api/battle/stage/anm_min_eve_type00_music01_loop.umac'}]);
+        animUrl:companionAnimation}]);
       if(current===stage){
         model.value=!!stage.actors.length;
         loadFailed.value=!model.value;
       }
     } catch { if(!cancelled&&target===pet.value)loadFailed.value=true; }
+    finally {clearTimeout(timer);preload.abort();}
   },{flush:'post'});
   const choices = {};
   function preference(mode) {

@@ -110,7 +110,8 @@ function prepareRelease(root, commit, ancestors = [], compiler, modules = path.j
   }
   const hall = path.join(root, 'src/battle/client/hall.html');
   const identify = path.join(root, 'src/battle/client/identify.html');
-  if (fs.existsSync(identify)) fs.writeFileSync(identify, rewrite(fs.readFileSync(identify, 'utf8')));
+  if (fs.existsSync(identify)) fs.writeFileSync(identify, rewrite(fs.readFileSync(identify, 'utf8')).replace('</head>',
+    '<meta name="uma-release" content="' + commit + '">\n</head>'));
   if (fs.existsSync(hall)) fs.writeFileSync(hall, rewrite(fs.readFileSync(hall, 'utf8')));
   // The runtime release does not carry the build machine's node_modules.
   const readings = path.join(root, 'pipelines/builders/build-lyric-readings.js');
