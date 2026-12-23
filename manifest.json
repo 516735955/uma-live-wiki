@@ -39,11 +39,11 @@
     },
     "setlists": {
       "bytes": 175527,
-      "checked_at": 1798016917,
+      "checked_at": 1798017481,
       "error": "",
       "file": "setlists.csv",
       "sha256": "15f7bd8a19ef0fc097d3128aa2d25f3ffe8badc581e257ea560e380b2343957b",
-      "success_at": 1798016917,
+      "success_at": 1798017481,
       "updated_at": 1797406554
     },
     "venues": {
