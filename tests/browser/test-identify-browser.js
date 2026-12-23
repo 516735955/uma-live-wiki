@@ -117,6 +117,13 @@ async function run(browser) {
   assert.equal(await host.locator('.hud h2').innerText(),'角色档案');
   await tap('作答');
   await host.locator('.search input').fill('tbz');
+  // Some webviews send a click even after dragging within the same target.
+  const candidate=host.locator('.search button').first();
+  const pressed={pointerId:4,pointerType:'touch',isPrimary:true,clientX:15,clientY:15,button:0,buttons:1};
+  await candidate.dispatchEvent('pointerdown',pressed);
+  await candidate.dispatchEvent('pointermove',{...pressed,clientY:42});
+  await candidate.dispatchEvent('click',{...pressed,detail:1});
+  assert.equal(await host.locator('.search input').count(),1);
   await host.locator('.search button').first().tap();
   await wait(host,'.result');
   assert.equal(actions.filter(action=>action==='answer').length,1);

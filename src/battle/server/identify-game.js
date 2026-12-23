@@ -39,12 +39,14 @@ function createGame(options) {
   function resultAt(g,p,index) {
     const q=g.deck[index], row=p.rows[index];
     check(q && row,'题目记录不存在');
-    const visual = q.visual?.asset ? {kind:'layer',
-      asset:prefix+'image?'+new URLSearchParams({ticket:g.ticket,index,id:g.id,battle_release:release})} : q.visual;
+    const url=prefix+'image?'+new URLSearchParams({ticket:g.ticket,index,id:g.id,battle_release:release});
+    const visual = q.visual?.asset ? {kind:'layer',asset:url} : q.visual;
+    const outline=q.reveal?.costumeId && q.reveal.costumeId!=='school'
+      ? (g.type==='silhouette'?url:url+'&outline=1') : undefined;
     const other=comparisonAt(g,p,index);
     const comparison=other?.asset ? {asset:visual.asset+'&compare=1'} : other?.colors ? {colors:other.colors} : undefined;
     return {type:g.type,answer:q.answer, comparison, choices:q.choices, correctIndex:q.correctIndex,
-      clues:q.clues, profile:q.profile, lines:q.lines, target:q.target, visual, reveal:q.reveal,...row};
+      clues:q.clues, profile:q.profile, lines:q.lines, target:q.target, visual, outline, reveal:q.reveal,...row};
   }
   function expose(g,p) {
     const q=g.deck?.[g.index], at=now();
@@ -54,7 +56,8 @@ function createGame(options) {
       me:p.id, host:g.people[0].id, ready:p.ready, practice:g.practice, date:g.date,
       lock:p.lock, submitted:p.done, saved:p.saved, now:at, players:g.standings || g.people.map(t=>({
         id:t.id, nickname:t.nickname, favorite:t.favorite, total:t.total, ready:t.ready,
-        status:t.done?'已作答':t.lock?'作答中':'未作答', ...(revealed && {score:t.rows[g.index]?.score,elapsed:t.lock?.ms})
+        status:t.done?'已作答':t.lock?'作答中':'未作答', answerOrder:t.answerOrder || null,
+        ...(revealed && {score:t.rows[g.index]?.score,elapsed:t.lock?.ms})
       })) };
     if (!q) return state;
     if (revealed) {
@@ -93,8 +96,8 @@ function createGame(options) {
     touch(g);
   }
   function prepare(g) {
-    g.phase='load'; g.index++; g.step=0; g.start=null; g.ticket=uid(); g.until=now()+45000;
-    for (const t of g.people) Object.assign(t,{lock:null,done:false,ready:false});
+    g.phase='load'; g.index++; g.step=0; g.start=null; g.ticket=uid(); g.until=now()+45000; g.answerOrder=0;
+    for (const t of g.people) Object.assign(t,{lock:null,done:false,ready:false,answerOrder:null});
     touch(g);
   }
   function deal(g) {
@@ -139,8 +142,10 @@ function createGame(options) {
       if (at>=g.until) return remove(g);
     } else if (g.phase==='load') {
       if (at>=g.until) {
-        if (!g.code || g.people.filter(t=>t.ready).length<2) return remove(g);
-        for (const t of g.people.filter(t=>!t.ready)) detach(g,t);
+        for(const t of g.people.filter(t=>!t.ready)){
+          detach(g,t);
+          if(!games.has(g.id))return;
+        }
       }
       if (g.people.every(t=>t.ready)) {
         g.phase='play'; g.start=at+(g.code?1100:320);
@@ -179,6 +184,7 @@ function createGame(options) {
     const elapsed=now()-g.start;
     check(elapsed>=0 && elapsed<=duration(g.type)+grace,'观察时间已结束');
     const ms=Math.round(Math.min(duration(g.type),elapsed,Math.max(0,elapsed-grace,Number.isFinite(input.ms)?input.ms:elapsed)));
+    p.answerOrder=++g.answerOrder;
     p.lock={ms,score:points(g.type,ms),until:g.start+ms+inputMs};
     touch(g);
   }
@@ -291,9 +297,16 @@ function createGame(options) {
           const type=params.get('type');
           check(visual.includes(type));
           const id=params.get('character');
-          if(id)check(allowed.has(id)&&owner.accountId&&records.profile(owner.accountId).discoveries[id]?.parts?.includes(type));
-          const example=id||buildVisual({type,seed:'club',count:1})[0].answer;
-          const part=compareVisual(type,example);
+          let costume;
+          if(id){
+            check(allowed.has(id)&&owner.accountId);
+            const found=records.profile(owner.accountId).discoveries[id];
+            check(found?.parts?.includes(type));
+            costume=found.lastByPart?.[type] || (type==='colors'?found.outfits?.[0]:'school');
+          }
+          const sample=id?null:buildVisual({type,seed:'club',count:1})[0];
+          const example=id||sample.answer;
+          const part=compareVisual(type,example,costume||sample?.reveal.costumeId);
           check(part);
           if(op==='detail'){
             check(part.asset);
@@ -301,9 +314,9 @@ function createGame(options) {
             res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'private, max-age=3600'});
             return res.end(bytes);
           }
-          return out({id:example,full:'/media/characters/illustrations/'+example+'.png',box:part.box,
-            colors:part.colors,samples:part.samples,
-            image:part.asset&&prefix+'detail?'+new URLSearchParams({type,...(id&&{character:id})})});
+          return out({id:example,full:part.full,box:part.box,
+            colors:part.colors,samples:part.samples,costumeId:part.costumeId,outfit:part.outfit,
+            image:part.asset&&prefix+'detail?'+new URLSearchParams({type,...(id&&{character:id}),look:part.costumeId})});
         }
         if(op==='album') {
           const id=params.get('character');
@@ -343,11 +356,15 @@ function createGame(options) {
         }
         if(op==='image') {
           const reviewIndex=params.has('index') ? Number(params.get('index')) : g.index;
-          const selected=g.deck?.[reviewIndex]?.visual;
+          const question=g.deck?.[reviewIndex];
           const reviewing=params.get('id')===g.id && (g.phase==='end' || (g.phase==='reveal' && reviewIndex===g.index));
-          check(Number.isInteger(reviewIndex) && g.ticket===params.get('ticket') && selected?.asset &&
+          check(Number.isInteger(reviewIndex) && g.ticket===params.get('ticket') && question?.visual &&
             (reviewing || (!p.lock && !p.done && reviewIndex===g.index)));
-          const asset=params.has('compare') ? reviewing && comparisonAt(g,p,reviewIndex)?.asset : selected.asset;
+          let asset=question.visual.asset;
+          if(params.has('outline')) {
+            check(reviewing && question.reveal?.costumeId);
+            asset=compareVisual('silhouette',question.answer,question.reveal.costumeId)?.asset;
+          } else if(params.has('compare'))asset=reviewing && comparisonAt(g,p,reviewIndex)?.asset;
           check(asset);
           const file=path.join(__dirname,'identify-layers',asset);
           const bytes=await readFile(file);

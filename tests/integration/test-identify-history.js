@@ -1,13 +1,28 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { historyDeck } = require('../../src/battle/server/identify-history');
+const { historyDeck, raceName, placeName, gradeName, awardName, coatName } = require('../../src/battle/server/identify-history');
 
 const first = historyDeck({ count: 138, seed: 'history-audit' });
 assert.equal(first.length,138);
 const {ranges}=require('../../data/generated/racing/detail-index.json');
 const horses=require('../../data/sources/battle/identify-races.json');
 assert.equal(first.length, new Set(first.map(row => row.answer)).size, 'a deck cannot repeat a character');
+// Every source fact that can reach the history game must already be a
+// simplified-Chinese display string. This catches newly added source races
+// or venues before they leak Japanese, Latin abbreviations, or middot marks.
+const chinese = /^[\p{Script=Han}]+$/u;
+for (const horse of Object.values(horses)) {
+  if(horse.award)assert.match(awardName(horse.award.title),chinese,horse.award.title);
+  assert.match(coatName(horse.coat),chinese);
+  for (const race of horse.races) {
+    assert.match(raceName(race.name), chinese, race.name);
+    if(race.course)assert.match(placeName(race.course), chinese, race.course);
+    assert.match(gradeName(race.grade), chinese, race.grade);
+  }
+}
+assert.equal(raceName('阪神ジュベナイルフィリーズ'),'阪神两岁牝马锦标');
+assert.equal(raceName('皐月賞'),'皋月赏');
 for (const row of first) {
   assert.equal(row.type, 'history');
   assert.equal(row.clues.length, 5);
@@ -22,18 +37,18 @@ for (const row of first) {
     const race=horses[row.answer].races.find(r=>r.id===row.reveal.raceId);
     assert.ok(race);
     assert.ok(row.clues[2].includes(race.date.slice(0,4)));
-    assert.ok(row.clues[2].includes(race.name));
-    assert.ok(row.clues[2].includes(race.grade));
+    assert.ok(row.clues[2].includes(raceName(race.name)));
+    assert.ok(row.clues[2].includes(gradeName(race.grade)));
     if (['JpnⅢ','G3'].includes(race.grade))assert.equal(race.place,1);
   }
 }
 const runners = Object.entries(horses);
 function matches(h, hint) {
   return [
-    h.year+' 年出生','毛色为'+h.coat,'出生于'+h.country+'的'+h.sex,h.month+' 月出生',
+    h.year+' 年出生','毛色为'+coatName(h.coat),'出生于'+h.country+'的'+h.sex,h.month+' 月出生',
     ...h.races.map(r=>'曾出赛 '+r.distance+' 米的'+r.surface+'分级赛'),
-    ...h.races.map(r=>'曾在'+r.course+'出战分级赛'),
-    ...h.races.map(r=>r.date.slice(0,4)+' 年「'+r.name+'」'+r.grade+' 第 '+r.place+' 名'),
+    ...h.races.map(r=>'曾在'+placeName(r.course)+'出战分级赛'),
+    ...h.races.map(r=>r.date.slice(0,4)+' 年《'+raceName(r.name)+'》'+gradeName(r.grade)+' 第 '+r.place+' 名'),
   ].includes(hint) || hint.replace(/ /g,'').startsWith(h.year+'年'+h.month+'月'+h.day+'日出生');
 }
 for (const row of first) {
@@ -45,7 +60,7 @@ for (const row of first) {
 for(const run of [first,historyDeck({count:138,seed:'alternate'})])for(const row of run){
   const h=horses[row.answer];
   if (h.races.length>1 && h.races.some(r=>r.place===1 && ['G1','JpnⅠ'].includes(r.grade)))
-    assert.match(row.clues[3],/(G1|JpnⅠ) 第 1 名/);
+    assert.match(row.clues[3],/(一级赛|日本地方一级赛) 第 1 名/);
 }
 assert.deepEqual(
   historyDeck({ count: 30, seed: 'same' }),

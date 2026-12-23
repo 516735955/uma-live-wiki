@@ -80,7 +80,19 @@ const advance=ms=>{clock+=ms;};
     res=await request('POST','act',owner,{}, {id:invalid.id,index:invalid.index,action:'leave'});
     assert.equal(res.status,200);
 
-    // If one device cannot load the question, preserve the remaining room.
+    // A two-seat game cannot start with only one ready player.
+    const timeoutRoom=(await request('POST','begin',owner,{}, {type:'history',mode:'room'})).value;
+    const late={guestId:'late'};
+    await request('POST','begin',late,{}, {code:timeoutRoom.code});
+    await request('POST','act',owner,{}, {id:timeoutRoom.id,index:-1,action:'start'});
+    const loading=(await request('POST','act',owner,{}, {id:timeoutRoom.id,index:0,action:'ready'})).value;
+    assert.equal(loading.phase,'load');
+    advance(45001);
+    await request('POST','act',owner,{}, {id:timeoutRoom.id,index:0,action:'ready'});
+    assert.equal((await request('GET','state',owner)).value,null);
+    assert.equal((await request('GET','state',late)).value,null);
+
+    // Three ready players can finish the match even if their host times out.
     const room=(await request('POST','begin',owner,{}, {type:'history',mode:'room'})).value;
     const a={guestId:'a'},b={guestId:'b'},c={guestId:'c'};
     for(const guest of [a,b,c])await request('POST','begin',guest,{}, {code:room.code});
@@ -97,20 +109,23 @@ const advance=ms=>{clock+=ms;};
     advance(1300);
     const locked=(await act(a,'lock')).value;
     assert.ok(locked.lock);
+    assert.equal(locked.players.find(player=>player.id===locked.me).answerOrder,1);
     assert.equal(locked.clues,undefined);
     advance(4500);
     assert.deepEqual((await act(a,'lock')).value.lock,locked.lock);
     const peer=(await act(b,'ready')).value;
     assert.equal(peer.clues.length,2);
-    assert.equal(peer.players[0].status,'作答中');
-    assert.equal(peer.players[0].pick,undefined);
+    assert.equal(peer.players.find(player=>player.id===locked.me).status,'作答中');
+    assert.equal(peer.players.find(player=>player.id===locked.me).pick,undefined);
+    const bLocked=(await act(b,'lock')).value;
+    assert.equal(bLocked.players.find(player=>player.id===bLocked.me).answerOrder,2);
     assert.equal((await act(a,'answer','specialweek')).status,200);
     assert.equal((await act(a,'answer','silencesuzuka')).status,200);
     advance(16000);
     const result=(await act(a,'ready')).value;
     assert.equal(result.phase,'reveal');
     assert.equal(result.result.pick,'specialweek');
-    assert.equal(result.players[0].total,result.result.correct?locked.lock.score:0);
+    assert.equal(result.players.find(player=>player.id===result.me).total,result.result.correct?locked.lock.score:0);
     assert.equal(result.players[1].total,0);
     assert.equal((await request('GET','state',b)).value.result.pick,null);
     assert.equal((await request('GET','review',a,{id:room.id,index:'0'})).status,409);

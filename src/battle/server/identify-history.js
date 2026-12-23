@@ -6,15 +6,35 @@ const index = new Map();
 const clues = new Map();
 const born = h => h.year+' 年 '+h.month+' 月 '+h.day+' 日出生';
 const record = h => '生涯共出赛 '+h.runs+' 次，取得 '+h.wins+' 胜';
-const result = r => r.date.slice(0,4)+' 年「'+r.name+'」'+r.grade+' 第 '+r.place+' 名';
+// Display names come from the racing catalogue plus race-specific translations.
+// Use the same display string for uniqueness checks and the actual clues.
+const { races, courses } = require('../../../data/sources/battle/identify-history-names.json');
+const raceName = value => races[value];
+const placeName = value => courses[value];
+const awards = {
+  '年度代表馬':'年度代表马','最優秀４歳以上牡馬':'最佳四岁及以上牡马','最優秀４歳以上牝馬':'最佳四岁及以上牝马',
+  '最優秀３歳牡馬':'最佳三岁牡马','最優秀３歳牝馬':'最佳三岁牝马',
+  '最優秀２歳牡馬':'最佳两岁牡马','最優秀２歳牝馬':'最佳两岁牝马',
+  '最優秀スプリンター':'最佳短途马','最優秀短距離馬':'最佳短距离马','最優秀ダートホース':'最佳泥地马',
+  '最優秀父内国産馬':'最佳父系国产马','特別賞':'特别奖',
+  'Ｄグレード競走特別賞馬':'泥地分级赛特别奖','ＮＡＲ特別表彰馬':'地方赛马特别表彰',
+  'ＮＡＲ年度代表馬':'地方赛马年度代表马','ＮＡＲ３歳最優秀馬':'地方赛马最佳三岁马'
+};
+const awardName = value => awards[value.split('/')[0]];
+const coatName = value => value==='栃栗毛'?'深栗毛':value;
+const gradeName = value => ({
+  G1:'一级赛', G2:'二级赛', G3:'三级赛',
+  JpnI:'日本地方一级赛', JpnII:'日本地方二级赛', JpnIII:'日本地方三级赛',
+}[String(value || '').replaceAll('Ⅰ','I').replaceAll('Ⅱ','II').replaceAll('Ⅲ','III')] || '分级赛');
+const result = r => r.date.slice(0,4)+' 年《'+raceName(r.name)+'》'+gradeName(r.grade)+' 第 '+r.place+' 名';
 const landmark = {
   haruurara:[born(horses.haruurara)+'，在高知出道','从未尝过胜利的滋味','在高知出赛 113 次，因连败而走红'],
   maruzensky:[born(horses.maruzensky)+'，在中山出道','在朝日杯三岁锦标大差冲线','生涯八战全胜，八场合计领先约 61 个马身'],
 };
 for (const [id,h] of Object.entries(horses)) {
-  const hints = new Set([h.year+' 年出生','毛色为'+h.coat,'出生于'+h.country+'的'+h.sex,h.month+' 月出生']);
+  const hints = new Set([h.year+' 年出生','毛色为'+coatName(h.coat),'出生于'+h.country+'的'+h.sex,h.month+' 月出生']);
   for(const race of h.races) {
-    if(race.course)hints.add('曾在'+race.course+'出战分级赛');
+    if(race.course)hints.add('曾在'+placeName(race.course)+'出战分级赛');
     if(race.distance)hints.add('曾出赛 '+race.distance+' 米的'+race.surface+'分级赛');
   }
   clues.set(id, [...hints]);
@@ -53,8 +73,8 @@ function question(id,rnd) {
   const hints=landmark[id] || [
     third ? result(third) : born(h),
     fourth ? result(fourth) : record(h),
-    h.award ? h.award.year+' 年获评「'+h.award.title.split('/')[0]+'」' :
-      best.length ? '赢过「'+best[0].name+'」，生涯共 '+h.wins+' 胜' : fourth ? record(h) : born(h)
+    h.award && awardName(h.award.title) ? h.award.year+' 年获得「'+awardName(h.award.title)+'」' :
+      best.length ? '赢过《'+raceName(best[0].name)+'》，生涯共 '+h.wins+' 胜' : fourth ? record(h) : born(h)
   ];
   const plausible=shuffle(candidates.filter(k=>k!==id),rnd);
   const others=shuffle([...index.get(a)].filter(k=>!candidates.includes(k)),rnd);
@@ -69,4 +89,4 @@ function historyDeck({count=10,seed}){
   const rnd=rng(seed);
   return shuffle(ids,rnd).slice(0,count).map(id=>question(id,rnd));
 }
-module.exports={historyDeck};
+module.exports={historyDeck, raceName, placeName, gradeName, awardName, coatName};

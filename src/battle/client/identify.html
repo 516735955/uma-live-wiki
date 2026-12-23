@@ -11,7 +11,6 @@
   <link rel="stylesheet" href="/src/web/frontend/styles/tokens.css">
   <link rel="stylesheet" href="/src/web/frontend/styles/account.css">
   <link rel="stylesheet" href="/src/web/frontend/identify/game.css">
-  <link rel="preload" as="image" href="/media/interface/backgrounds/identify-campus.webp">
   <link rel="modulepreload" href="/src/web/frontend/battle/asset-cache.js">
   <link rel="modulepreload" href="/src/web/frontend/selection-search.js">
   <link rel="modulepreload" href="/src/web/frontend/identify/album.js">
@@ -33,8 +32,56 @@
     </header>
     <section class="spread" :class="{wide:!menu}">
       <article class="cover" v-if="menu">
-        <h1 class="feature"><span>托雷纳</span>识马挑战</h1>
-        <div class="pet" v-if="home.pet?.modelUrl"><div class="pet-scene" ref="pet"></div></div>
+        <h1 class="feature"><span>托雷纳</span>识马<b>挑战</b></h1>
+        <div class="pet" :class="{vacant:!home.pet?.modelUrl||loadFailed}">
+          <svg class="field" aria-hidden="true" viewBox="0 0 560 560">
+            <defs>
+              <clipPath id="arch"><circle cx="280" cy="275" r="223"/></clipPath>
+              <pattern id="checks" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path fill="#fff" d="M0 0h15v15H0zm15 15h15v15H15z"/>
+              </pattern>
+              <path id="flare" d="M0-21Q1-2 16 0Q1 2 0 21Q-2 2-16 0Q-2-2 0-21"/>
+              <g id="flag">
+                <path stroke="#fff" stroke-width="4" d="M0 1v64"/>
+                <path fill="currentColor" d="M2 1q11-6 22 0t22 0v25q-11 6-22 0T2 26"/>
+              </g>
+            </defs>
+            <g clip-path="url(#arch)">
+              <path fill="#85e0d1" d="M0 0h560v530H0z"/>
+              <circle fill="#fff4b5" cx="382" cy="135" r="28"/>
+              <g fill="#fff">
+                <path d="M28 188q9-14 28-13a35 35 0 0 1 68-10q21-3 33 16h43q4 0 6 7z"/>
+                <path d="M339 212q6-9 23-9a20 20 0 0 1 28-17q20-62 74-9q23-1 34 24l42 11z"/>
+              </g>
+              <path fill="#50bdb0" d="M0 253q32-28 80-9q48-51 112 0q75-48 151-5q101-56 206-3v142H0"/>
+              <use href="#flag" x="120" y="216" color="#ff6867"/>
+              <use href="#flag" x="398" y="237" color="#ffcd42"/>
+              <path fill="#dff5dc" d="M0 246Q222 302 560 231v330H0"/>
+              <path fill="#77ce92" d="M0 273Q211 331 560 246v314H0"/>
+              <path fill="#53be98" d="M0 330Q322 298 560 350v210H0"/>
+              <path fill="#28a895" d="M0 380q282-53 560-5v185H0"/>
+              <g fill="none" stroke="#fff" stroke-width="5">
+                <path d="M44 264Q260 315 528 242M44 277Q260 328 528 255"/>
+                <path stroke-dasharray="4 36" stroke-width="29" d="M44 280Q260 331 528 258"/>
+              </g>
+              <path fill="#b6ec72" d="M0 435Q287 312 560 388v172H0"/>
+              <path fill="url(#checks)" opacity=".25" d="M0 438Q287 312 560 388v172H0"/>
+            </g>
+            <g fill="none" stroke-linecap="round" stroke-width="6" transform="rotate(-14 280 275)">
+              <circle cx="280" cy="275" r="236" stroke="#17aa93" stroke-dasharray="400 80 188 90 352 900"/>
+              <circle cx="280" cy="275" r="236" stroke="#ffbc37" stroke-dasharray="62 1482" stroke-dashoffset="-693"/>
+            </g>
+            <ellipse cx="280" cy="448" rx="185" ry="45" fill="#196266"/>
+            <ellipse cx="280" cy="440" rx="185" ry="45" fill="#ffe477"/>
+            <ellipse cx="280" cy="432" rx="185" ry="44" fill="#fff"/>
+            <ellipse cx="280" cy="432" rx="164" ry="35" fill="#dff6e9"/>
+            <g fill="#ffbd22"><use href="#flare" x="85" y="111"/><use href="#flare" x="500" y="356"/></g>
+            <g fill="#fff"><use href="#flare" x="178" y="143"/><use href="#flare" x="451" y="308"/></g>
+            <path stroke="#ff7567" stroke-width="9" d="M485 134l17-18M70 353l-19-8"/>
+            <path fill="#fff9d8" stroke="#e39f18" stroke-width="6" class="prize" d="M234 218l-22 92q-15 91 68 91t68-91l-22-92 54-12 18 101q17 140-118 140T162 307l18-101z"/>
+          </svg>
+          <div v-if="home.pet?.modelUrl" class="pet-scene" ref="pet"></div>
+        </div>
       </article>
       <article class="menu" v-if="menu">
         <div class="chapter"><h2>{{titles[tab]}}</h2><button v-if="group==='visual'" class="example" @click="album.demonstrate(type)">看示例</button><span>{{tab==='daily'?home.day:tab==='room'?'2 至 4 人':casual.includes(type)?'休闲专题':'10 题'}}</span></div>
@@ -75,7 +122,7 @@
         <div v-if="album.loading" class="splash"><i></i></div>
         <button class="pill" v-else-if="album.failed" @click="album.open(album.page)">重新读取</button>
         <div class="list" v-else-if="album.albums">
-          <div class="part-strip"><button v-for="part in album.albums.parts" :disabled="!album.entry.parts?.includes(part)" @click="part==='colors'?album.preview=album.outfits.find(o=>o.got)?.full:album.demonstrate(part,album.page)" :key="part" :class="{got:album.entry.parts?.includes(part)}">
+          <div class="part-strip"><button v-for="part in album.albums.parts" :disabled="!album.entry.parts?.includes(part)" @click="album.demonstrate(part,album.page)" :key="part" :class="{got:album.entry.parts?.includes(part)}">
             <glyph :name="part"></glyph><b>{{kinds[part].replace('看','')}}</b>
           </button></div>
           <h2>造型收藏</h2>
@@ -125,7 +172,7 @@
       <section v-for="p in g.players" :key="p.id" :class="{self:p.id===g.me,answered:p.status==='已作答',writing:p.status==='作答中'}">
         <img :src="person(p.favorite).av"><b>{{p.nickname}}</b>
         <span v-if="g.phase==='reveal'" :class="{zero:!p.score}">{{p.score?'+'+p.score:'0 分'}}</span>
-        <span v-else>{{g.phase==='load'?(p.ready?'就绪':'准备中'):p.status}}</span>
+        <span v-else><i v-if="p.answerOrder" class="order">{{p.answerOrder}}</i>{{g.phase==='load'?(p.ready?'就绪':'准备中'):p.status}}</span>
         <strong><small v-if="g.index>0||g.phase==='reveal'">#{{position(p)}} {{delta(p)}}</small>{{p.total}}</strong>
       </section>
     </div>
@@ -159,6 +206,7 @@
         <div class="portrait">
           <div class="art-frame" :key="r.reveal?.full||hero.img" :style="frame" :class="{aligned:frame}">
             <img class="original" :src="r.reveal?.full||hero.img" @load="measure" :alt="hero.zh">
+            <img v-if="r.outline" hidden alt="" :src="r.outline" @load="maskPortrait">
             <img v-if="inset&&locate" class="traced" :style="locate" :src="inset" alt="">
             <i v-if="marker&&frame" class="swatch-pin" :style="spot"></i>
           </div>
@@ -229,11 +277,11 @@
         </template>
         <template v-if="typing">
           <div class="choices last" v-if="finalChoice"><button v-for="id in g.choices" :key="id"
-            @pointerdown="candidateDown(id,$event)" @pointercancel="candidateDown(null,$event)" @click="chooseCandidate(id,$event)">{{name(id)}}</button></div>
+            @pointerdown="candidateDown(id,$event)" @pointermove="candidateMove" @pointercancel="candidateCancel" @pointerleave="candidateCancel" @click="chooseCandidate(id,$event)">{{name(id)}}</button></div>
           <div v-else class="search"><input ref="field" v-model="query" placeholder="输入角色名、拼音或简称" enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" @keydown="navigate">
             <div class="list" ref="hits" v-memo="[matches,cursor]">
               <button v-for="(hit,i) in matches" :key="hit.row.id" :class="{on:query.trim()&&i===cursor}" @mousedown.prevent
-                @pointerdown="candidateDown(hit.row.id,$event)" @pointercancel="candidateDown(null,$event)" @click="chooseCandidate(hit.row.id,$event)">
+                @pointerdown="candidateDown(hit.row.id,$event)" @pointermove="candidateMove" @pointercancel="candidateCancel" @pointerleave="candidateCancel" @click="chooseCandidate(hit.row.id,$event)">
                 <search-label :text="hit.row.zh" :range="hit.field==='zh'?hit.range:null"></search-label>
               </button>
               <p v-if="!matches.length">没有匹配的角色</p>

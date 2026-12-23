@@ -54,7 +54,13 @@ function normalized(raw) {
     score: score(row.score), daily: Boolean(row.daily), room: Boolean(row.room), completed: Boolean(row.completed),
     correct: integer(row.correct), played: integer(row.played), won: Boolean(row.won), bestChain: integer(row.bestChain)
   }));
-  result.collection = Object.fromEntries(Object.entries(value.collection || {}).filter(([id, row]) => typeof id === 'string' && row && typeof row === 'object').slice(-500));
+  result.collection = Object.fromEntries(Object.entries(value.collection || {}).filter(([id, row]) => typeof id === 'string' && row && typeof row === 'object').slice(-500).map(([id,row]) => [id, {
+    ...row,
+    parts: [...new Set(Array.isArray(row.parts) ? row.parts.filter(v => typeof v === 'string') : [])],
+    outfits: [...new Set(Array.isArray(row.outfits) ? row.outfits.map(String) : [])],
+    lastByPart: Object.fromEntries(Object.entries(row.lastByPart || {}).filter(([type, value]) =>
+      VISUAL_TYPES.includes(type) && typeof value==='string'))
+  }]));
   result.badges = [...new Set((Array.isArray(value.badges) ? value.badges : []).filter(v => typeof v === 'string'))].slice(-100);
   result.featured = [...new Set((Array.isArray(value.featured) ? value.featured : []).filter(v => typeof v === 'string'))].slice(0, 3);
   result.bestStreak = integer(value.bestStreak, 0, MAX_DAYS);
@@ -203,16 +209,19 @@ function createRecords(options = {}) {
           const previous=data.collection[characterId];
           const parts=new Set(previous?.parts || []);
           const outfits=new Set(previous?.outfits || []);
+          const lastByPart={...(previous?.lastByPart || {})};
           const item={id:characterId};
           if (VISUAL_TYPES.includes(type)) {
             if (!parts.has(type)) { parts.add(type); item.part=type; }
-            if (round.costumeId && !outfits.has(round.costumeId)) {
-              outfits.add(round.costumeId);
-              item.outfit=round.costumeId;
+            const costumeId=round.costumeId == null ? 'school' : String(round.costumeId);
+            if (!outfits.has(costumeId)) {
+              outfits.add(costumeId);
+              item.outfit=costumeId;
             }
+            lastByPart[type]=costumeId;
           }
           if (!previous || item.part || item.outfit) discoveries.push(item);
-          data.collection[characterId] = { seen: at, correct: true, parts:[...parts], outfits:[...outfits] };
+          data.collection[characterId] = { seen: at, correct: true, parts:[...parts], outfits:[...outfits], lastByPart };
         }
       }
       data.history = data.history.slice(-MAX_HISTORY);

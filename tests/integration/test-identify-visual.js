@@ -3,13 +3,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { buildVisual, TYPES } = require('../../src/battle/server/identify-visual');
+const { buildVisual, visualOptions, compareVisual, TYPES } = require('../../src/battle/server/identify-visual');
 const { playableUma } = require('../../data/sources/battle/allowlists.json');
 
 const layers = path.resolve(__dirname, '../../src/battle/server/identify-layers');
 const layerIndex = require('../../src/battle/server/identify-layers/index.json');
 const alternates = require('../../data/sources/battle/identify-alternates.json');
 const palettes = require('../../data/sources/battle/identify-costumes.json');
+const outfitIndex = require('../../src/battle/server/identify-layers/outfits/index.json');
 
 for (const id of playableUma) {
   assert.ok(Object.keys(layerIndex[id]).some(part => part !== 'silhouette'), 'no isolated part for '+id);
@@ -17,7 +18,7 @@ for (const id of playableUma) {
 
 for (const type of TYPES) {
   const rows = buildVisual({ type, count: playableUma.length, seed: `visual-${type}` });
-  const expected = type === 'colors' ? playableUma.length : playableUma.filter(id=>layerIndex[id]?.[type]).length;
+  const expected = playableUma.filter(id=>type==='colors'||visualOptions(id).parts.includes(type)).length;
   assert.ok(rows.length >= 10, type+' must support a full game');
   assert.equal(rows.length, expected, type+' should cover every eligible character');
   assert.equal(new Set(rows.map(row => row.answer)).size, rows.length, type+' repeated an answer');
@@ -31,11 +32,10 @@ for (const type of TYPES) {
       assert.deepEqual(row.reveal.locator.colors, row.visual.colors);
       continue;
     }
-    const source = layerIndex[row.answer][type];
-    assert.ok(['official','illustrations'].includes(source));
-    assert.equal(row.reveal.full, '/media/characters/'+source+'/'+row.answer+'.png');
-    assert.ok(fs.existsSync(path.join(__dirname,'../..',row.reveal.full)));
-    assert.equal(row.reveal.fullBody, source==='illustrations');
+    assert.ok(row.reveal.costumeId != null);
+    assert.ok(row.reveal.full);
+    if (row.reveal.full.startsWith('/media/')) assert.ok(fs.existsSync(path.join(__dirname,'../..',row.reveal.full)));
+    else assert.match(row.reveal.full, /^\/api\/character-gallery\/image\?path=/);
     assert.ok(!row.reveal.modelUrl);
     assert.equal(row.visual.kind, 'layer');
     const bytes = fs.readFileSync(path.join(layers,row.visual.asset));
@@ -44,7 +44,33 @@ for (const type of TYPES) {
     assert.ok(!sprites.has(bytes.toString('base64')), 'ambiguous sprite: '+row.visual.asset);
     sprites.add(bytes.toString('base64'));
   }
-  if(type!=='colors')assert.equal(fs.readdirSync(path.join(layers,type)).filter(f=>f.endsWith('.webp')).length,expected);
+  if(type!=='colors')assert.equal(fs.readdirSync(path.join(layers,type)).filter(f=>f.endsWith('.webp')).length,playableUma.filter(id=>layerIndex[id]?.[type]).length);
+}
+
+assert.equal(Object.keys(outfitIndex).length,Object.values(alternates).flat().length);
+for (const [costume, row] of Object.entries(outfitIndex)) {
+  const look=alternates[row.owner].find(o=>o.id===costume);
+  assert.ok(look && Object.keys(row.boxes).length>1,'missing isolation for '+costume);
+  const root=process.env.UMA_CHARACTER_ASSETS_DIR||'/var/www/umamusume/shared/character_assets';
+  const available=fs.existsSync(path.join(root,look.path));
+  assert.equal(visualOptions(row.owner).outfits.some(o=>o.id===costume),available);
+  const palette=compareVisual('colors',row.owner,costume);
+  if(available)assert.deepEqual(palette.colors,look.colors);
+  else assert.equal(palette,null);
+  assert.ok(row.owner && row.boxes?.silhouette, 'outfit owner/box missing: '+costume);
+  for (const type of Object.keys(row.boxes)) {
+    const file=path.join(layers,'outfits',type,costume+'.webp');
+    if(available){
+      const entry=compareVisual(type,row.owner,costume);
+      assert.equal(entry.asset,'outfits/'+type+'/'+costume+'.webp');
+      assert.equal(entry.full,palette.full);
+      assert.deepEqual(entry.box,row.boxes[type]);
+    }
+    assert.ok(fs.existsSync(file), 'missing outfit layer: '+file);
+    const bytes=fs.readFileSync(file);
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    assert.ok(bytes.includes('ALPH') || bytes.includes('VP8L'), 'missing outfit alpha: '+file);
+  }
 }
 
 const paletteOwners = new Map();

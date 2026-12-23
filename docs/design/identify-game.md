@@ -12,13 +12,13 @@
 
 ## 题库制作
 
-部位和完整剪影以 `media/characters/illustrations/` 的正常比例官方全身制服立绘为母图。`pipelines/builders/register-identify-masks.py` 将早期标注配准到全身原图，旧头像只用于求坐标变换。取原图像素与透明度，剔除邻近部位及遮挡物。眼睛不另设瞳孔题。只下发匿名题图，揭晓用同一张母图按原坐标归位。错答时对照自己选的角色的同一部位，缺合格图层时保留名字。
+部位和完整剪影以正常比例官方全身立绘为母图。制服来自 `media/characters/illustrations/`，胜负服和私服按 `identify-alternates.json` 关联共享图库。`pipelines/builders/register-identify-masks.py` 将早期标注配准到全身原图，旧头像只用于求坐标变换。换装按造型编号分别记录外轮廓和局部路径。取原图像素与透明度，剔除邻近部位及遮挡物。眼睛不另设瞳孔题。只下发匿名题图，揭晓用同一张母图按原坐标归位。错答时对照自己选的角色的同一部位，缺合格图层时保留名字。
 
 七格由两格头发、四格衣装和一格配饰组成，每格都有原图定位。`build-identify-palettes.py` 生成制服取色，`build-identify-alternates.py` 从已核过的整身素材提取其他造型。图库收录和出题分开，半身、原案、舞台服、Q 版、实时模型和剧情插画均不出题。
 
-138 人均有可用部位。裸耳 68 张、耳饰 46 张、眼睛 121 张、刘海 74 张、尾巴 82 张、鞋子 87 张。部位被遮挡或无法可靠分离时，该角色只在相应题型停用。色块、剪影、档案与史实各覆盖 138 人，双语台词 2387 条。正式发布前检查图层透明通道、索引与实体文件对应关系，逐类检查样张。
+138 套制服、96 套胜负服、42 套私服均有剪影、色块和至少一个可用部位。裸耳 150 张、耳饰 62 张、眼睛 177 张、刘海 90 张、尾巴 154 张、鞋子 174 张。部位被遮挡或无法可靠分离时，只停用该造型的相应部位。色块、剪影、档案与史实各覆盖 138 人，双语台词 2387 条。正式发布前检查图层透明通道、索引与实体文件对应关系，逐张核对图层。
 
-用 `node pipelines/builders/build-identify-layers.mjs` 从本地立绘和轮廓路径更新透明图层。使用 `node pipelines/builders/build-identify-quotes.js` 与 `node pipelines/builders/build-identify-history.js` 更新台词与史实。普通局和联机局不重复出同一位答案角色。
+用 `node pipelines/builders/build-identify-layers.mjs` 更新制服图层。设置 `UMA_CHARACTER_ASSETS_DIR` 指向共享图库后，加 `--wardrobe` 更新胜负服和私服图层。使用 `node pipelines/builders/build-identify-quotes.js` 与 `node pipelines/builders/build-identify-history.js` 更新台词与史实。史实的比赛、场地和奖项按简体中文展示名构建线索和检查唯一性。普通局和联机局不重复出同一位答案角色。
 
 ## 计时与比赛
 

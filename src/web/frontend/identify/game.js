@@ -85,6 +85,14 @@ function setup() {
   function measure({target}){
     if(target.isConnected) ratio.value=target.naturalWidth/target.naturalHeight;
   }
+  // Apply the matching silhouette only after it loads. A missing outline
+  // must never hide the full illustration during a replay.
+  function maskPortrait({target}){
+    if(!target.isConnected)return;
+    const art=target.parentElement.querySelector('.original');
+    art.style.maskImage='url("'+target.src+'")';
+    art.style.maskSize='100% 100%';
+  }
   const frame=computed(()=>ratio.value?{
     aspectRatio:String(ratio.value),width:'min(100cqw,'+(100*ratio.value)+'cqh)'
   }:null);
@@ -164,9 +172,7 @@ function setup() {
   async function boot() {
     error.value='';
     try {
-      const campus=new Image();
-      campus.src='/media/interface/backgrounds/identify-campus.webp';
-      await Promise.all([session.then(refresh),campus.decode().catch(()=>{})]);
+      await session.then(refresh);
       const inviteCode=new URLSearchParams(location.search).get('room');
       if(inviteCode&&/^\d{6}$/.test(inviteCode)){tab.value='room';restoreType('room');code.value=inviteCode;}
       if(home.value.active||savedRelease())await recover();
@@ -196,7 +202,7 @@ function setup() {
     try {
       const {BattleStage3D}=await import('../battle/stage-3d.js');
       if(cancelled||target!==pet.value)return;
-      const current=stage=new BattleStage3D(target,{mode:'pet',onTap:()=>current.triggerReadyPose()});
+      const current=stage=new BattleStage3D(target,{mode:'feature',onTap:()=>current.triggerReadyPose()});
       const id=favorite.value;
       await current.setActors([{id,characterId:id,label:name(id),modelUrl:url,expression:'happy',
         animUrl:companionAnimation}]);
@@ -450,7 +456,21 @@ function setup() {
   // appears. A physical click must start on this choice in this round.
   function candidateDown(id,event){
     pressed=id&&event.isPrimary&&event.button===0&&remaining.value>0&&typing.value
-      ? {id,game:g.value.id,round:g.value.index,pointer:event.pointerId,type:event.pointerType,target:event.currentTarget,at:event.timeStamp} : null;
+      ? {id,game:g.value.id,round:g.value.index,pointer:event.pointerId,type:event.pointerType,target:event.currentTarget,
+        x:event.clientX,y:event.clientY,at:event.timeStamp} : null;
+  }
+  // A vertical swipe is scrolling the candidate list, not an answer. Relying
+  // only on pointercancel is insufficient on older mobile WebViews, which may
+  // keep the original button as the click target after scrolling starts.
+  function candidateMove(event){
+    const down=pressed;
+    if(!down||event.pointerId!==down.pointer)return;
+    if(Math.hypot(event.clientX-down.x,event.clientY-down.y)>9)pressed=null;
+  }
+  function candidateCancel(event){
+    // A normal touch release sends pointerleave before the compatibility click.
+    if(event?.type==='pointerleave'&&!event.buttons)return;
+    if(!event||!pressed||event.pointerId==null||event.pointerId===pressed.pointer)pressed=null;
   }
   function chooseCandidate(id,event){
     const down=pressed;
@@ -459,6 +479,7 @@ function setup() {
     if(!event.detail&&!event.pointerType)return answer(id);
     // WebKit reports a compatibility mouse click for a touch pointer.
     if(down?.id!==id||down.target!==event.currentTarget||down.game!==g.value.id||down.round!==g.value.index||
+       Math.hypot(event.clientX-down.x,event.clientY-down.y)>9||
        (event.pointerType===down.type&&event.pointerId!==down.pointer))return;
     answer(id,event.timeStamp-down.at<350);
   }
@@ -669,10 +690,10 @@ function setup() {
   window.addEventListener('offline',()=>{if(g.value)recovering.value=true;});
   const totalCorrect=computed(()=>g.value?.review?.filter(row=>row.correct).length||0);
   const spent=ms=>(ms/1000).toFixed(2)+' 秒';
-  return {hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,album,frame,measure,marker,locate,spot,sample,dailyResult,loadFailed,canvas,field,hits,query,cursor,letter,pairs,playing,
+  return {hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,album,frame,measure,maskPortrait,marker,locate,spot,sample,dailyResult,loadFailed,canvas,field,hits,query,cursor,letter,pairs,playing,
     rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
     mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,canExit,started,typing,observing,
-    fraction,seconds,score,matches,finalChoice,letterResult,boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,answer,pair,candidateDown,chooseCandidate,
+    fraction,seconds,score,matches,finalChoice,letterResult,boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,answer,pair,candidateDown,candidateMove,candidateCancel,chooseCandidate,
     ask,cancelDialog,leaving,leave,again,navigate,account,openAccountModal,shareDaily,kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,intros,awards,formal,badge,link,first,abc,dateLabel};
 }
 const app=Vue.createApp({setup,components:{SearchLabel,Glyph}});

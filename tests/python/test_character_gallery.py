@@ -8,17 +8,45 @@ from pipelines.media import sync_character_assets as gallery
 
 
 class CharacterGalleryTest(unittest.TestCase):
-    def test_imported_owners_use_real_ids_or_stay_private(self):
+    def test_imported_owners_resolve_playable_and_gallery_only_ids(self):
         lookup = gallery.load_character_lookup()
-        entries = {"one": {"char_ids": ["kiyoko-hoshina", "Trainer"]},
+        entries = {"one": {"char_ids": ["kiyoko-hoshina", "Spica Trainer"]},
+                   "stamp": {"char_ids": [], "unresolved_owners": ["trainer"], "source_file": "413197369.png"},
                    "pair": {"char_ids": ["Jou Kitahara", "Ginjirou Musaka"]},
+                   "staff": {"char_ids": ["trainer-tanabe", "nana-izumoto"]},
+                   "scenery": {"char_ids": [], "category": "story", "source_file": "Story Still story still 090017008 10 1.63.png"},
+                   "cover": {"char_ids": [], "source_file": "Animation derby season 3 original soundtrack.webp"},
                    "unknown": {"char_ids": ["未收录角色"]}}
         self.assertTrue(gallery.reconcile_owners(entries, *lookup))
-        self.assertEqual(entries["one"]["char_ids"], ["hoshinakiyoko"])
-        self.assertEqual(entries["one"]["unresolved_owners"], ["Trainer"])
+        self.assertEqual(entries["one"]["char_ids"], ["hoshinakiyoko", "spica_trainer"])
+        self.assertNotIn("unresolved_owners", entries["one"])
+        self.assertEqual(entries["stamp"]["char_ids"], ["spica_trainer"])
+        self.assertNotIn("unresolved_owners", entries["stamp"])
         self.assertEqual(entries["pair"]["char_ids"], ["kitaharajo", "musaka_ginjiro"])
+        self.assertEqual(entries["staff"]["char_ids"], ["nana_izumoto", "trainer_tanabe"])
+        self.assertEqual(entries["scenery"]["story_episode"], "090017008")
+        self.assertEqual(entries["cover"]["char_ids"], ["kitasanblack", "satonodiamond"])
         self.assertEqual(entries["unknown"]["char_ids"], [])
+        self.assertIn("unresolved_owners", entries["unknown"])
         self.assertFalse(gallery.reconcile_owners(entries, *lookup))
+
+    def test_caption_inference_recovers_chocolate_owner(self):
+        lookup = gallery.load_character_lookup()
+        entries = {
+            "cesario": {
+                "char_ids": [],
+                "category": "valentines",
+                "caption": "Cesario Valentines Chocolate #2",
+            },
+            "falcon": {
+                "char_ids": [],
+                "category": "valentines",
+                "caption": "Smart Falcon Valentines Chocolate #3",
+            },
+        }
+        self.assertTrue(gallery.reconcile_owners(entries, *lookup))
+        self.assertEqual(entries["cesario"]["char_ids"], ["cesario"])
+        self.assertEqual(entries["falcon"]["char_ids"], ["smartfalcon"])
 
     def test_one_catalog_down_does_not_stop_other_or_advance_failed_source(self):
         with TemporaryDirectory() as folder:

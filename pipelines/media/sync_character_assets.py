@@ -115,9 +115,27 @@ CHARACTER_ALIASES = {
     "fujimasa march": "fujimasamarch",
     "shinko windy": "shinkowindy",
     "spica trainer": "spica_trainer",
+    # The Cargo gallery also contains official anime staff and supporting
+    # characters. They are gallery-only records, never playable answers.
+    "trainer-tanabe": "trainer_tanabe",
+    "trainer tanabe": "trainer_tanabe",
+    "nana-izumoto": "nana_izumoto",
+    "nana izumoto": "nana_izumoto",
+    "mai": "mai",
+    "ru": "ru",
+    "shima": "shima",
 }
 
 CANONICAL_CHARACTER_IDS: set[str] = set()
+# These IDs deliberately do not enter the playable roster. They let the
+# character gallery retain a precise owner for official anime material.
+GALLERY_ONLY_CHARACTER_IDS = {
+    "trainer_tanabe",
+    "nana_izumoto",
+    "mai",
+    "ru",
+    "shima",
+}
 UNRESOLVED_CHARACTER_NAMES: set[str] = set()
 
 
@@ -167,7 +185,7 @@ def load_character_lookup() -> tuple[dict[str, str], dict[str, str]]:
                 if zh:
                     by_zh[zh] = cid
     for k, v in CHARACTER_ALIASES.items():
-        if v in CANONICAL_CHARACTER_IDS:
+        if v in CANONICAL_CHARACTER_IDS or v in GALLERY_ONLY_CHARACTER_IDS:
             by_name[k.lower()] = v
             by_name[norm_key(k)] = v
     return by_name, by_zh
@@ -189,6 +207,41 @@ def resolve_char_id(name: str, by_name: dict[str, str], by_zh: dict[str, str]) -
     return ""
 
 
+# Reviewed against the illustration itself. The album performer list can
+# include voices that do not appear on the cover.
+SPICA = ("specialweek", "silencesuzuka", "tokaiteio", "mejiromcqueen",
+         "goldship", "vodka", "daiwascarlet")
+ILLUSTRATED_CHARACTERS = {
+    "413197369.png": ("spica_trainer",),
+    "61500353.png": ("spica_trainer",),
+    "664604284.png": ("spica_trainer",),
+    "A3f26f3c5e2c1250c710bcebcfce72b7.webp": SPICA,
+    "Animation derby season 2 vol 2 komorebi no yell.webp": ("tokaiteio", "mejiromcqueen"),
+    "Animation derby season 2 vol 3 original sound track.webp": SPICA,
+    "Animation derby season 3 original soundtrack.webp": ("kitasanblack", "satonodiamond"),
+}
+# These three scenes show props and scenery only. Keep them with their
+# actual story episode, outside every character gallery.
+SCENERY = {"090017008": "鉄翼蒸気奇譚", "090036006": "拝啓、波真珠の私より",
+           "090049008": "実録！！黄金聖夜24時"}
+
+
+def assign_illustration(row, by_name, by_zh):
+    filename = row.get("source_file") or row.get("file") or ""
+    owners = set(row.get("char_ids") or [])
+    owners.update(ILLUSTRATED_CHARACTERS.get(filename, ()))
+    if row.get("category") == "valentines" and not owners:
+        match = re.match(r"^(.+?) Valentines Chocolate\b", row.get("caption") or "", re.I)
+        if match and (cid := resolve_char_id(match[1], by_name, by_zh)):
+            owners.add(cid)
+    match = re.fullmatch(r"Story Still story still (\d{9}) \d+ 1\.63\.png", filename)
+    if match and match[1] in SCENERY and not owners:
+        row["story_episode"] = match[1]
+    else:
+        row.pop("story_episode", None)
+    row["char_ids"] = sorted(owners)
+
+
 def reconcile_owners(entries, by_name, by_zh):
     """Revisit imported IDs even for records no longer returned by either catalog."""
     changed = False
@@ -196,19 +249,23 @@ def reconcile_owners(entries, by_name, by_zh):
         owners = set()
         unknown = set()
         for previous in (row.get("char_ids") or []) + (row.get("unresolved_owners") or []):
+            if previous.lower() == "trainer" and "spica_trainer" in ILLUSTRATED_CHARACTERS.get(row.get("source_file"), ()):
+                continue
             key = resolve_char_id(previous, by_name, by_zh)
             if key in CANONICAL_CHARACTER_IDS:
                 owners.add(key)
+            elif key in GALLERY_ONLY_CHARACTER_IDS:
+                owners.add(key)
             else:
                 unknown.add(previous)
-        if sorted(owners) == row.get("char_ids") and sorted(unknown) == row.get("unresolved_owners", []):
-            continue
+        before = (row.get("char_ids"), row.get("story_episode"), row.get("unresolved_owners"))
         row["char_ids"] = sorted(owners)
+        assign_illustration(row, by_name, by_zh)
         if unknown:
             row["unresolved_owners"] = sorted(unknown)
         else:
             row.pop("unresolved_owners", None)
-        changed = True
+        changed |= before != (row["char_ids"], row.get("story_episode"), row.get("unresolved_owners"))
     return changed
 
 
@@ -349,6 +406,7 @@ def fetch_umamusu_candidates(by_name: dict[str, str], by_zh: dict[str, str]) -> 
             {
                 cid
                 for part in (row.get("characters") or "").split(",")
+                if not (part.strip().lower() == "trainer" and "spica_trainer" in ILLUSTRATED_CHARACTERS.get(fname, ()))
                 if (cid := resolve_char_id(part, by_name, by_zh))
             }
         )
@@ -369,7 +427,9 @@ def fetch_umamusu_candidates(by_name: dict[str, str], by_zh: dict[str, str]) -> 
                 "asset_stem": stem,
             }
 
-    candidates = [candidate for candidate in merged.values() if candidate["char_ids"]]
+    for candidate in merged.values():
+        assign_illustration(candidate, by_name, by_zh)
+    candidates = [c for c in merged.values() if c["char_ids"] or c.get("story_episode")]
     # Resolve imageinfo URLs, sha1, timestamp in batches of 50.
     for i in range(0, len(candidates), 50):
         batch = candidates[i : i + 50]
@@ -559,6 +619,7 @@ def process_one(cand: dict, output_root: Path, *, webp_method: int, use_cwebp: b
         "source": cand["source"],
         "source_key": cand["source_key"],
         "source_file": cand["file"],
+        **({"story_episode": cand["story_episode"]} if cand.get("story_episode") else {}),
         "source_version": cand.get("source_version"),
         "source_type": cand["source_type"],
         "source_sha1": cand.get("source_sha1", ""),
@@ -619,6 +680,8 @@ def build_manifest_summary(entries: dict[str, dict]) -> dict:
         by_strategy[st] = by_strategy.get(st, 0) + 1
     return {
         "total_assets": len(entries),
+        "scenery_by_episode": {e["story_episode"]: e["path"] for e in entries.values() if e.get("story_episode")},
+        "unassigned_assets": sum(not e.get("char_ids") and not e.get("story_episode") for e in entries.values()),
         "unique_characters": len(all_chars),
         "total_orig_bytes": total_orig,
         "total_bytes": total_bytes,
