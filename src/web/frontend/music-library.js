@@ -60,6 +60,7 @@ export function createMusicLibrary({ music }) {
     pending: [],
     addResults: [],
     addLoading: false,
+    addError: '',
     importCount: 0,
     commentsTrack: null,
     drafts: new Map(),
@@ -328,13 +329,13 @@ export function createMusicLibrary({ music }) {
     const ticket = ++searchTicket;
     const q = String(query || '').trim();
     state.addResults = [];
-    state.error = '';
+    state.addError = '';
     if (!q) { state.addLoading = false; return; }
     state.addLoading = true;
     try {
       const songs = await catalogSongs({ q, page_size: 25, excerpts: 0 });
       if (ticket === searchTicket) state.addResults = songs.map(song => music.trackFor(song));
-    } catch (error) { if (ticket === searchTicket) state.error = errorText(error); }
+    } catch (error) { if (ticket === searchTicket) state.addError = errorText(error); }
     finally { if (ticket === searchTicket) state.addLoading = false; }
   }
   function addToSelected(tracks) {
@@ -811,10 +812,11 @@ export const MusicLibrary = {
             <div v-if="adding && !list.system_key" class="ml-inline-add">
               <form @submit.prevent="findSongs">
                 <input ref="search" v-model="addQuery" type="search" placeholder="搜索歌曲或歌手" aria-label="搜索歌曲">
-                <button type="submit" :disabled="library.addLoading">搜索</button>
+                <button type="submit" :disabled="library.addLoading || !addQuery.trim()">{{library.addError && searched===addQuery.trim()?'重试':'搜索'}}</button>
                 <button v-if="!tracks.length" type="button" aria-label="结束选曲" @click="toggleAdding"><music-icon name="close"/></button>
               </form>
               <p v-if="library.addLoading" class="ml-add-status">正在搜索</p>
+              <p v-else-if="library.addError" class="ml-error" role="status">{{library.addError}}</p>
               <p v-else-if="searched && !library.addResults.length" class="ml-add-status">没有找到匹配的歌曲</p>
               <div class="ml-results">
                 <button v-for="track in library.addResults" :key="track.id" class="ml-add-result" :aria-pressed="picks.some(t=>t.id===track.id)" @click="pick(track)">
