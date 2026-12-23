@@ -611,8 +611,7 @@ export function registerAccountControls(app, routes) {
             </div>
 
             <nav class="hub-nav" aria-label="我的栏目">
-              <template v-for="[id,label] in tabs" :key="id">
-              <button type="button" :class="{active:pane===id}" :aria-current="pane===id ? 'page' : null" @click="setPane(id)">
+              <button v-for="[id,label] in tabs" :key="id" type="button" :class="{active:pane===id}" :aria-current="pane===id ? 'page' : null" @click="setPane(id)">
                 <svg v-if="id===''" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2.8 2.2 4.4 4.8.7-3.5 3.4.8 4.8L10 13.8l-4.3 2.3.8-4.8L3 7.9l4.8-.7z"/></svg>
                 <svg v-else-if="id==='notifications'" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15 8a5 5 0 0 0-10 0c0 4-2 5.5-2 5.5h14S15 12 15 8M8.5 16.5a1.8 1.8 0 0 0 3 0"/></svg>
                 <svg v-else-if="id==='submissions'" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h7l3 3v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/><path d="M7.5 10h5M7.5 13h3.5"/></svg>
@@ -624,10 +623,6 @@ export function registerAccountControls(app, routes) {
                 <span v-if="id==='subscriptions' && subscriptions.length" class="account-tab-muted-count">{{ subscriptions.length }}</span>
                 <span v-if="id==='notifications' && unreadNotices" class="account-tab-count">{{ unreadNotices }}</span>
               </button>
-              <button type="button" v-if="id===''" @click="closeAccountModal();$root.music.library.open()">
-                <music-icon class="account-tab-icon" name="library"/><span class="hub-nav-label">歌单</span>
-              </button>
-              </template>
             </nav>
 
             <div class="hub-sidebar-foot">
