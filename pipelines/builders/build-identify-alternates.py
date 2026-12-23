@@ -25,6 +25,12 @@ def measure(im, points):
     zoom = min(108 / w, 148 / h)
     x0 = (110 - w * zoom) / 2
     data = im.load()
+    # Wide compositions with props can cross several sampling windows.
+    # Their curated points use the original pixel grid.
+    if isinstance(points, dict):
+        pixels = points['pixels']
+        return dict(colors=['#%02X%02X%02X' % data[x, y][:3] for x, y in pixels],
+                    samples=[[round((x+.5)/w, 6), round((y+.5)/h, 6)] for x, y in pixels])
     colors, samples = [], []
     for offset, count, rx, ry in [(0, 2, 14, 11), (2, 4, 23, 23), (4, 1, 8, 7)]:
         cx, cy = points[offset:offset + 2]

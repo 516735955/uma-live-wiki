@@ -6274,5 +6274,51 @@
         ]
       ]
     }
+  ],
+  "naritatoproad": [
+    {
+      "id": "107746",
+      "name": "Celestial Road",
+      "path": "chars/naritatoproad/stand/christmas-narita-top-road-fullbody-afa0f1.webp",
+      "colors": [
+        "#DACAA6",
+        "#D5BD99",
+        "#324F8B",
+        "#92BFDC",
+        "#DCC599",
+        "#EEFCFC",
+        "#384F7B"
+      ],
+      "samples": [
+        [
+          0.485833,
+          0.143478
+        ],
+        [
+          0.5375,
+          0.197391
+        ],
+        [
+          0.480833,
+          0.496522
+        ],
+        [
+          0.369167,
+          0.268696
+        ],
+        [
+          0.480833,
+          0.395652
+        ],
+        [
+          0.570833,
+          0.378261
+        ],
+        [
+          0.505833,
+          0.098261
+        ]
+      ]
+    }
   ]
 }
