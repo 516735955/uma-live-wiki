@@ -148,6 +148,30 @@ class EventLocalizationTests(unittest.TestCase):
             self.assertTrue(get.call_args.args[0].endswith('playlist_id=UU' + channel[2:]))
             self.assertEqual(program_discovery._CHANNEL_FEEDS[channel], xml.encode())
 
+    def test_public_channel_tabs_require_both_verified_listings_after_atom_fails(self):
+        channel = program_discovery.pipeline_common.OFFICIAL_CHANNEL_ID
+        def tab(command, **kwargs):
+            url = command[-1]
+            stream = url.endswith('/streams')
+            payload = dict(channel_id=channel, extractor_key='YoutubeTab', webpage_url=url,
+                           entries=[dict(id='abcdefghijk' if stream else 'lmnopqrstuv', title='Program')])
+            if stream:
+                payload.update(overrides)
+            return program_discovery.pipeline_common.subprocess.CompletedProcess(command, 0, json.dumps(payload))
+        overrides = {}
+        with patch.dict(program_discovery._CHANNEL_FEEDS, {}, clear=True), patch.object(
+                program_discovery.pipeline_common.urllib.request, 'urlopen', side_effect=TimeoutError()), patch(
+                'pipelines.collectors.public_video.yt_command', side_effect=lambda args: args), patch.object(
+                program_discovery.pipeline_common.subprocess, 'run', side_effect=tab):
+            rows = program_discovery.recent_channel_feed('videos')
+            self.assertEqual({row['id'] for row in rows}, {'abcdefghijk', 'lmnopqrstuv'})
+            self.assertEqual(rows.errors, [])
+            for overrides in ({'channel_id': 'other'}, {'entries': []}, {'webpage_url': 'https://www.youtube.com/'},
+                              {'entries': [dict(id='abcdefghijk', title='Other', channel_id='other')]}):
+                rows = program_discovery.recent_channel_feed('videos')
+                self.assertEqual([row['id'] for row in rows], ['lmnopqrstuv'])
+                self.assertTrue(rows.errors)
+
     def test_pakatube_recovery_requires_independent_dated_evidence_for_every_program(self):
         video, title = 'abcdefghijk', 'そこそこぱかライブTV Vol.77'
         row = {'id': 'sokosoko-paka-live-tv-077', 'title': title, 'video_id': video, 'date': '2020-11-02',
@@ -165,6 +189,12 @@ class EventLocalizationTests(unittest.TestCase):
                 self.assertEqual(result['programs'][0]['metadata_checked_at'], 100)
                 return result
             self.assertEqual(collect()['fallback'], 'pakatube')
+            observed.update(feed_errors=0, errors=['metadata'], channel_titles={video: title})
+            result = collect()
+            self.assertEqual(result['errors'], 0)
+            self.assertNotIn('fallback', result)
+            observed['channel_titles'] = {}
+            self.assertEqual(collect()['fallback'], 'pakatube')
             observed['portal_titles'] = {video: '「ウマ娘 プリティーダービー」' + title}
             self.assertEqual(collect()['fallback'], 'pakatube')
             for titles in ({}, {video: title + ' 延期'}, {video: title, 'lmnopqrstuv': 'ぱかライブTV Vol.99'}):
@@ -178,6 +208,12 @@ class EventLocalizationTests(unittest.TestCase):
             self.assertTrue(collect()['errors'])
             row['date'] = '2020-11-02'
             observed['errors'].append('channel mismatch')
+            self.assertTrue(collect()['errors'])
+            observed.update(errors=[], missing_metadata=set(), programs=[{**row, 'source_title': title + ' 延期'}])
+            result = collect()
+            self.assertTrue(result['errors'])
+            self.assertEqual(result['programs'][0]['title'], title)
+            observed.update(channel_titles={video: title + ' 延期'}, programs=[{**row, 'metadata_checked_at': 200}])
             self.assertTrue(collect()['errors'])
 
     def test_changed_source_cannot_reuse_stale_reviewed_translation(self):

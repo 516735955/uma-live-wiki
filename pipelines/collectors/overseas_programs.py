@@ -84,19 +84,30 @@ def export_programs(path):
     known = {row.get('video_id') for row in old['programs']}
     titles = {key: title for key, title in observed['portal_titles'].items()
               if key in known or is_official_program_candidate(title)}
-    verified = {row['video_id'] for row in videos if row['video_id'] in titles
-                and _inventory_title(row['title']) == _inventory_title(titles[row['video_id']])}
-    missing = titles.keys() - {row['video_id'] for row in videos}
+    channel = observed.get('channel_titles', {})
+    conflicts = {key for key, title in titles.items()
+                 if key in channel and _inventory_title(channel[key]) != _inventory_title(title)}
+    conflicts.update(row['video_id'] for row in videos if row['video_id'] in titles
+                     and _inventory_title(row.get('source_title') or row['title']) != _inventory_title(titles[row['video_id']]))
+    if conflicts:
+        print('conflicting program titles:', sorted(conflicts))
+        issues += len(conflicts)
+        videos = [row for row in videos if row['video_id'] not in conflicts]
+    observed_ids = {row['video_id'] for row in videos}
+    missing = titles.keys() - observed_ids
     fallback = {}
-    unresolved = observed['new_candidates'] - {row['video_id'] for row in videos}
+    unresolved = observed['new_candidates'] - observed_ids
     if issues and titles and issues == observed['feed_errors'] + len(observed['missing_metadata']):
         matches = portal_matches({key: titles[key] for key in sorted(missing)}, old['programs']) if missing else []
         matched = {row['video_id'] for row in matches}
         videos.extend(matches)
         unresolved -= matched
-        if not unresolved and observed['missing_metadata'] <= matched and (verified | matched) == titles.keys():
-            fallback = {'fallback': 'pakatube', 'youtube_errors': issues, 'verified_videos': sorted(titles)}
-            print('PakaTube listing matched dated sources:', sorted(titles))
+        if not unresolved and observed['missing_metadata'] <= matched and matched == missing:
+            if observed['feed_errors'] or not matched <= channel.keys():
+                fallback = {'fallback': 'pakatube', 'youtube_errors': issues, 'verified_videos': sorted(titles)}
+                print('PakaTube listing matched dated sources:', sorted(titles))
+            else:
+                print('YouTube and PakaTube confirmed dated records:', sorted(matched))
             issues = 0
     if unresolved:
         print('unverified new candidates:', sorted(unresolved))

@@ -74,9 +74,18 @@ async function testDigests() {
   assert.equal(sent.length, 3);
   assert.equal(attempts[2], attempts[3]);
   assert.equal(acknowledged.length, 2);
+  const fallback = { source_channel:'PakaTube 已核实' };
+  const fallbackState = {};
+  await notify(fallbackState, fallback, start);
+  await notify(fallbackState, fallback, start + 3600);
+  assert.equal(sent.length, 3, 'verified fallback does not need an hourly alert');
+  await notify(fallbackState, fallback, start + 86400);
+  assert.equal(sent.length, 4, 'prolonged loss of the primary channel is still reported');
+  await notify(fallbackState, fallback, start + 172800);
+  assert.equal(sent.length, 4);
   active = false;
   await notify(state, {dispatch:'令牌到期'}, start + 47000);
-  assert.equal(sent.length, 3);
+  assert.equal(sent.length, 4);
 }
 
 async function test() {

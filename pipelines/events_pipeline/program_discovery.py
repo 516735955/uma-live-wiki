@@ -319,6 +319,54 @@ def discover_channel_feed(feed: str, limit: int) -> list[dict[str, pipeline_comm
     return DiscoveryRows(rows, errors)
 
 
+def _recent_channel_tab(channel, tab):
+    """Read a bounded public channel listing, without fetching individual videos."""
+    from pipelines.collectors.public_video import yt_command
+    url = f'https://www.youtube.com/channel/{channel}/{tab}'
+    command = yt_command(['--flat-playlist', '--playlist-end', '15', '--no-warnings',
+                          '--socket-timeout', '10', '--extractor-args', 'youtube:lang=ja',
+                          '--dump-single-json', url])
+    response = pipeline_common.subprocess.run(command, capture_output=True, check=True, timeout=28)
+    listing = pipeline_common.json.loads(response.stdout)
+    # Flat entries can omit channel_id. Verify the owning playlist and tab
+    # before using it, and reject any conflicting item-level identity.
+    page = pipeline_common.urllib.parse.urlsplit(listing.get('webpage_url') or '')
+    if (listing.get('channel_id') != channel or page.scheme != 'https' or page.hostname != 'www.youtube.com'
+            or page.path.rstrip('/') not in (f'/channel/{channel}/{tab}', f'/@UMAMUSUME_official/{tab}')
+            or listing.get('extractor_key') != 'YoutubeTab'):
+        raise ValueError('unexpected channel tab')
+    rows = []
+    for item in listing.get('entries') or []:
+        video, title = item.get('id'), (item.get('title') or '').strip()
+        if (not pipeline_common.re.fullmatch(r'[A-Za-z0-9_-]{11}', video or '') or not title
+                or item.get('channel_id') not in (None, channel)):
+            raise ValueError('invalid channel item')
+        # A limited re-release of a previous episode is not a new broadcast.
+        if not title.startswith('【期間限定で再公開！】'):
+            rows.append({'id': video, 'title': title, 'channel_id': channel, 'source': 'official_channel_tab'})
+    if not rows:
+        raise ValueError('empty channel tab')
+    return rows
+
+
+def _recent_channel_tabs(channel):
+    rows, errors = {}, []
+    with pipeline_common.concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
+        jobs = {tab: executor.submit(_recent_channel_tab, channel, tab) for tab in ('videos', 'streams')}
+        for tab, job in jobs.items():
+            try:
+                entries = job.result()
+                print('YouTube channel', tab, 'verified:', len(entries))
+                for row in entries:
+                    if row['id'] in rows and rows[row['id']]['title'] != row['title']:
+                        raise ValueError('conflicting channel titles')
+                    rows[row['id']] = row
+            except (OSError, ValueError, AttributeError, TypeError, pipeline_common.subprocess.SubprocessError) as error:
+                print('YouTube channel', tab, 'unavailable:', type(error).__name__)
+                errors.append('official channel ' + tab + ' unavailable')
+    return DiscoveryRows(rows.values(), errors)
+
+
 def recent_channel_feed(feed):
     channel = pipeline_common.OFFICIAL_CHANNEL_ID if not feed.startswith('http') else next(
         (item['channel_id'] for item in EXTERNAL_OFFICIAL_CHANNELS if feed.startswith(item['feed'].rsplit('/', 1)[0] + '/')), '')
@@ -342,7 +390,11 @@ def recent_channel_feed(feed):
             return DiscoveryRows(rows)
         except (OSError, ValueError, _xml.ParseError) as error:
             _CHANNEL_FEEDS.pop(channel, None)
-            reason = type(error).__name__
+            reason = type(error).__name__ + ' ' + str(getattr(error, 'code', ''))
+            if channel == pipeline_common.OFFICIAL_CHANNEL_ID:
+                print('YouTube', query.split('=')[0], 'feed unavailable:', reason)
+    if channel == pipeline_common.OFFICIAL_CHANNEL_ID:
+        return _recent_channel_tabs(channel)
     return DiscoveryRows([], ['official recent feed unavailable: ' + reason])
 
 
@@ -553,11 +605,15 @@ def _video_ids(row: dict[str, pipeline_common.Any]) -> set[str]:
 
 
 def _inventory_title(value: str) -> str:
+    # Numbered display titles omit announcement prose. Never normalize away
+    # a postponement, cancellation or time change when comparing sources.
+    if pipeline_common.re.search(r'延期|中止|日時変更|配信日変更|時間変更', value):
+        return value.removeprefix('「ウマ娘 プリティーダービー」').strip()
     value = pipeline_program_text.canonical_program_title(value)
     return pipeline_common.re.sub(r'【[^】]*視点[^】]*】\s*$', '', value).strip()
 
 
-def existing_metadata_is_due(existing: dict, listing: dict) -> bool:
+def existing_metadata_is_due(existing: dict, listing: dict, *, recheck_published=True) -> bool:
     """Use the official listing as the change signal for complete past episodes."""
     if not is_official_program_candidate(str(listing.get('title') or '')):
         return False  # Supplementary performance clips do not redefine episodes.
@@ -566,7 +622,7 @@ def existing_metadata_is_due(existing: dict, listing: dict) -> bool:
     if _inventory_title(str(existing.get('title') or '')) != _inventory_title(str(listing.get('title') or '')):
         return True
     checked = float(existing.get('metadata_checked_at') or 0)
-    if checked and pipeline_common.time.time() - checked >= METADATA_TTL_PUBLISHED:
+    if recheck_published and checked and pipeline_common.time.time() - checked >= METADATA_TTL_PUBLISHED:
         return True
     return bool(not existing.get('date') or str(existing['date']) >= pipeline_common.dt.date.today().isoformat()
                 or existing.get('metadata_status') == 'pending' or existing.get('cast_status') in {'pending', 'partial'})
@@ -730,6 +786,7 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
     channel_entries = (recent_channel_feed('videos') if recent else discover_official_channel()) if youtube_available else []
     source_errors = list(getattr(channel_entries, 'errors', []))
     feed_errors = len(source_errors)
+    channel_titles = {row['id']: row.get('title', '') for row in channel_entries if row.get('id')}
     portal_titles = {}
     missing_metadata = set()
     if video_only:
@@ -737,7 +794,7 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
         # outage. Each candidate must pass the usual channel and date checks.
         try:
             index = fetch_json_url(PAKATUBE_MOVIE_INDEX)
-            known = {row['id']: row.get('title', '') for row in channel_entries}
+            known = dict(channel_titles)
             if not index.get('latest'):
                 raise ValueError('empty official video listing')
             for movie in index.get('latest', []):
@@ -746,10 +803,10 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
                 if not pipeline_common.re.fullmatch(r'[A-Za-z0-9_-]{11}', video) or not title:
                     source_errors.append('invalid PakaTube listing')
                     continue
+                portal_titles[video] = title
                 if video in known and _inventory_title(known[video]) != _inventory_title(title):
                     source_errors.append('conflicting video titles: ' + video)
                     continue
-                portal_titles[video] = title
                 if video not in known:
                     channel_entries.append({'id': video, 'title': title})
                     known[video] = title
@@ -795,7 +852,11 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
         for row in channel_entries
         if row.get("id")
         and (
-            (str(row["id"]) in existing_video_ids and existing_metadata_is_due(existing_by_video[str(row['id'])], row))
+            # Streams can span years. Leave routine historical rechecks
+            # outside the portal's latest window to the archive collector.
+            (str(row["id"]) in existing_video_ids and existing_metadata_is_due(
+                existing_by_video[str(row['id'])], row,
+                recheck_published=not video_only or row.get('source') != 'official_channel_tab' or row['id'] in portal_titles))
             or (pipeline_program_text.program_identity(row.get("title") or "")[0] in expected_id_values and str(row["id"]) not in existing_video_ids)
             or (is_pakatube_character_program(row.get("title") or "") and str(row["id"]) not in existing_video_ids)
             or (is_official_special_video(row.get("title") or "") and str(row["id"]) not in existing_video_ids)
@@ -1062,7 +1123,8 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
         result = {"programs": list(by_id.values()), "errors": source_errors + metadata_rechecks,
                   "channel_available": bool(channel_entries)}
         if video_only:
-            result.update(portal_titles=portal_titles, missing_metadata=missing_metadata, feed_errors=feed_errors,
+            result.update(portal_titles=portal_titles, channel_titles=channel_titles,
+                          missing_metadata=missing_metadata, feed_errors=feed_errors,
                           new_candidates={key for key, row in candidates.items() if key not in existing_video_ids
                                           and is_official_program_candidate(row.get('title') or '')})
         return result

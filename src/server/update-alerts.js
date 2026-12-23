@@ -51,7 +51,9 @@ function createNotifier({ active, send, archiveRequest }) {
       const alert = alerts[key];
       if (alert.sent || now < (alert.retry || 0)) return false;
       if (urgent.has(key)) return urgentDue;
-      const grace = key === 'source_channel' ? HOUR : 600;
+      // Only a corroborated PakaTube fallback gets a longer grace period.
+      // Missing or conflicting records still use source_collection.
+      const grace = key === 'source_channel' ? 24 * HOUR : 600;
       return normalDue && now - alert.since >= grace;
     });
 
