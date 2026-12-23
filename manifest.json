@@ -30,20 +30,20 @@
     },
     "programs": {
       "bytes": 23920,
-      "checked_at": 1798037334,
+      "checked_at": 1798038162,
       "error": "",
       "file": "programs.json",
       "sha256": "c0a80443f0015c3177eb88728c80c027be46ae8105fbe0d34a1364bf05cee525",
-      "success_at": 1798037334,
+      "success_at": 1798038162,
       "updated_at": 1798036543
     },
     "setlists": {
       "bytes": 175527,
-      "checked_at": 1798037336,
+      "checked_at": 1798038162,
       "error": "",
       "file": "setlists.csv",
       "sha256": "15f7bd8a19ef0fc097d3128aa2d25f3ffe8badc581e257ea560e380b2343957b",
-      "success_at": 1798037336,
+      "success_at": 1798038162,
       "updated_at": 1797406554
     },
     "venues": {
