@@ -158,10 +158,6 @@ export function registerAccountControls(app, routes) {
     },
     template: `
       <div class="account-nav" :class="{active: accountModal.open || $root.activeTab==='account'}">
-        <button type="button" class="install-entry" data-install-entry aria-label="添加到主屏幕" title="添加到主屏幕">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0-4-4m4 4 4-4M5 19h14"/></svg>
-          <span>安装</span>
-        </button>
         <a class="account-nav-pill" :href="href" role="button" aria-haspopup="dialog" :aria-expanded="accountModal.open" @click="open">
           <img v-if="account.user?.avatar" class="account-nav-avatar" :src="account.user.avatar" alt="" :style="account.user.oshi?.color ? { boxShadow: '0 0 0 1.5px ' + account.user.oshi.color } : null">
           <svg v-else class="account-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg>

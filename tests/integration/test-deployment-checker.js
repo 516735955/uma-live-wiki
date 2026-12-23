@@ -7,13 +7,14 @@ const path = require('path');
 
 async function main() {
   const commit = 'a'.repeat(40), asset = '/assets/0123456789abcdef.js';
-  const html = '<link rel="manifest" href="/src/web/manifest.webmanifest"><div id="app"></div><meta name="uma-release" content="' + commit + '"><script src="' + asset + '"></script>';
+  const html = '<div id="app"></div><meta name="uma-release" content="' + commit + '"><script src="' + asset + '"></script>';
   const battleAssets = {
     '/src/battle/client/boot.js': '/assets/0123456789abcde1.js',
     '/src/battle/client/battle.css': '/assets/0123456789abcde2.css',
     '/media/battle/mark.svg': '/assets/0123456789abcde3.svg',
   };
-  const battleHtml = '<div id="battle-app"></div><meta name="uma-release" content="' + commit + '">' +
+  const battleHtml = '<link rel="manifest" href="/src/battle/client/manifest.webmanifest">' +
+    '<div id="battle-app"></div><meta name="uma-release" content="' + commit + '">' +
     Object.values(battleAssets).map(asset => '<link href="' + asset + '">').join('');
   const models = ['c1', 'c2'].map(characterId => ({ characterId, assetUrl: '/api/battle/model?id=' + characterId }));
   let mode = '', sockets = new Set(), reused = false;
@@ -23,6 +24,7 @@ async function main() {
     const url = req.url;
     res.setHeader('Cache-Control', url.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache');
     if (url === '/?hero=daring-tact') { res.writeHead(302, {Location:'/zh-Hans/?hero=daring-tact'}); return res.end(); }
+    if (url === '/zh-Hans/' && mode === 'wrong-home') return res.end('<link rel="manifest" href="/src/battle/client/hall.webmanifest">' + html);
     if (url.includes('__deployment_missing')) { res.writeHead(404); return res.end(); }
     if (url.startsWith('/assets/')) { res.setHeader('Content-Type','application/octet-stream'); if (mode === 'missing' && url === asset) res.statusCode = 404; return res.end('fixture'); }
     if (['/zh-Hans/music/battle', '/battle'].includes(url)) {
@@ -43,10 +45,12 @@ async function main() {
       res.setHeader('Content-Type', 'application/manifest+json');
       data = {name:'托雷纳听音挑战', start_url:'/zh-Hans/music/battle', display:'standalone'};
     }
-    else if (url === '/src/web/manifest.webmanifest') {
+    else if (url === '/src/battle/client/hall.html') {
+      return res.end('<link rel="manifest" href="/src/battle/client/hall.webmanifest">');
+    }
+    else if (url === '/src/battle/client/hall.webmanifest') {
       res.setHeader('Content-Type', 'application/manifest+json');
-      data = {name:'赛马娘演出综合站', short_name:'赛马娘综合站', start_url:'/zh-Hans/', scope:'/', display:'standalone',
-        icons:[{sizes:'192x192'}, {sizes:'512x512'}]};
+      data = {name:'特雷森游戏大厅', start_url:mode === 'wrong-hall' ? '/zh-Hans/' : '/src/battle/client/hall.html', display:'standalone'};
     }
     else if (url === '/api/news-index') {
       data = {generated_at:new Date().toISOString(), information_list:[{}]};
@@ -59,7 +63,7 @@ async function main() {
   });
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   try {
-    for (mode of ['', 'version', 'missing', 'wrong-model', 'wrong-shell']) {
+    for (mode of ['', 'version', 'missing', 'wrong-model', 'wrong-shell', 'wrong-hall', 'wrong-home']) {
       sockets = new Set(); reused = false;
       const result = await new Promise(resolve => execFile(process.execPath,
         [path.join(__dirname,'../../deploy/release/check-deployment.js'), 'http://127.0.0.1:' + server.address().port, commit],

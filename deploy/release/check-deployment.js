@@ -77,6 +77,10 @@ async function main() {
 
   const page = await request('/zh-Hans/news');
   check(page.status === 200, 'News page unavailable', 'HTTP ' + page.status);
+  for (const entry of [home, page]) {
+    check(!/<link\b[^>]*\brel=["']manifest["']|<meta\b[^>]*\bname=["'](?:apple-)?mobile-web-app-capable["']/i.test(entry.body),
+      'Website entry advertises standalone installation', entry.url);
+  }
   check(/no-cache|no-store/.test(header(page, 'cache-control')), 'HTML lacks revalidation cache policy', header(page, 'cache-control') || 'No Cache-Control');
 
   const running = await request('/api/release');
@@ -106,29 +110,24 @@ async function main() {
     const url = manifest.assets[path];
     check(url && battlePages[0].body.includes(url) && !page.body.includes(url), 'Game assets are not independently versioned', path);
   }
-  const pwaPath = '/src/battle/client/manifest.webmanifest';
-  const pwa = await request(pwaPath);
-  check(pwa.status === 200 && /^application\/manifest\+json/.test(header(pwa, 'content-type')) &&
-    /no-cache|no-store/.test(header(pwa, 'cache-control')), 'Game manifest content type or cache policy is invalid', pwaPath);
-  try {
-    const { name, start_url: startUrl, display } = JSON.parse(pwa.body);
-    check(name === '托雷纳听音挑战' && startUrl === battlePaths[0] && display === 'standalone', 'Game manifest content is invalid', pwaPath);
-  } catch {
-    check(false, 'Game manifest response is not JSON', pwaPath);
-  }
-  const sitePwaPath = '/src/web/manifest.webmanifest';
-  const sitePwa = await request(sitePwaPath);
-  check(sitePwa.status === 200 && /^application\/manifest\+json/.test(header(sitePwa, 'content-type')) &&
-    /no-cache|no-store/.test(header(sitePwa, 'cache-control')), 'Site manifest content type or cache policy is invalid', sitePwaPath);
-  try {
-    const siteManifest = JSON.parse(sitePwa.body);
-    const iconSizes = (siteManifest.icons || []).map(icon => icon.sizes);
-    check(siteManifest.name === '赛马娘演出综合站' && siteManifest.short_name &&
-      siteManifest.start_url === '/zh-Hans/' && siteManifest.scope === '/' && siteManifest.display === 'standalone' &&
-      iconSizes.includes('192x192') && iconSizes.includes('512x512') &&
-      home.body.includes('rel="manifest" href="' + sitePwaPath + '"'), 'Site manifest is incomplete', sitePwaPath);
-  } catch {
-    check(false, 'Site manifest response is not JSON', sitePwaPath);
+  const hallPath = '/src/battle/client/hall.html';
+  const hall = await request(hallPath);
+  for (const [entry, start, file, title] of [
+    [battlePages[0], battlePaths[0], 'manifest.webmanifest', '托雷纳听音挑战'],
+    [hall, hallPath, 'hall.webmanifest', '特雷森游戏大厅'],
+  ]) {
+    const url = '/src/battle/client/' + file;
+    check(entry.status === 200 && entry.body.includes('rel="manifest" href="' + url + '"'),
+      'Game entry lacks its manifest', start);
+    const result = await request(url);
+    check(result.status === 200 && /^application\/manifest\+json/.test(header(result, 'content-type')) &&
+      /no-cache|no-store/.test(header(result, 'cache-control')), 'Game manifest content type or cache policy is invalid', url);
+    try {
+      const { name, start_url: startUrl, display } = JSON.parse(result.body);
+      check(name === title && startUrl === start && display === 'standalone', 'Game manifest content is invalid', url);
+    } catch {
+      check(false, 'Game manifest response is not JSON', url);
+    }
   }
   const assetMatches = Array.from(page.body.matchAll(/(?:href|src)=["'](\/assets\/[a-f0-9]{16}\.(?:css|js))["']/g));
   const assets = Array.from(new Set(assetMatches.map((match) => match[1])));
