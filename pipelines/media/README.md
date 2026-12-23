@@ -36,7 +36,7 @@ result in `data/auto_update/character-assets.json`.
 1. **Primary source (`umamusu.wiki` Cargo `Gallery_Image`)**:
    - Kept categories: `support`, `story`, `valentines`, `1koma`, `socials`, `anime`, `stamp`, `stand`, `chibi`.
    - Excluded types: `merch`, `miscellaneous`, `other`.
-   - Excluded duplicate shared outfits in `gameasset`: `Gym Clothes`, `Tracen Academy Uniform [Summer/Winter]`, `Starting Future`, `Glorious Azure [A/B]`, `New Stars Rose [A/B]`, `Snowy Integrity [A/B]`, `Road of Radiance [A/B]`, `Gate of Infinity [A/B]`, `Trailblazer Bash!`, `Hope's Herald`.
+   - Excluded duplicate shared outfits in `gameasset`: `Gym Clothes`, `Starting Future`, `Glorious Azure [A/B]`, `New Stars Rose [A/B]`, `Snowy Integrity [A/B]`, `Road of Radiance [A/B]`, `Gate of Infinity [A/B]`, `Trailblazer Bash!`, `Hope's Herald`.
 2. **Secondary source (`uma.0xcjy.top` `/api/images`)**:
    - **Skipped**: `Turnaround`, `Mini Turnaround`, `头像` (`push_icon`).
    - **Kept**: Only `立绘` (`stand`) and `Q版` (`chibi`) whose `chara_stand_*` / `petit_chr_*` asset stem is absent from `umamusu.wiki`.
@@ -59,4 +59,4 @@ python3 pipelines/media/sync_character_assets.py --full --workers 4 --webp-metho
 
 ### Scheduled incremental updates
 
-Registered as the `character-assets` step inside `pipelines/synchronization/sync_knowledge.py` (runs daily in production via `umamusume-knowledge.service` with `--source both --incremental --workers 1 --webp-method 4`, protected by `.sync.lock`). Both sources are checked when their version or source catalog changes. It is skipped on GitHub Actions runners only when the production runner is not selected, so large media stays on the production server.
+Registered as the `character-assets` step inside `pipelines/synchronization/sync_knowledge.py` (runs daily in production via `umamusume-knowledge.service` with `--source both --incremental --workers 1 --webp-method 4`, protected by `.sync.lock`). A failed source retains its last good data. The other source still updates. A weekly complete listing also checks for files added without a version bump. Summer and winter uniforms are included. Gallery sync runs on the production host and is skipped during automated GitHub refreshes.

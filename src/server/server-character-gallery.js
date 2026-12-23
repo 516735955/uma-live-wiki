@@ -59,6 +59,8 @@ exports.createService = function createCharacterGalleryService(options = {}) {
       const relative = entry && typeof entry.path === 'string' ? entry.path : '';
       const extension = path.extname(relative).slice(1).toLowerCase();
       if (!relative || !Array.isArray(entry.char_ids) || !entry.char_ids.length || !MIME[extension]) continue;
+      // Anniversary story stills are also supplied as generic game assets.
+      if (entry.category === 'stand' && /anniversary story/i.test(entry.source_file)) entry.category = 'story';
       approved.set(relative, entry);
       for (const characterId of entry.char_ids) {
         const key = String(characterId).toLowerCase();

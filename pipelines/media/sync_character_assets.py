@@ -32,7 +32,6 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 import datetime as dt
-import fcntl
 import hashlib
 import json
 import os
@@ -62,8 +61,6 @@ MAX_DOWNLOAD_BYTES = 32 * 1024 * 1024
 EXCLUDED_UMAMUSU_TYPES = {"merch", "miscellaneous", "other"}
 EXCLUDED_GAMEASSET_CAPTIONS = {
     "Gym Clothes",
-    "Tracen Academy Uniform [Summer]",
-    "Tracen Academy Uniform [Winter]",
     "Starting Future",
     "Glorious Azure [A]",
     "Glorious Azure [B]",
@@ -313,6 +310,8 @@ def fetch_umamusu_candidates(by_name: dict[str, str], by_zh: dict[str, str]) -> 
             low_file = fname.lower()
             low_cap = caption.lower()
             category = "chibi" if ("petit_chr" in low_file or "petit chr" in low_file or "chibi" in low_cap) else "stand"
+            if "anniversary story" in low_file:
+                category = "story"
         else:
             category = UMAMUSU_TYPE_MAP.get(rtype)
             if not category:
@@ -342,7 +341,7 @@ def fetch_umamusu_candidates(by_name: dict[str, str], by_zh: dict[str, str]) -> 
                 "asset_stem": stem,
             }
 
-    candidates = list(merged.values())
+    candidates = [candidate for candidate in merged.values() if candidate["char_ids"]]
     # Resolve imageinfo URLs, sha1, timestamp in batches of 50.
     for i in range(0, len(candidates), 50):
         batch = candidates[i : i + 50]
@@ -376,7 +375,10 @@ def fetch_umamusu_candidates(by_name: dict[str, str], by_zh: dict[str, str]) -> 
                 c["source_mime"] = ii.get("mime", "")
             else:
                 c["url"] = ""
-    return [c for c in candidates if c.get("url")], latest_rc, all_gameasset_stems
+    usable = [c for c in candidates if c.get("url")]
+    if not usable:
+        raise RuntimeError("Empty gallery page metadata")
+    return usable, latest_rc, all_gameasset_stems
 
 
 def fetch_cjy_candidates(
@@ -391,12 +393,13 @@ def fetch_cjy_candidates(
     version_data = json.loads(http_get(f"{CJY_BASE}/data/_version.json", timeout=20).decode("utf-8"))
     if (
         not force_scan
+        and 0 <= time.time() - state.get("last_scan", 0) < 7 * 86400
         and state.get("version") == version_data.get("version")
         and state.get("updatedAt") == version_data.get("updatedAt")
         and state.get("completed")
     ):
         print(f"[0xcjy] version {version_data.get('version')} unchanged; skipping API scan")
-        return [], version_data
+        return [], {**version_data, "last_scan": state["last_scan"]}
 
     all_rows: list[dict] = []
     page = 1
@@ -454,7 +457,7 @@ def fetch_cjy_candidates(
             }
         )
     print(f"[0xcjy] total={len(all_rows)} kept={len(candidates)} skipped_type={skipped_type} skipped_dup={skipped_dup}")
-    return candidates, version_data
+    return candidates, {**version_data, "last_scan": int(time.time())}
 
 
 def build_relative_path(cand: dict, ext: str) -> str:
@@ -492,14 +495,24 @@ def file_lock(lock_path: Path):
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     with open(lock_path, "a+b") as fh:
         try:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if os.name == 'nt':
+                import msvcrt
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
             yield False
             return
         try:
             yield True
         finally:
-            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            if os.name == 'nt':
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
 
 
 def process_one(cand: dict, output_root: Path, *, webp_method: int, use_cwebp: bool) -> dict:
@@ -612,6 +625,20 @@ def main() -> int:
         umamusu_state = load_json(umamusu_state_path, {})
         cjy_state = load_json(cjy_state_path, {})
 
+        sources = {}
+        errors = {}
+
+        def read_source(name, fetch, fallback):
+            try:
+                result = fetch()
+            except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, subprocess.SubprocessError) as exc:
+                errors[name] = str(exc)[:300]
+                sources[name] = {"ok": False, "error": errors[name]}
+                print(f"[{name}] catalog unavailable: {errors[name]}", flush=True)
+                return fallback
+            sources[name] = {"ok": True}
+            return result
+
         pending: list[dict] = []
         existing_stems: set[str] = {
             e["asset_stem"] for e in entries.values() if e.get("source") == "umamusu" and e.get("asset_stem")
@@ -621,7 +648,9 @@ def main() -> int:
         all_gameasset_stems: set[str] = set(umamusu_state.get("all_gameasset_stems") or [])
         if args.source in ("umamusu", "both"):
             print("[umamusu] fetching Cargo Gallery_Image catalog...")
-            umamusu_cands, latest_rc, fetched_stems = fetch_umamusu_candidates(by_name, by_zh)
+            umamusu_cands, latest_rc, fetched_stems = read_source(
+                "umamusu", lambda: fetch_umamusu_candidates(by_name, by_zh), ([], latest_rc, set())
+            )
             all_gameasset_stems |= fetched_stems
             existing_stems |= fetched_stems
             for c in umamusu_cands:
@@ -646,15 +675,16 @@ def main() -> int:
         new_cjy_version = cjy_state
         if args.source in ("0xcjy", "both"):
             print("[0xcjy] checking version & image catalog...")
-            cjy_cands, version_data = fetch_cjy_candidates(
-                by_name,
-                by_zh,
-                existing_stems,
-                cjy_state,
-                force_scan=not incremental or any(
-                    e["source"] == "0xcjy" and not (output_root / e["path"]).is_file()
-                    for e in entries.values()
+            cjy_cands, version_data = read_source(
+                "0xcjy",
+                lambda: fetch_cjy_candidates(
+                    by_name, by_zh, existing_stems, cjy_state,
+                    force_scan=not incremental or any(
+                        e["source"] == "0xcjy" and not (output_root / e["path"]).is_file()
+                        for e in entries.values()
+                    ),
                 ),
+                ([], {}),
             )
             new_cjy_version = {**version_data, "completed": False}
             for c in cjy_cands:
@@ -669,6 +699,7 @@ def main() -> int:
                 pending.append(c)
             print(f"[0xcjy] pending={sum(1 for x in pending if x['source']=='0xcjy')}")
 
+        all_failed = len(errors) == len(sources)
         if args.limit > 0:
             pending = pending[: args.limit]
 
@@ -677,11 +708,16 @@ def main() -> int:
             for c in pending:
                 cats[f"{c['source']}:{c['category']}"] = cats.get(f"{c['source']}:{c['category']}", 0) + 1
             print(f"[dry-run] would process {len(pending)} assets: {sorted(cats.items())}")
-            return 0
+            return int(all_failed)
+
+        if all_failed:
+            save_json(SYNC_REPORT, {"checked_at": utc_now_iso(), "sources": sources,
+                                    "summary": manifest.get("summary", {}), "failed": len(errors)})
+            return 1
 
         if not pending:
-            print("[character-assets] up to date; 0 pending assets")
-            if args.source in ("umamusu", "both"):
+            print("[character-assets] 0 pending assets from reachable catalogs")
+            if sources.get("umamusu", {}).get("ok"):
                 save_json(umamusu_state_path, {
                     "latest_rc_timestamp": latest_rc,
                     "checked_at": utc_now_iso(),
@@ -704,7 +740,8 @@ def main() -> int:
                 "output_root": str(output_root),
                 "summary": summary,
                 "updated_at": manifest.get("updated_at"),
-                "failed": 0,
+                "sources": sources,
+                "failed": len(errors),
             })
             return 0
 
@@ -758,7 +795,7 @@ def main() -> int:
                     )
 
         flush_checkpoint()
-        if args.source in ("umamusu", "both"):
+        if sources.get("umamusu", {}).get("ok"):
             save_json(
                 umamusu_state_path,
                 {
@@ -793,7 +830,8 @@ def main() -> int:
             "output_root": str(output_root),
             "summary": summary,
             "updated_at": manifest.get("updated_at"),
-            "failed": len(fail_items),
+            "sources": sources,
+            "failed": len(errors) + len(fail_items),
         })
         print(
             f"[character-assets] done ok={ok_count} fail={len(fail_items)} "
