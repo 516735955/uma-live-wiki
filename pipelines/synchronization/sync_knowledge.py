@@ -59,7 +59,8 @@ def next_daily_run(finished, github_owner):
 
 
 STEP_TIMEOUTS = {'events': 300, 'programs': 1200, 'catalogs': 120,
-                 'event-localization': 300, 'event-images': 300, 'entity-localization': 300}
+                 'event-localization': 300, 'event-images': 300, 'entity-localization': 300,
+                 'character-assets': 1800}
 # Source order makes new identities available before resolving their relations.
 STEPS = [
     ('characters', ['sync_character_sources.py']),
@@ -99,6 +100,7 @@ STEPS = [
     ('racing-build', ['build_racing.py']),
     ('entity-localization', ['localize-entities.js']),
     ('search-pronunciations', ['build-search-pronunciations.js']),
+    ('character-assets', ['media/sync_character_assets.py', '--source', 'both', '--incremental', '--workers', '1', '--webp-method', '4']),
 ]
 
 STEP_OUTPUTS = {
@@ -138,6 +140,7 @@ STEP_OUTPUTS = {
     'anime': ['sources/anime/*.json'], 'anime-build': ['generated/anime-catalog.json'],
     'anime-watch': ['sources/anime/watch-resources.json'],
     'anime-credits': ['sources/anime/ending-credits.json', 'sources/anime/staff.json', 'sources/anime/people.json', 'sources/anime/relations.json'],
+    'character-assets': ['auto_update/character-assets.json'],
 }
 
 
@@ -162,7 +165,7 @@ def output_contents(name, cache=None):
                         from pipelines.synchronization.publish_event_sources import source_content
                         value = source_content(value)
                     if isinstance(value, dict):
-                        value = {key: item for key, item in value.items() if key not in ('generated_at', 'refreshed_at', 'observed_at', 'build_id')}
+                        value = {key: item for key, item in value.items() if key not in ('generated_at', 'refreshed_at', 'observed_at', 'checked_at', 'output_root', 'build_id')}
                     raw = value
                 except ValueError:
                     pass
@@ -303,6 +306,13 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         if name.startswith('racing-') and not github_owner and (ROOT/'release.json').exists() and not only:
             state['steps'][name] = {**previous, 'status': 'ok', 'changed': False,
                                     'message': 'Published racing archive reused from the release.'}
+            pending_dependencies.discard(name)
+            state['pending_dependencies'] = sorted(pending_dependencies)
+            write_json(STATE, state)
+            continue
+        if name == 'character-assets' and github_owner and not only:
+            state['steps'][name] = {**previous, 'status': 'ok', 'changed': False,
+                                    'message': 'Character gallery assets are maintained by the production runner.'}
             pending_dependencies.discard(name)
             state['pending_dependencies'] = sorted(pending_dependencies)
             write_json(STATE, state)

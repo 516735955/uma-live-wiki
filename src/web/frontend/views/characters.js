@@ -1,4 +1,4 @@
-export const bindings = ["coverThumb","onCatalogImageError","isActive","voiceHrefByName","openEvent","eventKindLabel","playRelationRelease","addSongTrack","relationSong","relationSongVersions","relationReleaseVocalists","expandedRelationSongId","toggleRelationSong","openAlbumFromSong","voiceName","voicePhoto","voicePhotoByName","charDetail","charSort","characterSortOptions","charSection","charHasPedigree","setCharSection","charAppearance","charHistoryQuery","charHistoryKind","charHistoryEvents","horseUrlForCharacter","horseVideosForCharacter","openVoice","appearanceIsLoading","appearanceError","retryAppearance","pedigreeStatus","pedigreeError","retryPedigree","animeError","retryAnime","characterAnimeWorks","animeLink","appearanceSessionLabel","appearanceDateLabel","historyKindOptions","routes","internalLink","daringTactHeroActive","daringTactCrowned"];
+export const bindings = ["coverThumb","onCatalogImageError","isActive","voiceHrefByName","openEvent","eventKindLabel","playRelationRelease","addSongTrack","relationSong","relationSongVersions","relationReleaseVocalists","expandedRelationSongId","toggleRelationSong","openAlbumFromSong","voiceName","voicePhoto","voicePhotoByName","charDetail","charSort","characterSortOptions","charSection","charHasPedigree","setCharSection","charAppearance","characterGallery","galleryRevealed","galleryCategory","galleryCategoryOptions","galleryEntries","charHistoryQuery","charHistoryKind","charHistoryEvents","horseUrlForCharacter","horseVideosForCharacter","openVoice","appearanceIsLoading","appearanceError","retryAppearance","loadCharacterGallery","pedigreeStatus","pedigreeError","retryPedigree","animeError","retryAnime","characterAnimeWorks","animeLink","appearanceSessionLabel","appearanceDateLabel","historyKindOptions","routes","internalLink","daringTactHeroActive","daringTactCrowned"];
 bindings.push("charPedigreeApplicable");
 bindings.push("daringTactCharacterId");
 export const template = `
@@ -30,13 +30,16 @@ export const template = `
                 </div>
                 <nav class="entity-tabs" aria-label="角色栏目">
                     <button :class="{active:charSection==='profile'}" @click="setCharSection('profile')">角色信息</button>
+                    <button :class="{active:charSection==='gallery'}" @click="setCharSection('gallery')">图库</button>
                     <button :class="{active:charSection==='pedigree'}" @click="setCharSection('pedigree')">血统溯源</button>
                     <button :class="{active:charSection==='songs'}" @click="setCharSection('songs')">歌曲信息</button>
                     <button :class="{active:charSection==='anime'}" @click="setCharSection('anime')">动画出演</button>
                     <button :class="{active:charSection==='events'}" @click="setCharSection('events')">活动出演</button>
                     <button :class="{active:charSection==='news'}" @click="setCharSection('news')">相关新闻</button>
                 </nav>
-                <section v-show="charSection==='profile'" class="entity-section character-profile">
+                <section v-show="charSection==='profile'" class="entity-section character-profile" :class="{'has-illustration':charDetail.illustration}">
+                    <img v-if="charDetail.illustration" :key="charDetail.id" class="profile-illustration image-view-trigger"
+                         v-media-src="charDetail.illustration" :data-original="charDetail.illustration" :alt="charDetail.zh+'全身立绘'">
                     <dl v-if="charDetail.birth || charDetail.height || charDetail.weight || charDetail.sankak" class="profile-facts">
                         <div v-if="charDetail.birth"><dt>生日</dt><dd>{{ charDetail.birth }}</dd></div>
                         <div v-if="charDetail.height"><dt>身高</dt><dd>{{ charDetail.height }}cm</dd></div>
@@ -44,6 +47,21 @@ export const template = `
                         <div v-if="charDetail.sankak"><dt>三围</dt><dd>{{ String(charDetail.sankak).replace(/·/g, '  ') }}</dd></div>
                     </dl>
                     <div class="c-detail-block" id="cDetailBlock"></div>
+                </section>
+                <section v-if="charSection==='gallery'" class="entity-section character-gallery" aria-labelledby="character-gallery-title">
+                    <div class="character-gallery-head"><div><span class="entity-kind">角色图库</span><h2 id="character-gallery-title">{{ charDetail.zh }}的资料图</h2></div><ui-select v-model="galleryCategory" :options="galleryCategoryOptions" label="分类"></ui-select><span v-if="!characterGallery.loading && galleryEntries.length" class="character-gallery-count">{{ galleryEntries.length }} 张</span></div>
+                    <div v-if="characterGallery.loading" class="ui-state ui-state-loading" role="status">图库加载中</div>
+                    <content-state v-else-if="characterGallery.error" state="error" subject="角色图库" :retry="true" @retry="loadCharacterGallery(charDetail.id, true)"></content-state>
+                    <content-state v-else-if="!galleryEntries.length" state="uncollected" subject="角色图库"></content-state>
+                    <div v-else class="character-gallery-grid">
+                        <figure v-for="item in galleryEntries" :key="item.id" class="character-gallery-card" :class="{'is-spoiler':item.spoiler}">
+                            <button type="button" class="image-view-trigger character-gallery-image" :aria-label="item.spoiler && !galleryRevealed[item.id] ? '点击查看剧情图' : ((item.caption || charDetail.zh) + '，查看大图')" @click="item.spoiler && !galleryRevealed[item.id] ? galleryRevealed[item.id] = true : null">
+                                <template v-if="item.spoiler && !galleryRevealed[item.id]"><span class="character-gallery-spoiler">剧情图<span>点击查看</span></span></template>
+                                <img v-else v-media-src="item.thumb || item.url" :data-original="item.url" :data-source="item.sourceUrl || item.source" :alt="item.caption || charDetail.zh" loading="lazy" decoding="async">
+                            </button>
+                            <figcaption><strong>{{ item.caption || '角色资料图' }}</strong><span>{{ item.category === 'stand' ? '立绘' : item.category === 'support' ? '支援卡' : item.category === 'story' ? '剧情' : item.category === 'valentines' ? '情人节' : item.category === '1koma' ? '一格漫' : item.category === 'chibi' ? 'Q版' : item.category === 'stamp' ? '表情' : '资料图' }}<template v-if="item.version === 'en'">　英文版</template><a v-if="item.sourceUrl" :href="item.sourceUrl" target="_blank" rel="noopener" @click.stop>出处</a></span></figcaption>
+                        </figure>
+                    </div>
                 </section>
                 <section v-if="charSection==='pedigree'" class="pedigree-section">
                     <div v-if="!charHasPedigree || pedigreeStatus==='uncollected'" class="entity-section">

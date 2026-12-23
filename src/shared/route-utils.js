@@ -14,7 +14,7 @@
     creator: ['works', 'collaborators', 'anime'],
     event: ['setlist', 'cast', 'related'],
     anime: ['episodes', 'characters', 'music', 'staff', 'stills', 'related'],
-    character: ['profile', 'pedigree', 'songs', 'anime', 'events', 'news'],
+    character: ['profile', 'gallery', 'pedigree', 'songs', 'anime', 'events', 'news'],
     voiceActor: ['profile', 'songs', 'anime', 'events', 'news']
   });
   const sectionAliases = Object.freeze({ appearances: 'events' });

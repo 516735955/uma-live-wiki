@@ -36,6 +36,19 @@ assert.equal(legacyUrl('/uma_avatars/SpecialWeek.png'), '/media/characters/avata
 assert.equal(legacyUrl('/uma_avatars/BikoPegasus.png'), '/media/characters/avatars/bikopegasus.png');
 assert.equal(legacyUrl('/media/characters/avatars/BikoPegasus.png'), '/media/characters/avatars/bikopegasus.png');
 assert.equal(legacyUrl('/uma_avatars/specialweek.png'), '/media/characters/avatars/alternate/specialweek.png');
+for (const [old, current] of [
+  ['uma_avatars/DesertEagle.png', 'avatars/zennorobroy.png'],
+  ['uma_avatars/细江纯子.png', 'avatars/hosoejunko.png'],
+  ['uma_avatars/赤坂美聪.png', 'avatars/akasakamisato.png'],
+  ['media/characters/avatars/misato-akasaka.png', 'avatars/akasakamisato.png'],
+  ['uma_official/kitaharajo.svg', 'official/kitaharajo.png'],
+  ['media/characters/official/fujimasamarch.svg', 'official/fujimasamarch.png'],
+]) {
+  const target = 'media/characters/' + current;
+  assert.equal(legacyUrl('/' + old), '/' + target);
+  assert(tracked.has(target));
+  assert.equal(legacyUrl('/' + target), null);
+}
 assert.equal(legacyUrl('/data/events_catalog.json'), '/data/generated/events-catalog.json');
 assert.equal(legacyUrl('/uma_tools/img/event-cache/extra.webp'), '/media/events/cache/extra.webp');
 for (const url of ['/uma_va/../secret.jpg', '/uma_tools/server.js', '/data/auto_update/news.sqlite', '/data/battle/song_pool.json']) {

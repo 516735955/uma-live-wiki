@@ -10,6 +10,37 @@ export function createCharacters(deps) {
   const appearanceErrors = deps.reactive({});
 
   const charDetail = deps.ref(null);
+  const characterGallery = deps.ref({ id: '', entries: [], loading: false, error: '' });
+  const galleryRevealed = deps.reactive({});
+  const galleryCategory = deps.ref('all');
+  const galleryCategoryOptions = [
+    { value: 'all', label: '全部' }, { value: 'stand', label: '立绘' }, { value: 'support', label: '支援卡' },
+    { value: 'chibi', label: 'Q版' }, { value: 'stamp', label: '表情' }, { value: '1koma', label: '一格漫' },
+    { value: 'valentines', label: '情人节' }, { value: 'story', label: '剧情图' }, { value: 'anime', label: '动画图' },
+    { value: 'socials', label: '官方贺图' },
+  ];
+  const galleryEntries = deps.computed(() => {
+    const entries = characterGallery.value.entries || [];
+    return galleryCategory.value === 'all' ? entries : entries.filter(item => item.category === galleryCategory.value);
+  });
+  const galleryLoads = {};
+
+  function loadCharacterGallery(id, force = false) {
+    if (!id) return Promise.resolve();
+    if (!force && galleryLoads[id]) return galleryLoads[id];
+    characterGallery.value = { id, entries: [], loading: true, error: '' };
+    Object.keys(galleryRevealed).forEach(key => delete galleryRevealed[key]);
+    const request = deps.api.request('/api/character-gallery' + deps.api.query({ id }))
+      .then(data => {
+        if (characterGallery.value.id === id) characterGallery.value = { id, entries: Array.isArray(data?.entries) ? data.entries : [], loading: false, error: '' };
+      })
+      .catch(() => {
+        if (characterGallery.value.id === id) characterGallery.value = { id, entries: [], loading: false, error: '图库暂时无法载入，请重试。' };
+      })
+      .finally(() => { delete galleryLoads[id]; });
+    galleryLoads[id] = request;
+    return request;
+  }
 
   const charSort = deps.ref("default");
 
@@ -137,6 +168,7 @@ export function createCharacters(deps) {
         Vue.nextTick(deps.renderCharBlood);
       });
     }
+    if (section === 'gallery' && charDetail.value) loadCharacterGallery(charDetail.value.id);
     if (section === "anime") deps.loadAnimeCatalogOptional();
     if ((section === "songs" || section === "events") && charDetail.value) {
       loadRelationshipData("character", charDetail.value.id);
@@ -155,6 +187,9 @@ export function createCharacters(deps) {
       deps.dbView.value = "characters";
       charDetail.value = found;
       charSection.value = "profile";
+      characterGallery.value = { id: found.id, entries: [], loading: false, error: '' };
+      galleryCategory.value = 'all';
+      Object.keys(galleryRevealed).forEach(key => delete galleryRevealed[key]);
       if (!isCurrent.fromRoute) deps.resetPageScroll();
       deps.pushUrl(isCurrent.fromRoute);
       deps.loadAnimeCatalogOptional('character', found.id);
@@ -215,6 +250,7 @@ export function createCharacters(deps) {
           en: c.en || c.name,
           img: c.img || c.av || "",
           av: c.av || "",
+          illustration: c.illustration || "",
           cv: c.cv || "",
           cv_zh: c.cv_zh || c.cv || "",
           main: c.main || "#8c83ff",
@@ -295,6 +331,11 @@ export function createCharacters(deps) {
     appearanceSessionLabel,
     appearanceSongs,
     charAppearance,
+    characterGallery,
+    galleryCategory,
+    galleryCategoryOptions,
+    galleryEntries,
+    galleryRevealed,
     charDetail,
     charHistoryKind,
     charHistoryQuery,
@@ -310,6 +351,7 @@ export function createCharacters(deps) {
     findCharById,
     loadCharacterDetailData,
     loadCharacterIndexData,
+    loadCharacterGallery,
     loadCharacterUi,
     loadRelationshipData,
     openCharDetail,

@@ -15,4 +15,8 @@ Store public images, fonts and artwork here. Use lowercase ASCII and hyphens for
 
 Use site-relative URLs starting with `/media/` in browser code. Keep the path convention of each data field when updating records. The shared URL helper supplies the release version. Server-only lowercase variants of earlier character avatars live under `characters/avatars/alternate`. The original case-sensitive URLs resolve through [the compatibility map](../deploy/release/legacy-paths.json).
 
+Character art uses the stable character ID with underscores converted to hyphens. Keep the half-length PNG in `characters/official/`, the 200×200 circular PNG in `characters/avatars/` and transparent full-length art in `characters/illustrations/`. The anime portraits in `characters/official/cingray/` use the slug stored in the character index. Retain distinct transparent avatar sources in `characters/avatars/source/`. Only game-specific variants belong in `battle/avatars/`.
+
 Update producers and consumers together. Run `node tests/deployment/test-layout.js` after staging the files. Keep generated event caches, audio, game models and private source downloads outside Git.
+
+All newly ingested image assets across media pipelines must use the lossless helper in [lossless_webp.py](../pipelines/media/lossless_webp.py): convert raster lossless images (PNG/BMP/TIFF) to lossless WebP whenever strictly smaller, keep JPEG bitstreams untouched (to avoid lossless-WebP inflation), and keep animated images intact. Filtered, deduplicated official character gallery assets live on the server outside Git under `/var/www/umamusume/shared/character_assets/` and are documented in [pipelines/media/README.md](../pipelines/media/README.md).

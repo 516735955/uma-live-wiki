@@ -8,7 +8,7 @@ const { playableUma } = require('../../data/sources/battle/allowlists.json');
 
 const layers = path.resolve(__dirname, '../../src/battle/server/identify-layers');
 const layerIndex = require('../../src/battle/server/identify-layers/index.json');
-const costumes = require('../../data/sources/battle/model-manifest.json').models;
+const alternates = require('../../data/sources/battle/identify-alternates.json');
 const palettes = require('../../data/sources/battle/identify-costumes.json');
 
 for (const id of playableUma) {
@@ -24,9 +24,11 @@ for (const type of TYPES) {
   const sprites = new Set();
   for (const row of rows) {
     if (type === 'colors') {
-      assert.ok(row.reveal.modelUrl);
+      assert.ok(!row.reveal.modelUrl, 'color reveals do not expose model URLs');
       assert.equal(row.visual.kind, 'swatches');
       assert.equal(row.visual.colors.length, 7, 'color clues always have seven swatches');
+      assert.equal(row.reveal.locator.samples.length, 7, 'color clues keep seven source samples');
+      assert.deepEqual(row.reveal.locator.colors, row.visual.colors);
       continue;
     }
     const source = layerIndex[row.answer][type];
@@ -46,13 +48,14 @@ for (const type of TYPES) {
 }
 
 const paletteOwners = new Map();
-for (const model of costumes) {
-  if (!playableUma.includes(model.character_id)) continue;
-  for (const variant of model.variants) {
-    const colors = palettes[variant.costumeId];
-    if (colors) (paletteOwners.get(JSON.stringify(colors)) || paletteOwners.set(JSON.stringify(colors), new Set()).get(JSON.stringify(colors))).add(model.character_id);
+for(const id of playableUma) {
+  for(const {colors,samples} of [palettes[id],...(alternates[id]||[])]) {
+    assert.equal(colors.length,7);
+    assert.equal(samples.length,7);
+    assert.ok(samples.every(point=>point.length===2 && point.every(v=>v>=0&&v<=1)));
+    const key=JSON.stringify(colors);
+    assert.ok(!paletteOwners.has(key)||paletteOwners.get(key)===id,'ambiguous palette for '+id);
+    paletteOwners.set(key,id);
   }
 }
-assert.equal([...paletteOwners.values()].filter(ids => ids.size > 1).length, 0, 'color spectrum reused across answers');
-
 console.log('identify visual decks cover the roster without repeats and use valid transparent assets');

@@ -152,6 +152,8 @@ exports.createService = function (deps) {
         return deps.handleHomeSummary(res);
       if (["GET", "HEAD"].includes(req.method) && urlPath.startsWith("/api/catalog/"))
         return deps.handleCatalogApi(req, res, urlPath, params);
+      if (req.method === 'GET' && (urlPath === '/api/character-gallery' || urlPath === '/api/character-gallery/image'))
+        return deps.handleCharacterGallery(req, res, params, deps.sendJson);
       if (req.method === "GET" && urlPath === "/api/news-detail")
         return deps.handleNewsDetail(req, res, params);
       if (req.method === "GET" && urlPath === "/api/news-topics")

@@ -30,6 +30,14 @@ try {
   assert.deepEqual(storeB.identifyAccounts(), ['9001']);
   assert.equal(recordsB.ranking({ board: 'type', type: 'quote' })[0].accountId, '9001');
   assert.deepEqual(recordsB.profile('9001').collection, ['specialweek']);
+  const discovery = {accountId:'9011',runId:'first-look',startedAt:at,finishedAt:at+1000,type:'eyes',completed:true,
+    rounds:[{answer:'specialweek',correct:true,costumeId:'100102'},{answer:'silencesuzuka',correct:false,costumeId:'100201'}]};
+  assert.deepEqual(recordsA.finish(discovery).discoveries,[{id:'specialweek',part:'eyes',outfit:'100102'}]);
+  recordsB.finish(discovery);
+  recordsA.finish({...discovery,type:'ears',runId:'new-ear'});
+  assert.deepEqual(recordsB.profile('9011').discoveries.specialweek.parts,['eyes','ears']);
+  assert.deepEqual(recordsA.profile('9011').discoveries.specialweek.outfits,['100102']);
+  assert.deepEqual(recordsB.profile('9011').collection,['specialweek']);
   assert.equal(recordsB.profile('9001').badges.includes('identify-seven-days'), false);
 
   // Room finishes are retained for the player but never raise formal type

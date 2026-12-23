@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/src/web/frontend/styles/tokens.css">
   <link rel="stylesheet" href="/src/web/frontend/styles/account.css">
   <link rel="stylesheet" href="/src/web/frontend/identify/game.css">
-  <link rel="preload" as="image" href="/media/interface/backgrounds/daring-tact-stand-107501.png">
+  <link rel="preload" as="image" href="/media/interface/backgrounds/identify-campus.webp">
   <script defer src="/src/web/vendor/vue.global.prod.js"></script>
   <script defer src="/src/shared/search-text.js"></script>
   <script defer src="/src/shared/album-work-filters.js"></script>
@@ -22,23 +22,19 @@
 <div id="issue" v-cloak>
   <main v-if="!ready" class="splash"><b>托雷纳识马挑战</b><button v-if="error" @click="boot">重新载入</button><i v-else></i></main>
   <main v-else-if="!g&&leaving" class="splash" role="status"><b>{{leaving}}</b><i></i></main>
-  <main v-else-if="!g" class="hub">
+  <main v-else-if="!g" class="hub" :class="{browsing:!menu,preparing:menu&&home.pet?.modelUrl&&!model&&!loadFailed}">
     <header class="mast">
-      <div class="logo"><a :href="hall" aria-label="返回游戏大厅" title="返回游戏大厅"></a>托雷纳识马挑战</div>
+      <div class="logo"><a :href="hall" aria-label="返回游戏大厅" title="返回游戏大厅"></a><span>游戏大厅</span></div>
       <nav><button v-for="(label,id) in tabs" :key="id" :class="{on:tab===id}" @click="visit(id)">{{label}}</button></nav>
       <button class="user" :disabled="busy" @click="openAccountModal(home.accountId?'settings':'')"><img :src="account.user?.avatar || person(favorite).av"><b>{{home.nickname || '登录'}}</b></button>
     </header>
     <section class="spread" :class="{wide:!menu}">
       <article class="cover" v-if="menu">
-        <div class="print">TRACEN</div><div class="spot"></div>
-        <img class="star" src="/media/interface/backgrounds/daring-tact-stand-107501.png" alt="谋勇兼备">
-        <em class="seal">VOL.<b>01</b></em>
-        <div class="feature"><span>トレーナーの挑戦</span><strong>识马挑战<span>!</span></strong></div>
-        <div class="stamp">CHARACTER QUIZ</div>
+        <h1 class="feature"><span>托雷纳</span>识马挑战</h1>
         <div class="pet" v-if="home.pet?.modelUrl"><div class="pet-scene" ref="pet"></div></div>
       </article>
       <article class="menu" v-if="menu">
-        <div class="chapter"><h1>{{titles[tab]}}</h1><span>{{tab==='daily'?home.day:tab==='room'?'2 至 4 人':casual.includes(type)?'休闲专题':'10 题'}}</span></div>
+        <div class="chapter"><h2>{{titles[tab]}}</h2><button v-if="group==='visual'" class="example" @click="album.demonstrate(type)">看示例</button><span>{{tab==='daily'?home.day:tab==='room'?'2 至 4 人':casual.includes(type)?'休闲专题':'10 题'}}</span></div>
         <div v-if="tab==='room'" class="join"><input v-model.trim="code" inputmode="numeric" enterkeyhint="go" maxlength="6" placeholder="六位房间号" @keydown.enter.prevent="join"><button :disabled="busy" @pointerdown.prevent @click="join">加入房间</button></div>
         <div class="sections"><button v-for="(label,id) in domains" :class="{on:group===id}" @click="selectGroup(id)">{{label}}</button></div>
         <div v-if="group==='visual'" class="types">
@@ -57,7 +53,7 @@
         <button class="go" :disabled="busy||recovering" @click="begin()">{{busy?'正在进入':cta}}</button>
       </article>
       <article class="library" v-else-if="tab==='rank'">
-        <div class="chapter"><h1>识马排行榜</h1><span>TOP 30</span></div>
+        <div class="chapter"><h1>识马排行榜</h1></div>
         <div class="tools"><button v-for="(v,k) in boards" :class="{on:board===k}" @click="board=k;rank()">{{v}}</button>
           <select v-if="board!=='overall'" v-model="rankType" @change="rank"><option v-for="t in formal" :value="t">{{kinds[t]}}</option></select>
         </div>
@@ -70,11 +66,39 @@
           </button>
         </div>
       </article>
+      <article v-else-if="album.page" class="library scrapbook">
+        <div class="chapter"><button class="pill" @click="album.close">返回图鉴</button>
+          <h2>{{name(album.page)}}</h2><a class="pill" :href="link(album.page)" target="_blank" rel="noopener">角色档案</a></div>
+        <div v-if="album.loading" class="splash"><i></i></div>
+        <button class="pill" v-else-if="album.failed" @click="album.open(album.page)">重新读取</button>
+        <div class="list" v-else-if="album.albums">
+          <div class="part-strip"><button v-for="part in album.albums.parts" :disabled="!album.entry.parts?.includes(part)" @click="part==='colors'?album.preview=album.outfits.find(o=>o.got)?.full:album.demonstrate(part,album.page)" :key="part" :class="{got:album.entry.parts?.includes(part)}">
+            <glyph :name="part"></glyph><b>{{kinds[part].replace('看','')}}</b>
+          </button></div>
+          <h2>造型收藏</h2>
+          <div class="photos outfits">
+            <button v-for="look in album.outfits" :key="look.id" :class="{dim:!look.got}" :disabled="!look.got"
+              @click="album.preview=look.full"><img :src="look.image" loading="lazy"><b>{{look.name||'胜负服'}}</b></button>
+          </div>
+          <template v-if="album.souvenir.length">
+            <h2>纪念相册</h2>
+            <div class="photos"><button v-for="photo in album.souvenir" :key="photo.id" @click="album.preview=photo.url">
+              <b v-if="photo.spoiler">查看剧情图</b><img v-else :src="photo.thumb" loading="lazy" :alt="photo.caption">
+            </button></div>
+          </template>
+        </div>
+      </article>
       <article v-else class="library">
         <div class="chapter"><h1>我的收藏</h1><button v-if="mine" class="pill" @click="showCard(home.accountId)">我的名片</button><button v-else class="pill" @click="openAccountModal()">登录保存进度</button></div>
-        <div class="tools"><button v-for="(v,k) in shelves" :class="{on:shelf===k}" @click="shelf=k">{{v}}</button><b v-if="shelf==='album'">{{collection.length}} / {{home.roster.length}}</b></div>
-        <div class="list album" v-if="shelf==='album'">
-          <a v-for="p in home.roster" :key="p.id" :href="link(p.id)" target="_blank" rel="noopener" :class="{dim:!collection.includes(p.id)}"><img :src="p.av" loading="lazy">{{p.zh}}</a>
+        <div class="tools"><button v-for="(v,k) in shelves" :class="{on:shelf===k}" @click="shelf=k">{{v}}</button></div>
+        <div v-if="shelf==='album'" class="album-tools">
+          <input v-model="album.query" type="search" placeholder="找角色" autocomplete="off">
+          <select v-model="album.mode" aria-label="收集进度"><option value="all">全部</option><option value="found">已点亮</option><option value="missing">未点亮</option></select>
+          <div><b>角色 {{collection.length}} / {{home.roster.length}}</b><b>部位 {{album.progress.parts}}</b><b>造型 {{album.progress.looks}}</b></div>
+        </div>
+        <div class="list album" v-if="shelf==='album'" :key="album.query+album.mode">
+          <button v-for="p in album.roster" :key="p.id" @click="album.open(p.id)" :class="{dim:!collection.includes(p.id)}"><img :src="p.av" loading="lazy">{{p.zh}}</button>
+          <p v-if="!album.roster.length" class="empty">没有符合条件的角色</p>
         </div>
         <div class="list awards" v-if="shelf==='badges'"><button v-for="(a,id) in awards" :disabled="!mine?.badges.includes(id)" :class="{active:mine?.featured.includes(id)}" @click="feature(id)">
           <glyph name="award"></glyph><div><b>{{a[0]}}</b><p>{{a[1]}}</p></div><span v-if="mine?.featured.includes(id)">精选</span></button></div>
@@ -85,11 +109,13 @@
     </section>
   </main>
   <main v-else class="arena" :inert="!!(confirm||leaving)" :class="{room:g.code&&!reviewing,typing:typing}">
-    <header v-if="g.phase!=='end'||reviewing" class="hud">
+    <header v-if="g.phase!=='end'||reviewing||dailyResult" class="hud">
       <button class="pill" v-if="canExit" @mousedown.prevent @click="ask('exit')">退出</button>
       <button class="pill" v-if="canExit&&g.mode==='solo'&&g.phase!=='lobby'" @mousedown.prevent @click="ask('again')">重开</button>
       <h2>{{kinds[g.type]}}</h2><b v-if="g.phase!=='lobby'">{{(reviewing?answerIndex:g.index)+1}} / {{g.count}}</b>
       <em v-if="reviewing">{{r.timeout?'超时':spent(r.elapsed)}}</em>
+      <button v-else-if="dailyResult&&!g.practice" class="pill" @click="shareDaily">分享成绩</button>
+      <em v-else-if="dailyResult">每日练习</em>
       <em v-else-if="g.phase!=='lobby'">{{own.total}} 分</em>
     </header>
     <div v-if="g.code && !['end','lobby'].includes(g.phase)" class="lanes">
@@ -107,17 +133,14 @@
         <div class="cast"><div v-for="p in g.players" :class="{self:p.id===g.me}"><img :src="person(p.favorite).img"><b>{{p.nickname}}</b><span>{{p.id===g.host?'房主':'已加入'}}</span></div></div>
         <button class="go" v-if="g.host===g.me" @click="act('start')" :disabled="g.players.length<2||!!pending">{{g.players.length<2?'等待好友加入':'开始比赛'}}</button><b v-else>等待房主开始</b>
       </article>
-      <article class="final" :class="{daily:g.mode==='daily'}" v-else-if="g.phase==='end'&&!reviewing">
-        <div class="headline"><p>{{g.practice?'练习结束':g.code?'积分追逐':g.mode==='daily'?'今日擂台':'挑战完成'}}</p><h1>{{own.total}} 分</h1>
+      <article class="final" v-else-if="g.phase==='end'&&!reviewing&&!dailyResult">
+        <div class="headline"><p>{{g.practice?'练习结束':g.code?'积分追逐':'挑战完成'}}</p><h1>{{own.total}} 分</h1>
           <b v-if="g.code">第 {{place}} 名</b><b v-else>{{kinds[g.type]}}<template v-if="g.count>1">　答对 {{totalCorrect}} / {{g.count}}</template></b>
-          <img :src="person(own.favorite).img">
+          <button v-if="album.memory" class="sticker" @click="album.preview=album.badgeInfo?.full||album.memory"><img :src="album.memory" alt="新造型"><b>{{album.badgeInfo?.name}}</b></button>
+          <img v-else :src="person(own.favorite).img">
         </div>
         <div class="growth" v-if="g.progress"><img :src="badge(g.progress.level)" :alt="g.progress.level"><b>综合 {{g.progress.points}} 分 <em v-if="g.progress.gain">+{{g.progress.gain}}</em></b><b v-if="g.progress.best">个人新高</b><b v-if="g.progress.collected">图鉴 +{{g.progress.collected}}</b><b v-for="id in g.progress.awards">{{awards[id]?.[0]}}</b></div>
-        <div class="edition" v-if="g.mode==='daily'" :style="{'--tone':hero.main}">
-          <div class="portrait"><span>{{hero.en}}</span><img :src="hero.img"></div>
-          <div class="receipt"><p>{{g.date}}</p><h2>{{hero.zh}}</h2><b :class="{miss:!r.correct}">{{r.timeout?'超时':r.correct?'答对了！':'答错了'}}</b><button class="pill" @click="inspect(0)">本题复盘</button></div>
-        </div>
-        <div class="list review-list" v-else>
+        <div class="list review-list">
           <div v-if="g.code" class="row" v-for="p in podium" :class="{self:p.id===g.me}"><strong>#{{position(p)}}</strong><img :src="person(p.favorite).av"><b>{{p.nickname}}</b><em>{{p.total}}</em></div>
           <div class="review-heading"><h2>逐题复盘</h2><span>锁分用时</span><span>得分</span></div>
           <button class="row recap" v-for="(row,i) in g.review" :key="i" @click="inspect(i)">
@@ -129,16 +152,32 @@
         <button v-if="home.accountId&&!g.practice&&!g.saved" class="pill" @click="act('save')">重试保存战绩</button>
         <div class="actions"><button v-if="!g.code||g.host===g.me" class="go" :disabled="!!pending" @click="again">{{g.code?'原房再战':g.mode==='daily'?'再练一次':'再来一局'}}</button><button class="go alt" :disabled="!!pending" @click="leave()">返回首页</button></div>
       </article>
-      <article v-else-if="g.phase==='reveal'||reviewing" class="result" :style="{'--tone':hero.main}">
-        <div class="portrait"><span>{{hero.en}}</span><div v-if="r.reveal?.modelUrl" class="live" ref="revealScene"></div><img v-if="!r.reveal?.modelUrl||loadFailed" :key="hero.id" :src="r.reveal?.full||hero.img" :class="{full:r.reveal?.fullBody}"><i class="preparing" v-if="r.reveal?.modelUrl&&!model&&!loadFailed">加载中</i>
-          <div v-if="inset && g.type!=='silhouette'" class="inset"><img :src="inset"></div>
+      <article v-else-if="g.phase==='reveal'||reviewing||dailyResult" class="result" :class="{daily:dailyResult}" :style="{'--tone':hero.main}">
+        <div class="portrait">
+          <div class="art-frame" :key="r.reveal?.full||hero.img" :style="frame" :class="{aligned:frame}">
+            <img class="original" :src="r.reveal?.full||hero.img" @load="measure" :alt="hero.zh">
+            <img v-if="inset&&locate" class="traced" :style="locate" :src="inset" alt="">
+            <i v-if="marker&&frame" class="swatch-pin" :style="spot"></i>
+          </div>
+          <img v-if="album.stamps||dailyResult&&album.memory" class="cheer" :src="album.stamps||album.memory" alt="">
         </div>
         <div class="copy" :class="g.type">
           <div class="verdict" :class="{miss:!r.correct}">{{r.timeout?'超时':r.correct?'答对了！':'答错了'}}<strong>{{r.score?'+'+r.score:'0 分'}}</strong></div>
           <h1>{{hero.zh}}</h1>
-          <div v-if="r.pick&&!r.correct&&!casual.includes(g.type)" class="picked"><img :src="person(r.pick).av">你选了 <a :href="link(r.pick)" target="_blank" rel="noopener">{{name(r.pick)}}</a></div>
+          <div v-if="r.pick&&!r.correct&&!casual.includes(g.type)&&!r.comparison" class="picked"><img :src="person(r.pick).av">你选了 <a :href="link(r.pick)" target="_blank" rel="noopener">{{name(r.pick)}}</a></div>
           <p v-if="r.reveal?.outfit" class="outfit">{{r.reveal.outfit}}</p>
-          <div v-if="r.reveal?.locator?.colors" class="palette"><i v-for="c in r.reveal.locator.colors" :style="{background:c}"></i></div>
+          <div v-if="r.comparison||inset||r.visual?.colors" class="compare">
+            <div class="actual">
+              <img v-if="inset" :src="inset" :alt="kinds[g.type]">
+              <div v-else class="palette"><button v-for="(c,i) in r.visual.colors" :class="{chosen:sample===i}" :aria-label="['发色','发色','衣装','衣装','衣装','衣装','配饰'][i]" :style="{background:c}" @click="sample=i"></button></div>
+              <b v-if="r.comparison">{{hero.zh}}</b>
+            </div>
+            <div v-if="r.comparison" class="mistake">
+              <img v-if="r.comparison.asset" :src="r.comparison.asset" :alt="name(r.pick)">
+              <div v-else class="palette"><i v-for="c in r.comparison.colors" :style="{background:c}"></i></div>
+              <a :href="link(r.pick)" target="_blank" rel="noopener">你选的 {{name(r.pick)}}</a>
+            </div>
+          </div>
           <div v-else-if="g.type==='history'" class="clues list"><p v-for="c in r.clues">{{c}}</p></div>
           <div v-else-if="g.type==='profile'" class="facts"><b v-for="(v,key) in r.profile">{{v}}{{key==='height'?' cm':''}}</b></div>
           <template v-else-if="r.lines?.length">
@@ -149,11 +188,17 @@
           </template>
           <p v-else class="jp">{{hero.ja}}</p>
           <div class="links"><button class="pill" v-if="line?.voiceId" @click="listen">{{playing?'停止':'回听原声'}}</button>
+            <button v-if="album.memento&&!g.code&&visual.includes(g.type)&&!dailyResult" class="pill keepsake" @click="album.preview=album.memento.url">纪念图</button>
             <a class="pill" :href="link(hero.id)" target="_blank" rel="noopener">角色档案</a>
             <a v-if="g.type==='history'" class="pill" :href="horseLink" target="_blank" rel="noopener">原型马</a>
             <a v-if="r.reveal?.raceId" class="pill" :href="'/zh-Hans/database/races/'+encodeURIComponent(r.reveal.raceId)" target="_blank" rel="noopener">赛事</a>
           </div>
-          <button v-if="!g.code||reviewing" class="go" :disabled="!!pending" @click="next">{{reviewing?'返回成绩':g.index+1===g.count?'查看成绩':'下一题'}}</button>
+          <template v-if="dailyResult">
+            <div v-if="g.progress" class="growth"><img :src="badge(g.progress.level)" :alt="g.progress.level"><b>综合 {{g.progress.points}} 分</b><em v-if="g.progress.gain">+{{g.progress.gain}}</em></div>
+            <button v-if="home.accountId&&!g.practice&&!g.saved" class="pill" @click="act('save')">重试保存战绩</button>
+            <div class="actions"><button class="go alt" :disabled="!!pending" @click="again">再练一次</button><button class="go" :disabled="!!pending" @click="leave()">返回首页</button></div>
+          </template>
+          <button v-else-if="!g.code||reviewing" class="go" :disabled="!!pending" @click="next">{{reviewing?'返回成绩':g.index+1===g.count?'查看成绩':'下一题'}}</button>
           <b v-else class="advance">{{seconds}} 秒后{{g.index+1===g.count?'结算':'继续'}}</b>
         </div>
       </article>
@@ -195,6 +240,19 @@
       </article>
     </section>
   </main>
+  <div v-if="!g&&!leaving&&menu&&home?.pet?.modelUrl&&!model&&!loadFailed&&ready" class="veil arriving"><div class="splash"><b>托雷纳识马挑战</b><i></i></div></div>
+  <div v-if="album.preview" class="veil photo-zoom" @click.self="album.preview=null">
+    <div v-if="album.preview.loading" class="splash"><i></i></div>
+    <img v-else-if="typeof album.preview==='string'" :src="album.preview" alt="收藏插画" @click="album.preview=null">
+    <article class="demo" v-else>
+      <div class="demo-art"><img :src="album.preview.full" alt=""><i class="swatch-pin" v-if="album.pointer" :style="album.pointer"></i></div>
+      <div class="demo-body"><h2>{{name(album.preview.id)}}</h2>
+        <img v-if="album.preview.image" :src="album.preview.image" alt="所选部位">
+        <div v-else class="palette"><button v-for="(c,i) in album.preview.colors" :aria-label="'取色位置 '+(i+1)" :class="{chosen:album.sample===i}" :style="{background:c}" @click="album.sample=i"></button></div>
+      </div>
+    </article>
+    <button class="pill" @click="album.preview=null">关闭</button>
+  </div>
   <div class="veil" v-if="leaving&&g"><div class="splash" role="status"><b>{{leaving}}</b><i></i></div></div>
   <div class="veil" v-else-if="confirm||card" @click.self="cancelDialog">
     <article class="dialog" v-if="confirm"><h2>{{confirm==='again'?'重新开始本局？':g.code&&g.host===g.me&&g.phase==='lobby'?'退出并关闭房间？':g.code&&g.phase!=='lobby'&&g.players.length===2?'退出并结束比赛？':'退出本局？'}}</h2>

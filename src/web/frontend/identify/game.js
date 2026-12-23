@@ -4,6 +4,7 @@ import { createSelectionSearch, SearchLabel } from '../selection-search.js';
 import { kinds, visual, casual, duration, points, stage as clueStage } from './rules.js';
 import { drawPortrait, decodeLayer } from './portrait.js';
 import { transfer, rememberRelease, savedRelease } from './connection.js';
+import { useAlbum } from './album.js';
 import { Glyph } from './glyph.js';
 import { device } from '/src/battle/client/device.js';
 
@@ -19,9 +20,9 @@ const intros = {
   history:'每四秒揭晓一条线索，越早认出得分越高。',profile:'从身高、生日和体重里认出她。',
 };
 const awards = Object.fromEntries(Object.entries({
-  first:['创刊号','完成首场比赛'],'all-types':['全科记者','参加全部正式题型'],'seven-days':['七日连载','连续七天参与擂台'],
-  master:['封面人物','单人挑战达到 9000 分'],'ten-streak':['一气呵成','单局连对十题'],'first-win':['初露锋芒','首次赢得联机比赛'],
-  perfect:['完美取材','十道题全部答对'],'room-streak':['三连冠','联机连续赢得三场'],
+  first:['初次报到','完成首场比赛'],'all-types':['全能训练员','参加全部正式题型'],'seven-days':['一周全勤','连续七天参与擂台'],
+  master:['首席观察员','单人挑战达到 9000 分'],'ten-streak':['一气呵成','单局连对十题'],'first-win':['初露锋芒','首次赢得联机比赛'],
+  perfect:['火眼金睛','十道题全部答对'],'room-streak':['三连冠','联机连续赢得三场'],
 }).map(([id,a])=>['identify-'+id,a]));
 const formal = Object.keys(kinds).filter(t=>!casual.includes(t));
 const api = '/api/battle/identify/';
@@ -38,7 +39,7 @@ function setup() {
   const pending=ref(''), sending=ref(null), leaving=ref(''), imageError=ref(false), painted=ref(false);
   const review=ref(null), fetchingReview=ref(-1), reviewClue=ref(), answerIndex=ref(0);
   const ranking=ref([]), card=ref(), loadingBoard=ref(false), error=ref(''), confirm=ref(''), busy=ref(false);
-  const clue=ref(null), pet=ref(), revealScene=ref(), loadFailed=ref(false), model=ref(false), canvas=ref(), field=ref(), hits=ref();
+  const clue=ref(null), pet=ref(), loadFailed=ref(false), model=ref(false), canvas=ref(), field=ref(), hits=ref();
   const query=ref(''), cursor=ref(0), letter=ref(0), pairs=ref([]), provisional=ref(null), playing=ref(false);
   const mine=computed(()=>home.value?.mine);
   const favorite=computed(()=>home.value?.pet?.companionCharacterId || 'daringtact');
@@ -74,6 +75,28 @@ function setup() {
   }
   const line=computed(()=>(r.value||g.value)?.lines?.[letter.value]);
   const hero=computed(()=>person(line.value?.characterId||first(r.value?.answer)));
+  const album=useAlbum({home,g,r,hero,request,find:q=>search(q),tell});
+  const sample=ref(0), ratio=ref(0);
+  const dailyResult=computed(()=>g.value?.phase==='end'&&g.value.mode==='daily'&&!review.value);
+  const art=computed(()=>r.value?.reveal?.full||hero.value.img);
+  watch([art,()=>r.value?.answer],()=>{ratio.value=0;sample.value=0;},{flush:'sync'});
+  function measure({target}){
+    if(target.isConnected) ratio.value=target.naturalWidth/target.naturalHeight;
+  }
+  const frame=computed(()=>ratio.value?{
+    aspectRatio:String(ratio.value),width:'min(100cqw,'+(100*ratio.value)+'cqh)'
+  }:null);
+  const locate=computed(()=>{
+    const box=r.value?.reveal?.locator?.box;
+    if(!box||!ratio.value)return;
+    const [x,y,w,h]=box;
+    return {left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',
+      '--tx':(0.5-x-w/2)*100+'cqw','--ty':(0.5-y-h/2)*100+'cqh',
+      '--zoom':Math.max(1,Math.min(6,.78/w,.48/h))};
+  });
+  const marker=computed(()=>r.value?.reveal?.locator?.samples?.[sample.value]);
+  const spot=computed(()=>marker.value&&{left:marker.value[0]*100+'%',top:marker.value[1]*100+'%',
+    background:r.value.reveal.locator.colors[sample.value]});
   const horseLink=computed(()=>'/zh-Hans/database/horses/'+encodeURIComponent(r.value.reveal.horseId||hero.value.id));
   const canExit=computed(()=>g.value && g.value.phase!=='end'&&
     !(g.value.index+1===g.value.count&&(sending.value||g.value.submitted||g.value.phase==='reveal')));
@@ -129,6 +152,7 @@ function setup() {
       index=new Map(h.roster.map(p=>[p.id,p]));
       search=createSelectionSearch(h.roster);
     }
+    if(home.value?.accountId!==h.accountId)album.close();
     home.value=h;
     clearTimeout(midnight);
     midnight=setTimeout(()=>{
@@ -138,7 +162,9 @@ function setup() {
   async function boot() {
     error.value='';
     try {
-      await Promise.all([session,window.UmaSearch.ready()]);
+      const campus=new Image();
+      campus.src='/media/interface/backgrounds/identify-campus.webp';
+      await Promise.all([session,window.UmaSearch.ready(),campus.decode().catch(()=>{})]);
       await refresh();
       const inviteCode=new URLSearchParams(location.search).get('room');
       if(inviteCode&&/^\d{6}$/.test(inviteCode)){tab.value='room';restoreType('room');code.value=inviteCode;}
@@ -154,23 +180,23 @@ function setup() {
       else if(tab.value==='rank')rank();
     }).catch(()=>tell('账号同步失败'));
   });
-  watch([()=>pet.value||revealScene.value,()=>r.value?.reveal?.modelUrl||home.value?.pet?.modelUrl],async ([target,url],previous,onCleanup)=>{
+  watch([()=>pet.value,()=>home.value?.pet?.modelUrl],async ([target,url],previous,onCleanup)=>{
     let cancelled=false;
     onCleanup(()=>{cancelled=true;});
     stage?.dispose(); stage=null; model.value=false; loadFailed.value=false;
     if(!target||!url)return;
     try {
       const {BattleStage3D}=await import('../battle/stage-3d.js');
-      if(cancelled||target!==(pet.value||revealScene.value))return;
-      const current=stage=new BattleStage3D(target,{mode:target===pet.value?'pet':'feature',onTap:()=>current.triggerReadyPose()});
-      const id=target===pet.value?favorite.value:hero.value.id;
+      if(cancelled||target!==pet.value)return;
+      const current=stage=new BattleStage3D(target,{mode:'pet',onTap:()=>current.triggerReadyPose()});
+      const id=favorite.value;
       await current.setActors([{id,characterId:id,label:name(id),modelUrl:url,expression:'happy',
         animUrl:'/api/battle/stage/anm_min_eve_type00_music01_loop.umac'}]);
       if(current===stage){
         model.value=!!stage.actors.length;
         loadFailed.value=!model.value;
       }
-    } catch { if(!cancelled&&target===(pet.value||revealScene.value))loadFailed.value=true; }
+    } catch { if(!cancelled&&target===pet.value)loadFailed.value=true; }
   },{flush:'post'});
   const choices = {};
   function preference(mode) {
@@ -198,6 +224,7 @@ function setup() {
   function visit(id) {
     if(busy.value||g.value)return;
     dismiss();
+    album.close();
     tab.value=id;
     restoreType(id);
     if(id==='rank'){rankType.value=casual.includes(type.value)?'quote':type.value;rank();}
@@ -248,6 +275,15 @@ function setup() {
     const failed=()=>{if(current===audio){stop();tell('暂时无法回听');}};
     current.onerror=failed;
     try{await current.play();}catch{failed();}
+  }
+  async function shareDaily(){
+    if(!dailyResult.value||g.value.practice)return;
+    const text=`托雷纳识马挑战 ${g.value.date} ${kinds[g.value.type]} ${own.value.total} 分`;
+    const url=location.origin+location.pathname;
+    try{
+      if(navigator.share)await navigator.share({text,url});
+      else {await navigator.clipboard.writeText(text+' '+url);tell('今日成绩已复制');}
+    }catch(e){if(e.name!=='AbortError')tell('分享未完成');}
   }
   async function invite(){
     try{await navigator.clipboard.writeText(location.origin+location.pathname+'?room='+g.value.code);tell('邀请链接已复制');}
@@ -348,12 +384,12 @@ function setup() {
     catch{if(token===generation){recovering.value=true;retryTimer=setTimeout(()=>{if(token===generation)recover();},1400);}}
   }
   async function begin(joinCode,restart=false){
-    if(busy.value||g.value||!ready.value||recovering.value)return;
+    if(busy.value||g.value||!ready.value||recovering.value||album.preview||(!restart&&home.value.pet?.modelUrl&&!loadFailed.value&&!model.value))return;
     busy.value=true;error.value='';
     if(restart)leaving.value='正在重开';
     let next;
     try{
-      next=await request('begin',{}, {type:type.value,mode:tab.value,code:joinCode,favorite:favorite.value,nickname:guestName});
+      next=await request('begin',{}, {type:type.value,mode:tab.value,instantResult:true,code:joinCode,favorite:favorite.value,nickname:guestName});
       code.value='';
     }catch(e){
       await recover();
@@ -472,7 +508,7 @@ function setup() {
     try{
       const row=i===game.count-1?game.result:await request('review',{id:game.id,index:i},null,ctrl.signal);
       let img;
-      if(row.visual?.asset && row.type!=='silhouette')img=await decodeLayer(row.visual.asset,ctrl.signal);
+      if(row.visual?.asset)img=await decodeLayer(row.visual.asset,ctrl.signal);
       if(ctrl.signal.aborted || game.id!==g.value?.id){
         if(img)URL.revokeObjectURL(img.src);
         return;
@@ -491,7 +527,7 @@ function setup() {
   }
   // Keep one browser entry for a match or overlay. Browser back follows the
   // same exit rules as the on-screen controls, including the last-round lock.
-  const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value));
+  const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value||album.page||album.preview));
   let returning=false;
   function writeEntry(overlay,replace=false){
     const url=new URL(location.href);
@@ -522,6 +558,8 @@ function setup() {
   function back(){
     if(leaving.value)return;
     if(accountModal.open)return closeAccountModal();
+    if(album.preview){album.preview=null;return;}
+    if(album.page)return album.close();
     if(card.value||confirm.value)return cancelDialog();
     if(review.value||fetchingReview.value>=0)return closeReview();
     if(!g.value)return;
@@ -563,7 +601,7 @@ function setup() {
   document.addEventListener('keydown',e=>{
     if(e.isComposing||e.keyCode===229||e.defaultPrevented||accountModal.open||leaving.value||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==='Escape'){e.preventDefault();if(!e.repeat)back();return;}
-    if(e.target.matches('input,select,textarea,[contenteditable]')||confirm.value||card.value)return;
+    if(e.target.matches('input,select,textarea,[contenteditable]')||confirm.value||card.value||album.preview)return;
     if(e.key==='Enter'){
       if(!g.value&&!menu.value)return;
       e.preventDefault();
@@ -622,11 +660,11 @@ function setup() {
   window.addEventListener('offline',()=>{if(g.value)recovering.value=true;});
   const totalCorrect=computed(()=>g.value?.review?.filter(row=>row.correct).length||0);
   const spent=ms=>(ms/1000).toFixed(2)+' 秒';
-  return {hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,revealScene,loadFailed,canvas,field,hits,query,cursor,letter,pairs,playing,
+  return {hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,album,frame,measure,marker,locate,spot,sample,dailyResult,loadFailed,canvas,field,hits,query,cursor,letter,pairs,playing,
     rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
     mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,canExit,started,typing,observing,
     fraction,seconds,score,matches,finalChoice,letterResult,boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,answer,pair,candidateDown,chooseCandidate,
-    ask,cancelDialog,leaving,leave,again,navigate,account,openAccountModal,kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,intros,awards,formal,badge,link,first,abc,dateLabel};
+    ask,cancelDialog,leaving,leave,again,navigate,account,openAccountModal,shareDaily,kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,intros,awards,formal,badge,link,first,abc,dateLabel};
 }
 const app=Vue.createApp({setup,components:{SearchLabel,Glyph}});
 registerAccountControls(app,window.UmaRoutes);

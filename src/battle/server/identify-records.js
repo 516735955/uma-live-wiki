@@ -193,12 +193,26 @@ function createRecords(options = {}) {
       }
       if (daily) delete data.reservations[reservation];
 
+      const discoveries=[];
       for (const round of rounds) {
         if (!round?.correct) continue;
         const answers = Array.isArray(round.answer) ? round.answer : [round.answer];
         for (const answer of answers) {
           const characterId = answer && typeof answer === 'object' ? answer.id ?? answer.characterId ?? answer.character_id : answer;
-          if (characterId != null && /^[a-z0-9:_-]{1,120}$/i.test(String(characterId))) data.collection[String(characterId)] = { seen: at, correct: true };
+          if (!characterId || !/^[a-z0-9][a-z0-9_-]{0,119}$/i.test(characterId)) continue;
+          const previous=data.collection[characterId];
+          const parts=new Set(previous?.parts || []);
+          const outfits=new Set(previous?.outfits || []);
+          const item={id:characterId};
+          if (VISUAL_TYPES.includes(type)) {
+            if (!parts.has(type)) { parts.add(type); item.part=type; }
+            if (round.costumeId && !outfits.has(round.costumeId)) {
+              outfits.add(round.costumeId);
+              item.outfit=round.costumeId;
+            }
+          }
+          if (!previous || item.part || item.outfit) discoveries.push(item);
+          data.collection[characterId] = { seen: at, correct: true, parts:[...parts], outfits:[...outfits] };
         }
       }
       data.history = data.history.slice(-MAX_HISTORY);
@@ -213,7 +227,7 @@ function createRecords(options = {}) {
       data.badges = badgesFor(data); trimDays(data, day);
       const result=publicProfile(data,at);
       return {...result,earned:data.badges.filter(b=>!prior.includes(b)),best,
-        gain:result.points-before,collected:Object.keys(data.collection).length-oldCount};
+        discoveries,gain:result.points-before,collected:Object.keys(data.collection).length-oldCount};
     });
   }
   function profile(id) {
@@ -221,7 +235,7 @@ function createRecords(options = {}) {
     const result = publicProfile(data, now());
     return { ...result, typeScores: typeScores(data), winStreak: data.currentStreak, roomWinStreak: data.roomWinStreak,
       history: data.history.map(({ runId, at, type, score, daily, room, completed, correct, played, won, bestChain }) => ({ runId, at, type, score, daily, room, completed, correct, played, won, bestChain })),
-      collection: Object.keys(data.collection), badges: data.badges, featured: data.featured };
+      collection: Object.keys(data.collection), discoveries:data.collection, badges: data.badges, featured: data.featured };
   }
   function card(id) {
     const user = options.battlePlayers?.([id])?.[0] || {};

@@ -15,6 +15,26 @@ from pipelines.synchronization import sync_event_images
 
 @unittest.skipIf(os.name == 'nt', 'POSIX permissions are enforced by nginx on Linux')
 class EventImagePermissions(unittest.TestCase):
+    def test_new_png_original_uses_smaller_lossless_webp(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'data/generated').mkdir(parents=True)
+            (root / 'data/generated/events-catalog.json').write_text(json.dumps({'events': [
+                {'id': 'png', 'image': 'https://example.test/poster.png'}
+            ]}))
+            source = io.BytesIO()
+            Image.new('RGBA', (240, 160), (20, 40, 80, 255)).save(source, 'PNG')
+            raw = source.getvalue()
+            with patch.object(sync_event_images, 'fetch', return_value=raw):
+                self.assertEqual(sync_event_images.run(root)['updated'], 1)
+            state = json.loads((root / 'data/auto_update/event-images.json').read_text())
+            item = state['items']['png']
+            original = root / item['original_url'].lstrip('/')
+            self.assertEqual(original.suffix, '.webp')
+            self.assertEqual(item['original_storage'], 'webp-lossless')
+            with Image.open(original) as image:
+                self.assertEqual(image.convert('RGBA').tobytes(), Image.open(io.BytesIO(raw)).convert('RGBA').tobytes())
+
     def test_new_snapshot_wins_over_remote_retries_and_refreshes_same_url(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -23,6 +23,7 @@ from pathlib import Path
 
 from PIL import Image, ImageFile, ImageOps
 from pipelines.shared.knowledge_io import bounded_read
+from pipelines.media.lossless_webp import encode_lossless
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data"
@@ -61,6 +62,25 @@ def encode(source: bytes, width: int) -> bytes:
         output = io.BytesIO()
         image.save(output, "WEBP", quality=78, method=4)
         return output.getvalue()
+
+
+def encode_original(source: bytes, source_ext: str) -> tuple[bytes, str, str]:
+    """Keep the source bytes unless a PNG has a strictly smaller lossless WebP.
+
+    The original artwork URL is part of the persisted event-image contract.  We
+    therefore only change the extension for newly generated PNG entries, and
+    never re-encode existing JPEG/other sources or rewrite existing state.
+    ``encode_lossless`` verifies the decoded RGBA raster before accepting WebP.
+    """
+    suffix = (source_ext or "").lower()
+    with Image.open(io.BytesIO(source)) as image:
+        image_format = (image.format or "").upper()
+    if image_format != "PNG" or suffix not in {"", ".png"}:
+        return source, suffix or ".img", "keep-original"
+    encoded = encode_lossless(source, source_ext=".png")
+    if encoded.ext == ".webp" and len(encoded.data) < len(source):
+        return encoded.data, ".webp", encoded.strategy
+    return source, ".png", encoded.strategy
 
 
 def fetch(url: str) -> bytes:
@@ -166,17 +186,18 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
                 source_cache[source] = original
             digest = hashlib.sha256(original).hexdigest()[:16]
             source_key = hashlib.sha256(source.encode("utf-8")).hexdigest()[:32]
-            original_name = Path(source.split("?", 1)[0]).suffix.lower() or ".img"
-            original_path = cache / f"{source_key}-{digest}-original{original_name}"
+            source_name = Path(source.split("?", 1)[0]).suffix.lower()
+            original_bytes, original_ext, original_strategy = encode_original(original, source_name)
+            original_path = cache / f"{source_key}-{digest}-original{original_ext}"
             small_path = cache / f"{source_key}-{digest}-480.webp"
             hero_path = cache / f"{source_key}-{digest}-960.webp"
             # Generate and validate every representation before replacing any file.
             small = encode(original, 480)
             hero = encode(original, 960)
-            atomic(original_path, original, public=True)
+            atomic(original_path, original_bytes, public=True)
             atomic(small_path, small, public=True)
             atomic(hero_path, hero, public=True)
-            items[event_id] = {"source_image": source, "image_url": "/media/events/cache/" + small_path.name, "hero_image_url": "/media/events/cache/" + hero_path.name, "original_url": "/media/events/cache/" + original_path.name, "sha256": hashlib.sha256(original).hexdigest()}
+            items[event_id] = {"source_image": source, "image_url": "/media/events/cache/" + small_path.name, "hero_image_url": "/media/events/cache/" + hero_path.name, "original_url": "/media/events/cache/" + original_path.name, "sha256": hashlib.sha256(original).hexdigest(), "original_format": original_ext.lstrip("."), "original_storage": original_strategy}
             items[event_id]["checked_at"] = time.time()
             errors.pop(event_id,None)
             updated += 1

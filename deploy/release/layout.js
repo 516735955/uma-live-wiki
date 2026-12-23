@@ -2,7 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { directories, files } = require('./legacy-paths.json');
+const { directories, files, redirects } = require('./legacy-paths.json');
 const prefixes = Object.entries(directories);
 function destination(name) {
   name = name.normalize('NFC');
@@ -17,7 +17,10 @@ function destination(name) {
 function legacyUrl(url) {
   if (!url?.startsWith('/') || /[\\\0]|(?:^|\/)\./.test(url)) return null;
   const old = url.slice(1);
-  const current = destination(old);
+  // A retired public URL can point at a different image. Keep the original
+  // filenames distinct when staging archives that contain both versions.
+  const mapped = destination(old);
+  const current = Object.hasOwn(redirects, mapped) ? redirects[mapped] : mapped;
   if (old === current || !/^(?:media\/.+\.(?:png|jpe?g|webp|avif|ico|svg|gif|woff2?)|src\/(?:web|battle\/client|shared)\/.+\.(?:js|css|html|webmanifest|png|svg)|data\/(?:generated|sources)\/.+\.(?:json|js))$/i.test(current)) return null;
   if (/^data\/sources\/battle\//.test(current)) return null;
   return '/' + current;

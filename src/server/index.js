@@ -62,6 +62,7 @@ services.translation = require("./server-translation.js").createService({
 services.catalog = require("./server-catalog.js").createService({
   catalogStore, crypto, horseStore, animeStore, racingStore, editorial, characterDetail: services.account.editorial.characterDetail, sendJson: services.transport.sendJson,
 });
+services.characterGallery = require('./server-character-gallery.js').createService({ previewImage });
 services.news = require("./server-news.js").createService({
   path, DATA_DIR, fs, mergeNews, crypto, editorial,
   updateNewsTopics: () => services.newsTopics.update(),
@@ -134,6 +135,7 @@ services.application = require("./server-application.js").createService({
   handleNewsTopics: services.newsTopics.handle,
   handleHomeSummary: services.catalog.handleHomeSummary,
   handleCatalogApi: services.catalog.handleCatalogApi,
+  handleCharacterGallery: services.characterGallery.handle,
   handleNewsDetail: services.news.handleNewsDetail,
   handleLantisNews: services.news.handleLantisNews,
   handleLantisDetail: services.news.handleLantisDetail,

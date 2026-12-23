@@ -24,6 +24,13 @@
     "uma_moe/": "media/characters/illustrations/",
     "uma_va/": "media/voice-actors/portraits/"
   },
+  "redirects": {
+    "media/characters/avatars/deserteagle.png": "media/characters/avatars/zennorobroy.png",
+    "media/characters/avatars/junko-hosoe.png": "media/characters/avatars/hosoejunko.png",
+    "media/characters/avatars/misato-akasaka.png": "media/characters/avatars/akasakamisato.png",
+    "media/characters/official/fujimasamarch.svg": "media/characters/official/fujimasamarch.png",
+    "media/characters/official/kitaharajo.svg": "media/characters/official/kitaharajo.png"
+  },
   "files": {
     "data/albums.json": "data/sources/music/albums.json",
     "data/anime/asset_sources.json": "data/sources/anime/asset-sources.json",

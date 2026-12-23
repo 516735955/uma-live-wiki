@@ -9,6 +9,7 @@ const target = process.argv[2] || path.join(base, 'src/battle/server/identify-la
 const read = file => JSON.parse(fs.readFileSync(path.join(base, file), 'utf8'));
 const { playableUma } = read('data/sources/battle/allowlists.json');
 const parts = ['ears', 'ornament', 'eyes', 'hair', 'tail', 'shoes'];
+const mapping=read('pipelines/builders/identify-art/registration.json');
 const atlas = new Map(playableUma.map(id => [id, { silhouette: {source: 'illustrations'} }]));
 for (const file of ['ears', 'eyes', 'tails', 'fringe', 'boots']) {
   const masks = read('pipelines/builders/identify-art/' + file + '.json');
@@ -29,7 +30,9 @@ async function project({src, paths}) {
   img.src = src;
   await img.decode();
   const sprites = {};
-  for (const [type,d] of Object.entries(paths)) {
+  const boxes = {};
+  for (const [type, spec] of Object.entries(paths)) {
+    const {d,transform:[scale,tx,ty]}=spec;
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d', type === 'silhouette' ? {} : {willReadFrequently:true});
     if (type === 'silhouette') {
@@ -40,13 +43,18 @@ async function project({src, paths}) {
       ctx.fillStyle = '#20203e';
       ctx.fillRect(0,0,canvas.width,canvas.height);
       sprites[type] = canvas.toDataURL('image/webp', .92).split(',')[1];
+      boxes[type]=[0,0,1,1];
       continue;
     }
     // Keep the original alpha at the outside edge. The traced path defines
     // all interior boundaries, including gaps between strands and accessories.
     canvas.width = img.width;
     canvas.height = img.height;
-    ctx.clip(new Path2D(d), 'evenodd');
+    // Scale the old hand-traced path without scaling the source image. The
+    // clip is therefore in full-body coordinates while pixels stay intact.
+    const projectedPath = new Path2D();
+    projectedPath.addPath(new Path2D(d), new DOMMatrix([scale, 0, 0, scale, tx, ty]));
+    ctx.clip(projectedPath, 'evenodd');
     ctx.drawImage(img, 0, 0);
     const image = ctx.getImageData(0,0,img.width,img.height);
     const pixels = image.data;
@@ -84,36 +92,48 @@ async function project({src, paths}) {
       const x=(i>>2)%img.width, y=Math.floor((i>>2)/img.width);
       l=Math.min(l,x); t=Math.min(t,y); r=Math.max(r,x); b=Math.max(b,y);
     }
-    if (r<=l || b<=t) throw Error('Empty outline for ' + type);
+    if (r<=l || b<=t) throw Error('Empty layer '+type);
+    boxes[type]=[(l-2)/img.width,(t-2)/img.height,(r-l+5)/img.width,(b-t+5)/img.height]
+      .map(n=>Number(n.toFixed(7)));
     const out = document.createElement('canvas');
     out.width = r-l+5;
     out.height = b-t+5;
     out.getContext('2d').drawImage(canvas, 2-l, 2-t);
     sprites[type] = out.toDataURL('image/webp', 1).split(',')[1];
   }
-  return sprites;
+  return {images: sprites, boxes};
 }
 
 const index = {};
+const provenanceIndex = {};
 const browser = await chromium.launch({channel:process.env.CHROME_CHANNEL || 'chrome', headless:true});
 try {
   const page = await browser.newPage();
   for (const type of [...parts,'silhouette']) fs.mkdirSync(path.join(target, type), {recursive:true});
   for (const [id, layers] of atlas) {
     index[id] = {};
-    for (const source of new Set(Object.values(layers).map(row=>row.source))) {
-      const paths = {};
-      for (const [type,row] of Object.entries(layers)) if (row.source === source) paths[type] = row.d || '';
-      const bytes = fs.readFileSync(path.join(base,'media/characters',source,id+'.png'));
-      const src = 'data:image/png;base64,' + bytes.toString('base64');
-      const images = await page.evaluate(project,{src,paths}).catch(e=>{ throw Error(id+': '+e.message); });
-      for (const [type,data] of Object.entries(images)) {
-        fs.writeFileSync(path.join(target,type,id+'.webp'), Buffer.from(data,'base64'));
-        index[id][type] = source;
-      }
+    const provenance = {};
+    // Use one canonical full-body source for every clue. The hand masks keep
+    // their original coordinate basis so this remains reproducible.
+    const source = 'illustrations';
+    const bytes = fs.readFileSync(path.join(base,'media/characters',source,id+'.png'));
+    const src = 'data:image/png;base64,' + bytes.toString('base64');
+    const paths = {};
+    for (const [type,row] of Object.entries(layers)) {
+      const transform=row.source==='official'?mapping[id]:[1,0,0];
+      if(!transform) throw Error('No matching portrait for '+id);
+      paths[type]={d:row.d,transform};
     }
+    const rendered = await page.evaluate(project,{src,paths}).catch(e=>{ throw Error(id+': '+e.message); });
+    for (const [type,data] of Object.entries(rendered.images)) {
+      fs.writeFileSync(path.join(target,type,id+'.webp'), Buffer.from(data,'base64'));
+      index[id][type] = source;
+      provenance[type]={box:rendered.boxes[type]};
+    }
+    provenanceIndex[id] = provenance;
   }
   fs.writeFileSync(path.join(target,'index.json'), JSON.stringify(index, null, 2)+'\n');
+  fs.writeFileSync(path.join(target,'provenance.json'), JSON.stringify(provenanceIndex, null, 2)+'\n');
   for (const type of parts) {
     const dir = path.join(target,type);
     const expected = new Set(playableUma.filter(id=>index[id][type]).map(id=>id+'.webp'));
