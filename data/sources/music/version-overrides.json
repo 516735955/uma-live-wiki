@@ -1,6 +1,32 @@
 {
   "schema_version": 1,
   "song_versions": {
+    "DANCE！DANCE！“ROMAN”": {
+      "base": "DANCE！DANCE！\"ROMAN\"",
+      "legacy_song_ids": ["song-dance-dance-roman-94f17ecc33"],
+      "version_id": "song-dance-dance-roman-94f17ecc33-v-94f17ecc33"
+    },
+    "Ready!!! Steady!!! Derby!!!": {
+      "base": "Ready!! Steady!! Derby!!",
+      "legacy_song_ids": ["song-ready-steady-derby-7e8ed0ad57"],
+      "version_id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+    },
+    "Seeking The Pearl ～真珠を探して〜": {
+      "base": "Seeking The Pearl ～真珠を探して～",
+      "legacy_song_ids": ["song-seeking-the-pearl-690b8aeb16"],
+      "version_id": "song-seeking-the-pearl-690b8aeb16-v-690b8aeb16"
+    },
+    "革新的⇔Supernova": {
+      "base": "確信的⇔Supernova",
+      "legacy_song_ids": ["song-supernova-a9b6e2a469"],
+      "version_id": "song-supernova-a9b6e2a469-v-a9b6e2a469"
+    },
+    "嗚呼それが我が宿命 ※4th Ver": {
+      "base": "オペラ劇場・『嗚呼それが我が宿命』",
+      "label": "4th Ver",
+      "legacy_song_ids": ["song-83ba2e8f7c"],
+      "version_id": "song-83ba2e8f7c-v-dd311bc473"
+    },
     "わたしの印は大本命◎": {
       "legacy_song_ids": [
         "song-935e0f8210"

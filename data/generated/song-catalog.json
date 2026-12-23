@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T10:54:18+00:00",
+  "generated_at": "2026-12-23T12:43:16+00:00",
   "coverage": {
-    "songs": 1045,
-    "versions": 2178,
+    "songs": 1040,
+    "versions": 2173,
     "albums": 118,
     "release_tracks": 2259,
     "live_performances": 1279,
     "credited_songs": 594,
     "lyric_songs": 258,
     "credited_versions": 1697,
-    "lyric_versions": 561
+    "lyric_versions": 569
   },
   "songs": [
     {
@@ -9682,9 +9682,15 @@
       "id": "song-dance-dance-roman-09e34d34d1",
       "title": "DANCE！DANCE！\"ROMAN\"",
       "aliases": [
-        "DANCE！DANCE！\"ROMAN\""
+        "DANCE！DANCE！\"ROMAN\"",
+        "DANCE！DANCE！“ROMAN”"
       ],
-      "legacy_ids": [],
+      "legacy_ids": [
+        "song-dance-dance-roman-94f17ecc33"
+      ],
+      "legacy_recordings": {
+        "song-dance-dance-roman-94f17ecc33-v-94f17ecc33": "song-dance-dance-roman-09e34d34d1-v-09e34d34d1"
+      },
       "artists": [
         "篠田みなみ"
       ],
@@ -9751,6 +9757,29 @@
           ],
           "performances": [
             {
+              "event_id": "live-cd-2023-11-05-winning-live-13-14",
+              "event_title": "WINNING LIVE 13&14 发售纪念活动",
+              "event_date": "2023-11-05",
+              "kind": "onsite",
+              "series_id": "winning-live-release",
+              "session_id": "live-cd-2023-11-05-winning-live-13-14-session-1",
+              "session_label": "本公演",
+              "session_date": "2023-11-05",
+              "performance_index": 2,
+              "setlist_no": "2",
+              "character_ids": [
+                "tapdancecity"
+              ],
+              "voice_actor_ids": [
+                "va-0140"
+              ],
+              "event_url": "/zh-Hans/events/live-cd-2023-11-05-winning-live-13-14?session=live-cd-2023-11-05-winning-live-13-14-session-1",
+              "performance_variant": {
+                "title": "DANCE！DANCE！“ROMAN”",
+                "label": "DANCE！DANCE！“ROMAN”"
+              }
+            },
+            {
               "event_id": "live-numbered-5th-event-2023-09-16",
               "event_title": "5th EVENT ARENA TOUR GO BEYOND -GAZE-",
               "event_date": "2023-09-16",
@@ -9771,7 +9800,7 @@
             }
           ],
           "release_count": 1,
-          "performance_count": 1,
+          "performance_count": 2,
           "instrumental": false,
           "credits": [
             {
@@ -9803,82 +9832,13 @@
       ],
       "version_count": 1,
       "release_count": 1,
-      "performance_count": 1,
+      "performance_count": 2,
       "original_version_id": "song-dance-dance-roman-09e34d34d1-v-09e34d34d1",
       "creator_ids": [
         "creator-27a7191e7e",
         "creator-998ddf144b"
       ],
       "has_lyrics": true
-    },
-    {
-      "id": "song-dance-dance-roman-94f17ecc33",
-      "title": "DANCE！DANCE！“ROMAN”",
-      "aliases": [
-        "DANCE！DANCE！“ROMAN”"
-      ],
-      "legacy_ids": [],
-      "artists": [],
-      "character_ids": [
-        "tapdancecity"
-      ],
-      "voice_actor_ids": [
-        "va-0140"
-      ],
-      "released_character_ids": [],
-      "released_voice_actor_ids": [],
-      "performed_character_ids": [
-        "tapdancecity"
-      ],
-      "performed_voice_actor_ids": [
-        "va-0140"
-      ],
-      "cover": "/media/music/albums/placeholder.webp",
-      "release_date": "",
-      "versions": [
-        {
-          "id": "song-dance-dance-roman-94f17ecc33-v-94f17ecc33",
-          "title": "DANCE！DANCE！“ROMAN”",
-          "version_label": "",
-          "artists": [],
-          "releases": [],
-          "performances": [
-            {
-              "event_id": "live-cd-2023-11-05-winning-live-13-14",
-              "event_title": "WINNING LIVE 13&14 发售纪念活动",
-              "event_date": "2023-11-05",
-              "kind": "onsite",
-              "series_id": "winning-live-release",
-              "session_id": "live-cd-2023-11-05-winning-live-13-14-session-1",
-              "session_label": "本公演",
-              "session_date": "2023-11-05",
-              "performance_index": 2,
-              "setlist_no": "2",
-              "character_ids": [
-                "tapdancecity"
-              ],
-              "voice_actor_ids": [
-                "va-0140"
-              ],
-              "event_url": "/zh-Hans/events/live-cd-2023-11-05-winning-live-13-14?session=live-cd-2023-11-05-winning-live-13-14-session-1"
-            }
-          ],
-          "release_count": 0,
-          "performance_count": 1,
-          "instrumental": false,
-          "credits": [],
-          "creator_ids": [],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
-        }
-      ],
-      "version_count": 1,
-      "release_count": 0,
-      "performance_count": 1,
-      "original_version_id": "song-dance-dance-roman-94f17ecc33-v-94f17ecc33",
-      "creator_ids": [],
-      "has_lyrics": false
     },
     {
       "id": "song-dance-2-endless-beat-8c6c92b99d",
@@ -22386,7 +22346,7 @@
           ],
           "lyrics_ref": "song-dream-jack-5cb0f93900-v-ecf8f3c01d",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 2,
@@ -23722,9 +23682,9 @@
             "creator-27a7191e7e",
             "creator-9be9261917"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-endless-dream-eabbcc4d12-v-fa16f85e80",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-endless-dream-eabbcc4d12-v-9447ee8d1a",
@@ -23829,7 +23789,7 @@
           ],
           "lyrics_ref": "song-endless-dream-eabbcc4d12-v-9447ee8d1a",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-endless-dream-eabbcc4d12-v-89df536c58",
@@ -24216,7 +24176,7 @@
           ],
           "lyrics_ref": "song-endless-dream-eabbcc4d12-v-b805c956a8",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 10,
@@ -44641,9 +44601,9 @@
             "creator-078370b132",
             "creator-c0f72740ae"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-hat-on-your-head-7901565fc6-v-af21c4bad3",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-hat-on-your-head-7901565fc6-v-b2e773b70b",
@@ -74723,311 +74683,6 @@
       "has_lyrics": false
     },
     {
-      "id": "song-ready-steady-derby-7e8ed0ad57",
-      "title": "Ready!!! Steady!!! Derby!!!",
-      "aliases": [
-        "Ready!!! Steady!!! Derby!!!"
-      ],
-      "legacy_ids": [],
-      "artists": [],
-      "character_ids": [
-        "agnestachyon",
-        "airshakur",
-        "almondeye",
-        "dantsuflame",
-        "dreamjourney",
-        "duramente",
-        "espoircity",
-        "foreveryoung",
-        "junglepocket",
-        "kiseki",
-        "kitasanblack",
-        "lovesonlyyou",
-        "manhattancafe",
-        "reddesire",
-        "symbolikriss",
-        "taninogimlet",
-        "tmoperao"
-      ],
-      "voice_actor_ids": [
-        "va-0008",
-        "va-0015",
-        "va-0020",
-        "va-0038",
-        "va-0058",
-        "va-0073",
-        "va-0084",
-        "va-0086",
-        "va-0096",
-        "va-0109",
-        "va-0111",
-        "va-0126",
-        "va-0127",
-        "va-0134",
-        "va-0135",
-        "va-0153",
-        "va-0170"
-      ],
-      "released_character_ids": [],
-      "released_voice_actor_ids": [],
-      "performed_character_ids": [
-        "agnestachyon",
-        "airshakur",
-        "almondeye",
-        "dantsuflame",
-        "dreamjourney",
-        "duramente",
-        "espoircity",
-        "foreveryoung",
-        "junglepocket",
-        "kiseki",
-        "kitasanblack",
-        "lovesonlyyou",
-        "manhattancafe",
-        "reddesire",
-        "symbolikriss",
-        "taninogimlet",
-        "tmoperao"
-      ],
-      "performed_voice_actor_ids": [
-        "va-0008",
-        "va-0015",
-        "va-0020",
-        "va-0038",
-        "va-0058",
-        "va-0073",
-        "va-0084",
-        "va-0086",
-        "va-0096",
-        "va-0109",
-        "va-0111",
-        "va-0126",
-        "va-0127",
-        "va-0134",
-        "va-0135",
-        "va-0153",
-        "va-0170"
-      ],
-      "cover": "/media/music/albums/placeholder.webp",
-      "release_date": "",
-      "versions": [
-        {
-          "id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57",
-          "title": "Ready!!! Steady!!! Derby!!!",
-          "version_label": "",
-          "artists": [],
-          "releases": [],
-          "performances": [
-            {
-              "event_id": "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
-              "event_title": "Animelo Summer Live 2026 -Messenger- 第3日",
-              "event_date": "2026-07-12",
-              "kind": "concert",
-              "series_id": "animelo-summer-live",
-              "session_id": "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3-session-1",
-              "session_label": "本公演",
-              "session_date": "2026-07-12",
-              "performance_index": 3,
-              "setlist_no": "3",
-              "character_ids": [
-                "espoircity",
-                "almondeye",
-                "lovesonlyyou",
-                "reddesire",
-                "kiseki",
-                "foreveryoung"
-              ],
-              "voice_actor_ids": [
-                "va-0015",
-                "va-0020",
-                "va-0084",
-                "va-0111",
-                "va-0127",
-                "va-0170"
-              ],
-              "guest_performers": [
-                "オーイシマサヨシ"
-              ],
-              "event_url": "/zh-Hans/events/live-other-2026-07-12-animelo-summer-live-2026-messenger-day3?session=live-other-2026-07-12-animelo-summer-live-2026-messenger-day3-session-1"
-            },
-            {
-              "event_id": "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
-              "event_title": "Lemino presents ANIMAX MUSIX 2024 FALL",
-              "event_date": "2024-11-23",
-              "kind": "concert",
-              "series_id": "animax-musix",
-              "session_id": "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall-session-1",
-              "session_label": "本公演",
-              "session_date": "2024-11-23",
-              "performance_index": 1,
-              "setlist_no": "1",
-              "character_ids": [
-                "airshakur",
-                "kitasanblack",
-                "symbolikriss",
-                "dantsuflame",
-                "junglepocket",
-                "duramente",
-                "dreamjourney"
-              ],
-              "voice_actor_ids": [
-                "va-0038",
-                "va-0086",
-                "va-0109",
-                "va-0126",
-                "va-0134",
-                "va-0135",
-                "va-0153"
-              ],
-              "guest_performers": [
-                "オーイシマサヨシ"
-              ],
-              "event_url": "/zh-Hans/events/live-other-2024-11-23-lemino-presents-animax-musix-2024-fall?session=live-other-2024-11-23-lemino-presents-animax-musix-2024-fall-session-1"
-            },
-            {
-              "event_id": "live-twinkle-2024-10-20-twinkle-circle-day2-2",
-              "event_title": "Twinkle Circle! 幕张公演 Day2 2部",
-              "event_date": "2024-10-20",
-              "kind": "onsite",
-              "series_id": "twinkle-circle",
-              "session_id": "live-twinkle-2024-10-20-twinkle-circle-day2-2-session-1",
-              "session_label": "本公演",
-              "session_date": "2024-10-20",
-              "performance_index": 6,
-              "setlist_no": "6",
-              "character_ids": [
-                "symbolikriss",
-                "taninogimlet",
-                "dantsuflame",
-                "junglepocket"
-              ],
-              "voice_actor_ids": [
-                "va-0086",
-                "va-0096",
-                "va-0134",
-                "va-0153"
-              ],
-              "event_url": "/zh-Hans/events/live-twinkle-2024-10-20-twinkle-circle-day2-2?session=live-twinkle-2024-10-20-twinkle-circle-day2-2-session-1"
-            },
-            {
-              "event_id": "live-twinkle-2024-10-20-twinkle-circle-day2-1",
-              "event_title": "Twinkle Circle! 幕张公演 Day2 1部",
-              "event_date": "2024-10-20",
-              "kind": "onsite",
-              "series_id": "twinkle-circle",
-              "session_id": "live-twinkle-2024-10-20-twinkle-circle-day2-1-session-1",
-              "session_label": "本公演",
-              "session_date": "2024-10-20",
-              "performance_index": 6,
-              "setlist_no": "6",
-              "character_ids": [
-                "symbolikriss",
-                "taninogimlet",
-                "dantsuflame",
-                "junglepocket"
-              ],
-              "voice_actor_ids": [
-                "va-0086",
-                "va-0096",
-                "va-0134",
-                "va-0153"
-              ],
-              "event_url": "/zh-Hans/events/live-twinkle-2024-10-20-twinkle-circle-day2-1?session=live-twinkle-2024-10-20-twinkle-circle-day2-1-session-1"
-            },
-            {
-              "event_id": "live-twinkle-2024-10-19-twinkle-circle-day1",
-              "event_title": "Twinkle Circle! 幕张公演 Day1",
-              "event_date": "2024-10-19",
-              "kind": "onsite",
-              "series_id": "twinkle-circle",
-              "session_id": "live-twinkle-2024-10-19-twinkle-circle-day1-session-1",
-              "session_label": "本公演",
-              "session_date": "2024-10-19",
-              "performance_index": 6,
-              "setlist_no": "6",
-              "character_ids": [
-                "symbolikriss",
-                "taninogimlet",
-                "dantsuflame",
-                "junglepocket"
-              ],
-              "voice_actor_ids": [
-                "va-0086",
-                "va-0096",
-                "va-0134",
-                "va-0153"
-              ],
-              "event_url": "/zh-Hans/events/live-twinkle-2024-10-19-twinkle-circle-day1?session=live-twinkle-2024-10-19-twinkle-circle-day1-session-1"
-            },
-            {
-              "event_id": "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
-              "event_title": "TOKYO IDOL FESTIVAL 2024 第2日 HEAT GARAGE",
-              "event_date": "2024-08-03",
-              "kind": "concert",
-              "series_id": "tokyo-idol-festival",
-              "session_id": "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage-session-1",
-              "session_label": "本公演",
-              "session_date": "2024-08-03",
-              "performance_index": 1,
-              "setlist_no": "1",
-              "character_ids": [
-                "tmoperao",
-                "manhattancafe",
-                "dantsuflame",
-                "junglepocket"
-              ],
-              "voice_actor_ids": [
-                "va-0058",
-                "va-0073",
-                "va-0134",
-                "va-0153"
-              ],
-              "event_url": "/zh-Hans/events/live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage?session=live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage-session-1"
-            },
-            {
-              "event_id": "live-other-2024-05-06-title-7caa082310e6",
-              "event_title": "剧场版《赛马娘 Pretty Derby 新时代之门》完成纪念首映礼",
-              "event_date": "2024-05-06",
-              "kind": "onsite",
-              "series_id": "movie-stage-greetings",
-              "session_id": "live-other-2024-05-06-title-7caa082310e6-session-1",
-              "session_label": "本公演",
-              "session_date": "2024-05-06",
-              "performance_index": 1,
-              "setlist_no": "1",
-              "character_ids": [
-                "manhattancafe",
-                "agnestachyon",
-                "dantsuflame",
-                "junglepocket"
-              ],
-              "voice_actor_ids": [
-                "va-0008",
-                "va-0058",
-                "va-0134",
-                "va-0153"
-              ],
-              "event_url": "/zh-Hans/events/live-other-2024-05-06-title-7caa082310e6?session=live-other-2024-05-06-title-7caa082310e6-session-1"
-            }
-          ],
-          "release_count": 0,
-          "performance_count": 7,
-          "instrumental": false,
-          "credits": [],
-          "creator_ids": [],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
-        }
-      ],
-      "version_count": 1,
-      "release_count": 0,
-      "performance_count": 7,
-      "original_version_id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57",
-      "creator_ids": [],
-      "has_lyrics": false
-    },
-    {
       "id": "song-ready-steady-derby-79449ccbdb",
       "title": "Ready!! Steady!! Derby!!",
       "aliases": [
@@ -75044,9 +74699,15 @@
         "Ready!! Steady!! Derby!! (Anime Size)（ハルウララ）",
         "Ready!! Steady!! Derby!! (Anime Size)（フジキセキ）",
         "Ready!! Steady!! Derby!! (Anime Size)（マンハッタンカフェ）",
-        "Ready!! Steady!! Derby!! (Anime Size)（メイショウドトウ）"
+        "Ready!! Steady!! Derby!! (Anime Size)（メイショウドトウ）",
+        "Ready!!! Steady!!! Derby!!!"
       ],
-      "legacy_ids": [],
+      "legacy_ids": [
+        "song-ready-steady-derby-7e8ed0ad57"
+      ],
+      "legacy_recordings": {
+        "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57": "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
+      },
       "artists": [
         "上坂すみれ",
         "中村カンナ",
@@ -75065,28 +74726,52 @@
       "character_ids": [
         "admirevega",
         "agnestachyon",
+        "airshakur",
+        "almondeye",
         "dantsuflame",
+        "dreamjourney",
+        "duramente",
+        "espoircity",
+        "foreveryoung",
         "fujikiseki",
         "goldcity",
         "haruurara",
         "junglepocket",
+        "kiseki",
+        "kitasanblack",
+        "lovesonlyyou",
         "manhattancafe",
         "meishodoto",
         "naritatoproad",
+        "reddesire",
+        "symbolikriss",
+        "taninogimlet",
         "tmoperao",
         "tosenjordan"
       ],
       "voice_actor_ids": [
         "va-0008",
         "va-0012",
+        "va-0015",
+        "va-0020",
+        "va-0038",
         "va-0039",
         "va-0042",
         "va-0058",
         "va-0073",
+        "va-0084",
+        "va-0086",
         "va-0095",
+        "va-0096",
+        "va-0109",
+        "va-0111",
+        "va-0126",
+        "va-0127",
         "va-0134",
+        "va-0135",
         "va-0153",
         "va-0167",
+        "va-0170",
         "va-0175",
         "va-0176"
       ],
@@ -75120,15 +74805,41 @@
       ],
       "performed_character_ids": [
         "agnestachyon",
+        "airshakur",
+        "almondeye",
         "dantsuflame",
+        "dreamjourney",
+        "duramente",
+        "espoircity",
+        "foreveryoung",
         "junglepocket",
-        "manhattancafe"
+        "kiseki",
+        "kitasanblack",
+        "lovesonlyyou",
+        "manhattancafe",
+        "reddesire",
+        "symbolikriss",
+        "taninogimlet",
+        "tmoperao"
       ],
       "performed_voice_actor_ids": [
         "va-0008",
+        "va-0015",
+        "va-0020",
+        "va-0038",
         "va-0058",
+        "va-0073",
+        "va-0084",
+        "va-0086",
+        "va-0096",
+        "va-0109",
+        "va-0111",
+        "va-0126",
+        "va-0127",
         "va-0134",
-        "va-0153"
+        "va-0135",
+        "va-0153",
+        "va-0170"
       ],
       "cover": "/media/music/albums/album-laca-25098.webp",
       "release_date": "2024-05-24",
@@ -75217,6 +74928,42 @@
           ],
           "performances": [
             {
+              "event_id": "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3",
+              "event_title": "Animelo Summer Live 2026 -Messenger- 第3日",
+              "event_date": "2026-07-12",
+              "kind": "concert",
+              "series_id": "animelo-summer-live",
+              "session_id": "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3-session-1",
+              "session_label": "本公演",
+              "session_date": "2026-07-12",
+              "performance_index": 3,
+              "setlist_no": "3",
+              "character_ids": [
+                "espoircity",
+                "almondeye",
+                "lovesonlyyou",
+                "reddesire",
+                "kiseki",
+                "foreveryoung"
+              ],
+              "voice_actor_ids": [
+                "va-0015",
+                "va-0020",
+                "va-0084",
+                "va-0111",
+                "va-0127",
+                "va-0170"
+              ],
+              "guest_performers": [
+                "オーイシマサヨシ"
+              ],
+              "event_url": "/zh-Hans/events/live-other-2026-07-12-animelo-summer-live-2026-messenger-day3?session=live-other-2026-07-12-animelo-summer-live-2026-messenger-day3-session-1",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              }
+            },
+            {
               "event_id": "live-numbered-6th-event-2025-10-18",
               "event_title": "6th EVENT「The New Frontier」—秋季公演",
               "event_date": "2025-10-18",
@@ -75236,6 +74983,189 @@
                 "va-0134"
               ],
               "event_url": "/zh-Hans/events/live-numbered-6th-event-2025-10-18?session=live-numbered-6th-event-2025-10-18-session-1"
+            },
+            {
+              "event_id": "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
+              "event_title": "Lemino presents ANIMAX MUSIX 2024 FALL",
+              "event_date": "2024-11-23",
+              "kind": "concert",
+              "series_id": "animax-musix",
+              "session_id": "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall-session-1",
+              "session_label": "本公演",
+              "session_date": "2024-11-23",
+              "performance_index": 1,
+              "setlist_no": "1",
+              "character_ids": [
+                "airshakur",
+                "kitasanblack",
+                "symbolikriss",
+                "dantsuflame",
+                "junglepocket",
+                "duramente",
+                "dreamjourney"
+              ],
+              "voice_actor_ids": [
+                "va-0038",
+                "va-0086",
+                "va-0109",
+                "va-0126",
+                "va-0134",
+                "va-0135",
+                "va-0153"
+              ],
+              "guest_performers": [
+                "オーイシマサヨシ"
+              ],
+              "event_url": "/zh-Hans/events/live-other-2024-11-23-lemino-presents-animax-musix-2024-fall?session=live-other-2024-11-23-lemino-presents-animax-musix-2024-fall-session-1",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              }
+            },
+            {
+              "event_id": "live-twinkle-2024-10-20-twinkle-circle-day2-2",
+              "event_title": "Twinkle Circle! 幕张公演 Day2 2部",
+              "event_date": "2024-10-20",
+              "kind": "onsite",
+              "series_id": "twinkle-circle",
+              "session_id": "live-twinkle-2024-10-20-twinkle-circle-day2-2-session-1",
+              "session_label": "本公演",
+              "session_date": "2024-10-20",
+              "performance_index": 6,
+              "setlist_no": "6",
+              "character_ids": [
+                "symbolikriss",
+                "taninogimlet",
+                "dantsuflame",
+                "junglepocket"
+              ],
+              "voice_actor_ids": [
+                "va-0086",
+                "va-0096",
+                "va-0134",
+                "va-0153"
+              ],
+              "event_url": "/zh-Hans/events/live-twinkle-2024-10-20-twinkle-circle-day2-2?session=live-twinkle-2024-10-20-twinkle-circle-day2-2-session-1",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              }
+            },
+            {
+              "event_id": "live-twinkle-2024-10-20-twinkle-circle-day2-1",
+              "event_title": "Twinkle Circle! 幕张公演 Day2 1部",
+              "event_date": "2024-10-20",
+              "kind": "onsite",
+              "series_id": "twinkle-circle",
+              "session_id": "live-twinkle-2024-10-20-twinkle-circle-day2-1-session-1",
+              "session_label": "本公演",
+              "session_date": "2024-10-20",
+              "performance_index": 6,
+              "setlist_no": "6",
+              "character_ids": [
+                "symbolikriss",
+                "taninogimlet",
+                "dantsuflame",
+                "junglepocket"
+              ],
+              "voice_actor_ids": [
+                "va-0086",
+                "va-0096",
+                "va-0134",
+                "va-0153"
+              ],
+              "event_url": "/zh-Hans/events/live-twinkle-2024-10-20-twinkle-circle-day2-1?session=live-twinkle-2024-10-20-twinkle-circle-day2-1-session-1",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              }
+            },
+            {
+              "event_id": "live-twinkle-2024-10-19-twinkle-circle-day1",
+              "event_title": "Twinkle Circle! 幕张公演 Day1",
+              "event_date": "2024-10-19",
+              "kind": "onsite",
+              "series_id": "twinkle-circle",
+              "session_id": "live-twinkle-2024-10-19-twinkle-circle-day1-session-1",
+              "session_label": "本公演",
+              "session_date": "2024-10-19",
+              "performance_index": 6,
+              "setlist_no": "6",
+              "character_ids": [
+                "symbolikriss",
+                "taninogimlet",
+                "dantsuflame",
+                "junglepocket"
+              ],
+              "voice_actor_ids": [
+                "va-0086",
+                "va-0096",
+                "va-0134",
+                "va-0153"
+              ],
+              "event_url": "/zh-Hans/events/live-twinkle-2024-10-19-twinkle-circle-day1?session=live-twinkle-2024-10-19-twinkle-circle-day1-session-1",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              }
+            },
+            {
+              "event_id": "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
+              "event_title": "TOKYO IDOL FESTIVAL 2024 第2日 HEAT GARAGE",
+              "event_date": "2024-08-03",
+              "kind": "concert",
+              "series_id": "tokyo-idol-festival",
+              "session_id": "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage-session-1",
+              "session_label": "本公演",
+              "session_date": "2024-08-03",
+              "performance_index": 1,
+              "setlist_no": "1",
+              "character_ids": [
+                "tmoperao",
+                "manhattancafe",
+                "dantsuflame",
+                "junglepocket"
+              ],
+              "voice_actor_ids": [
+                "va-0058",
+                "va-0073",
+                "va-0134",
+                "va-0153"
+              ],
+              "event_url": "/zh-Hans/events/live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage?session=live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage-session-1",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              }
+            },
+            {
+              "event_id": "live-other-2024-05-06-title-7caa082310e6",
+              "event_title": "剧场版《赛马娘 Pretty Derby 新时代之门》完成纪念首映礼",
+              "event_date": "2024-05-06",
+              "kind": "onsite",
+              "series_id": "movie-stage-greetings",
+              "session_id": "live-other-2024-05-06-title-7caa082310e6-session-1",
+              "session_label": "本公演",
+              "session_date": "2024-05-06",
+              "performance_index": 1,
+              "setlist_no": "1",
+              "character_ids": [
+                "manhattancafe",
+                "agnestachyon",
+                "dantsuflame",
+                "junglepocket"
+              ],
+              "voice_actor_ids": [
+                "va-0008",
+                "va-0058",
+                "va-0134",
+                "va-0153"
+              ],
+              "event_url": "/zh-Hans/events/live-other-2024-05-06-title-7caa082310e6?session=live-other-2024-05-06-title-7caa082310e6-session-1",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              }
             },
             {
               "event_id": "live-numbered-5th-event-2024-03-22",
@@ -75264,7 +75194,7 @@
             }
           ],
           "release_count": 1,
-          "performance_count": 2,
+          "performance_count": 9,
           "instrumental": false,
           "credits": [
             {
@@ -76331,7 +76261,7 @@
       ],
       "version_count": 14,
       "release_count": 14,
-      "performance_count": 2,
+      "performance_count": 9,
       "original_version_id": "song-ready-steady-derby-79449ccbdb-v-79449ccbdb",
       "creator_ids": [
         "creator-5b93eb96dd",
@@ -78889,9 +78819,15 @@
       "id": "song-seeking-the-pearl-f1f634f214",
       "title": "Seeking The Pearl ～真珠を探して～",
       "aliases": [
+        "Seeking The Pearl ～真珠を探して〜",
         "Seeking The Pearl ～真珠を探して～"
       ],
-      "legacy_ids": [],
+      "legacy_ids": [
+        "song-seeking-the-pearl-690b8aeb16"
+      ],
+      "legacy_recordings": {
+        "song-seeking-the-pearl-690b8aeb16-v-690b8aeb16": "song-seeking-the-pearl-f1f634f214-v-f1f634f214"
+      },
       "artists": [
         "福原綾香"
       ],
@@ -78907,8 +78843,12 @@
       "released_voice_actor_ids": [
         "va-0132"
       ],
-      "performed_character_ids": [],
-      "performed_voice_actor_ids": [],
+      "performed_character_ids": [
+        "seekingthepearl"
+      ],
+      "performed_voice_actor_ids": [
+        "va-0132"
+      ],
       "cover": "/media/music/albums/album-laca-25268.webp",
       "release_date": "2026-03-25",
       "versions": [
@@ -78952,9 +78892,33 @@
               ]
             }
           ],
-          "performances": [],
+          "performances": [
+            {
+              "event_id": "live-cd-2026-08-15-winning-live-31",
+              "event_title": "WINNING LIVE 31 发售纪念活动",
+              "event_date": "2026-08-15",
+              "kind": "onsite",
+              "series_id": "winning-live-release",
+              "session_id": "live-cd-2026-08-15-winning-live-31-session-1",
+              "session_label": "本公演",
+              "session_date": "2026-08-15",
+              "performance_index": 2,
+              "setlist_no": "2",
+              "character_ids": [
+                "seekingthepearl"
+              ],
+              "voice_actor_ids": [
+                "va-0132"
+              ],
+              "event_url": "/zh-Hans/events/live-cd-2026-08-15-winning-live-31?session=live-cd-2026-08-15-winning-live-31-session-1",
+              "performance_variant": {
+                "title": "Seeking The Pearl ～真珠を探して〜",
+                "label": "Seeking The Pearl ～真珠を探して〜"
+              }
+            }
+          ],
           "release_count": 1,
-          "performance_count": 0,
+          "performance_count": 1,
           "instrumental": false,
           "credits": [
             {
@@ -78985,7 +78949,7 @@
       ],
       "version_count": 1,
       "release_count": 1,
-      "performance_count": 0,
+      "performance_count": 1,
       "original_version_id": "song-seeking-the-pearl-f1f634f214-v-f1f634f214",
       "creator_ids": [
         "creator-55633887c2",
@@ -78993,75 +78957,6 @@
         "creator-mustie-dc-43be1cd865"
       ],
       "has_lyrics": true
-    },
-    {
-      "id": "song-seeking-the-pearl-690b8aeb16",
-      "title": "Seeking The Pearl ～真珠を探して〜",
-      "aliases": [
-        "Seeking The Pearl ～真珠を探して〜"
-      ],
-      "legacy_ids": [],
-      "artists": [],
-      "character_ids": [
-        "seekingthepearl"
-      ],
-      "voice_actor_ids": [
-        "va-0132"
-      ],
-      "released_character_ids": [],
-      "released_voice_actor_ids": [],
-      "performed_character_ids": [
-        "seekingthepearl"
-      ],
-      "performed_voice_actor_ids": [
-        "va-0132"
-      ],
-      "cover": "/media/music/albums/placeholder.webp",
-      "release_date": "",
-      "versions": [
-        {
-          "id": "song-seeking-the-pearl-690b8aeb16-v-690b8aeb16",
-          "title": "Seeking The Pearl ～真珠を探して〜",
-          "version_label": "",
-          "artists": [],
-          "releases": [],
-          "performances": [
-            {
-              "event_id": "live-cd-2026-08-15-winning-live-31",
-              "event_title": "WINNING LIVE 31 发售纪念活动",
-              "event_date": "2026-08-15",
-              "kind": "onsite",
-              "series_id": "winning-live-release",
-              "session_id": "live-cd-2026-08-15-winning-live-31-session-1",
-              "session_label": "本公演",
-              "session_date": "2026-08-15",
-              "performance_index": 2,
-              "setlist_no": "2",
-              "character_ids": [
-                "seekingthepearl"
-              ],
-              "voice_actor_ids": [
-                "va-0132"
-              ],
-              "event_url": "/zh-Hans/events/live-cd-2026-08-15-winning-live-31?session=live-cd-2026-08-15-winning-live-31-session-1"
-            }
-          ],
-          "release_count": 0,
-          "performance_count": 1,
-          "instrumental": false,
-          "credits": [],
-          "creator_ids": [],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
-        }
-      ],
-      "version_count": 1,
-      "release_count": 0,
-      "performance_count": 1,
-      "original_version_id": "song-seeking-the-pearl-690b8aeb16-v-690b8aeb16",
-      "creator_ids": [],
-      "has_lyrics": false
     },
     {
       "id": "song-seven-a00bbe560e",
@@ -83534,9 +83429,9 @@
             "creator-a0d84fd99d",
             "creator-ce924538d1"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-special-record-c828cf2dc0-v-eec081a7e2",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-special-record-c828cf2dc0-v-bb047179c3",
@@ -85225,9 +85120,9 @@
             "creator-a0d84fd99d",
             "creator-ce924538d1"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-special-record-c828cf2dc0-v-b5afc76596",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-special-record-c828cf2dc0-v-097f94fab3",
@@ -93898,7 +93793,7 @@
           ],
           "lyrics_ref": "song-u-m-a-new-world-ca9ae685ae-v-9d130aecc5",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-u-m-a-new-world-ca9ae685ae-v-804bee2045",
@@ -112219,9 +112114,9 @@
             "creator-f9793d78a0",
             "creator-taku-takahashi-677199e9da"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-we-are-dreamers-77f071fc29-v-a882d91214",
+          "has_lyrics": true,
+          "has_timing": true
         }
       ],
       "version_count": 63,
@@ -118414,7 +118309,7 @@
           ],
           "lyrics_ref": "song-77d255fd95-v-77d255fd95",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-77d255fd95-v-e5e6898618",
@@ -118437,29 +118332,14 @@
               "artist": "久保田未夢",
               "audio_url": "https://api.injahow.cn/meting/?server=netease&type=url&id=3359711039",
               "image": "/media/music/albums/album-laca-25269.webp",
-              "instrumental": false,
-              "vocalists": [
-                {
-                  "voice_actor_id": "va-0015",
-                  "voice_actor_name": "久保田未梦",
-                  "character_id": "lovesonlyyou",
-                  "character": {
-                    "id": "lovesonlyyou",
-                    "name": "唯独爱你",
-                    "name_ja": "ラヴズオンリーユー",
-                    "name_en": "Loves Only You",
-                    "image": "/media/characters/official/lovesonlyyou.png",
-                    "color_main": "#424840",
-                    "color_sub": "#268745"
-                  }
-                }
-              ]
+              "instrumental": true,
+              "vocalists": []
             }
           ],
           "performances": [],
           "release_count": 1,
           "performance_count": 0,
-          "instrumental": false,
+          "instrumental": true,
           "credits": [
             {
               "role": "lyricist",
@@ -119608,9 +119488,9 @@
             "creator-apis-7e6674d509",
             "creator-lucas-10c25665e4"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-66e8f91931-v-66130e0288",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-66e8f91931-v-74d9dc52ea",
@@ -136276,7 +136156,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-acdf02ebaf",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-228f943b49-v-05764e2ee3",
@@ -136932,7 +136812,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-0b7aba2575",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-228f943b49-v-b1b440015c",
@@ -137197,7 +137077,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-b1b440015c",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-228f943b49-v-633d59cb96",
@@ -137406,7 +137286,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-633d59cb96",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-228f943b49-v-31ab1d487d",
@@ -137671,7 +137551,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-31ab1d487d",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-228f943b49-v-429d813290",
@@ -153384,7 +153264,7 @@
           ],
           "lyrics_ref": "song-228f943b49-v-aa2ae6bc00",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-228f943b49-v-3f07cfbee3",
@@ -164700,7 +164580,7 @@
           ],
           "lyrics_ref": "song-slowly-6ed058ab53-v-beedbb10dd",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 2,
@@ -169954,7 +169834,7 @@
           ],
           "lyrics_ref": "song-happy-days-01845306a9-v-629ab795ae",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-happy-days-01845306a9-v-5453575f42",
@@ -177181,23 +177061,33 @@
       "title": "オペラ劇場・『嗚呼それが我が宿命』",
       "aliases": [
         "オペラ劇場・『嗚呼それが我が宿命』",
-        "オペラ劇場・『嗚呼それが我が宿命』 (Off Vocal)"
+        "オペラ劇場・『嗚呼それが我が宿命』 (Off Vocal)",
+        "嗚呼それが我が宿命 ※4th Ver"
       ],
-      "legacy_ids": [],
+      "legacy_ids": [
+        "song-83ba2e8f7c"
+      ],
+      "legacy_recordings": {
+        "song-83ba2e8f7c-v-dd311bc473": "song-8afe5eda32-v-8afe5eda32"
+      },
       "artists": [
         "徳井青空、松井恵理子、Lynn、大和田仁美"
       ],
       "character_ids": [
+        "elcondorpasa",
         "fujikiseki",
+        "kinghalo",
         "maruzensky",
         "smartfalcon",
         "tmoperao"
       ],
       "voice_actor_ids": [
         "va-0001",
+        "va-0027",
         "va-0049",
         "va-0073",
-        "va-0095"
+        "va-0095",
+        "va-0180"
       ],
       "released_character_ids": [
         "fujikiseki",
@@ -177211,8 +177101,18 @@
         "va-0073",
         "va-0095"
       ],
-      "performed_character_ids": [],
-      "performed_voice_actor_ids": [],
+      "performed_character_ids": [
+        "elcondorpasa",
+        "kinghalo",
+        "smartfalcon",
+        "tmoperao"
+      ],
+      "performed_voice_actor_ids": [
+        "va-0027",
+        "va-0049",
+        "va-0073",
+        "va-0180"
+      ],
       "cover": "/media/music/albums/album-laca-15873.webp",
       "release_date": "2021-06-16",
       "versions": [
@@ -177298,9 +177198,39 @@
               ]
             }
           ],
-          "performances": [],
+          "performances": [
+            {
+              "event_id": "live-numbered-4th-event-2022-05-04",
+              "event_title": "4th EVENT「SPECIAL DREAMERS!!」-横滨公演",
+              "event_date": "2022-05-04",
+              "kind": "concert",
+              "series_id": "numbered-live",
+              "session_id": "live-numbered-4th-event-2022-05-04-session-2",
+              "session_label": "DAY2",
+              "session_date": "2022-05-05",
+              "performance_index": 13,
+              "setlist_no": "13",
+              "character_ids": [
+                "elcondorpasa",
+                "tmoperao",
+                "smartfalcon",
+                "kinghalo"
+              ],
+              "voice_actor_ids": [
+                "va-0027",
+                "va-0049",
+                "va-0073",
+                "va-0180"
+              ],
+              "event_url": "/zh-Hans/events/live-numbered-4th-event-2022-05-04?session=live-numbered-4th-event-2022-05-04-session-2",
+              "performance_variant": {
+                "title": "嗚呼それが我が宿命 ※4th Ver",
+                "label": "4th Ver"
+              }
+            }
+          ],
           "release_count": 1,
-          "performance_count": 0,
+          "performance_count": 1,
           "instrumental": false,
           "credits": [
             {
@@ -177389,7 +177319,7 @@
       ],
       "version_count": 2,
       "release_count": 2,
-      "performance_count": 0,
+      "performance_count": 1,
       "original_version_id": "song-8afe5eda32-v-8afe5eda32",
       "creator_ids": [
         "creator-577ecb2e25",
@@ -207657,7 +207587,7 @@
           ],
           "lyrics_ref": "song-c76d985829-v-0376f4ffa8",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 2,
@@ -219837,93 +219767,6 @@
       "has_lyrics": false
     },
     {
-      "id": "song-83ba2e8f7c",
-      "title": "嗚呼それが我が宿命",
-      "aliases": [
-        "嗚呼それが我が宿命 ※4th Ver"
-      ],
-      "legacy_ids": [],
-      "artists": [],
-      "character_ids": [
-        "elcondorpasa",
-        "kinghalo",
-        "smartfalcon",
-        "tmoperao"
-      ],
-      "voice_actor_ids": [
-        "va-0027",
-        "va-0049",
-        "va-0073",
-        "va-0180"
-      ],
-      "released_character_ids": [],
-      "released_voice_actor_ids": [],
-      "performed_character_ids": [
-        "elcondorpasa",
-        "kinghalo",
-        "smartfalcon",
-        "tmoperao"
-      ],
-      "performed_voice_actor_ids": [
-        "va-0027",
-        "va-0049",
-        "va-0073",
-        "va-0180"
-      ],
-      "cover": "/media/music/albums/placeholder.webp",
-      "release_date": "",
-      "versions": [
-        {
-          "id": "song-83ba2e8f7c-v-dd311bc473",
-          "title": "嗚呼それが我が宿命 ※4th Ver",
-          "version_label": "4th Ver",
-          "artists": [],
-          "releases": [],
-          "performances": [
-            {
-              "event_id": "live-numbered-4th-event-2022-05-04",
-              "event_title": "4th EVENT「SPECIAL DREAMERS!!」-横滨公演",
-              "event_date": "2022-05-04",
-              "kind": "concert",
-              "series_id": "numbered-live",
-              "session_id": "live-numbered-4th-event-2022-05-04-session-2",
-              "session_label": "DAY2",
-              "session_date": "2022-05-05",
-              "performance_index": 13,
-              "setlist_no": "13",
-              "character_ids": [
-                "elcondorpasa",
-                "tmoperao",
-                "smartfalcon",
-                "kinghalo"
-              ],
-              "voice_actor_ids": [
-                "va-0027",
-                "va-0049",
-                "va-0073",
-                "va-0180"
-              ],
-              "event_url": "/zh-Hans/events/live-numbered-4th-event-2022-05-04?session=live-numbered-4th-event-2022-05-04-session-2"
-            }
-          ],
-          "release_count": 0,
-          "performance_count": 1,
-          "instrumental": false,
-          "credits": [],
-          "creator_ids": [],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
-        }
-      ],
-      "version_count": 1,
-      "release_count": 0,
-      "performance_count": 1,
-      "original_version_id": "song-83ba2e8f7c-v-dd311bc473",
-      "creator_ids": [],
-      "has_lyrics": false
-    },
-    {
       "id": "song-af660d448c",
       "title": "団結祈願！",
       "aliases": [
@@ -224525,9 +224368,9 @@
             "creator-6a67bd9755",
             "creator-8a468db22c"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-851301c67f-v-9937dfed61",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-851301c67f-v-a296fea02d",
@@ -226346,7 +226189,7 @@
           ],
           "lyrics_ref": "song-4b30d8d74a-v-4842beda25",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 2,
@@ -229074,7 +228917,7 @@
           ],
           "lyrics_ref": "song-phantasia-81aafc5f7e-v-fc6b608d53",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 14,
@@ -230401,9 +230244,9 @@
             "creator-e9c5e6c554",
             "creator-eaf94340d3"
           ],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
+          "lyrics_ref": "song-3dc019b31d-v-74f4a6d347",
+          "has_lyrics": true,
+          "has_timing": true
         },
         {
           "id": "song-3dc019b31d-v-1a4cc400ad",
@@ -236130,7 +235973,7 @@
           ],
           "lyrics_ref": "song-b90b0841b4-v-515e354f20",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         },
         {
           "id": "song-b90b0841b4-v-698ddfd6cc",
@@ -247208,9 +247051,15 @@
       "id": "song-supernova-c4a98bf9b9",
       "title": "確信的⇔Supernova",
       "aliases": [
-        "確信的⇔Supernova"
+        "確信的⇔Supernova",
+        "革新的⇔Supernova"
       ],
-      "legacy_ids": [],
+      "legacy_ids": [
+        "song-supernova-a9b6e2a469"
+      ],
+      "legacy_recordings": {
+        "song-supernova-a9b6e2a469-v-a9b6e2a469": "song-supernova-c4a98bf9b9-v-c4a98bf9b9"
+      },
       "artists": [
         "エピファネイア (CV. 千賀光莉)、ウマ娘 プリティーダービー"
       ],
@@ -247226,8 +247075,12 @@
       "released_voice_actor_ids": [
         "va-0036"
       ],
-      "performed_character_ids": [],
-      "performed_voice_actor_ids": [],
+      "performed_character_ids": [
+        "epiphaneia"
+      ],
+      "performed_voice_actor_ids": [
+        "va-0036"
+      ],
       "cover": "/media/music/albums/album-laca-25294.webp",
       "release_date": "2026-09-09",
       "versions": [
@@ -247271,9 +247124,33 @@
               ]
             }
           ],
-          "performances": [],
+          "performances": [
+            {
+              "event_id": "eventernote-2026-11-07",
+              "event_title": "WINNING LIVE 35 发售纪念活动",
+              "event_date": "2026-11-07",
+              "kind": "onsite",
+              "series_id": "winning-live-release",
+              "session_id": "eventernote-2026-11-07-session-1",
+              "session_label": "本场",
+              "session_date": "2026-11-07",
+              "performance_index": 2,
+              "setlist_no": "2",
+              "character_ids": [
+                "epiphaneia"
+              ],
+              "voice_actor_ids": [
+                "va-0036"
+              ],
+              "event_url": "/zh-Hans/events/eventernote-2026-11-07?session=eventernote-2026-11-07-session-1",
+              "performance_variant": {
+                "title": "革新的⇔Supernova",
+                "label": "革新的⇔Supernova"
+              }
+            }
+          ],
           "release_count": 1,
-          "performance_count": 0,
+          "performance_count": 1,
           "instrumental": false,
           "credits": [
             {
@@ -247305,7 +247182,7 @@
       ],
       "version_count": 1,
       "release_count": 1,
-      "performance_count": 0,
+      "performance_count": 1,
       "original_version_id": "song-supernova-c4a98bf9b9-v-c4a98bf9b9",
       "creator_ids": [
         "creator-14a2ce8737"
@@ -252857,7 +252734,7 @@
           ],
           "lyrics_ref": "song-3f9e19a4e8-v-f3e639cff3",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 2,
@@ -257234,7 +257111,7 @@
           ],
           "lyrics_ref": "song-2d2a6742e3-v-40ffacab2d",
           "has_lyrics": true,
-          "has_timing": false
+          "has_timing": true
         }
       ],
       "version_count": 2,
@@ -261901,75 +261778,6 @@
       "has_lyrics": false
     },
     {
-      "id": "song-supernova-a9b6e2a469",
-      "title": "革新的⇔Supernova",
-      "aliases": [
-        "革新的⇔Supernova"
-      ],
-      "legacy_ids": [],
-      "artists": [],
-      "character_ids": [
-        "epiphaneia"
-      ],
-      "voice_actor_ids": [
-        "va-0036"
-      ],
-      "released_character_ids": [],
-      "released_voice_actor_ids": [],
-      "performed_character_ids": [
-        "epiphaneia"
-      ],
-      "performed_voice_actor_ids": [
-        "va-0036"
-      ],
-      "cover": "/media/music/albums/placeholder.webp",
-      "release_date": "",
-      "versions": [
-        {
-          "id": "song-supernova-a9b6e2a469-v-a9b6e2a469",
-          "title": "革新的⇔Supernova",
-          "version_label": "",
-          "artists": [],
-          "releases": [],
-          "performances": [
-            {
-              "event_id": "eventernote-2026-11-07",
-              "event_title": "WINNING LIVE 35 发售纪念活动",
-              "event_date": "2026-11-07",
-              "kind": "onsite",
-              "series_id": "winning-live-release",
-              "session_id": "eventernote-2026-11-07-session-1",
-              "session_label": "本场",
-              "session_date": "2026-11-07",
-              "performance_index": 2,
-              "setlist_no": "2",
-              "character_ids": [
-                "epiphaneia"
-              ],
-              "voice_actor_ids": [
-                "va-0036"
-              ],
-              "event_url": "/zh-Hans/events/eventernote-2026-11-07?session=eventernote-2026-11-07-session-1"
-            }
-          ],
-          "release_count": 0,
-          "performance_count": 1,
-          "instrumental": false,
-          "credits": [],
-          "creator_ids": [],
-          "lyrics_ref": "",
-          "has_lyrics": false,
-          "has_timing": false
-        }
-      ],
-      "version_count": 1,
-      "release_count": 0,
-      "performance_count": 1,
-      "original_version_id": "song-supernova-a9b6e2a469-v-a9b6e2a469",
-      "creator_ids": [],
-      "has_lyrics": false
-    },
-    {
       "id": "song-8b6bf81728",
       "title": "響け、ファンファーレ！",
       "aliases": [
@@ -263891,5 +263699,5 @@
       "has_lyrics": false
     }
   ],
-  "build_id": "dbfbea6d5efcf1b2e01d"
+  "build_id": "a76387f183b57132c511"
 }

@@ -120,6 +120,17 @@ class MusicMetadataSyncTest(unittest.TestCase):
         self.assertEqual(row["alignment"], "partial")
         self.assertEqual(row["timing_quality"], "out_of_range")
 
+    def test_stationary_clock_is_not_a_timed_transcript(self):
+        lyrics = {"versions": {"song": {"lines": ["A", "B", "C"]}}}
+        for last, rejected in [(0, True), (900, False)]:
+            timings = {"versions": {"song": {"lines": [
+                {"text": "A", "start_ms": 0},
+                {"text": "B", "start_ms": 0},
+                {"text": "C", "start_ms": last},
+            ]}}}
+            _, aligned = SYNC.canonicalize_lyrics({"song": {"duration_ms": 1200}}, lyrics, timings)
+            self.assertEqual(aligned["versions"]["song"].get("timing_quality") == "out_of_range", rejected)
+
     def test_lyric_normalization_unifies_source_punctuation(self):
         self.assertEqual(
             SYNC.normalize_lyric_lines([

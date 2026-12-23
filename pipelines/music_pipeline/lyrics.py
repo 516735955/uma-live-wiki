@@ -394,6 +394,10 @@ def canonicalize_lyrics(
                 migrated["source_text"] = raw_text
             lines.append(migrated)
         starts = [line["start_ms"] for line in lines]
+        # Some providers stamp an entire transcript at 00:00. A chorus with
+        # simultaneous lines is fine as long as the clock also advances.
+        if len(starts) > 1 and starts[0] == starts[-1]:
+            out_of_range = True
         monotonic = all(current > previous for previous, current in zip(starts, starts[1:]))
         matched = sum(bool(line.get("line_id")) for line in lines)
         alignment = "complete" if lines and [line["line_id"] for line in lines] == expected_ids and monotonic and not out_of_range and source.get("timing_quality") != "out_of_range" else ("partial" if matched else "review")

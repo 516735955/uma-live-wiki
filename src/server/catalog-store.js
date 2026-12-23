@@ -1094,8 +1094,9 @@ class CatalogStore {
     const query = musicSearchText(params.get('q'));
     if (params.has('ids')) {
       const ids = new Set(params.get('ids').split(',').map(id => id.trim()).filter(Boolean).slice(0, 50));
-      const matched = store.songRows.filter(row => ids.has(row.summary.id));
-      const items = editedRows(matched, edit, store.makeSongRow).map(row => row.summary);
+      const matched = store.songRows.filter(row => ids.has(row.summary.id) || row.data.legacy_ids?.some(id => ids.has(id)));
+      const items = editedRows(matched, edit, store.makeSongRow).map(({ data, summary }) =>
+        data.legacy_ids?.length ? { ...summary, legacy_ids: data.legacy_ids, legacy_recordings: data.legacy_recordings } : summary);
       return { build_id: store.buildId, items, total: items.length };
     }
     const songs = editedRows(store.songRows, edit, store.makeSongRow);
@@ -1125,6 +1126,7 @@ class CatalogStore {
     const store = snapshot || await this.get();
     const target = songIdentityKey(id);
     const song = store.songsById.get(String(id)) || store.songAliases.get(target);
+    if (recording && Object.hasOwn(song?.legacy_recordings || {}, recording)) recording = song.legacy_recordings[recording];
     if (!song || (recording && !song.versions?.some(v => v.id === recording))) return null;
     return { build_id: store.buildId, song: hydrateSong(song, store.music, recording) };
   }

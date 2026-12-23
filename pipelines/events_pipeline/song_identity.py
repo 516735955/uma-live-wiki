@@ -189,7 +189,7 @@ def stable_version_id(song_id: str, title: str) -> str:
 
 def is_instrumental_track(title: str, artist: str) -> bool:
     value = pipeline_common.unicodedata.normalize("NFKC", f"{title} {artist}")
-    return bool(pipeline_common.re.search(r"(?:off[ -]?vocal|instrumental|\binst\.?\b|\bBGM\b|纯音乐|伴奏)", value, pipeline_common.re.I))
+    return bool(pipeline_common.re.search(r"(?:off[ -]?vocal|instrumental|\binst\.?\b|(?a:\bBGM\b)|纯音乐|伴奏)", value, pipeline_common.re.I))
 
 
 def is_short_recording(title: str, label: str = "") -> bool:

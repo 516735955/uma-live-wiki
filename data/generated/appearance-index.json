@@ -5840,12 +5840,13 @@
           "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-numbered-6th-event-2025-10-18",
+            "live-other-2024-05-06-title-7caa082310e6",
             "live-numbered-5th-event-2024-03-22"
           ],
           "version_ids": [
             "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
-          "performances": 2
+          "performances": 3
         },
         {
           "song_id": "song-482b01a04d",
@@ -5933,17 +5934,6 @@
           ],
           "version_ids": [
             "song-ms-victoria-8fdfbbf2a8-v-8fdfbbf2a8"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
-          "event_ids": [
-            "live-other-2024-05-06-title-7caa082310e6"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
           ],
           "performances": 1
         },
@@ -11199,10 +11189,9 @@
             "album-laca-25269"
           ],
           "version_ids": [
-            "song-77d255fd95-v-77d255fd95",
-            "song-77d255fd95-v-e5e6898618"
+            "song-77d255fd95-v-77d255fd95"
           ],
-          "releases": 2
+          "releases": 1
         },
         {
           "song_id": "song-228f943b49",
@@ -11477,13 +11466,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -13040,13 +13029,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -15987,6 +15976,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-8afe5eda32",
+          "name": "オペラ劇場・『嗚呼それが我が宿命』",
+          "event_ids": [
+            "live-numbered-4th-event-2022-05-04"
+          ],
+          "version_ids": [
+            "song-8afe5eda32-v-8afe5eda32"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-be4063b951",
           "name": "トレセン体操",
           "event_ids": [
@@ -16005,17 +16005,6 @@
           ],
           "version_ids": [
             "song-81800f8f29-v-81800f8f29"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-83ba2e8f7c",
-          "name": "嗚呼それが我が宿命",
-          "event_ids": [
-            "live-numbered-4th-event-2022-05-04"
-          ],
-          "version_ids": [
-            "song-83ba2e8f7c-v-dd311bc473"
           ],
           "performances": 1
         },
@@ -21704,13 +21693,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-supernova-a9b6e2a469",
-          "name": "革新的⇔Supernova",
+          "song_id": "song-supernova-c4a98bf9b9",
+          "name": "確信的⇔Supernova",
           "event_ids": [
             "eventernote-2026-11-07"
           ],
           "version_ids": [
-            "song-supernova-a9b6e2a469-v-a9b6e2a469"
+            "song-supernova-c4a98bf9b9-v-c4a98bf9b9"
           ],
           "performances": 1
         }
@@ -22455,13 +22444,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -30831,6 +30820,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-8afe5eda32",
+          "name": "オペラ劇場・『嗚呼それが我が宿命』",
+          "event_ids": [
+            "live-numbered-4th-event-2022-05-04"
+          ],
+          "version_ids": [
+            "song-8afe5eda32-v-8afe5eda32"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-15e2b8f183",
           "name": "グロウアップ・シャイン！",
           "event_ids": [
@@ -30860,17 +30860,6 @@
           ],
           "version_ids": [
             "song-4bfe85c283-v-4bfe85c283"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-83ba2e8f7c",
-          "name": "嗚呼それが我が宿命",
-          "event_ids": [
-            "live-numbered-4th-event-2022-05-04"
-          ],
-          "version_ids": [
-            "song-83ba2e8f7c-v-dd311bc473"
           ],
           "performances": 1
         },
@@ -38280,6 +38269,19 @@
           "performances": 3
         },
         {
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
+          "event_ids": [
+            "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
+            "live-other-2024-05-06-title-7caa082310e6",
+            "live-numbered-5th-event-2024-03-22"
+          ],
+          "version_ids": [
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
+          ],
+          "performances": 3
+        },
+        {
           "song_id": "song-comeback-story-v-33f3540048",
           "name": "Comeback Story V",
           "event_ids": [
@@ -38287,18 +38289,6 @@
           ],
           "version_ids": [
             "song-comeback-story-v-33f3540048-v-33f3540048"
-          ],
-          "performances": 2
-        },
-        {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
-          "event_ids": [
-            "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
-            "live-other-2024-05-06-title-7caa082310e6"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
           ],
           "performances": 2
         },
@@ -38378,17 +38368,6 @@
           ],
           "version_ids": [
             "song-prismatic-spurt-5d848409a4-v-5d848409a4"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-ready-steady-derby-79449ccbdb",
-          "name": "Ready!! Steady!! Derby!!",
-          "event_ids": [
-            "live-numbered-5th-event-2024-03-22"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -44188,13 +44167,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -44309,6 +44288,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-8afe5eda32",
+          "name": "オペラ劇場・『嗚呼それが我が宿命』",
+          "event_ids": [
+            "live-numbered-4th-event-2022-05-04"
+          ],
+          "version_ids": [
+            "song-8afe5eda32-v-8afe5eda32"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-be4063b951",
           "name": "トレセン体操",
           "event_ids": [
@@ -44316,17 +44306,6 @@
           ],
           "version_ids": [
             "song-be4063b951-v-be4063b951"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-83ba2e8f7c",
-          "name": "嗚呼それが我が宿命",
-          "event_ids": [
-            "live-numbered-4th-event-2022-05-04"
-          ],
-          "version_ids": [
-            "song-83ba2e8f7c-v-dd311bc473"
           ],
           "performances": 1
         },
@@ -48145,13 +48124,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -49945,8 +49924,8 @@
           "performances": 5
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
@@ -49954,7 +49933,7 @@
             "live-twinkle-2024-10-19-twinkle-circle-day1"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 4
         },
@@ -55124,15 +55103,15 @@
           "performances": 3
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
             "live-twinkle-2024-10-20-twinkle-circle-day2-1",
             "live-twinkle-2024-10-19-twinkle-circle-day1"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 3
         },
@@ -58435,13 +58414,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -59001,13 +58980,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -66715,13 +66694,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -67472,13 +67451,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -69369,13 +69348,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-seeking-the-pearl-690b8aeb16",
-          "name": "Seeking The Pearl ～真珠を探して〜",
+          "song_id": "song-seeking-the-pearl-f1f634f214",
+          "name": "Seeking The Pearl ～真珠を探して～",
           "event_ids": [
             "live-cd-2026-08-15-winning-live-31"
           ],
           "version_ids": [
-            "song-seeking-the-pearl-690b8aeb16-v-690b8aeb16"
+            "song-seeking-the-pearl-f1f634f214-v-f1f634f214"
           ],
           "performances": 1
         },
@@ -70106,20 +70085,22 @@
           "performances": 14
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
+            "live-numbered-6th-event-2025-10-18",
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
             "live-twinkle-2024-10-20-twinkle-circle-day2-1",
             "live-twinkle-2024-10-19-twinkle-circle-day1",
             "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
-            "live-other-2024-05-06-title-7caa082310e6"
+            "live-other-2024-05-06-title-7caa082310e6",
+            "live-numbered-5th-event-2024-03-22"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
-          "performances": 6
+          "performances": 8
         },
         {
           "song_id": "song-u-m-a-new-world-ca9ae685ae",
@@ -70158,18 +70139,6 @@
           ],
           "version_ids": [
             "song-girls-legend-u-a4a797abe1-v-a4a797abe1"
-          ],
-          "performances": 2
-        },
-        {
-          "song_id": "song-ready-steady-derby-79449ccbdb",
-          "name": "Ready!! Steady!! Derby!!",
-          "event_ids": [
-            "live-numbered-6th-event-2025-10-18",
-            "live-numbered-5th-event-2024-03-22"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 2
         },
@@ -71167,13 +71136,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -74022,6 +73991,18 @@
           "performances": 3
         },
         {
+          "song_id": "song-dance-dance-roman-09e34d34d1",
+          "name": "DANCE！DANCE！\"ROMAN\"",
+          "event_ids": [
+            "live-cd-2023-11-05-winning-live-13-14",
+            "live-numbered-5th-event-2023-09-16"
+          ],
+          "version_ids": [
+            "song-dance-dance-roman-09e34d34d1-v-09e34d34d1"
+          ],
+          "performances": 2
+        },
+        {
           "song_id": "song-never-looking-back-d2ca0c4311",
           "name": "Never Looking Back",
           "event_ids": [
@@ -74054,28 +74035,6 @@
             "song-2d2a6742e3-v-2d2a6742e3"
           ],
           "performances": 2
-        },
-        {
-          "song_id": "song-dance-dance-roman-09e34d34d1",
-          "name": "DANCE！DANCE！\"ROMAN\"",
-          "event_ids": [
-            "live-numbered-5th-event-2023-09-16"
-          ],
-          "version_ids": [
-            "song-dance-dance-roman-09e34d34d1-v-09e34d34d1"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-dance-dance-roman-94f17ecc33",
-          "name": "DANCE！DANCE！“ROMAN”",
-          "event_ids": [
-            "live-cd-2023-11-05-winning-live-13-14"
-          ],
-          "version_ids": [
-            "song-dance-dance-roman-94f17ecc33-v-94f17ecc33"
-          ],
-          "performances": 1
         },
         {
           "song_id": "song-everlasting-beats-3a805703a6",
@@ -79396,20 +79355,21 @@
           "performances": 11
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
             "live-twinkle-2024-10-20-twinkle-circle-day2-1",
             "live-twinkle-2024-10-19-twinkle-circle-day1",
             "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
-            "live-other-2024-05-06-title-7caa082310e6"
+            "live-other-2024-05-06-title-7caa082310e6",
+            "live-numbered-5th-event-2024-03-22"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
-          "performances": 6
+          "performances": 7
         },
         {
           "song_id": "song-uma-summer-d7e35f6a48",
@@ -79636,17 +79596,6 @@
           ],
           "version_ids": [
             "song-o-ac4dfa58e3-v-ac4dfa58e3"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-ready-steady-derby-79449ccbdb",
-          "name": "Ready!! Steady!! Derby!!",
-          "event_ids": [
-            "live-numbered-5th-event-2024-03-22"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -88434,13 +88383,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -95880,6 +95829,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-8afe5eda32",
+          "name": "オペラ劇場・『嗚呼それが我が宿命』",
+          "event_ids": [
+            "live-numbered-4th-event-2022-05-04"
+          ],
+          "version_ids": [
+            "song-8afe5eda32-v-8afe5eda32"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-be4063b951",
           "name": "トレセン体操",
           "event_ids": [
@@ -95909,17 +95869,6 @@
           ],
           "version_ids": [
             "song-81800f8f29-v-81800f8f29"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-83ba2e8f7c",
-          "name": "嗚呼それが我が宿命",
-          "event_ids": [
-            "live-numbered-4th-event-2022-05-04"
-          ],
-          "version_ids": [
-            "song-83ba2e8f7c-v-dd311bc473"
           ],
           "performances": 1
         }
@@ -117725,6 +117674,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-8afe5eda32",
+          "name": "オペラ劇場・『嗚呼それが我が宿命』",
+          "event_ids": [
+            "live-numbered-4th-event-2022-05-04"
+          ],
+          "version_ids": [
+            "song-8afe5eda32-v-8afe5eda32"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-be4063b951",
           "name": "トレセン体操",
           "event_ids": [
@@ -117754,17 +117714,6 @@
           ],
           "version_ids": [
             "song-81800f8f29-v-81800f8f29"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-83ba2e8f7c",
-          "name": "嗚呼それが我が宿命",
-          "event_ids": [
-            "live-numbered-4th-event-2022-05-04"
-          ],
-          "version_ids": [
-            "song-83ba2e8f7c-v-dd311bc473"
           ],
           "performances": 1
         }
@@ -119044,13 +118993,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -119165,6 +119114,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-8afe5eda32",
+          "name": "オペラ劇場・『嗚呼それが我が宿命』",
+          "event_ids": [
+            "live-numbered-4th-event-2022-05-04"
+          ],
+          "version_ids": [
+            "song-8afe5eda32-v-8afe5eda32"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-be4063b951",
           "name": "トレセン体操",
           "event_ids": [
@@ -119172,17 +119132,6 @@
           ],
           "version_ids": [
             "song-be4063b951-v-be4063b951"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-83ba2e8f7c",
-          "name": "嗚呼それが我が宿命",
-          "event_ids": [
-            "live-numbered-4th-event-2022-05-04"
-          ],
-          "version_ids": [
-            "song-83ba2e8f7c-v-dd311bc473"
           ],
           "performances": 1
         },
@@ -126475,6 +126424,19 @@
           "performances": 3
         },
         {
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
+          "event_ids": [
+            "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
+            "live-other-2024-05-06-title-7caa082310e6",
+            "live-numbered-5th-event-2024-03-22"
+          ],
+          "version_ids": [
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
+          ],
+          "performances": 3
+        },
+        {
           "song_id": "song-comeback-story-v-33f3540048",
           "name": "Comeback Story V",
           "event_ids": [
@@ -126482,18 +126444,6 @@
           ],
           "version_ids": [
             "song-comeback-story-v-33f3540048-v-33f3540048"
-          ],
-          "performances": 2
-        },
-        {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
-          "event_ids": [
-            "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
-            "live-other-2024-05-06-title-7caa082310e6"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
           ],
           "performances": 2
         },
@@ -126573,17 +126523,6 @@
           ],
           "version_ids": [
             "song-prismatic-spurt-5d848409a4-v-5d848409a4"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-ready-steady-derby-79449ccbdb",
-          "name": "Ready!! Steady!! Derby!!",
-          "event_ids": [
-            "live-numbered-5th-event-2024-03-22"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -129777,12 +129716,13 @@
           "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-numbered-6th-event-2025-10-18",
+            "live-other-2024-05-06-title-7caa082310e6",
             "live-numbered-5th-event-2024-03-22"
           ],
           "version_ids": [
             "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
-          "performances": 2
+          "performances": 3
         },
         {
           "song_id": "song-482b01a04d",
@@ -129870,17 +129810,6 @@
           ],
           "version_ids": [
             "song-ms-victoria-8fdfbbf2a8-v-8fdfbbf2a8"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
-          "event_ids": [
-            "live-other-2024-05-06-title-7caa082310e6"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
           ],
           "performances": 1
         },
@@ -132607,13 +132536,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -135405,13 +135334,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-seeking-the-pearl-690b8aeb16",
-          "name": "Seeking The Pearl ～真珠を探して〜",
+          "song_id": "song-seeking-the-pearl-f1f634f214",
+          "name": "Seeking The Pearl ～真珠を探して～",
           "event_ids": [
             "live-cd-2026-08-15-winning-live-31"
           ],
           "version_ids": [
-            "song-seeking-the-pearl-690b8aeb16-v-690b8aeb16"
+            "song-seeking-the-pearl-f1f634f214-v-f1f634f214"
           ],
           "performances": 1
         },
@@ -137826,6 +137755,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-8afe5eda32",
+          "name": "オペラ劇場・『嗚呼それが我が宿命』",
+          "event_ids": [
+            "live-numbered-4th-event-2022-05-04"
+          ],
+          "version_ids": [
+            "song-8afe5eda32-v-8afe5eda32"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-15e2b8f183",
           "name": "グロウアップ・シャイン！",
           "event_ids": [
@@ -137855,17 +137795,6 @@
           ],
           "version_ids": [
             "song-4bfe85c283-v-4bfe85c283"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-83ba2e8f7c",
-          "name": "嗚呼それが我が宿命",
-          "event_ids": [
-            "live-numbered-4th-event-2022-05-04"
-          ],
-          "version_ids": [
-            "song-83ba2e8f7c-v-dd311bc473"
           ],
           "performances": 1
         },
@@ -146777,6 +146706,17 @@
           "performances": 1
         },
         {
+          "song_id": "song-8afe5eda32",
+          "name": "オペラ劇場・『嗚呼それが我が宿命』",
+          "event_ids": [
+            "live-numbered-4th-event-2022-05-04"
+          ],
+          "version_ids": [
+            "song-8afe5eda32-v-8afe5eda32"
+          ],
+          "performances": 1
+        },
+        {
           "song_id": "song-be4063b951",
           "name": "トレセン体操",
           "event_ids": [
@@ -146795,17 +146735,6 @@
           ],
           "version_ids": [
             "song-81800f8f29-v-81800f8f29"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-83ba2e8f7c",
-          "name": "嗚呼それが我が宿命",
-          "event_ids": [
-            "live-numbered-4th-event-2022-05-04"
-          ],
-          "version_ids": [
-            "song-83ba2e8f7c-v-dd311bc473"
           ],
           "performances": 1
         },
@@ -153294,13 +153223,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -160330,13 +160259,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -161203,8 +161132,8 @@
           "performances": 5
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
@@ -161212,7 +161141,7 @@
             "live-twinkle-2024-10-19-twinkle-circle-day1"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 4
         },
@@ -161940,15 +161869,15 @@
           "performances": 3
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
             "live-twinkle-2024-10-20-twinkle-circle-day2-1",
             "live-twinkle-2024-10-19-twinkle-circle-day1"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 3
         },
@@ -166305,20 +166234,22 @@
           "performances": 14
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
+            "live-numbered-6th-event-2025-10-18",
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
             "live-twinkle-2024-10-20-twinkle-circle-day2-1",
             "live-twinkle-2024-10-19-twinkle-circle-day1",
             "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
-            "live-other-2024-05-06-title-7caa082310e6"
+            "live-other-2024-05-06-title-7caa082310e6",
+            "live-numbered-5th-event-2024-03-22"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
-          "performances": 6
+          "performances": 8
         },
         {
           "song_id": "song-u-m-a-new-world-ca9ae685ae",
@@ -166357,18 +166288,6 @@
           ],
           "version_ids": [
             "song-girls-legend-u-a4a797abe1-v-a4a797abe1"
-          ],
-          "performances": 2
-        },
-        {
-          "song_id": "song-ready-steady-derby-79449ccbdb",
-          "name": "Ready!! Steady!! Derby!!",
-          "event_ids": [
-            "live-numbered-6th-event-2025-10-18",
-            "live-numbered-5th-event-2024-03-22"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 2
         },
@@ -167797,20 +167716,21 @@
           "performances": 11
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall",
             "live-twinkle-2024-10-20-twinkle-circle-day2-2",
             "live-twinkle-2024-10-20-twinkle-circle-day2-1",
             "live-twinkle-2024-10-19-twinkle-circle-day1",
             "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage",
-            "live-other-2024-05-06-title-7caa082310e6"
+            "live-other-2024-05-06-title-7caa082310e6",
+            "live-numbered-5th-event-2024-03-22"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
-          "performances": 6
+          "performances": 7
         },
         {
           "song_id": "song-uma-summer-d7e35f6a48",
@@ -168037,17 +167957,6 @@
           ],
           "version_ids": [
             "song-o-ac4dfa58e3-v-ac4dfa58e3"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-ready-steady-derby-79449ccbdb",
-          "name": "Ready!! Steady!! Derby!!",
-          "event_ids": [
-            "live-numbered-5th-event-2024-03-22"
-          ],
-          "version_ids": [
-            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -173117,6 +173026,18 @@
           "performances": 3
         },
         {
+          "song_id": "song-dance-dance-roman-09e34d34d1",
+          "name": "DANCE！DANCE！\"ROMAN\"",
+          "event_ids": [
+            "live-cd-2023-11-05-winning-live-13-14",
+            "live-numbered-5th-event-2023-09-16"
+          ],
+          "version_ids": [
+            "song-dance-dance-roman-09e34d34d1-v-09e34d34d1"
+          ],
+          "performances": 2
+        },
+        {
           "song_id": "song-never-looking-back-d2ca0c4311",
           "name": "Never Looking Back",
           "event_ids": [
@@ -173149,28 +173070,6 @@
             "song-2d2a6742e3-v-2d2a6742e3"
           ],
           "performances": 2
-        },
-        {
-          "song_id": "song-dance-dance-roman-09e34d34d1",
-          "name": "DANCE！DANCE！\"ROMAN\"",
-          "event_ids": [
-            "live-numbered-5th-event-2023-09-16"
-          ],
-          "version_ids": [
-            "song-dance-dance-roman-09e34d34d1-v-09e34d34d1"
-          ],
-          "performances": 1
-        },
-        {
-          "song_id": "song-dance-dance-roman-94f17ecc33",
-          "name": "DANCE！DANCE！“ROMAN”",
-          "event_ids": [
-            "live-cd-2023-11-05-winning-live-13-14"
-          ],
-          "version_ids": [
-            "song-dance-dance-roman-94f17ecc33-v-94f17ecc33"
-          ],
-          "performances": 1
         },
         {
           "song_id": "song-everlasting-beats-3a805703a6",
@@ -173952,13 +173851,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -179174,13 +179073,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -181733,13 +181632,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -182875,10 +182774,9 @@
             "album-laca-25269"
           ],
           "version_ids": [
-            "song-77d255fd95-v-77d255fd95",
-            "song-77d255fd95-v-e5e6898618"
+            "song-77d255fd95-v-77d255fd95"
           ],
-          "releases": 2
+          "releases": 1
         },
         {
           "song_id": "song-228f943b49",
@@ -183142,13 +183040,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -184824,13 +184722,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -185054,13 +184952,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -185441,13 +185339,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-ready-steady-derby-7e8ed0ad57",
-          "name": "Ready!!! Steady!!! Derby!!!",
+          "song_id": "song-ready-steady-derby-79449ccbdb",
+          "name": "Ready!! Steady!! Derby!!",
           "event_ids": [
             "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3"
           ],
           "version_ids": [
-            "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+            "song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
           ],
           "performances": 1
         },
@@ -186065,13 +185963,13 @@
           "performances": 1
         },
         {
-          "song_id": "song-supernova-a9b6e2a469",
-          "name": "革新的⇔Supernova",
+          "song_id": "song-supernova-c4a98bf9b9",
+          "name": "確信的⇔Supernova",
           "event_ids": [
             "eventernote-2026-11-07"
           ],
           "version_ids": [
-            "song-supernova-a9b6e2a469-v-a9b6e2a469"
+            "song-supernova-c4a98bf9b9-v-c4a98bf9b9"
           ],
           "performances": 1
         }
@@ -189899,6 +189797,6 @@
     }
   },
   "unresolved_cast": [],
-  "generated_at": "2026-12-23T10:54:18+00:00",
-  "build_id": "dbfbea6d5efcf1b2e01d"
+  "generated_at": "2026-12-23T12:43:16+00:00",
+  "build_id": "a76387f183b57132c511"
 }

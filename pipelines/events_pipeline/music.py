@@ -395,6 +395,8 @@ def build_song_catalog(
                     "label": version.get("version_label") or "",
                 }
                 original["performances"].append(performance)
+            if any(version_id.startswith(old_id + "-v-") for old_id in work["legacy_ids"]):
+                work.setdefault("legacy_recordings", {})[version_id] = original_id
             folded_versions[version_id] = (
                 original_id,
                 version.get("title") or work["title"],
@@ -457,6 +459,7 @@ def build_song_catalog(
         songs.append({
             "id": work["id"], "title": work["title"], "aliases": sorted(work["aliases"]),
             "legacy_ids": sorted(work["legacy_ids"]),
+            **({"legacy_recordings": work["legacy_recordings"]} if work.get("legacy_recordings") else {}),
             "artists": sorted(work["artists"]), "character_ids": sorted(work["character_ids"]),
             "voice_actor_ids": sorted(work["voice_actor_ids"]),
             "released_character_ids": sorted(work["released_character_ids"]),

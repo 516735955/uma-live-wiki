@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T09:19:41+00:00",
+  "generated_at": "2026-12-23T12:43:16+00:00",
   "source_integrity": {
     "live-data.json": {
       "sha256": "6a581a62f8910466bb0c36d090b8d9e6e6b0321c53d06d6b0fc876d71f9cc054",
@@ -8313,10 +8313,14 @@
               ],
               "guest_performers": [],
               "full_cast": false,
-              "song_id": "song-supernova-a9b6e2a469",
-              "version_id": "song-supernova-a9b6e2a469-v-a9b6e2a469",
-              "song_title": "革新的⇔Supernova",
-              "id": "eventernote-2026-11-07-session-1:song-supernova-a9b6e2a469-v-a9b6e2a469"
+              "song_id": "song-supernova-c4a98bf9b9",
+              "version_id": "song-supernova-c4a98bf9b9-v-c4a98bf9b9",
+              "song_title": "確信的⇔Supernova",
+              "performance_variant": {
+                "title": "革新的⇔Supernova",
+                "label": "革新的⇔Supernova"
+              },
+              "id": "eventernote-2026-11-07-session-1:song-supernova-c4a98bf9b9-v-c4a98bf9b9"
             },
             {
               "song": "CAN'T STOP ワル上等！",
@@ -14902,10 +14906,14 @@
               ],
               "guest_performers": [],
               "full_cast": false,
-              "song_id": "song-seeking-the-pearl-690b8aeb16",
-              "version_id": "song-seeking-the-pearl-690b8aeb16-v-690b8aeb16",
-              "song_title": "Seeking The Pearl ～真珠を探して〜",
-              "id": "live-cd-2026-08-15-winning-live-31-session-1:song-seeking-the-pearl-690b8aeb16-v-690b8aeb16"
+              "song_id": "song-seeking-the-pearl-f1f634f214",
+              "version_id": "song-seeking-the-pearl-f1f634f214-v-f1f634f214",
+              "song_title": "Seeking The Pearl ～真珠を探して～",
+              "performance_variant": {
+                "title": "Seeking The Pearl ～真珠を探して〜",
+                "label": "Seeking The Pearl ～真珠を探して〜"
+              },
+              "id": "live-cd-2026-08-15-winning-live-31-session-1:song-seeking-the-pearl-f1f634f214-v-f1f634f214"
             },
             {
               "song": "希望よ永遠に",
@@ -16794,10 +16802,14 @@
                 "オーイシマサヨシ"
               ],
               "full_cast": false,
-              "song_id": "song-ready-steady-derby-7e8ed0ad57",
-              "version_id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57",
-              "song_title": "Ready!!! Steady!!! Derby!!!",
-              "id": "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3-session-1:song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+              "song_id": "song-ready-steady-derby-79449ccbdb",
+              "version_id": "song-ready-steady-derby-79449ccbdb-v-79449ccbdb",
+              "song_title": "Ready!! Steady!! Derby!!",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              },
+              "id": "live-other-2026-07-12-animelo-summer-live-2026-messenger-day3-session-1:song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
             },
             {
               "song": "うまぴょい伝説",
@@ -58698,10 +58710,14 @@
                 "オーイシマサヨシ"
               ],
               "full_cast": false,
-              "song_id": "song-ready-steady-derby-7e8ed0ad57",
-              "version_id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57",
-              "song_title": "Ready!!! Steady!!! Derby!!!",
-              "id": "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall-session-1:song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+              "song_id": "song-ready-steady-derby-79449ccbdb",
+              "version_id": "song-ready-steady-derby-79449ccbdb-v-79449ccbdb",
+              "song_title": "Ready!! Steady!! Derby!!",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              },
+              "id": "live-other-2024-11-23-lemino-presents-animax-musix-2024-fall-session-1:song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
             },
             {
               "song": "O - ロライズ ※Game size",
@@ -63555,10 +63571,14 @@
               ],
               "guest_performers": [],
               "full_cast": false,
-              "song_id": "song-ready-steady-derby-7e8ed0ad57",
-              "version_id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57",
-              "song_title": "Ready!!! Steady!!! Derby!!!",
-              "id": "live-twinkle-2024-10-20-twinkle-circle-day2-2-session-1:song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+              "song_id": "song-ready-steady-derby-79449ccbdb",
+              "version_id": "song-ready-steady-derby-79449ccbdb-v-79449ccbdb",
+              "song_title": "Ready!! Steady!! Derby!!",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              },
+              "id": "live-twinkle-2024-10-20-twinkle-circle-day2-2-session-1:song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
             },
             {
               "song": "うまぴょい伝説",
@@ -64584,10 +64604,14 @@
               ],
               "guest_performers": [],
               "full_cast": false,
-              "song_id": "song-ready-steady-derby-7e8ed0ad57",
-              "version_id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57",
-              "song_title": "Ready!!! Steady!!! Derby!!!",
-              "id": "live-twinkle-2024-10-20-twinkle-circle-day2-1-session-1:song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+              "song_id": "song-ready-steady-derby-79449ccbdb",
+              "version_id": "song-ready-steady-derby-79449ccbdb-v-79449ccbdb",
+              "song_title": "Ready!! Steady!! Derby!!",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              },
+              "id": "live-twinkle-2024-10-20-twinkle-circle-day2-1-session-1:song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
             },
             {
               "song": "うまぴょい伝説",
@@ -65613,10 +65637,14 @@
               ],
               "guest_performers": [],
               "full_cast": false,
-              "song_id": "song-ready-steady-derby-7e8ed0ad57",
-              "version_id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57",
-              "song_title": "Ready!!! Steady!!! Derby!!!",
-              "id": "live-twinkle-2024-10-19-twinkle-circle-day1-session-1:song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+              "song_id": "song-ready-steady-derby-79449ccbdb",
+              "version_id": "song-ready-steady-derby-79449ccbdb-v-79449ccbdb",
+              "song_title": "Ready!! Steady!! Derby!!",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              },
+              "id": "live-twinkle-2024-10-19-twinkle-circle-day1-session-1:song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
             },
             {
               "song": "うまぴょい伝説",
@@ -74648,10 +74676,14 @@
               ],
               "guest_performers": [],
               "full_cast": false,
-              "song_id": "song-ready-steady-derby-7e8ed0ad57",
-              "version_id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57",
-              "song_title": "Ready!!! Steady!!! Derby!!!",
-              "id": "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage-session-1:song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+              "song_id": "song-ready-steady-derby-79449ccbdb",
+              "version_id": "song-ready-steady-derby-79449ccbdb-v-79449ccbdb",
+              "song_title": "Ready!! Steady!! Derby!!",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              },
+              "id": "live-other-2024-08-03-tokyo-idol-festival-2024-day2-heat-garage-session-1:song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
             },
             {
               "song": "Go This Way",
@@ -80534,10 +80566,14 @@
               ],
               "guest_performers": [],
               "full_cast": false,
-              "song_id": "song-ready-steady-derby-7e8ed0ad57",
-              "version_id": "song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57",
-              "song_title": "Ready!!! Steady!!! Derby!!!",
-              "id": "live-other-2024-05-06-title-7caa082310e6-session-1:song-ready-steady-derby-7e8ed0ad57-v-7e8ed0ad57"
+              "song_id": "song-ready-steady-derby-79449ccbdb",
+              "version_id": "song-ready-steady-derby-79449ccbdb-v-79449ccbdb",
+              "song_title": "Ready!! Steady!! Derby!!",
+              "performance_variant": {
+                "title": "Ready!!! Steady!!! Derby!!!",
+                "label": "Ready!!! Steady!!! Derby!!!"
+              },
+              "id": "live-other-2024-05-06-title-7caa082310e6-session-1:song-ready-steady-derby-79449ccbdb-v-79449ccbdb"
             },
             {
               "song": "うまぴょい伝説",
@@ -98646,10 +98682,14 @@
               ],
               "guest_performers": [],
               "full_cast": false,
-              "song_id": "song-dance-dance-roman-94f17ecc33",
-              "version_id": "song-dance-dance-roman-94f17ecc33-v-94f17ecc33",
-              "song_title": "DANCE！DANCE！“ROMAN”",
-              "id": "live-cd-2023-11-05-winning-live-13-14-session-1:song-dance-dance-roman-94f17ecc33-v-94f17ecc33"
+              "song_id": "song-dance-dance-roman-09e34d34d1",
+              "version_id": "song-dance-dance-roman-09e34d34d1-v-09e34d34d1",
+              "song_title": "DANCE！DANCE！\"ROMAN\"",
+              "performance_variant": {
+                "title": "DANCE！DANCE！“ROMAN”",
+                "label": "DANCE！DANCE！“ROMAN”"
+              },
+              "id": "live-cd-2023-11-05-winning-live-13-14-session-1:song-dance-dance-roman-09e34d34d1-v-09e34d34d1"
             },
             {
               "song": "TAILWIND",
@@ -139719,10 +139759,14 @@
               ],
               "guest_performers": [],
               "full_cast": false,
-              "song_id": "song-83ba2e8f7c",
-              "version_id": "song-83ba2e8f7c-v-dd311bc473",
-              "song_title": "嗚呼それが我が宿命",
-              "id": "live-numbered-4th-event-2022-05-04-session-2:song-83ba2e8f7c-v-dd311bc473"
+              "song_id": "song-8afe5eda32",
+              "version_id": "song-8afe5eda32-v-8afe5eda32",
+              "song_title": "オペラ劇場・『嗚呼それが我が宿命』",
+              "performance_variant": {
+                "title": "嗚呼それが我が宿命 ※4th Ver",
+                "label": "4th Ver"
+              },
+              "id": "live-numbered-4th-event-2022-05-04-session-2:song-8afe5eda32-v-8afe5eda32"
             },
             {
               "song": "GIRLS' LEGEND U",
@@ -194514,5 +194558,5 @@
       "localization_state": "complete"
     }
   ],
-  "build_id": "dbfbea6d5efcf1b2e01d"
+  "build_id": "a76387f183b57132c511"
 }
