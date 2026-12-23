@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T07:19:35+00:00",
+  "generated_at": "2026-12-23T09:19:41+00:00",
   "source_integrity": {
     "live-data.json": {
       "sha256": "6a581a62f8910466bb0c36d090b8d9e6e6b0321c53d06d6b0fc876d71f9cc054",
@@ -194514,5 +194514,5 @@
       "localization_state": "complete"
     }
   ],
-  "build_id": "abee7a9fa1e6e725f4c7"
+  "build_id": "c1776225674b12cee390"
 }

@@ -49,13 +49,13 @@ export const template = `
                                             <span>{{ version.version_label || '原始版本' }}</span>
                                             <span class="role-tag-row"><em v-for="role in version.roles" :key="role" class="credit-role-tag">{{ creatorRoleLabel(role) }}</em></span>
                                         </header>
-                                        <div v-for="release in version.releases" :key="release.album_id+'-'+release.track_number" class="relation-release">
+                                        <div v-for="release in version.releases" @contextmenu="music.menu($event,music.trackFor(relationSong(work),version,release))" @dblclick="music.play(music.trackFor(relationSong(work),version,release))" :key="release.album_id+'-'+release.track_number" class="relation-release">
                                             <a class="album-inline" :href="routes.albums(release.album_id)" @click="animeLink($event,$event.currentTarget.href)">
                                                 <img v-media-src="coverThumb(release.cover || work.cover,88)" alt="" @error="onCatalogImageError($event)">
                                                 <span><b>{{ release.album_name }}</b><span class="secondary-line">{{ release.release_date || '日期待补' }}<template v-if="release.catalog">　{{ release.catalog }}</template></span></span>
                                             </a>
                                             <span></span>
-                                            <entity-actions v-if="release.audio_url" size="compact" :playing="isActive(release.audio_url)" @play="playSongTrack(relationSong(work),version,release)" @add="addSongTrack(relationSong(work),version,release)"></entity-actions>
+                                            <music-more :music="music" :track="music.trackFor(relationSong(work),version,release)"/>
                                         </div>
                                     </section>
                                     <p v-if="creatorRecordingLoading[work.song_id]" class="secondary-line">正在加载录音…</p>

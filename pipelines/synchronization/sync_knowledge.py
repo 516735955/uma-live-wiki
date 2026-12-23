@@ -60,7 +60,7 @@ def next_daily_run(finished, github_owner):
 
 STEP_TIMEOUTS = {'events': 300, 'programs': 1200, 'catalogs': 120,
                  'event-localization': 300, 'event-images': 300, 'entity-localization': 300,
-                 'character-assets': 1800}
+                 'character-assets': 1800, 'music-metadata': 1800}
 # Source order makes new identities available before resolving their relations.
 STEPS = [
     ('characters', ['sync_character_sources.py']),
@@ -89,7 +89,11 @@ STEPS = [
     ('catalogs', ['update_events.py']),
     ('event-localization', ['localize-events.js']),
     ('event-images', ['sync_event_images.py']),
-    ('music-metadata', ['sync_music_metadata.py', '--workers', '3', '--limit', '40', '--utaten']),
+    # LyriMuse is optional and external to the checkout. When the active
+    # generation has UMA_LYRIMUSE_BIN configured this repairs missing lyrics in
+    # the same incremental run; otherwise the pipeline records a safe defer.
+    ('music-metadata', ['sync_music_metadata.py', '--workers', '3', '--limit', '40', '--utaten', '--lyrimuse']),
+    ('music-readings', ['build-lyric-readings.js']),
     ('voice-profiles', ['update_events.py', '--refresh-profiles']),
     ('music-build', ['update_events.py', '--music-only']),
     ('song-pool', ['battle_assets/build_song_pool.py']),
@@ -134,6 +138,7 @@ STEP_OUTPUTS = {
                             'sources/horses/horses-details.js', 'sources/anime/works.json', 'sources/anime/units.json',
                             'generated/anime-catalog.json', 'generated/anime-relation-index.json'],
     'music-metadata': ['sources/music/credits.json', 'sources/music/creators.json', 'sources/music/lyrics.json', 'sources/music/lyric-timings.json'],
+    'music-readings': ['sources/music/lyrics.json'],
     'voice-profiles': ['sources/events/voice-actor-details.json'],
     'music-build': ['generated/song-catalog.json', 'generated/creator-catalog.json', 'generated/appearance-index.json'],
     'song-pool': ['sources/battle/song-pool.json'],
@@ -346,7 +351,8 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             'event-localization': {'catalogs'},
             'event-images': {'catalogs'},
             'entity-localization': {'characters', 'horse-profiles', 'anime', 'anime-build'},
-            'music-build': {'catalogs', 'music-metadata', 'voice-profiles'},
+            'music-readings': {'music-metadata'},
+            'music-build': {'catalogs', 'music-metadata', 'music-readings', 'voice-profiles'},
             'song-pool': {'catalogs', 'music-build'},
             'anime-watch': {'anime'}, 'anime-credits': {'anime', 'anime-watch'},
             'anime-build': {'anime', 'anime-watch', 'anime-credits', 'music-build'},

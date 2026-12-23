@@ -9,6 +9,9 @@ assert.strictEqual(routes.events('live-6th', 'day-2'), '/zh-Hans/events/live-6th
 assert.strictEqual(routes.songs('song-1'), '/zh-Hans/music/songs/song-1');
 assert.strictEqual(routes.songs('song-1', 'lyrics'), '/zh-Hans/music/songs/song-1/lyrics');
 assert.strictEqual(routes.battle(), '/zh-Hans/music/battle');
+assert.strictEqual(routes.playlists(), '/zh-Hans/music/playlists');
+assert.strictEqual(routes.isPagePath(routes.playlists()), true);
+assert.strictEqual(routes.isPagePath(routes.playlists() + '/123'), false);
 assert.strictEqual(routes.isPagePath(routes.battle()), true);
 assert.strictEqual(routes.isPagePath('/battle'), true);
 assert.strictEqual(routes.isBattlePath(routes.battle() + '/'), true);

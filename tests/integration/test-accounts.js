@@ -359,6 +359,26 @@ async function apiTest(dir) {
     await first.request('/send-code', { method: 'POST', body: { email: userEmail }, code: 429 });
     assert.equal((await other.request('/session', fan)).data.user.email, userEmail);
     await first.request('/review', { cookie: fan.cookie, code: 403 });
+    const imported = await first.request('/playlists', {
+      cookie: fan.cookie,
+      method: 'POST',
+      body: {
+        importId: 'g-http-import',
+        name: 'HTTP 导入歌单',
+        tracks: [{ id: 'song-a' }, { id: 'song-b' }],
+      },
+      code: 201,
+    });
+    assert.equal(imported.data.imported, true);
+    assert.deepEqual(imported.data.playlist.items.map(item => item.track.id), ['song-a', 'song-b']);
+    const retriedImport = await first.request('/playlists', {
+      cookie: fan.cookie,
+      method: 'POST',
+      body: { importId: 'g-http-import', name: '不应覆盖', tracks: [{ id: 'song-x' }] },
+    });
+    assert.equal(retriedImport.data.imported, false);
+    assert.equal(retriedImport.data.playlist.id, imported.data.playlist.id);
+    assert.deepEqual(retriedImport.data.playlist.items.map(item => item.track.id), ['song-a', 'song-b']);
     const admin = await signIn(first, adminEmail);
     assert.equal(admin.data.user.maintainer, true);
     const secondDevice = await signIn(other, 'device@example.invalid');

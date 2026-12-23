@@ -9,6 +9,103 @@ from . import recordings as pipeline_recordings
 from . import sources as pipeline_sources
 from . import timings as pipeline_timings
 from . import utaten as pipeline_utaten
+from . import lyrimuse as pipeline_lyrimuse
+from . import translations as pipeline_translations
+
+
+def repair_lyrics(version_id, result, lyrics, timings):
+    """Attach only a missing lyric or an independently aligned recording clock."""
+    current = lyrics.setdefault("versions", {}).get(version_id) or {}
+    timing = timings.setdefault("versions", {}).get(version_id) or {}
+    lines = []
+    for line in result.get("lines") or []:
+        text = str(line.get("text") or "").strip()
+        if not pipeline_lyrics.lyric_line_key(text):
+            continue
+        if (not lines and " - " in text and line.get("start_ms", 0) < 3000
+                or pipeline_common.re.match(r"^(?:编?曲|词|作[詞曲词]|編曲|混音|作词人|作曲人|演唱|歌手|原唱|制作人|翻译|lyrics|music|vocal)\s*[:：]", text, pipeline_common.re.I)):
+            continue
+        lines.append(line)
+    if not lines or timing.get("manual") or timing.get("source") == "manual":
+        return False
+    expected = pipeline_lyrics.lyric_document_lines(lyrics, version_id)
+    timed = [line for line in lines if isinstance(line.get("start_ms"), int)]
+    if expected:
+        positions = pipeline_lyrics.timing_line_positions([line["text"] for line in timed], expected)
+        matched = sum(position is not None for position in positions)
+        if matched < max(len(timed), len(expected)) * 0.9:
+            return False
+        previous = timing.get("lines") or []
+        if previous and timing.get("timing_quality") != "out_of_range":
+            old_count = sum(bool(line.get("line_id") or line.get("text")) for line in previous)
+            if matched < old_count or (matched == old_count and not (
+                    any(line.get("words") for line in timed) and not any(line.get("words") for line in previous))):
+                return False
+    elif not current:
+        lyrics["versions"][version_id] = {
+            "language": pipeline_lyrics.language_of(lines),
+            "lines": [str(line["text"]) for line in lines],
+            "source": "lyrimuse",
+            "source_url": result.get("source_url") or "",
+            "source_id": result.get("source_id") or "",
+        }
+    else:
+        return False
+    if timed:
+        timings["versions"][version_id] = {
+            "lines": [{key: value for key, value in line.items()
+                       if key in {"start_ms", "end_ms", "text", "words"}} for line in timed],
+            "source": "lyrimuse_verified_timing",
+            "source_id": result.get("source_id") or "",
+        }
+    return True
+
+
+def lyrimuse_engine_status(binary=None):
+    """Return a small persisted health record for the optional engine."""
+    return {
+        "checked_at": pipeline_common.time.time(),
+        "status": "available" if pipeline_lyrimuse.available(binary) else "unavailable",
+        "source": "lyrimuse",
+    }
+
+
+def enrich_recording(version_id, track, payload, recording, lyrics, timings):
+    row = lyrics["versions"][version_id]
+    if not payload or not track or track not in recording["tracks"]:
+        return False
+    timing = timings["versions"].get(version_id) or {}
+    patch = None
+    if not row.get("translation_lines") and timing.get("timing_quality") != "out_of_range":
+        patch = pipeline_translations.build_patch(version_id, track, payload, lyrics, timings)
+        if patch:
+            for field in ("translation_by_id", "translation_source_by_id"):
+                row[field] = patch[field]
+            author = (payload.get("transUser") or {}).get("nickname") or payload.get("translator")
+            if author and not row.get("translation_credit"):
+                row["translation_credit"] = str(author)[:80]
+    if timing.get("manual") or timing.get("source") == "manual" or timing.get("timing_quality") == "out_of_range":
+        return bool(patch)
+    words = pipeline_lyrimuse.parse_yrc((payload.get("yrc") or {}).get("lyric"))
+    if not words:
+        return bool(patch)
+    doc = lyrics["documents"].get(row.get("document_id")) or {}
+    by_id = {line["id"]: pipeline_lyrics.lyric_line_key(line["text"]) for line in doc.get("lines") or []}
+    lines = timing.get("lines") or []
+    for index, line in enumerate(lines):
+        key = by_id.get(line.get("line_id"))
+        if line.get("words") or not key:
+            continue
+        start = line["start_ms"]
+        end = line.get("end_ms") or (lines[index+1]["start_ms"] if index+1 < len(lines) else recording.get("duration_ms"))
+        if not end:
+            continue
+        matches = [item for item in words if start <= item["start_ms"] <= start + 500
+                   and item["end_ms"] <= end and pipeline_lyrics.lyric_line_key(item["text"]) == key]
+        if len(matches) == 1 and pipeline_lyrimuse._valid_timing(matches, recording):
+            line["words"] = matches[0]["words"]
+            timing["word_source"] = "netease_yrc"
+    return bool(patch)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -27,6 +124,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--revalidate-utaten", action="store_true", help="remove prior UtaTen matches whose credited artist does not match this recording")
     parser.add_argument("--skip-official", action="store_true", help="skip the official Lantis credit refresh")
     parser.add_argument("--recheck-missing", action="store_true", help="retry unresolved lyric and timing sources while retaining accepted metadata")
+    parser.add_argument("--lyrimuse", action="store_true", help="query an installed LyriMuse engine for missing lyrics or timing")
+    parser.add_argument("--lyrimuse-only", action="store_true", help="skip other network lyric sources and only run LyriMuse")
+    parser.add_argument("--lyrimuse-bin", default="", metavar="PATH", help="LyriMuse engine executable, defaults to UMA_LYRIMUSE_BIN or PATH")
     parser.add_argument("--check", action="store_true", help="validate committed music source documents without network access")
     args = parser.parse_args(argv)
 
@@ -125,6 +225,18 @@ def main(argv: list[str] | None = None) -> int:
             line_ids = row.get("line_ids") or ([line.get("id") for line in document.get("lines") or []] if row.get("uses_all_lines") else [])
             if not line_ids or any(str(line_id) not in known_lines for line_id in line_ids):
                 raise RuntimeError(f"lyric version {version_id} contains unknown canonical line references")
+            for field in ("translation_by_id", "translation_source_by_id", "kana_by_id", "romaji_by_id", "reading_source_by_id"):
+                mapping = row.get(field) or {}
+                if not isinstance(mapping, dict) or any(str(line_id) not in known_lines for line_id in mapping):
+                    raise RuntimeError(f"lyric version {version_id} contains unknown {field} references")
+        shared_readings = lyrics.get("reading_tokens_by_id") or {}
+        canonical = {line["id"]: line["text"] for doc in documents.values() for line in doc.get("lines", [])}
+        if not isinstance(shared_readings, dict) or any(line_id not in canonical for line_id in shared_readings):
+            raise RuntimeError("shared lyric reading tokens contain unknown line references")
+        for line_id, tokens in shared_readings.items():
+            if (not isinstance(tokens, list) or any(not isinstance(token, dict) or not token.get("text") for token in tokens)
+                    or "".join(token["text"] for token in tokens) != canonical[line_id]):
+                raise RuntimeError(f"shared lyric reading tokens for {line_id} are malformed")
         for version_id, row in (timings.get("versions") or {}).items():
             lyric_row = (lyrics.get("versions") or {}).get(version_id) or {}
             if row.get("recording_id") != version_id or row.get("lyric_document_id") != lyric_row.get("document_id"):
@@ -136,6 +248,14 @@ def main(argv: list[str] | None = None) -> int:
                 raise RuntimeError(f"timing version {version_id} has invalid line order")
             if any(line.get("line_id") and line.get("line_id") not in known_lines for line in row.get("lines") or []):
                 raise RuntimeError(f"timing version {version_id} references a lyric line outside its recording sequence")
+            for line in row.get("lines") or []:
+                if line.get("end_ms") is not None and int(line["end_ms"]) < int(line.get("start_ms") or 0):
+                    raise RuntimeError(f"timing version {version_id} has an end before its start")
+                for word in line.get("words") or []:
+                    if not isinstance(word, dict) or not word.get("text"):
+                        raise RuntimeError(f"timing version {version_id} contains an invalid word timing")
+                    if int(word.get("end_ms") or 0) < int(word.get("start_ms") or 0):
+                        raise RuntimeError(f"timing version {version_id} has an invalid word interval")
         unknown_override_refs = sorted({
             str(reference)
             for version_id, row in (overrides.get("versions") or {}).items()
@@ -198,15 +318,16 @@ def main(argv: list[str] | None = None) -> int:
             f"{len(mismatches)} rejected, {len(audit_errors)} retryable errors"
         )
 
-    if not args.skip_official and not args.lrclib_only and not args.community_only and not args.infer_remixers_only and not args.normalize_lyrics_only:
+    if not args.skip_official and not args.lrclib_only and not args.community_only and not args.infer_remixers_only and not args.normalize_lyrics_only and not args.lyrimuse_only:
         from pipelines.synchronization.auto_albums import get_official_goods
         official = pipeline_credits.official_credit_rows(get_official_goods(), recordings)
         pipeline_credits.merge_credit_rows(credits, official, refresh)
         print(f"official credits matched: {len(official)} versions")
 
+    fetched = {}
     errors: list[tuple[str, str]] = []
     errors.extend(("utaten-" + version_id, error) for version_id, error in audit_errors) if args.revalidate_utaten else None
-    if not args.utaten_only and not args.lrclib_only and not args.community_only and not args.infer_remixers_only and not args.normalize_lyrics_only:
+    if not args.utaten_only and not args.lrclib_only and not args.community_only and not args.infer_remixers_only and not args.normalize_lyrics_only and not args.lyrimuse_only:
         existing_credits = credits.get("versions") or {}
         existing_lyrics = lyrics.get("versions") or {}
         target_versions = {
@@ -223,7 +344,17 @@ def main(argv: list[str] | None = None) -> int:
                          key=lambda track: float(netease_checked_at.get(track, 0)))
         if args.limit:
             targets = targets[: max(0, args.limit)]
-        fetched: dict[str, dict[str, pipeline_common.Any] | None] = {}
+        # Rotate small translation-only retries independently of new recordings.
+        if args.lyrimuse:
+            retry = {}
+            for version_id, row in existing_lyrics.items():
+                track = str(row.get("source_track_id") or "")
+                if not track.isdigit() or version_id not in timings["versions"] or row.get("translation_by_id") or row.get("translation_lines"):
+                    continue
+                last = (source_results.get("translation:" + track) or {}).get("checked_at", 0)
+                if track not in targets and now - last >= 7 * 86400:
+                    retry[track] = last
+            targets.extend(sorted(retry, key=retry.get)[:min(args.limit or 8, 8)])
         with pipeline_common.concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             futures = [pool.submit(pipeline_sources.fetch_track, source_track) for source_track in targets]
             for index, future in enumerate(pipeline_common.concurrent.futures.as_completed(futures), 1):
@@ -245,6 +376,70 @@ def main(argv: list[str] | None = None) -> int:
         creators, credits, lyrics, timings = pipeline_documents.build_documents(
             target_versions, fetched, refresh, (creators, credits, lyrics, timings)
         )
+
+    if args.lyrimuse or args.lyrimuse_only:
+        existing_lyrics = lyrics.setdefault("versions", {})
+        existing_timings = timings.setdefault("versions", {})
+        candidates = []
+        title_counts = {}
+        for row in recordings.values():
+            title = row.get("version_title")
+            title_counts[title] = title_counts.get(title, 0) + 1
+        now = pipeline_common.time.time()
+        for version_id, recording in recordings.items():
+            if recording["instrumental"] or recording.get("content_type") == "spoken" or not recording.get("tracks"):
+                continue
+            current = existing_lyrics.get(version_id) or {}
+            has_lyrics = bool(current.get("lines") or current.get("document_id")
+                              and (current.get("line_ids") or current.get("uses_all_lines")))
+            if not has_lyrics and (title_counts[recording.get("version_title")] > 1
+                                   or "remix" in recording.get("version_title", "").casefold()
+                                   or not recording.get("artists")):
+                continue
+            timing = existing_timings.get(version_id) or {}
+            has_timing = (timing.get("alignment", "complete") == "complete"
+                          and timing.get("timing_quality") != "out_of_range" and bool(timing.get("lines")))
+            if has_lyrics and has_timing and not args.recheck_missing and version_id not in refresh:
+                continue
+            previous = source_results.get("lyrimuse:" + version_id) or {}
+            # Rotate failed/unavailable candidates instead of hammering the
+            # same first page on every scheduled run. Explicit rechecks and
+            # refreshes always bypass the cooldown.
+            if not args.recheck_missing and version_id not in refresh:
+                checked_at = float(previous.get("checked_at") or 0)
+                if checked_at and now - checked_at < 6 * 60 * 60:
+                    continue
+            candidates.append((version_id, recording))
+        candidates.sort(key=lambda item: (item[0] not in refresh,
+                         (source_results.get("lyrimuse:" + item[0]) or {}).get("checked_at", 0)))
+        if args.limit:
+            candidates = candidates[:max(0, args.limit if args.lyrimuse_only else min(6, args.limit))]
+        engine = args.lyrimuse_bin or None
+        source_results["lyrimuse:engine"] = lyrimuse_engine_status(engine)
+        if source_results["lyrimuse:engine"]["status"] != "available":
+            print("LyriMuse engine unavailable; lyric repair deferred", flush=True)
+            candidates = []
+        print(f"LyriMuse candidates: {len(candidates)}", flush=True)
+        with pipeline_common.concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(args.workers, 4))) as pool:
+            futures = {pool.submit(pipeline_lyrimuse.search, recording, binary=engine): version_id for version_id, recording in candidates}
+            for index, future in enumerate(pipeline_common.concurrent.futures.as_completed(futures), 1):
+                version_id = futures[future]
+                result, error = future.result()
+                source_results["lyrimuse:" + version_id] = {
+                    "checked_at": pipeline_common.time.time(),
+                    "status": "verified_match" if result else "no_verified_match",
+                    "source": "lyrimuse",
+                    **({"source_url": result.get("source_url", "")} if result else {}),
+                    **({"error": error} if error else {}),
+                }
+                if not result:
+                    if error and not error.startswith("no verified"):
+                        errors.append((version_id, error))
+                    continue
+                if not repair_lyrics(version_id, result, lyrics, timings):
+                    source_results["lyrimuse:" + version_id]["status"] = "kept_existing"
+                if index % 25 == 0 or index == len(futures):
+                    print(f"LyriMuse checked: {index}/{len(futures)}", flush=True)
 
     if args.utaten or args.utaten_only:
         now = pipeline_common.time.time()
@@ -376,6 +571,14 @@ def main(argv: list[str] | None = None) -> int:
             (lyrics.get("versions") or {}).pop(version_id, None)
             (timings.get("versions") or {}).pop(version_id, None)
     lyrics, timings = pipeline_lyrics.canonicalize_lyrics(recordings, lyrics, timings)
+    for version_id, row in lyrics["versions"].items():
+        track = str(row.get("source_track_id") or "")
+        if not fetched.get(track) or version_id not in recordings:
+            continue
+        aligned = enrich_recording(version_id, track, fetched[track], recordings[version_id], lyrics, timings)
+        source_results["translation:" + track] = {
+            "checked_at": now, "status": "aligned" if aligned else "no_verified_translation",
+        }
     pipeline_common.write_json(pipeline_common.CREATORS_FILE, creators)
     pipeline_common.write_json(pipeline_common.CREDITS_FILE, credits)
     pipeline_common.write_json(pipeline_common.LYRICS_FILE, lyrics)

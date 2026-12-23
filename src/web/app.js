@@ -1,4 +1,5 @@
 import { registerComponents } from "/src/web/frontend/components.js";
+import { createMusic } from '/src/web/frontend/music.js';
 import { createViewModel } from "/src/web/frontend/view-model.js";
 import { registerPages } from "/src/web/frontend/pages.js";
 import { createDomains } from "/src/web/frontend/domains.js";
@@ -25,7 +26,7 @@ const umaApp = createApp({
       computed,
       watch,
     });
-    return createViewModel(domains, routes);
+    return { ...createViewModel(domains, routes), music: createMusic(domains, accountFeatures, api, routes) };
   },
   provide() {
     return {
@@ -113,6 +114,7 @@ const umaApp = createApp({
       window.requestAnimationFrame(attempt);
     }
     const syncPrepared = function (event) {
+      if (self.music.back(event)) return;
       const revision = ++popRevision;
       const scrollY =
         event && event.type === "popstate"
@@ -143,6 +145,7 @@ const umaApp = createApp({
     });
     window.addEventListener("scroll", this.updateBackTop, { passive: true });
     syncPrepared();
+    this.music.restore();
     this.loadHomeSummaryIfNeeded();
   },
   beforeUnmount() { this.stopNavigationPrefetch?.(); this.stopUiMotion?.(); },

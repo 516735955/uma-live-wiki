@@ -353,7 +353,7 @@ export function createSongs(deps) {
       let buildId, total, received = 0;
       for (let page = 1; ; page++) {
         const data = await deps.api.request("/api/catalog/songs" +
-          deps.api.query({ q: query, page, page_size: 500 }));
+          deps.api.query({ q: query, page, page_size: 500, excerpts: 0 }));
         if (!current()) return;
         if (!Array.isArray(data.items) || (data.page != null && data.page !== page)) throw new Error("Invalid song page");
         if (page === 1) {
@@ -582,7 +582,7 @@ export function createSongs(deps) {
         if (/<th\b/i.test(row))
           return row.replace(
             /<\/tr>/i,
-            '<th class="setlist-actions">试听</th></tr>',
+            '<th class="setlist-actions">操作</th></tr>',
           );
         let queueButtons = "";
         row = row.replace(
@@ -598,25 +598,13 @@ export function createSongs(deps) {
                     id: matchedPerformance.song_id,
                   }
                 : findSong(title);
+            if (matchedPerformance) {
+              const key = encodeURIComponent(deps.eventPerformanceKey(matchedPerformance));
+              queueButtons = '<button type="button" class="music-more" aria-label="更多操作" data-performance-key="' +
+                key + '"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
+                '<path d="M4 12h.1 M12 12h.1 M20 12h.1" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg></button>';
+            }
             if (!song) return start + body + end;
-            const queueKey = matchedPerformance
-              ? deps.eventPerformanceKey(matchedPerformance)
-              : "";
-            const recording = deps.playableSongRelease(song, matchedPerformance?.version_id);
-            const playing =
-              recording && deps.isActive(recording.release.audio_url);
-            queueButtons =
-              queueKey && recording
-                ? '<span class="entity-actions entity-actions-compact"><button class="entity-action entity-action-play" type="button" data-play-key="' +
-                  queueKey +
-                  '" aria-label="' +
-                  (playing ? "暂停" : "播放") +
-                  '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
-                  (playing ? "M7 5h4v14H7zM14 5h4v14h-4z" : "m8 5 11 7-11 7z") +
-                  '"/></svg></button><button class="entity-action entity-action-add" type="button" data-add-key="' +
-                  queueKey +
-                  '" aria-label="加入播放列表"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span>'
-                : "";
             return (
               start +
               (/<a\b/i.test(body)

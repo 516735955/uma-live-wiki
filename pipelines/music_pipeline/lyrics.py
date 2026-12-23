@@ -114,7 +114,11 @@ def canonicalize_lyrics(
     raw_by_version: dict[str, list[str]] = {}
     metadata_by_version: dict[str, dict[str, pipeline_common.Any]] = {}
     for version_id, row in source_versions.items():
+        # A previously reflowed recording keeps annotations on the published
+        # line breaks. Preserve its separate source wrapping for future audits.
         raw_lines = list(row.get("raw_lines") or [])
+        if raw_lines and row.get("document_id") and any(key.endswith("_by_id") for key in row):
+            raw_lines = lyric_document_lines(lyrics, version_id)
         if not raw_lines:
             if isinstance(row.get("lines"), list):
                 raw_lines = [str(line) for line in row.get("lines") or []]
@@ -143,7 +147,14 @@ def canonicalize_lyrics(
     documents: dict[str, dict[str, pipeline_common.Any]] = {}
     migrated_versions: dict[str, dict[str, pipeline_common.Any]] = {}
     for song_id, version_ids in sorted(versions_by_song.items()):
-        ordered = sorted(version_ids, key=lambda item: (-len(normalize_lyric_lines(raw_by_version[item])), item))
+        # For equally long versions, keep the published document's spelling.
+        # A new alternate take may collapse spaces or use other punctuation.
+        ordered = sorted(version_ids, key=lambda item: (
+            -len(normalize_lyric_lines(raw_by_version[item])),
+            source_versions[item].get("document_id") != f"{song_id}-lyrics",
+            bool(source_versions[item].get("raw_line_overrides")),
+            item,
+        ))
         clusters: list[dict[str, pipeline_common.Any]] = []
         for version_id in ordered:
             normalized = normalize_lyric_lines(raw_by_version[version_id])
@@ -151,7 +162,7 @@ def canonicalize_lyrics(
                 continue
             sequence = lyric_line_key("".join(normalized))
             match = next((cluster for cluster in clusters if
-                          (sequence == lyric_line_key("".join(cluster["lines"])) and not any(key.startswith('translat') for key in metadata_by_version[version_id]))
+                          (sequence == lyric_line_key("".join(cluster["lines"])) and not any(key.startswith('translat') or key.endswith('_by_id') for key in metadata_by_version[version_id]))
                           or lyric_subsequence(normalized, cluster["lines"]) is not None), None)
             if match is None:
                 match = {"lines": normalized, "versions": []}
@@ -188,6 +199,15 @@ def canonicalize_lyrics(
                 row = dict(metadata_by_version[version_id])
                 row["document_id"] = document_id
                 selected_ids = [document_lines[index]["id"] for index in positions]
+                original = source_versions[version_id]
+                old_doc = source_documents.get(original.get("document_id")) or {}
+                old_ids = original.get("line_ids") or [line["id"] for line in old_doc.get("lines") or []]
+                if old_ids != selected_ids and any(key.endswith("_by_id") for key in row):
+                    if len(old_ids) != len(selected_ids):
+                        raise ValueError(f"Cannot safely remap annotations for {version_id}")
+                    for field in list(row):
+                        if field.endswith("_by_id"):
+                            row[field] = {new: row[field][old] for old, new in zip(old_ids, selected_ids) if old in row[field]}
                 if positions == list(range(len(document_lines))):
                     row["uses_all_lines"] = True
                 else:
@@ -199,7 +219,9 @@ def canonicalize_lyrics(
                     for index, (raw, canonical) in enumerate(zip(raw_lines, canonical_lines))
                     if raw != canonical
                 }
-                if reflowed:
+                if original.get("raw_lines") and original.get("document_id"):
+                    row["raw_lines"] = original["raw_lines"]
+                elif reflowed:
                     row["raw_lines"] = raw_lines
                 elif raw_overrides:
                     row["raw_line_overrides"] = raw_overrides
@@ -232,19 +254,68 @@ def canonicalize_lyrics(
         positions = timing_line_positions(normalized_timing, expected_text)
         aligned_ids = [expected_ids[index] if index is not None else "" for index in positions]
         lines = []
+        out_of_range = False
+        recording = recordings.get(version_id) or {}
+        duration_ms = int(recording.get("duration_ms") or 0)
+        if not duration_ms and recording.get("duration"):
+            duration_ms = int(float(recording["duration"]) * 1000)
         for index, item in enumerate(raw_timing_lines):
             raw_text = raw_timing_text[index]
             normalized_text = normalized_timing[index] if index < len(normalized_timing) else ""
             line_id = aligned_ids[index] if index < len(aligned_ids) else ""
-            migrated = {"start_ms": int(item.get("start_ms") or 0), "line_id": line_id}
+            try:
+                start_ms = int(item.get("start_ms"))
+            except (TypeError, ValueError):
+                out_of_range = True
+                continue
+            if duration_ms and start_ms >= duration_ms:
+                # Retain the original recording data for correction, but the
+                # catalog excludes the entire unreliable clock from playback.
+                out_of_range = True
+            if start_ms < 0 or (lines and start_ms < lines[-1]["start_ms"]):
+                out_of_range = True
+                continue
+            migrated = {"start_ms": start_ms, "line_id": line_id}
+            end_value = item.get("end_ms")
+            if end_value is not None:
+                try:
+                    end_ms = int(end_value)
+                except (TypeError, ValueError):
+                    end_ms = start_ms
+                if end_ms < start_ms or (duration_ms and end_ms > duration_ms):
+                    out_of_range = True
+                else:
+                    migrated["end_ms"] = end_ms
+            words = item.get("words")
+            if isinstance(words, list):
+                clean_words = []
+                upper = migrated.get("end_ms") or duration_ms
+                if index + 1 < len(raw_timing_lines):
+                    following = raw_timing_lines[index + 1].get("start_ms")
+                    if isinstance(following, int):
+                        upper = min(upper or following, following)
+                for word in words:
+                    if not isinstance(word, dict) or not str(word.get("text") or ""):
+                        continue
+                    try:
+                        word_start = int(word.get("start_ms"))
+                        word_end = int(word.get("end_ms"))
+                    except (TypeError, ValueError):
+                        continue
+                    if (word_end <= word_start or word_start < start_ms or (upper and word_end > upper)
+                            or (clean_words and word_start < clean_words[-1]["end_ms"])):
+                        continue
+                    clean_words.append({"text": str(word["text"]), "start_ms": word_start, "end_ms": word_end})
+                if clean_words and len(clean_words) == len(words) and lyric_line_key("".join(word["text"] for word in clean_words)) == lyric_line_key(raw_text):
+                    migrated["words"] = clean_words
             canonical_text = text_by_id.get(line_id, "")
             if not line_id or not normalized_text or normalized_text != canonical_text or raw_text != canonical_text:
                 migrated["source_text"] = raw_text
             lines.append(migrated)
         starts = [line["start_ms"] for line in lines]
-        monotonic = all(current >= previous for previous, current in zip(starts, starts[1:]))
+        monotonic = all(current > previous for previous, current in zip(starts, starts[1:]))
         matched = sum(bool(line.get("line_id")) for line in lines)
-        alignment = "complete" if lines and matched == len(lines) and monotonic else ("partial" if matched else "review")
+        alignment = "complete" if lines and [line["line_id"] for line in lines] == expected_ids and monotonic and not out_of_range and source.get("timing_quality") != "out_of_range" else ("partial" if matched else "review")
         timing_versions[version_id] = {
             **{key: value for key, value in source.items() if key != "lines"},
             "recording_id": version_id,
@@ -252,9 +323,20 @@ def canonicalize_lyrics(
             "alignment": alignment,
             "lines": lines,
         }
+        if out_of_range:
+            timing_versions[version_id]["timing_quality"] = "out_of_range"
 
+    result = {"schema_version": 2, "documents": documents, "versions": migrated_versions}
+    # Keep generated readings only when the canonical text and line identity still match.
+    shared = lyrics.get("reading_tokens_by_id") or {}
+    if shared:
+        result["reading_tokens_by_id"] = {
+            line["id"]: shared[line["id"]]
+            for doc in documents.values() for line in doc.get("lines", [])
+            if line["id"] in shared and "".join(token["text"] for token in shared[line["id"]]) == line["text"]
+        }
     return (
-        {"schema_version": 2, "documents": documents, "versions": migrated_versions},
+        result,
         {"schema_version": 2, "versions": timing_versions},
     )
 

@@ -89,16 +89,20 @@ export const template = `
 
                     <template v-if="eventSection==='setlist'">
                     <section v-if="eventHasSetlist" class="entity-section">
-                        <div class="section-toolbar"><span class="credit-role-tag">演出曲目</span><div class="entity-section-actions"><entity-actions v-if="eventPlayableRows.length" size="compact" play-label="播放本场" add-label="加入本场" @play="playEventSession" @add="enqueueEventSession"></entity-actions></div></div>
-                        <div v-if="eventSessionTable(selectedEventSession)" class="setlist-frame" @click="onEventSetlistClick($event)" v-html="eventSessionTable(selectedEventSession)"></div>
+                        <div class="section-toolbar"><span class="credit-role-tag">演出曲目</span><div class="music-tools">
+                            <button v-if="eventPlayableRows.length" class="primary music-action" title="播放本场" aria-label="播放本场" @click="music.playAll(music.sessionTracks,eventDetail.title)"><music-icon name="play" :filled="true"/></button>
+                            <button v-if="music.sessionTracks.length" :disabled="music.library.saving" @click="music.library.saveSession(eventDetail,selectedEventSession,music.sessionTracks)"><music-icon name="save"/>保存整场歌单</button>
+                            <button v-if="eventPlayableRows.length" class="music-action" title="加入队列" aria-label="加入队列" @click="music.enqueue(music.sessionTracks)"><music-icon name="queue"/></button>
+                        </div></div>
+                        <div v-if="eventSessionTable(selectedEventSession)" class="setlist-frame" @click="music.setlistAction($event)" @contextmenu="music.setlistAction($event)" @dblclick="music.setlistAction($event)" v-html="eventSessionTable(selectedEventSession)"></div>
                         <table v-else-if="selectedEventSession.performances && selectedEventSession.performances.length" class="data-table setlist-table">
-                            <thead><tr><th>#</th><th>曲名</th><th>出演者</th><th>出处</th><th>试听</th></tr></thead>
-                            <tbody><tr v-for="(performance,index) in selectedEventSession.performances" :key="performance.id || index">
+                            <thead><tr><th>#</th><th>曲名</th><th>出演者</th><th>出处</th><th>操作</th></tr></thead>
+                            <tbody><tr v-for="(performance,index) in selectedEventSession.performances" @click="music.rowAction($event,music.sessionTracks[index],music.sessionTracks)" @contextmenu="music.menu($event,music.sessionTracks[index],music.sessionTracks)" @dblclick.stop="music.rowAction($event,music.sessionTracks[index],music.sessionTracks)" :key="performance.id || index">
                                 <td class="setlist-no">{{ index + 1 }}</td>
-                                <td class="setlist-song"><a class="text-link setlist-song-link" :href="routes.songs(performance.song_id)" @click="internalLink($event, () => openSong(performance.song_id))">{{ performance.song }}</a></td>
+                                <td class="setlist-song"><a class="text-link setlist-song-link" :href="routes.songs(performance.song_id)" @click.stop="internalLink($event, () => openSong(performance.song_id))">{{ performance.song }}</a></td>
                                 <td class="setlist-perf"><performance-cast :performance="performance"></performance-cast></td>
                                 <td class="setlist-src">{{ performance.source || '现场演唱' }}</td>
-                                <td class="setlist-actions"><entity-actions v-if="playableSongRelease(relationSong(performance))" size="compact" :playing="isActive(playableSongRelease(relationSong(performance)).release.audio_url)" @play="playEventTrack(performance)" @add="addEventTrack(performance)"></entity-actions><span v-else>—</span></td>
+                                <td class="setlist-actions"><music-more :music="music" :track="music.sessionTracks[index]" :tracks="music.sessionTracks"/></td>
                             </tr></tbody>
                         </table>
                         <content-state v-else state="uncollected" subject="曲目"></content-state>

@@ -52,6 +52,11 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
 <link rel="stylesheet" href="/src/web/frontend/styles/relations.css">
 <link rel="stylesheet" href="/src/web/frontend/styles/entity-responsive.css">
 <link rel="stylesheet" href="/src/web/frontend/styles/audio-player.css">
+<link rel="stylesheet" href="/src/web/frontend/styles/immersive-player.css">
+<link rel="stylesheet" href="/src/web/frontend/styles/music-lyrics.css">
+<link rel="stylesheet" href="/src/web/frontend/styles/playback-queue.css">
+<link rel="stylesheet" href="/src/web/frontend/styles/music.css">
+<link rel="stylesheet" href="/src/web/frontend/styles/music-library.css">
 <link rel="stylesheet" href="/src/web/frontend/styles/footer.css">
 <link rel="stylesheet" href="/src/web/frontend/styles/shell-responsive.css">
 <link rel="stylesheet" href="/src/web/frontend/styles/small-screen.css">
@@ -220,6 +225,9 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
         <div id="tab-db-songs" v-if="activeTab==='database' && dbView==='songs'" class="tab-content active archive-surface">
             <songs-page></songs-page>
         </div>
+        <div id="tab-db-playlists" v-if="activeTab==='database' && dbView==='playlists'" class="tab-content active archive-surface music-playlists-surface">
+            <playlists-page></playlists-page>
+        </div>
 
         <div id="tab-db-creators" v-if="activeTab==='database' && dbView==='creators'" class="tab-content active archive-surface">
             <creators-page></creators-page>
@@ -318,13 +326,17 @@ html,body{margin:0;min-height:100%;background:#f5f4f9;color:#20283b;font-family:
     </footer>
 
     <audio ref="audio" id="audioPlayer" preload="metadata"></audio>
-    <audio-dock :player="player"
+    <audio-dock :player="player" :music="music" @expand="music.open()"
         @toggle-play="togglePlay" @previous="prevSong" @next="nextSong" @seek="seek" @skip="skipPlayer"
-        @volume="setPlayerVolume" @toggle-mute="togglePlayerMute" @quality="setPlayerQuality" @quality-open="loadPlayerQualities"
-        @play-at="playQueueAt" @toggle-panel="togglePlayerPanel" @close-panel="closePlayerPanel"
+        @volume="setPlayerVolume" @toggle-mute="togglePlayerMute"
+        @toggle-panel="togglePlayerPanel" @close-panel="closePlayerPanel"
         @cycle-mode="cyclePlayerMode" @dismiss="dismissPlayer" @retry="retryPlayer"
-        @remove-item="removeQueueItem" @move-item="moveQueueItem" @clear="clearQueue" @open-voice="openVoice" @open-song="openPlayerSong"></audio-dock>
+        @open-voice="openVoice" @open-song="openPlayerSong"></audio-dock>
+    <playback-queue v-if="player.panelOpen" :music="music"></playback-queue>
     <button v-if="backTopVisible && !home" class="back-to-top" type="button" @click="backToTop" aria-label="返回顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+    <immersive-player :music="music"></immersive-player>
+    <music-library :music="music" :library="music.library"></music-library>
+    <music-menu :music="music"></music-menu>
     <account-modal></account-modal>
     <editorial-dock></editorial-dock>
 

@@ -78,7 +78,7 @@ OVERRIDES_FILE = MUSIC_DIR / "version-overrides.json"
 SOURCE_STATE_FILE = MUSIC_DIR / "source-status.json"
 
 
-LYRIC_URL = "https://music.163.com/api/song/lyric?id={track_id}&lv=1&kv=1&tv=-1"
+LYRIC_URL = "https://music.163.com/api/song/lyric?id={track_id}&lv=1&kv=1&tv=-1&yv=-1&ytv=-1"
 # NetEase returns plain (untimed) lyrics only through lv=-1 for some tracks.
 LYRIC_PLAIN_URL = "https://music.163.com/api/song/lyric?id={track_id}&lv=-1&kv=-1&tv=-1"
 
@@ -169,5 +169,15 @@ def read_json(path: Path, fallback: Any) -> Any:
 
 
 def write_json(path: Path, value: Any) -> None:
-    from pipelines.shared.knowledge_io import write_json as write_atomic_json
+    from pipelines.shared.knowledge_io import write_json as write_atomic_json, write_text
+    if path == LYRICS_FILE and value.get("reading_tokens_by_id"):
+        # Match the reading builder's single-line representation for each token group.
+        base = {key: item for key, item in value.items() if key != "reading_tokens_by_id"}
+        rows = [
+            "    " + json.dumps(key) + ": " + json.dumps(tokens, ensure_ascii=False, separators=(",", ":"))
+            for key, tokens in value["reading_tokens_by_id"].items()
+        ]
+        write_text(path, json.dumps(base, ensure_ascii=False, indent=2)[:-2]
+                   + ',\n  "reading_tokens_by_id": {\n' + ",\n".join(rows) + "\n  }\n}\n")
+        return
     write_atomic_json(path, value)

@@ -53,11 +53,15 @@ def quiz_version(song):
 
 def timed_lyrics(version_id, lyrics, timelines, audio_track):
     timing = timelines.get(version_id, {})
+    if timing.get("timing_quality") == "out_of_range":
+        return []
     if timing.get("source_track_id") and timing["source_track_id"] != audio_track:
         return []
     document = lyrics["documents"].get(timing.get("lyric_document_id"), {})
     recording = lyrics["versions"].get(version_id, {})
-    lines = {line["id"]: (line["text"], line.get("zh", "")) for line in document.get("lines", [])}
+    translations = recording.get("translation_by_id") or {}
+    lines = {line["id"]: (line["text"], translations.get(line["id"]) or line.get("zh", ""))
+             for line in document.get("lines", [])}
     if recording.get("document_id") == timing.get("lyric_document_id"):
         line_ids = recording.get("line_ids") or list(lines)
         for position, text in (recording.get("raw_line_overrides") or {}).items():

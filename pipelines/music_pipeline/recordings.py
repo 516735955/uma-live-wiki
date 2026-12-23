@@ -16,6 +16,11 @@ def normalized_name(value: str) -> str:
 
 def version_recordings(songs: dict[str, pipeline_common.Any]) -> dict[str, dict[str, pipeline_common.Any]]:
     rows: dict[str, dict[str, pipeline_common.Any]] = {}
+    durations = {
+        track_id(track.get("url")): int(track["duration_ms"])
+        for album in pipeline_common.read_json(pipeline_common.MUSIC_DIR / "albums.json", [])
+        for track in album.get("songs") or [] if track.get("duration_ms") and track_id(track.get("url"))
+    }
     for song in songs.get("songs") or []:
         for version in song.get("versions") or []:
             releases = []
@@ -36,7 +41,10 @@ def version_recordings(songs: dict[str, pipeline_common.Any]) -> dict[str, dict[
                     artist = pipeline_common.re.sub(r"[()（）]", " ", artist).strip()
                     if artist and artist not in artists:
                         artists.append(artist)
+            duration = next((durations[track] for track in releases if track in durations), 0)
             rows[version["id"]] = {
+                "duration_ms": duration,
+                "duration": duration / 1000,
                 "version_id": version["id"],
                 "song_id": song["id"],
                 "song_title": song["title"],

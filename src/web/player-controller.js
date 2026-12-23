@@ -46,12 +46,14 @@
       if (!row) return null;
       const id = String(row.id || row.voice_actor_id || '');
       const name = String(row.name || row.voice_actor_name || '');
-      const key = id || name;
+      const key = [id || name, row.characterId || row.character_id || ''].join(':');
       if (!key || seen.has(key)) return null;
       seen.add(key);
       return {
         id: id,
         name: name || id,
+        characterId: String(row.characterId || row.character_id || ''),
+        characterName: String(row.characterName || row.character_name || ''),
         image: String(row.image || row.photo || ''),
         color: String(row.color || row.color_main || '#3558d8')
       };
@@ -74,6 +76,15 @@
       cover: String(track.cover || track.pic || ''),
       album: String(track.album || track.albumTitle || ''),
       albumId: String(track.albumId || ''),
+      trackNumber: Number(track.trackNumber) || 0,
+      discNumber: Number(track.discNumber) || 0,
+      versionLabel: String(track.versionLabel || ''),
+      performanceId: String(track.performanceId || ''),
+      sessionId: String(track.sessionId || ''),
+      setlistNo: String(track.setlistNo || ''),
+      durationMs: Number(track.durationMs) || 0,
+      recordingLabel: String(track.recordingLabel || ''),
+      sourceUrl: String(track.sourceUrl || ''),
       vocalists: uniqueVocalists(track.vocalists),
       sourceContext: String(track.sourceContext || '')
     };
@@ -93,17 +104,27 @@
     try {
       const parsed = JSON.parse(storage.getItem(STORAGE_KEY) || 'null');
       if (!parsed) return null;
-      const queue = (parsed.queue || []).map(normalizeTrack).filter(Boolean);
+      const queue = [];
+      const queueIds = new Set();
+      for (const candidate of Array.isArray(parsed.queue) ? parsed.queue : []) {
+        const track = normalizeTrack(candidate);
+        if (!track || queueIds.has(track.id)) continue;
+        queueIds.add(track.id);
+        queue.push(track);
+      }
       const current = normalizeTrack(parsed.current);
       if (!queue.length && !current && parsed.playbackMode == null) return null;
       let index = Number(parsed.queueIndex);
       if (current && (!Number.isInteger(index) || index < 0 || index >= queue.length || queue[index].id !== current.id)) {
         index = queue.findIndex(function (track) { return track.id === current.id; });
       }
-      if (current && index < 0) {
+      if (current && !queueIds.has(current.id)) {
         queue.unshift(current);
         index = 0;
+      } else if (current && index < 0) {
+        index = queue.findIndex(function (track) { return track.id === current.id; });
       }
+      if (current && index >= 0 && queue[index].url !== current.url) queue[index] = current;
       if (!current) index = -1;
       let progress;
       try { progress = JSON.parse(storage.getItem(PROGRESS_KEY) || 'null'); }
@@ -151,6 +172,8 @@
       panelOpen: false,
       visible: restored ? restored.visible : false,
       playbackMode: restored ? restored.playbackMode : 'list',
+      playbackRate: 1,
+      sleepUntil: 0,
       volume: restored ? restored.volume : 1,
       muted: restored ? restored.muted : false,
       quality: restored ? restored.quality : DEFAULT_QUALITY,
@@ -395,6 +418,7 @@
       const source = proxyUrl(state.current.url, state.quality);
       audio.src = source;
       if (typeof audio.load === 'function') audio.load();
+      audio.playbackRate = state.playbackRate;
       updateMediaSession();
       persist(true);
       const result = autoplay ? requestPlay() : Promise.resolve(true);
@@ -453,6 +477,7 @@
     }
 
     function setQueue(tracks, selectedIndex, contextLabel, autoplay) {
+      nextIds = [];
       const raw = (Array.isArray(tracks) ? tracks : []).map(normalizeTrack);
       const selected = raw[clamp(selectedIndex, 0, Math.max(0, raw.length - 1))];
       const playable = uniqueTracks(raw);
@@ -472,6 +497,22 @@
       return loadCurrent(autoplay !== false);
     }
 
+    let nextIds = [];
+    function playNext(tracks) {
+      const incoming = uniqueTracks(tracks).filter(track => track.id !== state.current?.id);
+      if (!incoming.length) return false;
+      if (!state.current) return setQueue(incoming, 0, '播放列表', false);
+      const ids = new Set(incoming.map(track => track.id));
+      state.queue = state.queue.filter(track => !ids.has(track.id));
+      state.queueIndex = state.queue.findIndex(track => track.id === state.current.id);
+      state.queue.splice(state.queueIndex + 1, 0, ...incoming);
+      nextIds = [...ids, ...nextIds.filter(id => !ids.has(id))];
+      shuffleHistory = [];
+      clearPrefetch();
+      persist(true);
+      return true;
+    }
+
     function enqueueTracks(tracks, contextLabel) { return appendBlock(tracks, contextLabel); }
 
     function appendBlock(tracks, contextLabel) {
@@ -481,6 +522,7 @@
       }
       const currentId = state.current && state.current.id;
       const incomingIds = new Set(incoming.map(function (track) { return track.id; }));
+      nextIds = nextIds.filter(id => !incomingIds.has(id));
       const retained = state.queue.filter(function (track) { return !incomingIds.has(track.id); });
       const nextQueue = retained.concat(incoming);
       const oldCurrent = state.current;
@@ -532,6 +574,7 @@
     function playQueueAt(index, rememberShuffle) {
       if (!state.queue.length) return Promise.resolve(false);
       const next = clamp(index, 0, state.queue.length - 1);
+      nextIds = nextIds.filter(id => id !== state.queue[next].id);
       if (state.current && next === state.queueIndex && state.current.url === state.queue[next].url) return togglePlay();
       if (rememberShuffle !== false && state.playbackMode === 'shuffle' && state.queueIndex >= 0) {
         shuffleHistory.push(state.queueIndex);
@@ -548,10 +591,7 @@
       if (!audio || !state.current) return Promise.resolve(false);
       state.visible = true;
       if (isPlaying() || !audio.paused) {
-        intendedPlay = false;
-        clearRecoveryTimer();
-        clearStableTimer();
-        audio.pause();
+        pauseNow();
         return Promise.resolve(true);
       }
       return requestPlay();
@@ -565,6 +605,11 @@
 
     function advance(automatic) {
       if (state.queueIndex < 0 || !state.queue.length) return Promise.resolve(false);
+      while (nextIds.length) {
+        const id = nextIds.shift();
+        const index = state.queue.findIndex(track => track.id === id);
+        if (index >= 0 && index !== state.queueIndex) return playQueueAt(index);
+      }
       if (automatic && state.playbackMode === 'one') {
         const audio = getAudio();
         if (audio) audio.currentTime = 0;
@@ -619,9 +664,42 @@
       return playQueueAt(previousIndex, false);
     }
 
+    let sleepTimer;
+    function setRate(rate) {
+      state.playbackRate = clamp(Number(rate) || 1, 0.5, 2);
+      const audio = getAudio();
+      if (audio) {
+        audio.playbackRate = state.playbackRate;
+        audio.preservesPitch = true;
+      }
+      updatePositionState();
+    }
+
+    function pauseNow() {
+      intendedPlay = false;
+      clearRecoveryTimer();
+      clearStableTimer();
+      getAudio()?.pause();
+      if (state.current && state.status !== 'error') state.status = 'paused';
+    }
+
+    function setSleep(minutes) {
+      cancelSchedule(sleepTimer);
+      state.sleepUntil = minutes === 'end' ? -1 : Number(minutes) > 0
+        ? now() + Math.min(1440, Number(minutes)) * 60000 : 0;
+      if (state.sleepUntil > 0) sleepTimer = schedule(() => {
+        state.sleepUntil = 0;
+        pauseNow();
+      }, state.sleepUntil - now());
+    }
+
     function seekTo(seconds) {
       const audio = getAudio();
-      if (!audio || !state.duration) return;
+      if (!audio || !state.current || !Number.isFinite(seconds)) return;
+      if (!state.duration) {
+        state.pendingSeek = Math.max(0, seconds);
+        return;
+      }
       const target = clamp(seconds, 0, state.duration);
       audio.currentTime = target;
       state.currentTime = target;
@@ -676,6 +754,7 @@
     }
 
     function dismiss() {
+      setSleep(0);
       const audio = getAudio();
       intendedPlay = false;
       clearRecoveryTimer();
@@ -689,26 +768,46 @@
 
     function removeQueueItem(index) {
       if (index < 0 || index >= state.queue.length) return;
+      const removed = state.queue[index];
+      const context = state.contextLabel;
+      nextIds = nextIds.filter(id => id !== removed.id);
       const wasCurrent = index === state.queueIndex;
       const wasPlaying = intendedPlay;
       state.queue.splice(index, 1);
       clearPrefetch();
       if (!state.queue.length) {
         clearQueue();
-        return;
-      }
-      if (index < state.queueIndex) state.queueIndex -= 1;
-      shuffleHistory = [];
-      if (wasCurrent) {
-        state.queueIndex = Math.min(index, state.queue.length - 1);
-        state.current = state.queue[state.queueIndex];
-        loadCurrent(wasPlaying);
       } else {
-        persist(true);
+        if (index < state.queueIndex) state.queueIndex -= 1;
+        shuffleHistory = [];
+        if (wasCurrent) {
+          state.queueIndex = Math.min(index, state.queue.length - 1);
+          state.current = state.queue[state.queueIndex];
+          loadCurrent(wasPlaying);
+        } else {
+          persist(true);
+        }
       }
+      // Undo an individual removal without replacing a subsequently edited queue.
+      const remaining = state.queue.slice();
+      return function restoreRemoved() {
+        if (state.queue.length !== remaining.length || remaining.some((item, i) => item !== state.queue[i])) return false;
+        if (!remaining.length) {
+          setQueue([removed], 0, context, false);
+        } else {
+          state.queue.splice(index, 0, removed);
+          if (index <= state.queueIndex) state.queueIndex++;
+          shuffleHistory = [];
+          clearPrefetch();
+          persist(true);
+        }
+        return true;
+      };
     }
 
     function clearQueue() {
+      nextIds = [];
+      setSleep(0);
       state.qualityOptions = [];
       state.qualityLoading = false;
       state.sourceStatus = '';
@@ -758,6 +857,7 @@
       state.queue.splice(target, 0, row);
       clearPrefetch();
       state.queueIndex = state.queue.findIndex(function (track) { return currentId && track.id === currentId; });
+      nextIds = [];
       shuffleHistory = [];
       persist(true);
     }
@@ -848,6 +948,7 @@
       on('loadstart', function () { state.status = 'loading'; state.error = ''; });
       on('loadedmetadata', function () {
         state.duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+        audio.playbackRate = state.playbackRate;
         if (state.pendingSeek) {
           audio.currentTime = clamp(state.pendingSeek, 0, state.duration || state.pendingSeek);
           state.currentTime = audio.currentTime;
@@ -922,12 +1023,18 @@
       on('ended', function () {
         clearRecoveryTimer();
         clearStableTimer();
+        if (state.sleepUntil === -1) {
+          setSleep(0);
+          intendedPlay = false;
+          state.status = 'ended';
+          return;
+        }
         advance(true);
       });
       if (typeof navigator !== 'undefined' && navigator.mediaSession) {
         const actions = {
           play: requestPlay,
-          pause: function () { intendedPlay = false; audio.pause(); },
+          pause: pauseNow,
           previoustrack: previous,
           nexttrack: next,
           seekto: function (details) { if (details && Number.isFinite(details.seekTime)) seekTo(details.seekTime); },
@@ -957,6 +1064,7 @@
     }
 
     function destroy() {
+      setSleep(0);
       graph?.stop?.();
       if (graph) void graph.context.close().catch(() => {});
       graph = null;
@@ -986,6 +1094,7 @@
       isPlaying: isPlaying,
       isKnownPreview: url => knownPreviews.has(url),
       playTrack: playTrack,
+      playNext, setRate, setSleep,
       setQueue: setQueue,
       enqueueTracks: enqueueTracks,
       appendBlock: appendBlock,

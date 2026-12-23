@@ -114,6 +114,7 @@ export function buildCanonicalRoutePath(deps) {
         page: deps.songDbPage.value,
       });
     }
+    if (deps.dbView.value === "playlists") return deps.routes.playlists();
     if (deps.dbView.value === "creators") {
       path = deps.routes.creators(
         deps.creatorDetail.value && deps.creatorDetail.value.id,

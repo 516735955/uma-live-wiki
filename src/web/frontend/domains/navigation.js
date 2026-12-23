@@ -24,20 +24,22 @@ export function createNavigation(deps) {
         ? "albums"
         : initialMusicSection === "creators"
           ? "creators"
-          : initialFirst === "characters"
-            ? "characters"
-            : {
-                characters: "characters",
-                voice: "voice",
-                "voice-actors": "voice",
-                albums: "albums",
-                songs: "songs",
-                creators: "creators",
-                anime: "anime",
-                staff: "staff",
-                other: "other",
-                venues: "venues",
-              }[initialDatabaseSection] || "characters";
+          : initialMusicSection === "playlists"
+            ? "playlists"
+            : initialFirst === "characters"
+              ? "characters"
+              : {
+                  characters: "characters",
+                  voice: "voice",
+                  "voice-actors": "voice",
+                  albums: "albums",
+                  songs: "songs",
+                  creators: "creators",
+                  anime: "anime",
+                  staff: "staff",
+                  other: "other",
+                  venues: "venues",
+                }[initialDatabaseSection] || "characters";
 
   const initialTab =
     initialFirst === "events" || initialFirst === "live"
@@ -204,6 +206,7 @@ export function createNavigation(deps) {
         { key: "songs", label: "歌曲", path: deps.routes.songs() },
         { key: "albums", label: "专辑", path: deps.routes.albums() },
         { key: "creators", label: "创作者", path: deps.routes.creators() },
+        { key: "playlists", label: "歌单", path: deps.routes.playlists() },
       ],
     },
     {
@@ -454,7 +457,7 @@ export function createNavigation(deps) {
     if (key === "music")
       return (
         activeTab.value === "database" &&
-        ["songs", "albums", "creators"].includes(dbView.value)
+        ["songs", "albums", "creators", "playlists"].includes(dbView.value)
       );
     if (key === "project")
       return (
@@ -840,6 +843,7 @@ export function createNavigation(deps) {
                 songs: "歌曲",
                 albums: "专辑",
                 creators: "创作者",
+                playlists: "歌单",
                 anime: "动漫",
                 staff: "制作人员",
                 venues: "会场",

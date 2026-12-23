@@ -101,13 +101,16 @@ body.ui-theme-dark #app {
     color: var(--ink-1);
 }
 
-body.ui-theme-dark .sub-header {
+body.ui-theme-dark .sub-header,
+body.ui-theme-dark .audio-dock {
     background-image: none;
     background: var(--surface-glass);
-    border-bottom: 1px solid var(--hairline);
-    box-shadow: 0 10px 30px rgba(2, 6, 18, 0.45);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+}
+body.ui-theme-dark .sub-header {
+    border-bottom: 1px solid var(--hairline);
+    box-shadow: 0 10px 30px rgba(2, 6, 18, 0.45);
 }
 
 body.ui-theme-dark .site-nav-sub .site-nav-item.active {
@@ -174,63 +177,14 @@ body.ui-theme-dark.dt-crowned-theme .site-footer {
     background: linear-gradient(180deg, #0b1636 0%, #070e24 100%);
 }
 
-/* Unified Night Audio Dock & Queue Panel */
 body.ui-theme-dark .audio-dock {
-    background: linear-gradient(90deg, #060b18 0%, #0b1530 52%, #070d1e 100%);
-    border-top: 1px solid var(--hairline-strong);
+    --dock-button: var(--accent-primary);
+    --dock-button-ink: var(--surface-canvas);
+    --dock-accent: var(--accent-primary);
+    border-top: 1px solid var(--theme-line);
     box-shadow: 0 -10px 30px rgba(2, 6, 16, 0.55);
 }
 
-body.ui-theme-dark.dt-crowned-theme .audio-dock {
-    background: linear-gradient(90deg, #09132e 0%, #12224f 52%, #0a1432 100%);
-}
-
-body.ui-theme-dark .audio-dock::before {
-    opacity: 0;
-}
-
-body.ui-theme-dark .audio-dock .audio-control-primary {
-    background: var(--accent-primary);
-    color: #060b18;
-    box-shadow: 0 6px 20px var(--accent-ring);
-}
-
-body.ui-theme-dark .audio-dock .audio-control-primary:hover {
-    background: var(--accent-primary-deep);
-}
-
-body.ui-theme-dark .audio-dock input[type="range"] {
-    accent-color: var(--accent-primary);
-}
-
-body.ui-theme-dark .audio-panel {
-    background: #0b142c;
-    border-color: var(--hairline-strong);
-    color: var(--ink-1);
-}
-
-body.ui-theme-dark .audio-queue-row {
-    background: transparent;
-    border-color: var(--hairline);
-}
-
-body.ui-theme-dark .audio-queue-row:is(:hover, .active, .dragging) {
-    background: var(--surface-raised);
-}
-
-body.ui-theme-dark :is(.audio-queue-copy small, .audio-queue-number, .audio-panel-head h2 em,
-    .audio-panel-clear, .audio-icon-btn, .audio-queue-drag, .audio-queue-remove) {
-    color: var(--ink-2);
-}
-
-body.ui-theme-dark .audio-queue-row.active .audio-queue-number {
-    color: var(--accent-primary-deep);
-}
-
-body.ui-theme-dark :is(.audio-panel-clear, .audio-icon-btn, .audio-queue-remove):hover {
-    color: var(--accent-primary-deep);
-    background: var(--surface-raised);
-}
 
 /* Shared Dark Controls, Tabs, Disclosures, History & News */
 body.ui-theme-dark .ui-search,
@@ -418,73 +372,6 @@ body.ui-theme-dark .archive-surface:not(:has(.entity-detail)) .archive-toolbar::
     background-image: none;
 }
 
-/* Audio Queue Drawer & Controls under Dark Theme */
-body.ui-theme-dark .audio-panel {
-    background: rgba(10, 17, 36, 0.94);
-    background-image: none;
-    border-top: 1px solid var(--hairline);
-    color: var(--ink-1);
-}
-
-body.ui-theme-dark .audio-panel-head {
-    border-bottom-color: var(--hairline);
-    color: var(--ink-1);
-}
-
-body.ui-theme-dark .audio-panel-head h2,
-body.ui-theme-dark .audio-queue-copy b {
-    color: var(--ink-1);
-}
-
-body.ui-theme-dark .audio-panel-head em,
-body.ui-theme-dark .audio-queue-copy small,
-body.ui-theme-dark .audio-queue-number {
-    color: var(--ink-2);
-}
-
-body.ui-theme-dark .audio-queue-row:hover {
-    background: var(--surface-hover);
-}
-
-body.ui-theme-dark .audio-queue-row.active {
-    background: var(--accent-primary-soft);
-}
-
-body.ui-theme-dark .audio-queue-row.dragging {
-    background: var(--surface-raised);
-    box-shadow: 0 14px 34px rgba(2, 6, 18, 0.65);
-}
-
-body.ui-theme-dark .audio-panel-clear:hover {
-    background: var(--accent-primary-soft);
-    color: var(--accent-primary-deep);
-}
-
-body.ui-theme-dark .audio-queue-remove:hover {
-    background: rgba(255, 110, 110, 0.16);
-    color: #ff9c9c;
-}
-
-body.ui-theme-dark .audio-quality.ui-select-control {
-    background: var(--surface-raised);
-    border-color: var(--hairline-strong);
-    color: var(--ink-1);
-}
-
-body.ui-theme-dark .audio-quality .audio-quality-code {
-    background: var(--accent-primary-soft);
-    color: var(--accent-primary-deep);
-}
-
-body.ui-theme-dark .audio-quality .audio-quality-current {
-    background: var(--accent-secondary-soft);
-    color: var(--accent-secondary-end);
-}
-
-body.ui-theme-dark .audio-quality .selected :is(.audio-quality-code, .audio-quality-current) {
-    background: rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-}
 
 body.ui-theme-dark .audio-queue-toggle em {
     background: var(--accent-primary);

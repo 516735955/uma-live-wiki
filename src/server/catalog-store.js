@@ -12,7 +12,7 @@ const { projectEvents } = require('../shared/event-presentation.js');
 const { neteaseTrackId } = require('./netease-audio.js');
 const { remoteImage } = require('../shared/media-url.js');
 
-const CATALOG_RESPONSE_SCHEMA = 14;
+const CATALOG_RESPONSE_SCHEMA = 16;
 
 const CATALOG_FILES = [
   'generated/catalog-manifest.json',
@@ -104,13 +104,22 @@ function releaseYear(value) {
   return /^\d{4}$/.test(year) ? year : 'unknown';
 }
 
-function firstPlayableRelease(song) {
-  const row = catalogModel.playableRecording(song);
+function firstPlayableRelease(song, versionId) {
+  const row = catalogModel.playableRecording(song, versionId);
   if (row) {
     const {version, release} = row;
     return {
       version_id: version.id,
       version_title: version.title,
+      version_label: version.version_label || '',
+      track_number: release.track_number,
+      disc_number: release.disc_number,
+      duration_ms: release.duration_ms,
+      vocalists: (release.vocalists || []).map(person => ({
+        character_id: person.character_id, voice_actor_id: person.voice_actor_id,
+        character_name: person.character?.zh || person.character?.name,
+        voice_actor_name: person.voice_actor_name, voice_actor_name_ja: person.voice_actor_name_ja
+      })),
       audio_url: release.audio_url,
       artist: release.artist || '',
       cover: release.cover || song.cover || '',
@@ -271,29 +280,67 @@ function musicCreatorName(music, creatorId) {
 function lyricDocument(music, reference) {
   const row = (music && music.lyrics && music.lyrics[String(reference || '')]) || null;
   if (!row) return null;
-  if (Array.isArray(row.lines)) return row;
+  const attachReadings = (document, lineIds = document.line_ids || []) => {
+    const shared = music.readingTokens;
+    if (document.reading_tokens_by_id || !shared) return document;
+    const readings = {};
+    for (const lineId of lineIds) {
+      const source = document.reading_source_by_id?.[lineId];
+      if ((!source || source === 'kuromoji') && shared[lineId]) readings[lineId] = shared[lineId];
+    }
+    return Object.assign({}, document, { reading_tokens_by_id: readings });
+  };
+  if (Array.isArray(row.lines)) return attachReadings(row);
   const document = music.lyricDocuments && music.lyricDocuments[String(row.document_id || '')];
   if (!document) return null;
   const byId = new Map((document.lines || []).map((line) => [String(line.id || ''), String(line.text || '')]));
   const sourceLineIds = (row.line_ids && row.line_ids.length) ? row.line_ids : (row.uses_all_lines ? (document.lines || []).map((line) => line.id) : []);
   const lineIds = sourceLineIds.map(String).filter((lineId) => byId.has(lineId));
-  return Object.assign({}, row, {
+  return attachReadings(Object.assign({}, row, {
     language: row.language || document.language || '',
     document_id: row.document_id || '',
     line_ids: lineIds,
     lines: lineIds.map((lineId) => byId.get(lineId))
-  });
+  }));
 }
 
-function timingDocument(music, reference) {
+// Keep the displayed line identical before, during and after word highlighting.
+// Timing providers often omit spaces and punctuation or use full-width forms.
+function alignWordText(text, words) {
+  if (!text || !Array.isArray(words) || !words.length) return [];
+  if (words.map(word => word.text).join('') === text) return words;
+  const key = value => value.normalize('NFKC').toLowerCase().replace(/[\s\p{Punctuation}]/gu, '');
+  const aligned = [];
+  let offset = 0;
+  for (const word of words) {
+    const expected = key(word.text || '');
+    if (!expected) continue;
+    const start = offset;
+    let actual = '';
+    while (offset < text.length && actual.length < expected.length) {
+      const char = String.fromCodePoint(text.codePointAt(offset));
+      actual += key(char);
+      offset += char.length;
+    }
+    if (actual !== expected) return [];
+    aligned.push({ ...word, text: text.slice(start, offset) });
+  }
+  if (!aligned.length || key(text.slice(offset))) return [];
+  aligned.at(-1).text += text.slice(offset);
+  return aligned;
+}
+
+function timingDocument(music, reference, positionsOnly = false) {
   const row = (music && music.timings && music.timings[String(reference || '')]) || null;
-  if (!row) return null;
+  if (!row || row.timing_quality === 'out_of_range' || (row.recording_id && row.recording_id !== reference)) return null;
+  if (positionsOnly) return row;
   const document = music.lyricDocuments && music.lyricDocuments[String(row.lyric_document_id || '')];
   const byId = new Map(((document && document.lines) || []).map((line) => [String(line.id || ''), String(line.text || '')]));
   return Object.assign({}, row, {
-    lines: (row.lines || []).map((line) => Object.assign({}, line, {
-      text: byId.get(String(line.line_id || '')) || line.source_text || line.text || ''
-    }))
+    lines: (row.lines || []).map(line => {
+      const text = byId.get(String(line.line_id || '')) || line.source_text || line.text || '';
+      return line.words?.length ? { ...line, text, words: alignWordText(text, line.words) } : { ...line, text };
+    })
   });
 }
 
@@ -315,25 +362,63 @@ function hydrateSong(song, music) {
   });
 }
 
-function songSearchText(song, music) {
-  const releases = (song.versions || []).flatMap((version) => (version.releases || []).map((release) => [
-    release.album_name,
-    release.catalog,
-    release.artist
-  ].filter(Boolean).join(' ')));
-  const creators = (song.versions || []).flatMap((version) => (version.credits || []).map((credit) => musicCreatorName(music, credit.creator_id) || credit.name));
-  const lyrics = (song.versions || []).flatMap((version) => {
-    const lyric = lyricDocument(music, version.lyrics_ref) || {};
-    return [...(lyric.lines || []), ...(lyric.translation_lines || [])];
-  });
-  return musicSearchText([
-    song.title,
-    ...(song.aliases || []),
-    ...(song.artists || []),
-    ...releases,
-    ...creators,
-    ...lyrics
-  ].join(' '));
+function lyricFields(lyric, i) {
+  const id = lyric.line_ids[i];
+  const tokens = lyric.reading_tokens_by_id?.[id] || [];
+  const tokenRomaji = tokens.map((token) => token.romaji || '').filter(Boolean);
+  const spaced = tokenRomaji.join(' ');
+  return [lyric.lines[i], lyric.translation_by_id?.[id] || lyric.translation_lines?.[i],
+    lyric.kana_by_id?.[id], spaced,
+    spaced.replaceAll(' ', '') !== lyric.romaji_by_id?.[id] && lyric.romaji_by_id?.[id]].filter(Boolean);
+}
+
+// Return bounded excerpts only for the visible results. Never fall back to the
+// default recording when the hit belongs to a cut or a different vocalist.
+function lyricMatches(song, music, query) {
+  const hits = [];
+  const recordings = {};
+  const keys = searchText.variants(query).filter(Boolean);
+  for (const version of song.versions || []) {
+    if (!version.has_lyrics || version.instrumental) continue;
+    const lyric = lyricDocument(music, version.lyrics_ref);
+    if (!lyric) continue;
+    let timing;
+    for (let i = 0; i < lyric.line_ids.length; i++) {
+      const text = lyricFields(lyric, i).find(value => {
+        const index = lyricIndex(value);
+        return keys.some(key => index.includes(key));
+      });
+      if (!text) continue;
+      const id = lyric.line_ids[i];
+      timing ||= new Map((timingDocument(music, version.lyrics_ref, true)?.lines || []).filter(row => row.line_id && Number.isFinite(row.start_ms) && row.start_ms>=0)
+        .map(row => [row.line_id, row.start_ms]));
+      if (!Object.hasOwn(recordings, version.id)) recordings[version.id] = firstPlayableRelease(song, version.id);
+      hits.push({
+        version_id: version.id, label: version.version_label || version.title || '原始版本',
+        line_id: id, line: i + 1, text, original: lyric.lines[i],
+        start_ms: timing.get(id) ?? null
+      });
+      if (hits.length >= 24) break;
+    }
+    if (hits.length >= 24) break;
+  }
+  return hits.length ? {lyric_matches:hits, lyric_recordings:recordings} : null;
+}
+
+// Readings are already part of each document. Expanding a whole song as one
+// person's name duplicates several megabytes of romanization and pinyin.
+function lyricIndex(value) {
+  const text = searchText.normalize(value);
+  return text + '\n' + text.replace(/[\s·'\-]/g, '');
+}
+
+function songLyricIndex(song, music) {
+  if (!song.has_lyrics) return '';
+  return (song.versions || []).map(version => {
+    if (!version.has_lyrics || version.instrumental) return '';
+    const lyric = lyricDocument(music, version.lyrics_ref);
+    return lyric ? lyricIndex(lyric.line_ids.flatMap((_, i) => lyricFields(lyric, i)).join('\n')) : '';
+  }).join('\n');
 }
 
 function songSummarySearchText(song, music) {
@@ -606,6 +691,7 @@ class CatalogStore {
       creatorsById: new Map((musicCreatorsDoc.creators || []).map((creator) => [String(creator.id), creator])),
       get lyrics() { return lyrics().versions || {}; },
       get lyricDocuments() { return lyrics().documents || {}; },
+      get readingTokens() { return lyrics().reading_tokens_by_id || {}; },
       get timings() {
         if (!timingsDoc) { timingsDoc = JSON.parse(timingsText); timingsText = null; }
         return timingsDoc.versions || {};
@@ -687,10 +773,26 @@ class CatalogStore {
     const songs = Array.isArray(songsDoc.songs) ? songsDoc.songs : [];
     const creators = Array.isArray(creatorsDoc.creators) ? creatorsDoc.creators : [];
     const voiceActors = Array.isArray(voicesDoc.voice_actors) ? voicesDoc.voice_actors : [];
+    const actorsById = new Map(voiceActors.map(actor => [actor.id, actor]));
     const albumRows = Array.isArray(albums) ? albums.map(album => ({...album, type: albumType(album.type)})) : [];
+    const audioTracks = new Map(albumRows.flatMap(album => (album.songs || []).flatMap(track => {
+      const id = neteaseTrackId(track.url);
+      return id ? [[id, { url: track.url, duration: Number(track.duration_ms) || 0 }]] : [];
+    })));
+    for (const song of songs) {
+      for (const version of song.versions || []) {
+        for (const release of version.releases || []) {
+          const duration = audioTracks.get(neteaseTrackId(release.audio_url))?.duration;
+          if (duration) release.duration_ms = duration;
+          for (const person of release.vocalists || []) {
+            const ja = actorsById.get(person.voice_actor_id)?.identity?.ja;
+            if (ja && ja !== person.voice_actor_name) person.voice_actor_name_ja = ja;
+          }
+        }
+      }
+    }
     const characters = JSON.parse(texts[10].replace(/^window\.CHAR_INDEX\s*=\s*/, '').replace(/;\s*$/, ''));
     const charactersById = new Map(characters.map((character) => [character.id, character]));
-    const actorsById = new Map(voiceActors.map(actor => [actor.id, actor]));
     const makeEventRow = event => {
       const series = seriesById.get(event.series_id) || {};
       const names = (event.character_ids || []).map((id) => {
@@ -716,10 +818,11 @@ class CatalogStore {
       }).filter(Boolean);
       return { data: song, summary, get search() {
         return (search ||= searchText.fields([
-          songSearchText(song, music), song.title, song.aliases, song.artists,
+          summary.search_text, song.title, song.aliases, song.artists,
+          (song.versions || []).map(version => [version.title,version.version_label]),
           ...summary.character_ids.map(id => charactersById.get(id)),
           ...summary.voice_actor_ids.map(id => actorsById.get(id)?.identity)
-        ]));
+        ]) + '\n' + songLyricIndex(song, music));
       } };
     };
     const songRows = songs.map(makeSongRow);
@@ -740,10 +843,7 @@ class CatalogStore {
       appearancesDoc,
       voicesDoc,
       albums: albumRows,
-      audioTracks: new Map(albumRows.flatMap(album => (album.songs || []).flatMap(track => {
-        const id = neteaseTrackId(track.url);
-        return id ? [[id, { url: track.url, duration: Number(track.duration_ms) || 0 }]] : [];
-      }))),
+      audioTracks,
       charactersById,
       eventRows, makeEventRow, makeSongRow, makeAlbumRow,
       get venueIndex() {
@@ -988,7 +1088,8 @@ class CatalogStore {
     const store = await this.get();
     const query = musicSearchText(params.get('q'));
     const songs = editedRows(store.songRows, edit, store.makeSongRow);
-    let rows = query ? songs.filter((row) => searchText.matchesIndex(row.search, query)) : songs.slice();
+    const keys = query && searchText.variants(query).filter(Boolean);
+    const rows = query ? songs.filter(row => keys.some(key => row.search.includes(key))) : songs.slice();
     const ranks = query && new Map(rows.map(row => [row, searchText.rank([row.data.title, row.data.aliases], query)]));
     rows.sort((a, b) => (ranks ? ranks.get(a) - ranks.get(b) : 0) || String(a.data.title).localeCompare(String(b.data.title), 'ja'));
     const total = rows.length;
@@ -998,7 +1099,11 @@ class CatalogStore {
     return {
       build_id: store.buildId,
       coverage: store.songsDoc.coverage || {},
-      items: rows.slice((page - 1) * pageSize, page * pageSize).map((row) => row.summary),
+      items: rows.slice((page - 1) * pageSize, page * pageSize).map(row => {
+        if (!query || !row.data.has_lyrics || params.get('excerpts') === '0') return row.summary;
+        const hits = lyricMatches(row.data, store.music, query);
+        return hits ? { ...row.summary, ...hits } : row.summary;
+      }),
       total,
       page,
       page_size: pageSize

@@ -37,32 +37,6 @@
     .site-nav-sub .site-nav-trigger { padding-inline: 8px; font-size: .875rem; gap: 5px; }
 }
 
-@media (min-width: 768px) and (max-width: 1100px) {
-    .audio-dock-inner {
-        padding-inline: 16px;
-        grid-template-columns: 48px minmax(102px,1fr) auto minmax(130px,.7fr) 156px 42px 30px;
-        gap: 7px;
-    }
-    .audio-cover { width: 48px; height: 48px; }
-    .audio-control { width: 38px; height: 38px; }
-    .audio-control-primary { width: 48px; height: 48px; }
-    .audio-dock-progress { grid-template-columns: 34px minmax(44px,1fr) 34px; gap: 5px; }
-    .audio-output-controls { gap: 4px; }
-    .audio-volume input { min-width: 36px; }
-    .audio-queue-toggle { width: 42px; height: 42px; }
-}
-
-@media (min-width: 768px) and (max-width: 840px) {
-    .audio-dock-inner {
-        padding-inline: 12px;
-        grid-template-columns: 48px minmax(66px,1fr) auto minmax(90px,.7fr) 156px 42px 30px;
-        gap: 4px;
-    }
-    .audio-control { width: 32px; }
-    .audio-control-primary { width: 46px; }
-    .audio-dock-progress { grid-template-columns: 29px minmax(20px,1fr) 29px; }
-}
-
 @media (max-width: 767px) {
     body { background-attachment: scroll; }
     .sub-header { display: block; padding-top: env(safe-area-inset-top); }
@@ -106,56 +80,9 @@
     .relation-release .album-inline { grid-column: 1 / -1; }
     .relation-release .performer-chip-list { grid-column: 1; }
     .relation-release > .entity-actions { grid-column: 2; grid-row: 2; align-self: start; }
-    :root { --audio-dock-height: 98px; }
     body.audio-dock-active .home-layout { height: auto; min-height: calc(100vh - var(--audio-dock-height) - var(--audio-safe-bottom)); }
-    .audio-dock-inner {
-        position: relative;
-        padding: 9px max(10px,env(safe-area-inset-right)) 5px max(10px,env(safe-area-inset-left));
-        grid-template-columns: 42px minmax(0,1fr) 34px;
-        grid-template-rows: 43px 40px;
-        column-gap: 9px;
-        row-gap: 1px;
-    }
-    .audio-cover { grid-column: 1; grid-row: 1; width: 42px; height: 42px; }
-    .audio-cover > .audio-playing-bars { right: 2px; bottom: 2px; transform: scale(.82); transform-origin: right bottom; }
-    .audio-dock-copy { grid-column: 2; grid-row: 1; padding-right: 115px; }
-    .audio-title { font-size: .78rem; }
-    .audio-dock-vocalists,
-    .audio-dock-artist { font-size: .75rem; }
-    .audio-dock-controls { grid-column: 1 / 3; grid-row: 2; gap: 3px; justify-self: center; }
-    .audio-control { width: 37px; height: 37px; }
-    .audio-control-primary { width: 44px; height: 44px; margin-inline: 1px; }
-    .audio-dock-progress {
-        position: absolute;
-        top: -10px;
-        right: max(8px,env(safe-area-inset-right));
-        left: max(8px,env(safe-area-inset-left));
-        display: grid;
-        height: 20px;
-        grid-template-columns: 0 minmax(0,1fr) 0;
-        gap: 0;
-    }
-    .audio-dock-progress > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .audio-dock-progress input { height: 20px; }
-    .audio-output-controls { position: absolute; top: 9px; right: calc(max(10px,env(safe-area-inset-right)) + 33px); gap: 4px; }
-    .audio-quality .ui-select-trigger { height: 41px; }
-    .audio-volume input { display: none; }
-    .audio-volume .audio-control { width: 32px; height: 32px; }
-    .audio-queue-toggle { grid-column: 3; grid-row: 2; width: 38px; height: 38px; justify-self: end; }
-    .audio-queue-toggle em { top: -2px; right: -3px; min-width: 17px; height: 17px; border-color: var(--ui-cobalt-deep); line-height: 13px; }
-    .audio-dismiss { grid-column: 3; grid-row: 1; justify-self: end; }
-    .audio-panel {
-        right: 8px;
-        bottom: calc(var(--audio-dock-height) + var(--audio-safe-bottom) + 8px);
-        left: 8px;
-        width: auto;
-        max-height: min(45dvh,360px);
-        border-radius: 13px;
-    }
-    .audio-panel-head { min-height: 50px; padding: 8px 9px 8px 15px; }
-    .audio-queue-row,
-    .audio-queue-play { min-height: 54px; }
-    .audio-queue-remove { opacity: 1; }
+
+
     .audio-error { right: 10px; bottom: calc(100% + 8px); max-width: calc(100vw - 20px); }
 }
 
@@ -178,9 +105,6 @@
     .event-entity-detail .entity-meta { display: none; }
 }
 
-@media (max-height: 560px) and (max-width: 900px) {
-    .audio-panel { max-height: min(50dvh,300px); }
-}
 
 @media (prefers-reduced-motion: reduce) {
     .audio-overflow-viewport.is-overflowing .audio-overflow-track {
@@ -194,9 +118,7 @@
     .context-back,
     .event-catalog-row,
     .performer-chip img,
-    .audio-dock *,
-    .audio-panel,
-    .audio-queue-row { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    .audio-dock * { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
 /* The skewed desktop navigation intentionally paints past its own boxes. Clip

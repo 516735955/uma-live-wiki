@@ -161,29 +161,6 @@ export function createEvents(deps) {
       deps.openVoice(voiceLink.getAttribute("data-voice-id"));
       return;
     }
-    var playButton = event.target.closest("button[data-play-key]");
-    if (playButton) {
-      const key = playButton.getAttribute("data-play-key");
-      playEventTrackByKey(key);
-      Vue.nextTick(() => {
-        if (!playButton.isConnected)
-          document
-            .querySelector('button[data-play-key="' + key + '"]')
-            ?.focus({ preventScroll: true });
-      });
-      return;
-    }
-    var addButton = event.target.closest("button[data-add-key]");
-    if (addButton) {
-      addEventTrackByKey(addButton.getAttribute("data-add-key"));
-      window.UmaUi.flashAdded(addButton, added => {
-        if (!addButton.isConnected) return;
-        addButton.classList.toggle('entity-action-added', added);
-        addButton.setAttribute('aria-label', added ? '已加入播放列表' : '加入播放列表');
-        addButton.querySelector('path').setAttribute('d', added ? 'm5 12 4 4 10-10' : 'M12 5v14M5 12h14');
-      });
-      return;
-    }
     var songLink = event.target.closest("a[data-song-id]");
     if (songLink) {
       if (

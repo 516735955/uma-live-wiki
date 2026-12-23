@@ -43,7 +43,12 @@ export const template = `
             <article v-else class="entity-detail album-entity-detail">
                 <div class="entity-hero music-archive-hero">
                     <div class="entity-cover album-cover-detail"><img v-media-src="coverThumb(albumDetail.data.cover,720)" :data-original="albumDetail.data.cover" :alt="albumDetail.data.name" fetchpriority="high" @error="onCatalogImageError($event)"></div>
-                    <div class="entity-intro"><span class="entity-kind">{{ albumDetail.data.type || '专辑' }}</span><h1>{{ albumHeading }}</h1><dl class="entity-meta"><div><dt>发行日期</dt><dd>{{ albumDetail.data.release || '—' }}</dd></div><div><dt>商品编号</dt><dd>{{ albumDetail.data.catalog || '—' }}</dd></div><div v-if="albumDetail.data.company"><dt>发行公司</dt><dd>{{ albumDetail.data.company }}</dd></div></dl><entity-actions v-if="albumPlayableCount(albumDetail)" size="hero" :playing="player.current && player.current.albumId===(albumDetail.data.id || albumDetail.data.catalog) && isActive(player.current.url)" play-label="播放这张专辑" add-label="加入这张专辑" @play="playAlbum(albumDetail)" @add="enqueueAlbum(albumDetail)"></entity-actions><account-actions kind="album" :entity="albumDetail.data.id" :title="albumHeading"></account-actions></div>
+                    <div class="entity-intro"><span class="entity-kind">{{ albumDetail.data.type || '专辑' }}</span><h1>{{ albumHeading }}</h1><dl class="entity-meta"><div><dt>发行日期</dt><dd>{{ albumDetail.data.release || '—' }}</dd></div><div><dt>商品编号</dt><dd>{{ albumDetail.data.catalog || '—' }}</dd></div><div v-if="albumDetail.data.company"><dt>发行公司</dt><dd>{{ albumDetail.data.company }}</dd></div></dl><div class="music-tools music-hero-actions">
+                        <button v-if="albumPlayableCount(albumDetail)" class="primary" @click="music.playAll(music.albumTracks,albumHeading)" aria-label="播放全部" title="播放全部"><music-icon name="play" filled="true"/></button>
+                        <button v-if="music.albumTracks.length" @click="music.library.save(music.albumTracks)" aria-label="收藏到歌单" title="收藏到歌单"><music-icon name="save"/></button>
+                        <button v-if="albumPlayableCount(albumDetail)" @click="music.enqueue(music.albumTracks)" aria-label="加入队列" title="加入队列"><music-icon name="queue"/></button>
+                        <account-actions kind="album" :entity="albumDetail.data.id" :title="albumHeading"></account-actions>
+                      </div></div>
                 </div>
                 <div class="media-content">
                     <content-state v-if="musicPeopleError" state="error" subject="人物资料" :retry="true" @retry="loadMusicPeople"></content-state>
@@ -55,16 +60,16 @@ export const template = `
                     <section v-if="albumSection==='tracks'" class="entity-section">
                         <div class="section-toolbar"><span class="credit-role-tag">曲目</span><div v-if="albumDetail.songs.length" class="entity-section-actions"><span>{{ albumDetail.songs.length }} 首</span></div></div>
                         <div v-if="albumDetail.songs.length" class="album-track-list">
-                            <div v-for="(song,index) in albumDetail.songs" :key="song.name+'-'+index">
+                            <div v-for="(song,index) in albumDetail.songs" @click="music.rowAction($event,music.albumTracks[index],music.albumTracks)" @contextmenu="music.menu($event,music.albumTracks[index],music.albumTracks)" @dblclick.stop="music.rowAction($event,music.albumTracks[index],music.albumTracks)" :key="song.name+'-'+index">
                                 <span>{{ String(index+1).padStart(2,'0') }}</span>
                                 <div class="album-track-main">
-                                    <a class="text-link" :href="albumTrackSongHref(song,index)" @click="internalLink($event, () => openSong(albumTrackSongId(song,index)))"><b>{{ song.name }}</b></a>
+                                    <a class="text-link" :href="albumTrackSongHref(song,index)" @click.stop="internalLink($event, () => openSong(albumTrackSongId(song,index)))"><b>{{ song.name }}</b></a>
                                     <div v-if="albumTrackVocalists(song,index).length" class="performer-chip-list compact">
-                                        <a v-for="vocalist in albumTrackVocalists(song,index)" :key="vocalist.voice_actor_id" class="performer-chip voice-chip" :style="{'--chip-color':vocalist.color}" :href="routes.voiceActors(vocalist.voice_actor_id)" @click="internalLink($event, () => openVoice(vocalist.voice_actor_id))"><img v-media-src="vocalist.image" alt=""><span>{{ vocalist.name }}</span></a>
+                                        <a v-for="vocalist in albumTrackVocalists(song,index)" :key="vocalist.voice_actor_id" class="performer-chip voice-chip" :style="{'--chip-color':vocalist.color}" :href="routes.voiceActors(vocalist.voice_actor_id)" @click.stop="internalLink($event, () => openVoice(vocalist.voice_actor_id))"><img v-media-src="vocalist.image" alt=""><span>{{ vocalist.name }}</span></a>
                                     </div>
                                     <span v-else-if="albumTrackSecondary(song)" class="secondary-line">{{ albumTrackSecondary(song) }}</span>
                                 </div>
-                                <entity-actions v-if="song.url" size="compact" :playing="isActive(song.url)" @play="playAlbumTrack(albumDetail,index)" @add="addAlbumTrack(albumDetail,index)"></entity-actions><span v-else class="secondary-line">音源未收录</span>
+                                <music-more :music="music" :track="music.albumTracks[index]" :tracks="music.albumTracks"/>
                             </div>
                         </div>
                         <content-state v-else :state="(albumDetail.data.content_status && albumDetail.data.content_status.tracks && albumDetail.data.content_status.tracks.state) || 'uncollected'" subject="曲目"></content-state>

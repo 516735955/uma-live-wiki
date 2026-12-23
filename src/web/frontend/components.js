@@ -5,7 +5,19 @@ import { VenueMap } from "/src/web/frontend/venue-map.js";
 import { NewsTopics, RelatedNews } from "/src/web/frontend/news-topics.js";
 import { FeatureCarousel } from "/src/web/frontend/feature-carousel.js";
 
+import { MusicMenu, MusicIcon, MusicRow, MusicMore } from '/src/web/frontend/music-rows.js';
+import { PlaybackQueue } from '/src/web/frontend/playback-queue.js';
+import { ImmersivePlayer } from '/src/web/frontend/immersive-player.js';
+import { MusicTransport, MusicOutput, creditScroll } from '/src/web/frontend/player-controls.js';
+import { MusicLyrics } from '/src/web/frontend/music-lyrics.js';
+import { MusicLibrary, SongComments } from '/src/web/frontend/music-library.js';
+
 export function registerComponents(umaApp, routes) {
+  umaApp.directive('credit-scroll', creditScroll);
+  for (const [name, component] of Object.entries({
+    MusicMenu, MusicIcon, MusicRow, MusicMore, ImmersivePlayer, MusicLyrics, PlaybackQueue, MusicLibrary, SongComments,
+    MusicTransport, MusicOutput,
+  })) umaApp.component(name, component);
   umaApp.component("daring-tact-hero", Vue.defineAsyncComponent(() =>
     import("/src/web/frontend/daring-tact-hero.js").then(module => module.DaringTactHero)));
   umaApp.component("ui-select", window.UmaUi.UiSelect);

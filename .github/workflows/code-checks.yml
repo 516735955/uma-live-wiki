@@ -46,6 +46,8 @@ jobs:
           node tests/integration/test-translation-persistence.js
           node tests/integration/test-sync-health.js
           node tests/integration/test-accounts.js
+          node tests/integration/test-music-library.js
+          node tests/integration/test-player-controller.js
           node tests/integration/test-battle-server.js
           node tests/integration/test-battle-rooms-flow.js
           python3 -m unittest discover -s tests/python -p 'test_*.py'
