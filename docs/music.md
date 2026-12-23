@@ -42,3 +42,4 @@
 - `python3 pipelines/synchronization/sync_music_radio.py --check` 只核对节目清单与录音匹配。正常更新由资料同步任务处理。
 - `python3 pipelines/synchronization/align_music_recordings.py --origin http://127.0.0.1:8080 --song song-228f943b49` 对比同曲不同录音的多个音频片段，默认只预览。使用实际本地服务端口。仅在人工核实演唱版本后使用 `--reviewed-casts`，复核偏移与正文后再用 `--apply` 写入。
 - `node pipelines/builders/build-lyric-readings.js` 补全读音，`npm run check:music` 校验数据，`python3 pipelines/builders/update_events.py --music-only` 更新关联目录。
+- `python3 pipelines/battle_assets/build_song_pool.py` 用新时间轴重建听音题库。即使歌曲数量不变，也要同步题目内嵌的歌词。运行 `python3 -m unittest discover -s tests/python -p test_battle_assets.py` 核对版本和歌词。
