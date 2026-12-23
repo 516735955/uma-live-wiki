@@ -56,29 +56,13 @@ body.ui-theme-dark .ui-select-menu button:is(:hover, .active, .selected) {
     background: var(--theme-raised);
     color: var(--theme-accent);
 }
-body.ui-theme-dark .audio-panel {
-    background: var(--theme-surface);
-    border-color: var(--theme-line);
-    color: var(--text);
-}
-body.ui-theme-dark .audio-queue-row {
-    background: transparent;
-    border-color: var(--theme-line);
-}
-body.ui-theme-dark .audio-queue-row:is(:hover, .active, .dragging) { background: var(--theme-raised); }
-body.ui-theme-dark :is(.audio-queue-copy small, .audio-queue-number, .audio-panel-head h2 em,
-    .audio-panel-clear, .audio-icon-btn, .audio-queue-drag, .audio-queue-remove) { color: var(--text-2); }
-body.ui-theme-dark .audio-queue-row.active .audio-queue-number { color: var(--theme-accent); }
-body.ui-theme-dark :is(.audio-panel-clear, .audio-icon-btn, .audio-queue-remove):hover {
-    color: var(--theme-accent);
-    background: var(--theme-raised);
-}
 body.ui-theme-dark .ui-search:focus-within,
 body.ui-theme-dark .ui-select-control:is(.open, :focus-within) {
     border-color: var(--ui-focus) !important;
     box-shadow: 0 0 0 3px var(--ui-focus-halo) !important;
 }
-body.ui-theme-dark .sub-header {
+body.ui-theme-dark .sub-header,
+body.ui-theme-dark .audio-dock {
     background: #070d1e !important;
     border-bottom-color: var(--theme-line);
 }

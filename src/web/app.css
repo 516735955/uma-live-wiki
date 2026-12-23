@@ -12,6 +12,11 @@
 @import url("/src/web/frontend/styles/relations.css");
 @import url("/src/web/frontend/styles/entity-responsive.css");
 @import url("/src/web/frontend/styles/audio-player.css");
+@import url("/src/web/frontend/styles/immersive-player.css");
+@import url("/src/web/frontend/styles/music-lyrics.css");
+@import url("/src/web/frontend/styles/playback-queue.css");
+@import url("/src/web/frontend/styles/music.css");
+@import url("/src/web/frontend/styles/music-library.css");
 @import url("/src/web/frontend/styles/footer.css");
 @import url("/src/web/frontend/styles/shell-responsive.css");
 @import url("/src/web/frontend/styles/small-screen.css");

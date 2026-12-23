@@ -74,6 +74,7 @@ export function createPlayer(deps) {
           ? {
               id: voice.id,
               name: voice.zh || voice.ja || actorId,
+              nameJa: voice.ja || "",
               image: voice.photo || "",
               color: (role && role.main) || "#3157ed",
             }
@@ -114,13 +115,13 @@ export function createPlayer(deps) {
     // Curated release vocalist rows are authoritative. Artist text is only
     // needed when it contains additional guest credits without a site page.
     const used = new Set();
+    const creditKey = (name) => String(name || "").normalize("NFKC").replace(/\s/g, "").toLowerCase();
     const merged = credits.map(function (credit) {
+      const name = creditKey(credit.name);
       const matchIndex = exact.findIndex(function (row, index) {
         if (used.has(index)) return false;
         if (credit.id && row.id) return credit.id === row.id;
-        return (
-          String(credit.name || "").trim() === String(row.name || "").trim()
-        );
+        return name && (name === creditKey(row.name) || name === creditKey(row.nameJa));
       });
       if (matchIndex < 0) return credit;
       used.add(matchIndex);
@@ -138,6 +139,9 @@ export function createPlayer(deps) {
         const voice = deps.findVaBySlug(vocalist.voice_actor_id);
         return {
           id: vocalist.voice_actor_id || "",
+          nameJa: vocalist.voice_actor_name_ja || voice?.ja || "",
+          characterId: vocalist.character_id || "",
+          characterName: vocalist.character_name || vocalist.character?.zh || vocalist.character?.name || vocalist.character?.ja || "",
           name: deps.voiceName(
             vocalist.voice_actor_id,
             vocalist.voice_actor_name,
@@ -159,16 +163,21 @@ export function createPlayer(deps) {
   }
 
   function buildPlayerTrack(data) {
+    const names = (data.vocalists || []).map(row => row.name).filter(Boolean);
     return {
       id: data.id || data.songId || data.url,
       songId: data.songId || "",
       versionId: data.versionId || "",
       url: data.url,
       name: data.name,
-      artist: data.artist || "—",
+      artist: names.length ? names.join(" / ") : data.artist || "—",
       cover: data.cover || "",
       album: data.album || "",
       albumId: data.albumId || "",
+      trackNumber: Number(data.trackNumber) || 0,
+      discNumber: Number(data.discNumber) || 0,
+      versionLabel: data.versionLabel || "",
+      durationMs: Number(data.durationMs) || 0,
       vocalists: data.vocalists || [],
       sourceContext: data.sourceContext || "",
     };
@@ -190,6 +199,10 @@ export function createPlayer(deps) {
       cover: release.cover || (song && song.cover) || "",
       album: release.album_name || "",
       albumId: release.album_id || "",
+      trackNumber: release.track_number,
+      discNumber: release.disc_number,
+      versionLabel: version?.version_label,
+      durationMs: release.duration_ms,
       vocalists: playerVocalistsFromRelease(
         release,
         song && song.voice_actor_ids,
@@ -298,7 +311,5 @@ export function createPlayer(deps) {
     skipPlayer,
     togglePlayerMute,
     togglePlayerPanel,
-    setPlayerQuality: playerController.setQuality,
-    loadPlayerQualities: playerController.loadQualityOptions,
   };
 }

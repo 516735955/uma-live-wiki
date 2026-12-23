@@ -3,6 +3,11 @@ const assert = require('assert');
 const {chromium} = require('playwright');
 const base = process.env.UMA_TEST_URL || 'http://localhost:8080';
 const eventId = 'live-other-2023-11-18-animax-musix-2023';
+const assets = process.env.UMA_RELEASE_FILE ? JSON.parse(require('fs').readFileSync(process.env.UMA_RELEASE_FILE, 'utf8')).assets : {};
+function frontendAsset(file) {
+  const source = '/src/web/frontend/' + file;
+  return assets[source] || source;
+}
 
 async function main() {
   const browser = await chromium.launch({headless:true, ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {})});
@@ -16,7 +21,7 @@ async function main() {
     let release, templateRequested = false;
     const hold = new Promise(resolve => { release = resolve; });
     await page.route('**/api/catalog/songs?*', async route => { await hold; await route.continue(); });
-    page.on('request', request => { if (/\/views\/songs\.js/.test(request.url())) templateRequested = true; });
+    page.on('request', request => { if (new URL(request.url()).pathname === frontendAsset('views/songs.js')) templateRequested = true; });
     const immediate = await page.evaluate(async () => {
       window.__originalAudio = window.__uma_app.audio;
       const start = performance.now();
@@ -28,10 +33,10 @@ async function main() {
     await page.locator('.navigation-progress').waitFor();
     assert(templateRequested, 'template download starts before the delayed API response');
     release();
-    await page.locator('.song-card').first().waitFor();
+    await page.locator('.music-line').first().waitFor();
     await page.locator('.navigation-progress').waitFor({state:'detached'});
     await page.unroute('**/api/catalog/songs?*');
-    const songLink = await page.locator('.song-card .music-card-main').first().getAttribute('href');
+    const songLink = await page.locator('.music-line .music-art').first().getAttribute('href');
 
     let releaseDetail;
     const detailHold = new Promise(resolve => { releaseDetail = resolve; });
@@ -63,13 +68,13 @@ async function main() {
     assert.strictEqual(finale.voices,5);
     assert(finale.notes.includes('他出演キャスト全員') && finale.notes.includes('MyGO!!!!!') && finale.notes.includes('YOU-TA(MADKID)'));
 
-    const projection = await page.evaluate(async()=>{
-      const {performanceGroups,groupSetlistPerformers}=await import('/src/web/frontend/performer-groups.js');
+    const projection = await page.evaluate(async moduleUrl=>{
+      const {performanceGroups,groupSetlistPerformers}=await import(moduleUrl);
       const app=window.__uma_app, performance=app.selectedEventSession.performances.at(-1);
       const groups=performanceGroups(performance,app.voiceProfiles);
       const preserved=groupSetlistPerformers('<table><tbody><tr><td class="setlist-perf"><b>嘉宾：</b><a class="setlist-voice-link" data-voice-id="v">声优</a><span class="perf-item">角色</span><small>备注原文</small><span class="guest-performer">其他人</span></td></tr></tbody></table>');
       return {counts:groups.map(group=>group.length),preserved};
-    });
+    }, frontendAsset('performer-groups.js'));
     assert.deepStrictEqual(projection.counts,[7,5,43]);
     assert(projection.preserved.includes('嘉宾：') && projection.preserved.includes('备注原文'));
     const fallback = await page.evaluate(async()=>{
@@ -130,7 +135,7 @@ async function main() {
     await page.waitForFunction(()=>window.__uma_app.songDetail?.id==='retry-test' && window.__uma_app.routeReady);
 
     let failTemplate=true, retriedTemplate=false;
-    await page.route('**/views/creators.js*',async route=>{
+    await page.route(url => url.pathname === frontendAsset('views/creators.js'),async route=>{
       if (failTemplate) return route.abort();
       retriedTemplate ||= new URL(route.request().url()).searchParams.has('retry');
       return route.continue();

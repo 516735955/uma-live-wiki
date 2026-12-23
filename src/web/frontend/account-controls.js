@@ -125,7 +125,8 @@ export function registerAccountControls(app, routes) {
         <p>{{ query.trim() ? '没有匹配的订阅' : '暂无'+(labels[kindFilter] || '')+name }}</p>
       </div>
       <ul v-else-if="rows.length" class="account-fav-grid">
-        <li v-for="row in rows" :key="row.kind+':'+row.entity" class="account-fav-card">
+        <li v-for="row in rows" :key="row.kind+':'+row.entity" class="account-fav-card"
+          @contextmenu="row.kind==='song' && $root.music.favoriteMenu($event,row.entity)">
           <a class="account-fav-main" :href="row.href || undefined" @click="row.href && $emit('navigate',$event,row.href)">
             <span class="account-fav-thumb" :class="'is-' + row.kind">
               <img v-if="row.image" :src="row.image" :alt="row.title" loading="lazy" decoding="async">
@@ -140,6 +141,7 @@ export function registerAccountControls(app, routes) {
               </span>
             </span>
           </a>
+          <button type="button" class="music-more" v-if="row.kind==='song'" aria-label="歌曲操作" @click="$root.music.favoriteMenu($event,row.entity)"><music-icon name="more"/></button>
           <interest-buttons :kind="row.kind" :entity="row.entity" :title="row.title"></interest-buttons>
           <slot name="extra" :row="row"></slot>
         </li>
@@ -168,10 +170,10 @@ export function registerAccountControls(app, routes) {
   });
 
   app.component('account-actions', {
-    props: { kind: String, entity: String, title: String },
+    props: { kind: String, entity: String, title: String, editOnly: Boolean },
     setup(props) {
       const root = Vue.getCurrentInstance().proxy.$root;
-      const canFavorite = Vue.computed(() => favoriteKinds.has(props.kind));
+      const canFavorite = Vue.computed(() => !props.editOnly && favoriteKinds.has(props.kind));
       const canEdit = Vue.computed(() => Boolean(account.user?.maintainer && account.editMode));
       function startEdit() {
         void openEditorial(props.kind, props.entity, props.title);
@@ -195,7 +197,7 @@ export function registerAccountControls(app, routes) {
     template: `
       <div v-if="entity && account.user && (canFavorite || (kind==='news' && account.user.subscriptionsEnabled) || canEdit)" class="account-actions">
         <interest-buttons v-if="canFavorite || kind==='news'" :kind="kind" :entity="entity" :title="title"></interest-buttons>
-        <button v-if="canEdit" class="account-button account-edit-trigger" type="button" @click="startEdit">
+        <button v-if="canEdit" class="account-button account-edit-trigger" type="button" title="编辑" aria-label="编辑" @click="startEdit">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.6 3.4a2.1 2.1 0 0 1 3 3L7.5 15.5l-4 1 1-4 9.1-9.1z"/></svg>
           <span>编辑</span>
         </button>
@@ -611,7 +613,8 @@ export function registerAccountControls(app, routes) {
             </div>
 
             <nav class="hub-nav" aria-label="我的栏目">
-              <button v-for="[id,label] in tabs" :key="id" type="button" :class="{active:pane===id}" :aria-current="pane===id ? 'page' : null" @click="setPane(id)">
+              <template v-for="[id,label] in tabs" :key="id">
+              <button type="button" :class="{active:pane===id}" :aria-current="pane===id ? 'page' : null" @click="setPane(id)">
                 <svg v-if="id===''" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2.8 2.2 4.4 4.8.7-3.5 3.4.8 4.8L10 13.8l-4.3 2.3.8-4.8L3 7.9l4.8-.7z"/></svg>
                 <svg v-else-if="id==='notifications'" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15 8a5 5 0 0 0-10 0c0 4-2 5.5-2 5.5h14S15 12 15 8M8.5 16.5a1.8 1.8 0 0 0 3 0"/></svg>
                 <svg v-else-if="id==='submissions'" class="account-tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h7l3 3v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1z"/><path d="M7.5 10h5M7.5 13h3.5"/></svg>
@@ -623,6 +626,10 @@ export function registerAccountControls(app, routes) {
                 <span v-if="id==='subscriptions' && subscriptions.length" class="account-tab-muted-count">{{ subscriptions.length }}</span>
                 <span v-if="id==='notifications' && unreadNotices" class="account-tab-count">{{ unreadNotices }}</span>
               </button>
+              <button type="button" v-if="id===''" @click="closeAccountModal();$root.music.library.open()">
+                <music-icon class="account-tab-icon" name="library"/><span class="hub-nav-label">歌单</span>
+              </button>
+              </template>
             </nav>
 
             <div class="hub-sidebar-foot">

@@ -34,7 +34,10 @@
 /* ===== ENTITY-PAGE CONTROLS (Logged-in only) ===== */
 .account-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .entity-intro > .account-actions,
-.news-detail-title + .account-actions { margin-top: 12px; }
+.news-detail-title + .account-actions { margin-top: 18px; }
+@media (max-width: 767px) {
+  .entity-intro > .account-actions { margin-top: 4px; }
+}
 
 .account-button,
 .account-primary,

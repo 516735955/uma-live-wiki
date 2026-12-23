@@ -1,0 +1,396 @@
+/* The same transcript fills the listening view and the song detail page. */
+.ml-lyrics {
+  --lyric-ink: #fff;
+  --lyric-active: #fff;
+  --lyric-subtle: rgba(255, 255, 255, 0.82);
+  --lyric-accent: #ffdaa3;
+  --lyric-touch: #ffffff18;
+  --lyric-size: clamp(22px, min(2.23vw, 3.55dvh), 34px);
+  --lyric-space: clamp(10px, 1.6dvh, 17px);
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  color: var(--lyric-ink);
+  font-size: 14px;
+}
+.ml-lyrics.embedded {
+  --lyric-ink: var(--mu-ink);
+  --lyric-subtle: var(--mu-meta);
+  --lyric-active: var(--ui-cobalt);
+  --lyric-accent: var(--ui-orange);
+  --lyric-touch: var(--mu-sel);
+  --lyric-size: clamp(17px, 1.4vw, 22px);
+  height: clamp(380px, 61dvh, 760px);
+  flex: auto;
+}
+.ml-lyrics button {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ml-lyrics button:disabled {
+  cursor: default;
+}
+.ml-lyrics svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ml-lines {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  flex: 1 1 0;
+  min-height: 0;
+  mask-image: linear-gradient(transparent, black 10%, black 86%, transparent);
+  font-size: calc(var(--lyric-size) * var(--lyric-scale));
+  padding: 0 2px;
+  line-height: 1.55;
+}
+.ml-lines::-webkit-scrollbar {
+  display: none;
+}
+.mi-right .ml-lines {
+  overscroll-behavior-y: auto;
+}
+.ml-lines::before,
+.ml-lines::after {
+  content: '';
+  display: block;
+  height: 20%;
+}
+.ml-lines::after {
+  height: 54%;
+}
+.ml-lyrics.embedded .ml-lines::before {
+  height: 7%;
+}
+.ml-lyrics.embedded .ml-lines {
+  mask-image: linear-gradient(transparent, black 6%, black 88%, transparent);
+}
+.ml-lyrics .ml-lines button {
+  position: relative;
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: var(--lyric-space) 0;
+  color: var(--lyric-ink);
+  opacity: 0.6;
+  line-height: inherit;
+  font-weight: 590;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  transform-origin: left center;
+  transition:
+    opacity 0.25s ease,
+    filter 0.28s ease,
+    color 0.25s ease,
+    transform 0.28s cubic-bezier(0.22, 0.78, 0.3, 1);
+}
+.ml-lyrics .ml-lines button.distant {
+  opacity: .39;
+  filter: blur(.8px);
+}
+.ml-lyrics.embedded .ml-lines button { opacity: .8; font-weight: 500; }
+.ml-lyrics .ml-lines button.current {
+  color: var(--lyric-active);
+  font-weight: 650;
+  opacity: 1;
+}
+.ml-lyrics:not(.embedded) .ml-lines button.current {
+  transform: scale(1.035);
+}
+.ml-lyrics:not(.embedded) .ml-lines button {
+  width: 96%;
+  margin-inline: 2%;
+}
+@media (min-width: 768px), (orientation: landscape) {
+  .ml-lyrics:not(.embedded) .ml-lines button {
+    margin-inline: 0;
+  }
+}
+.ml-line-main {
+  display: block;
+  font-weight: inherit;
+  line-height: 1.38;
+  white-space: pre-wrap;
+}
+.ml-line-main:has(.ml-unit) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  column-gap: .09em;
+  row-gap: .26em;
+}
+.ml-unit {
+  display: inline-grid;
+  max-width: 100%;
+  min-width: 0;
+  text-align: center;
+  justify-items: center;
+}
+.ml-unit > span { max-width: 100%; overflow-wrap: anywhere; }
+.ml-pronounce {
+  display: block;
+  margin: 0 .1em .08em;
+  color: color-mix(in srgb, currentColor 90%, transparent);
+  font-size: max(14px,.635em);
+  line-height: 1.23;
+  font-weight: 520;
+  letter-spacing: .006em;
+}
+.ml-unit.unread { white-space: pre-wrap; }
+.ml-line-translation {
+  display: block;
+  margin-top: .32em;
+  color: var(--lyric-subtle);
+  font-size: max(15px,.71em);
+  font-weight: 460;
+  line-height: 1.45;
+}
+.ml-lyrics:not(.embedded) .current .ml-pronounce,
+.ml-lyrics:not(.embedded) .current .ml-line-translation { color: #fffD; }
+.ml-lines .ml-word {
+  color: transparent;
+  background: linear-gradient(to right, var(--lyric-accent) var(--fill, 0%), var(--lyric-active) var(--fill, 0%));
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.ml-lines button:not(.current) .ml-word {
+  color: inherit;
+}
+
+.ml-blank {
+  margin: auto 0;
+  color: var(--lyric-subtle);
+  font-size: 17px;
+}
+.ml-lyricbar,
+.ml-adjust > :is(div, label) {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.ml-lyricbar {
+  min-height: 46px;
+  gap: 4px;
+  justify-content: flex-end;
+  margin-top: 8px;
+  line-height: 1.2;
+  color: var(--lyric-subtle);
+}
+.ml-lyrics.embedded .ml-lyricbar {
+  order: -2;
+  margin: 4px 0 0;
+}
+.ml-lyricbar button,
+.ml-adjust button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  gap: 5px;
+  min-height: 38px;
+  white-space: nowrap;
+  line-height: 1.4;
+  font-size: 14px;
+}
+.ml-lyricbar button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  transition: color .15s ease, background-color .15s ease;
+}
+.ml-lyricbar button:hover, .ml-lyricbar button[aria-expanded='true'] { background: var(--lyric-touch); }
+.ml-lyricbar .ml-plain { margin-right: auto; }
+.ml-lyricbar button[aria-expanded='true'] {
+  color: var(--lyric-accent);
+}
+.ml-lyrics .ml-resume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  position: absolute;
+  right: 2px;
+  bottom: 58px;
+  color: #fff;
+  background: #262534ed;
+  font-size: 13px;
+  border-radius: 20px;
+  box-shadow: 0 4px 18px #0002;
+}
+.ml-lyrics.embedded .ml-resume {
+  background: var(--ui-cobalt);
+  bottom: 8px;
+}
+.ml-adjust {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 52px;
+  min-width: min(284px, 100%);
+  max-height: calc(100% - 50px);
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 17px;
+  background: rgba(34,32,42,.93);
+  backdrop-filter: blur(24px);
+  color: var(--lyric-ink);
+  padding: 10px 16px;
+  box-shadow: 0 12px 38px #0004;
+}
+.ml-lyrics.embedded .ml-adjust {
+  background: var(--mu-paper);
+  top: 50px;
+  bottom: auto;
+  box-shadow: 0 6px 26px #12142622;
+}
+.ml-adjust > :is(div, label) {
+  min-height: 44px;
+  justify-content: space-between;
+}
+.ml-adjust > div span {
+  margin-right: auto;
+}
+.ml-adjust > div button {
+  min-width: 36px;
+  font-variant-numeric: tabular-nums;
+}
+.ml-adjust > div button:nth-child(3) {
+  min-width: 58px;
+}
+.ml-adjust .ml-read-choice button { padding: 4px 10px; border-radius: 10px; }
+.ml-adjust .ml-read-choice button.on { background: var(--lyric-touch); }
+.ml-adjust button.ml-switch {
+  position: relative;
+  width: 42px;
+  min-height: 24px;
+  border-radius: 20px;
+  background: #8e8c98;
+}
+.ml-adjust .ml-switch::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: white;
+  transition: transform .18s;
+}
+.ml-adjust .ml-switch[aria-checked=true] { background: var(--ui-orange); }
+.ml-adjust .ml-switch[aria-checked=true]::before { transform: translateX(18px); }
+.ml-adjust strong { display: block; margin: 6px 0 10px; }
+.ml-adjust button.on {
+  color: var(--lyric-accent);
+  font-weight: 650;
+}
+.ml-adjust p {
+  margin: 6px 0;
+  color: var(--lyric-subtle);
+  font-size: 14px;
+}
+@media (hover: hover) {
+  .ml-lyrics .ml-lines button:hover {
+    opacity: 1;
+    filter: none;
+  }
+  .ml-lyricbar button:hover,
+  .ml-adjust button:hover {
+    color: var(--lyric-active);
+  }
+}
+@media (max-width: 950px) {
+  .ml-lyricbar {
+    gap: 9px;
+  }
+  .ml-lyricbar button,
+  .ml-adjust button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .mi-right .ml-lyrics {
+    --lyric-size: clamp(19px, 5.55vw, 26px);
+    --lyric-space: clamp(10px, 1.65dvh, 17px);
+  }
+  .mi-right .ml-lyrics .ml-lines button {
+    text-align: center;
+    transform-origin: center center;
+    padding-inline: 2px;
+  }
+  .mi-right .ml-lyrics .ml-lines::before {
+    height: 22%;
+  }
+  .mi-right .ml-line-main { justify-content: center; }
+  .mi-right .ml-blank {
+    text-align: center;
+  }
+  .mi-right .ml-lyricbar {
+    margin: 4px 0 0;
+  }
+  .mi-right .ml-lyricbar button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 390px), (max-height: 510px) and (orientation: landscape) {
+  .ml-lyricbar {
+    gap: 5px;
+  }
+}
+@media (max-width: 350px), (max-width: 700px) and (orientation: landscape) {
+  .ml-lyricbar {
+    gap: 4px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .mi-right .ml-lyrics {
+    --lyric-size: 16px;
+    --lyric-space: 7px;
+  }
+  .mi-right .ml-lyricbar {
+    min-height: 34px;
+    margin-top: 0;
+  }
+  .mi-right .ml-lyricbar button {
+    min-height: 32px;
+  }
+  .mi-right .ml-adjust {
+    bottom: 38px;
+    max-height: calc(100% - 38px);
+    padding-block: 5px;
+    scrollbar-width: thin;
+  }
+  .mi-right .ml-adjust > :is(div, label) {
+    min-height: 37px;
+  }
+
+
+  .mi-right .ml-resume {
+    bottom: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-adjust .ml-switch::before,
+  .ml-lyrics .ml-lines button {
+    transition: none;
+  }
+}

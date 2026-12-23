@@ -108,6 +108,36 @@ function setup(storage, random, options) {
 }
 
 async function run() {
+  const playClock = new FakeClock();
+  const concert = setup(null, null, {
+    now: playClock.now.bind(playClock),
+    setTimeout: playClock.setTimeout.bind(playClock),
+    clearTimeout: playClock.clearTimeout.bind(playClock)
+  });
+  const player = concert.controller;
+  const encore = {...track('a'), id: 'encore', setlistNo:'EN1', performanceId:'second-a'};
+  await player.setQueue([track('a'), {...track('b'),url:''}, encore], 0, 'Show', false);
+  assert.strictEqual(concert.state.queue.length, 2, 'repeat performances survive a missing recording');
+  player.seekTo(3.5);
+  concert.audio.metadata(25);
+  assert.strictEqual(concert.audio.currentTime, 3.5);
+  player.setRate(.75);
+  assert.strictEqual(concert.audio.playbackRate, .75);
+  await player.togglePlay();
+  assert(!concert.audio.paused);
+  player.playNext([track('c')]);
+  await player.next();
+  assert.strictEqual(concert.state.current.id, 'c');
+  assert.strictEqual(concert.audio.playbackRate, .75);
+  player.setSleep('end');
+  concert.audio.emit('ended');
+  assert.strictEqual(concert.state.current.id, 'c');
+  await player.next();
+  assert.strictEqual(concert.state.current.performanceId, 'second-a');
+  player.setSleep(1);
+  playClock.advance(60000);
+  assert(concert.audio.paused);
+  player.destroy();
   const quality = setup(null, null, {
     proxyUrl: (url, level) => url + '?quality=' + level,
     describeAudio: async (url, levels) => ({
@@ -239,9 +269,22 @@ async function run() {
   queue.controller.moveQueueItem(2, -1);
   assert.equal(queue.state.current.id, 'c');
   assert.equal(queue.state.queueIndex, 1, 'moving the queue keeps the current track selected');
-  queue.controller.removeQueueItem(1);
+  await queue.controller.next();
+  assert.equal(queue.state.current.id, 'b', 'manual queue order takes precedence over stale play-next priorities');
+  const reorderedPriority = setup();
+  await reorderedPriority.controller.setQueue([track('a'), track('b'), track('c')], 0, 'Queue', true);
+  reorderedPriority.controller.playNext([track('c')]);
+  reorderedPriority.controller.moveQueueItemTo(2, 1);
+  await reorderedPriority.controller.next();
+  assert.equal(reorderedPriority.state.current.id, 'b', 'drag order replaces an earlier play-next insertion');
+  const undoRemoval = queue.controller.removeQueueItem(1);
+  assert.equal(undoRemoval(), true);
+  assert.equal(queue.state.current.id, 'b', 'undo keeps the newly playing recording');
+  assert.equal(queue.state.queue[queue.state.queueIndex].id, 'b');
+  const staleUndo = queue.controller.removeQueueItem(1);
   assert.equal(queue.state.current.id, 'b', 'removing the current track selects the row now occupying its place');
   queue.controller.moveQueueItemTo(1, 0);
+  assert.equal(staleUndo(), false, 'undo respects later queue edits');
   assert.equal(queue.state.queueIndex, 0, 'drag reordering keeps the current item identity');
 
   queue.controller.setVolume(0.45);
@@ -257,9 +300,11 @@ async function run() {
   await modes.controller.setQueue([track('a'), track('b'), track('c')], 0, 'Modes', true);
   assert.equal(modes.state.playbackMode, 'list');
   assert.equal(modes.controller.cyclePlaybackMode(), 'one');
+  modes.controller.moveQueueItemTo(1, 2);
   modes.audio.emit('ended');
   await Promise.resolve();
   assert.equal(modes.state.current.id, 'a', 'repeat-one replays the same track after it ends');
+  modes.controller.moveQueueItemTo(2, 1);
   await modes.controller.next();
   assert.equal(modes.state.current.id, 'b', 'manual next still advances in repeat-one mode');
   assert.equal(modes.controller.cyclePlaybackMode(), 'shuffle');
@@ -307,6 +352,19 @@ async function run() {
   assert.equal(restored.state.contextLabel, 'Saved album');
   assert.equal(restored.state.visible, false, 'a dismissed dock stays hidden after restoration');
   assert.equal(restored.state.playbackMode, 'shuffle');
+
+  const duplicateSnapshot = {
+    current: track('saved-b'),
+    queue: [track('saved-a'), track('saved-b'), track('saved-a')],
+    queueIndex: 1,
+    currentTime: 0,
+    visible: true,
+    playbackMode: 'list'
+  };
+  const deduplicated = setup(new FakeStorage({ 'uma-live-player-v2': JSON.stringify(duplicateSnapshot) }));
+  assert.deepEqual(deduplicated.state.queue.map(row => row.id), ['saved-a', 'saved-b'],
+    'a restored queue removes duplicate track IDs while preserving order');
+  assert.equal(deduplicated.state.queueIndex, 1, 'the restored current track keeps its queue position');
 
   const queueSnapshot = {
     current: null,

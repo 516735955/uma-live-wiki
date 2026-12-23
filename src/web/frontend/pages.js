@@ -4,6 +4,7 @@ const pages = {
   events: "/src/web/frontend/views/events.js",
   songs: "/src/web/frontend/views/songs.js",
   creators: "/src/web/frontend/views/creators.js",
+  playlists: "/src/web/frontend/views/playlists.js",
   voice: "/src/web/frontend/views/voice.js",
   albums: "/src/web/frontend/views/albums.js",
   characters: "/src/web/frontend/views/characters.js",
@@ -117,7 +118,7 @@ export function registerPages(app) {
                 set: value => { if (race && name in race) race[name] = value; else view[name] = value; },
               }),
             ]));
-            return { ...bindings, ...page.setup?.(view) };
+            return { ...bindings, music: view.music, ...page.setup?.(view) };
           },
         };
       },

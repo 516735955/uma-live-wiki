@@ -91,6 +91,7 @@ export function createRouting(deps) {
         return seg.length > 2
           ? Promise.resolve()
           : deps.loadSongCatalog(deps.listParamsFromUrl());
+      if (musicSection === "playlists") return Promise.resolve();
       return seg.length > 2
         ? Promise.resolve()
         : deps.loadAlbums(deps.listParamsFromUrl());
@@ -552,6 +553,9 @@ export function createRouting(deps) {
           parseInt(url.searchParams.get("page") || "1", 10) || 1,
         );
         if (requested) return deps.openSong(requested, section);
+      } else if (first === "music" && seg[1] === "playlists" && seg.length === 2) {
+        deps.activeTab.value = "database";
+        deps.dbView.value = "playlists";
       } else if (
         first === "music" &&
         seg[1] === "creators" &&

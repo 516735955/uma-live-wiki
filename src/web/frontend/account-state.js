@@ -167,7 +167,7 @@ async function sendAccountRequest(path, method, body, signal, verifying) {
   try { data = await response.json(); } catch { throw new Error('暂时无法连接账号服务，请重试。'); }
   checkCancelled(signal);
   if (response.status === 401 && requestSession === sessionRevision && path !== '/login-password') setUser(null);
-  if (!response.ok) throw new Error(data.error || '操作失败，请重试。');
+  if (!response.ok) throw Object.assign(new Error(data.error || '操作失败，请重试。'), { status: response.status });
   return data;
 }
 

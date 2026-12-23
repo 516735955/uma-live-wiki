@@ -137,6 +137,11 @@
         order: 10;
     }
 
+    .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-intro > .music-tools {
+        order: 14;
+        grid-column: 1 / -1;
+    }
+
     .entity-detail > .entity-hero:not(.route-placeholder-hero):not(.entity-hero-text):not(:has(.episode-artwork)):has(> .entity-cover) > .entity-intro > :is(.entity-actions, .account-actions) {
         order: 12;
     }
@@ -552,11 +557,11 @@
     }
 
     .song-version-list .data-table td[data-label="专辑"]::before,
-    .song-version-list .data-table td[data-label="播放"]::before {
+    .song-version-list .data-table td[data-label="操作"]::before {
         display: none;
     }
 
-    .song-version-list .data-table td[data-label="播放"] {
+    .song-version-list .data-table td[data-label="操作"] {
         grid-column: 3;
         grid-row: 1;
         display: flex;
@@ -611,11 +616,9 @@
         padding: 4px 0 0;
     }
 
+    .song-version-list .data-table td[data-label="歌手"].no-vocalists,
     .song-version-list .data-table td[data-label="歌手"]::before {
-        display: block;
-        margin-bottom: 6px;
-        font-size: 0.72rem;
-        color: var(--ink-3);
+        display: none;
     }
 
     /* Song Detail Performances */

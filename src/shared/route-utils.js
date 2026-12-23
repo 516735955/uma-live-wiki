@@ -123,6 +123,7 @@
     if (area === 'links' || area === 'games') return !group;
     if (area === 'news') return !id;
     if (area === 'events') return !id || id === 'sessions' && !!section && !unit;
+    if (area === 'music' && group === 'playlists') return !id;
     if (area === 'music') return !!sections[{ songs: 'song', albums: 'album', creators: 'creator' }[group]] &&
       (!section || !unit && sections[{ songs: 'song', albums: 'album', creators: 'creator' }[group]].includes(section));
     if (area === 'database' && group === 'anime') return !section || section === 'episodes' && !!unit;
@@ -164,6 +165,7 @@
       return id && sessionId ? base + '/sessions/' + part(sessionId) : base;
     },
     songs: function (id, section) { return entity('/music/songs', id, section, sections.song, 'releases'); },
+    playlists: function () { return prefix + '/music/playlists'; },
     games: function () { return prefix + '/games'; },
     battle: function () { return prefix + '/music/battle'; },
     isBattlePath: isBattlePath,

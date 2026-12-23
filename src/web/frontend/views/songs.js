@@ -5,20 +5,24 @@ export const template = `
             <template v-if="!songDetail">
                 <div class="archive-toolbar">
                     <label class="ui-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="search" v-model.trim="songDbQuery" aria-label="搜索曲名、版本、创作者或歌词" placeholder="搜索曲名、版本、创作者或歌词" autocomplete="off"><button v-if="songDbQuery" type="button" @click.prevent="songDbQuery=''" aria-label="清空搜索">×</button></label>
-                    <entity-actions add-only labelled add-label="全部加入播放列表" :busy="songSearchQueuing" :disabled="songCatalogLoading || !songTotal" :notice="songSearchQueueNotice" @add="addSongSearchResults"></entity-actions>
+                    <div class="music-tools">
+                      <button @click="music.library.open()"><music-icon name="library"/>歌单</button>
+                      <button @click="music.selecting ? music.resetSelection() : music.selecting=true">{{music.selecting ? '完成' : '多选'}}</button>
+                      <template v-if="music.selection.length && (music.selecting || music.selection.length>1)">
+                        <button @click="music.playAll(music.selection)">播放 {{ music.selection.length }} 首</button>
+                        <button @click="music.library.save(music.selection)">收藏到歌单</button>
+                        <button @click="music.enqueue(music.selection)">加入队列</button>
+                      </template>
+                      <button v-else :disabled="songSearchQueuing || songCatalogLoading || !songTotal" @click="addSongSearchResults"><music-icon name="queue"/>全部加入</button>
+                      <small v-if="songSearchQueueNotice">{{songSearchQueueNotice}}</small>
+                    </div>
                 </div>
-                <div id="songArchiveTop" class="music-card-grid song-card-grid">
+                <div id="songArchiveTop" class="music-tracklist">
+                    <div class="music-line-head"><span>#</span><span>标题</span><span>专辑</span><span>喜欢</span><span>时长</span></div>
                     <template v-if="songCatalogLoading && !songCatalog.songs.length">
                         <div v-for="i in 8" :key="'song-load-'+i" class="archive-card-skeleton" aria-hidden="true"><span></span><span></span></div>
                     </template>
-                    <article v-for="song in songDbCurrentPage" :key="song.id" class="music-card song-card">
-                        <a class="music-card-main" :href="routes.songs(song.id)" @click="internalLink($event, () => openSong(song))">
-                            <img v-media-src="coverThumb(song.cover,320)" :alt="song.title" loading="lazy" @error="onCatalogImageError($event)">
-                            <span class="music-card-copy"><b>{{ song.title }}</b><small>{{ songSingerLabel(song) }}</small></span>
-                            <span class="music-card-meta"><em>{{ song.version_count }} 版本</em><em v-if="song.performance_count">{{ song.performance_count }} 场演出</em></span>
-                        </a>
-                        <entity-actions v-if="playableSongRelease(song)" size="compact" :playing="isActive(playableSongRelease(song).release.audio_url)" @play="playCatalogSong(song)" @add="addSongTrack(song,playableSongRelease(song).version,playableSongRelease(song).release)"></entity-actions>
-                    </article>
+                    <music-row v-for="(song,i) in songDbCurrentPage" :key="song.id" :index="i" :song="song" :query="songDbQuery" :track="music.songTracks[i]" :tracks="music.songTracks" :music="music"></music-row>
                     <content-state v-if="!songCatalogError && !songCatalogLoading && !songDbCurrentPage.length" :state="songDbQuery ? 'filtered' : 'uncollected'" subject="歌曲" :clear="Boolean(songDbQuery)" @clear="songDbQuery='';songDbPage=1"></content-state>
                 </div>
                 <div v-if="songDbCurrentPage.length" class="ui-pager"><span>{{ songDbPageStart }}–{{ songDbPageEnd }} / {{ songTotal }}</span><div><button :disabled="songDbPage<=1" @click="goSongDbPage(-1)">上一页</button><button v-for="(page,index) in songDbPageList" :key="index" :class="{active:page===songDbPage}" :disabled="page==='…'" @click="setSongDbPage(page)">{{ page }}</button><button :disabled="songDbPage>=songDbPageCount" @click="goSongDbPage(1)">下一页</button></div></div>
@@ -30,8 +34,17 @@ export const template = `
                     <div class="entity-intro">
                         <span class="entity-kind">歌曲</span>
                         <h1>{{ songDetail.title }}</h1>
-                        <account-actions kind="song" :entity="songDetail.id" :title="songDetail.title"></account-actions>
-                        <entity-actions v-if="playableSongRelease(songDetail)" size="hero" :playing="isActive(playableSongRelease(songDetail).release.audio_url)" play-label="播放这首歌" add-label="加入播放列表" @play="playSongPrimary" @add="addSongPrimary"></entity-actions>
+                        <div class="music-tools music-hero-actions">
+                            <button v-if="music.detailTrack?.url" class="primary" aria-label="播放" title="播放" @click="music.play(music.detailTrack)"><music-icon name="play" :filled="true"/></button>
+                            <template v-if="music.detailTrack?.songId">
+                              <button aria-label="收藏到歌单" title="收藏到歌单" @click="music.library.save([music.detailTrack])"><music-icon name="save"/></button>
+                              <button :aria-pressed="music.liked(music.detailTrack)" :aria-label="music.liked(music.detailTrack)?'取消喜欢':'喜欢'" :title="music.liked(music.detailTrack)?'取消喜欢':'喜欢'" @click="music.like(music.detailTrack)">
+                                <music-icon name="heart" :filled="music.liked(music.detailTrack)"/>
+                              </button>
+                            </template>
+                            <music-more :music="music" :track="music.detailTrack" :actions="{hero:true}"/>
+                            <account-actions edit-only kind="song" :entity="songDetail.id" :title="songDetail.title"></account-actions>
+                        </div>
                     </div>
                 </div>
                 <div class="media-content">
@@ -50,13 +63,13 @@ export const template = `
                             <template #title><b>{{ version.title }}</b></template>
                             <template #subtitle>{{ version.version_label || '原始版本' }}</template>
                             <table v-if="version.releases.length" class="data-table">
-                                <thead><tr><th>#</th><th>专辑</th><th>发售日</th><th>歌手</th><th>播放</th></tr></thead>
-                                <tbody><tr v-for="release in version.releases" :key="release.album_id+'-'+release.track_number" :class="{'anime-selected-release':songLinkVersion===version.id && songLinkRelease===release.album_id}">
+                                <thead><tr><th>#</th><th>专辑</th><th>发售日</th><th>歌手</th><th>操作</th></tr></thead>
+                                <tbody><tr v-for="release in version.releases" @click="music.rowAction($event,music.trackFor(songDetail,version,release))" @contextmenu="music.menu($event,music.trackFor(songDetail,version,release))" @dblclick.stop="music.rowAction($event,music.trackFor(songDetail,version,release))" :key="release.album_id+'-'+release.track_number" :class="{'anime-selected-release':songLinkVersion===version.id && songLinkRelease===release.album_id}">
                                     <td data-label="#">{{ release.track_number }}</td>
                                     <td data-label="专辑"><a class="album-inline" :href="release.album_id ? routes.albums(release.album_id) : routes.query(routes.albums(),{q:release.album_name})" @click="internalLink($event, () => openAlbumFromSong({version:version,release:release}))"><img v-media-src="coverThumb(release.cover,96)" alt="" @error="onCatalogImageError($event)"><span><b>{{ release.album_name }}</b><span class="secondary-line">{{ release.catalog || release.type }}</span></span></a></td>
                                     <td data-label="发售日">{{ release.release_date || '—' }}</td>
-                                    <td data-label="歌手"><div v-if="release.vocalists.length" class="performer-chip-list compact"><a v-for="vocalist in release.vocalists" :key="vocalist.voice_actor_id" class="performer-chip voice-chip" :style="{'--chip-color':(vocalist.character && vocalist.character.color_main) || '#3157ed'}" :href="routes.voiceActors(vocalist.voice_actor_id)" @click="internalLink($event, () => openVoice(vocalist.voice_actor_id))"><img v-if="voicePhoto(vocalist.voice_actor_id)" v-media-src="voicePhoto(vocalist.voice_actor_id)" alt=""><span>{{ voiceName(vocalist.voice_actor_id,vocalist.voice_actor_name) }}</span></a></div><span v-else-if="releaseSingerLabel(version,release)">{{ releaseSingerLabel(version,release) }}</span><span v-else>—</span></td>
-                                    <td data-label="播放"><entity-actions v-if="release.audio_url" size="compact" :playing="isActive(release.audio_url)" @play="playSongRelease({version:version,release:release})" @add="addSongTrack(songDetail,version,release)"></entity-actions><span v-else>—</span></td>
+                                    <td data-label="歌手" :class="{'no-vocalists':!release.vocalists.length && !releaseSingerLabel(version,release)}"><div v-if="release.vocalists.length" class="performer-chip-list compact"><a v-for="vocalist in release.vocalists" :key="vocalist.voice_actor_id" class="performer-chip voice-chip" :style="{'--chip-color':(vocalist.character && vocalist.character.color_main) || '#3157ed'}" :href="routes.voiceActors(vocalist.voice_actor_id)" @click="internalLink($event, () => openVoice(vocalist.voice_actor_id))"><img v-if="voicePhoto(vocalist.voice_actor_id)" v-media-src="voicePhoto(vocalist.voice_actor_id)" alt=""><span>{{ voiceName(vocalist.voice_actor_id,vocalist.voice_actor_name) }}</span></a></div><span v-else-if="releaseSingerLabel(version,release)">{{ releaseSingerLabel(version,release) }}</span><span v-else>—</span></td>
+                                    <td data-label="操作"><music-more :music="music" :track="music.trackFor(songDetail,version,release)"/></td>
                                 </tr></tbody>
                             </table>
                         </ui-disclosure>
@@ -84,11 +97,8 @@ export const template = `
                         <template v-if="songLyricVersions.length">
                             <div class="lyrics-toolbar">
                                 <ui-select v-model="songLyricVersionId" label="录音版本" :options="songLyricVersionOptions" @change="setSongLyricVersion"></ui-select>
-                                <button v-if="selectedSongLyricVersion && selectedSongLyricVersion.lyrics.translation_lines && selectedSongLyricVersion.lyrics.translation_lines.length" class="filter-pill" :class="{active:songLyricTranslation}" type="button" @click="songLyricTranslation=!songLyricTranslation">{{ songLyricTranslation ? '显示原文' : '显示翻译' }}</button>
                             </div>
-                            <ol class="lyrics-sheet">
-                                <li v-for="line in selectedSongLyricLines" :key="line.index"><span>{{ line.text }}</span></li>
-                            </ol>
+                            <music-lyrics :music="music" :version="selectedSongLyricVersion" :song="songDetail"/>
                         </template>
                         <content-state v-else-if="!songLyricsApplicable" state="not_applicable" subject="歌词" reason="该内容为纯音乐或对白、谈话，无歌曲歌词"></content-state>
                         <content-state v-else state="uncollected" subject="歌词"></content-state>
