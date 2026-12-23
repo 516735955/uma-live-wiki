@@ -1,6 +1,6 @@
 import { account, accountRequest, openAccountModal, askAccount } from '/src/web/frontend/account-state.js';
 import { icon, createDialogFocusTrap } from '/src/web/frontend/player-icons.js';
-import { PlaylistCover } from '/src/web/frontend/playlist-cover.js';
+import { PhotoCropper } from '/src/web/frontend/photo-cropper.js';
 import { trackDrag } from '/src/web/frontend/track-drag.js';
 
 const guestKey = 'uma-music-guest-playlists-v1';
@@ -99,6 +99,7 @@ export function createMusicLibrary({ music }) {
     },
   });
   const saves = new Map();
+  const knownSongs = new Map();
   let revision = 0;
   let likeRequest = Promise.resolve();
   function updateLike(track, value) {
@@ -143,23 +144,33 @@ export function createMusicLibrary({ music }) {
       if (ticket !== revision) return;
       const lists = account.user ? (await accountRequest('/playlists')).items : readGuest();
       if (ticket !== revision) return;
-      // Historical favorites contain only a song ID. Never replace a saved
-      // recording, a medley or an unavailable performance with a default take.
+      // Resolve old favorites and reviewed setlist aliases in batches. An
+      // unavailable recording never falls back to another take by title.
       const liked = lists.find(row => row.system_key === 'liked');
-      const missing = (liked?.items || []).filter(item => item.track.songId && item.track.name === item.track.songId);
-      for (let i = 0; i < missing.length; i += 50) {
+      const missing = lists.flatMap(list => list.items.filter(({ track }) => track.songId &&
+        (track.name === track.songId || (!track.url && track.versionId && track.sessionId))));
+      const ids = [...new Set(missing.map(item => item.track.songId))].filter(id => !knownSongs.has(id));
+      for (let i = 0; i < ids.length; i += 50) {
         try {
-          const batch = missing.slice(i, i + 50);
-          const songs = await catalogSongs({ ids: batch.map(item => item.track.songId).join(',') });
+          const batch = ids.slice(i, i + 50);
+          const songs = await catalogSongs({ ids: batch.join(',') });
           if (ticket !== revision) return;
-          const byId = new Map(songs.map(song => [song.id, song]));
-          for (const item of batch) {
-            const song = byId.get(item.track.songId);
-            if (song) item.track = music.trackFor(song, item.track.versionId);
+          for (const song of songs) {
+            knownSongs.set(song.id, song);
+            for (const old of song.legacy_ids || []) knownSongs.set(old, song);
           }
         } catch { state.error = '部分歌曲资料未载入'; break; }
       }
       if (ticket !== revision) return;
+      for (const item of missing) {
+        const { track } = item;
+        const song = knownSongs.get(track.songId);
+        if (!song) continue;
+        if (track.name === track.songId) item.track = music.trackFor(song, track.versionId);
+        else if (song.playable && song.legacy_recordings?.[track.versionId] === song.playable.version_id) {
+          item.track = { ...track, ...music.trackFor(song, track.versionId), recordingLabel: '收录音源' };
+        }
+      }
       if (liked) {
         lists.splice(lists.indexOf(liked), 1);
         lists.unshift(liked);
@@ -546,9 +557,7 @@ const defaultFilters = () => ({
   query: '',
   marked: [],
   batch: false,
-  managing: false,
   sort: 'custom',
-  adding: false,
   addQuery: '',
   searched: '',
   picks: [],
@@ -556,7 +565,7 @@ const defaultFilters = () => ({
 export const MusicLibrary = {
   props: ['library', 'music', 'inline'],
   directives: { trackDrag },
-  components: { PlaylistCover },
+  components: { PhotoCropper },
   data: () => ({ ...defaultFilters(), name: '', description: '', cover: '', processing: false }),
   computed: {
     list() {
@@ -573,30 +582,36 @@ export const MusicLibrary = {
         sourceUrl: '',
       }));
     },
-    visible() {
-      const terms = this.query.trim().normalize('NFKC').toLocaleLowerCase().split(/\s+/).filter(Boolean);
-      const rows = !terms.length ? this.tracks : this.tracks.filter(track => {
+    searchText() {
+      return this.tracks.map(track => {
         const vocals = track.vocalists || [];
-        const haystack = [
+        return [
           track.name, track.artist, track.versionLabel, track.recordingLabel, track.album,
           ...vocals.flatMap(v => [v.name, v.characterName]),
           vocals.length > 1 ? '合唱' : vocals.length === 1 ? '独唱' : '', track.url ? '' : '暂无音源',
         ].join(' ').normalize('NFKC').toLocaleLowerCase();
-        return terms.every(term => haystack.includes(term));
       });
+    },
+    visible() {
+      const terms = this.query.trim().normalize('NFKC').toLocaleLowerCase().split(/\s+/).filter(Boolean);
+      const rows = !terms.length ? this.tracks : this.tracks.filter((_, i) =>
+        terms.every(term => this.searchText[i].includes(term)));
       if (this.sort === 'custom') return rows;
-      if (this.sort === 'recent') return rows.sort((a,b) => b.created - a.created ||
+      if (this.sort === 'recent') return rows.slice().sort((a,b) => b.created - a.created ||
         (this.list.system_key ? a.ordinal - b.ordinal : b.ordinal - a.ordinal));
-      const value = (track) => ({
-        title: track.name, artist: track.artist, album: track.album,
-      }[this.sort] || '').toLocaleLowerCase();
-      return rows.slice().sort((a, b) => value(a).localeCompare(value(b), 'zh'));
+      const key = this.sort === 'title' ? 'name' : this.sort;
+      const collator = new Intl.Collator('zh', { numeric: true, sensitivity: 'base' });
+      return rows.slice().sort((a, b) => collator.compare(a[key] || '', b[key] || ''));
+    },
+    pickedIds() {
+      return new Set(this.picks.map(t => t.id));
     },
     playable() {
       return this.visible.filter((t) => t.url);
     },
     batchItems() {
-      return this.visible.filter((t) => this.marked.includes(t.itemId));
+      const ids = new Set(this.marked);
+      return this.visible.filter(t => ids.has(t.itemId));
     },
     canMove() {
       return !this.list?.system_key && this.library.lists.some(row => !row.system_key && row.id !== this.list?.id);
@@ -604,6 +619,7 @@ export const MusicLibrary = {
     formTitle() {
       return {
         create: '新建歌单',
+        pick: '添加歌曲',
         rename: '修改名称',
         duplicate: '复制歌单',
         remove: '删除歌单',
@@ -621,10 +637,13 @@ export const MusicLibrary = {
       this.library.searchSongs('');
       this.$nextTick(() => this.$refs.content?.scrollTo({ top: 0 }));
     },
-    'library.dialog'(value) {
+    'library.dialog'(value, previous) {
       if (this.inline) {
         if (!value) {
-          this.marked = this.marked.filter(id => this.tracks.some(track => track.itemId === id));
+          if (this.marked.length) {
+            const ids = new Set(this.tracks.map(track => track.itemId));
+            this.marked = this.marked.filter(id => ids.has(id));
+          }
           if (!this.tracks.length) this.batch = false;
         }
         return;
@@ -633,9 +652,14 @@ export const MusicLibrary = {
       this.description = value === 'edit' ? this.list?.description || '' : '';
       this.cover = value === 'edit' ? this.list?.cover || '' : '';
       this.processing = false;
+      if (previous === 'pick') {
+        this.searched = this.addQuery = '';
+        this.picks = [];
+        this.library.searchSongs('');
+      }
       if (!value) this.trap?.deactivate();
       else this.$nextTick(() => this.trap?.activate(this.$refs.dialog));
-      this.$nextTick(() => this.$refs.name?.focus());
+      this.$nextTick(() => (this.$refs.search || this.$refs.name)?.focus());
     },
   },
   mounted() {
@@ -681,7 +705,7 @@ export const MusicLibrary = {
       if (l.dialog === 'remove') return l.remove();
       if (l.dialog === 'import') return l.importGuest();
       const name = this.name.trim().slice(0, 80);
-      if (!name) return;
+      if (!name || this.processing || (this.$refs.photo && !this.$refs.photo.commit())) return;
       if (l.dialog === 'rename') return l.rename(name);
       if (l.dialog === 'edit') return l.updateMeta({ name, description: this.description, cover: this.cover });
       if (l.dialog === 'duplicate') return l.create(name, this.tracks, this.list.description, this.list.cover || '');
@@ -715,26 +739,61 @@ export const MusicLibrary = {
     },
     toggleSearch() {
       this.searching = !this.searching;
-      this.managing = this.adding = false;
       if (this.searching) this.$nextTick(() => this.$refs.query?.focus());
       else this.query = '';
     },
-    toggleAdding() {
-      this.managing = this.searching = this.batch = false;
+    addSongs() {
+      this.batch = this.searching = false;
+      this.marked = [];
       this.query = '';
-      this.adding = !this.adding;
-      if (this.adding) this.$nextTick(() => this.$refs.search?.focus());
+      this.library.choose('pick');
+    },
+    batchMenu(event) {
+      const picked = this.batchItems, all = picked.length === this.visible.length;
+      const choose = mode => { this.library.pending = picked; this.library.choose(mode); };
+      const commands = [
+        { icon: 'select', label: all ? '取消全选' : '全选', run: () => {
+          this.marked = all ? [] : this.visible.map(t => t.itemId);
+        } },
+        { icon: 'copy', label: '复制到歌单', disabled: !picked.length, run: () => choose('copy') },
+      ];
+      if (this.canMove) commands.push({
+        icon: 'library', label: '移动到歌单', disabled: !picked.length, run: () => choose('move'),
+      });
+      if (!this.list.system_key) commands.push({
+        icon: 'remove', label: '从歌单移除', group: true, danger: true, disabled: !picked.length,
+        run: () => this.remove(picked.map(t => t.itemId)),
+      });
+      this.music.menu(event, { name: this.displayName(this.list.name), artist: '已选 ' + picked.length + ' 首' },
+        [], { label: '批量操作', commands });
+    },
+    manage(event) {
+      const custom = !this.list.system_key;
+      const commands = [];
+      if (custom) commands.push({ icon: 'edit', label: '编辑歌单', run: () => this.library.choose('edit') });
+      if (this.tracks.length > 1) commands.push({ icon: 'filter', label: '排序', run: 'order' });
+      if (this.visible.length && !this.batch) commands.push({
+        icon: 'select', label: '多选', run: () => { this.batch = true; this.marked = []; },
+      });
+      if (custom) commands.push(
+        { icon: 'copy', label: '复制歌单', run: () => this.library.choose('duplicate') },
+        { icon: 'remove', label: '删除歌单', group: true, danger: true, run: () => this.library.choose('remove') },
+      );
+      const orders = Object.entries({
+        custom: '默认顺序', recent: '最近添加', title: '按歌曲名', artist: '按歌手', album: '按专辑',
+      }).map(([key, label]) => ({ label, selected: key === this.sort, run: () => { this.sort = key; } }));
+      this.music.menu(event, {
+        name: this.displayName(this.list.name), cover: imageOf(this.list), artist: this.tracks.length + ' 首',
+      }, [], { label: '管理歌单', commands, orders });
     },
     pick(track) {
       const i = this.picks.findIndex(t => t.id === track.id);
       if (i < 0) this.picks.push(track);
       else this.picks.splice(i, 1);
     },
-    async commitPicks() {
-      if (await this.library.addToSelected(this.picks)) {
-        this.picks = [];
-        this.searched = this.addQuery = '';
-        this.adding = false;
+    clearResults() {
+      if (this.searched && this.addQuery.trim() !== this.searched) {
+        this.searched = '';
         this.library.searchSongs('');
       }
     },
@@ -748,7 +807,24 @@ export const MusicLibrary = {
       <section v-else-if="!inline && library.dialog" class="ml-box ml-chooser" ref="dialog" role="dialog" aria-modal="true" :aria-label="formTitle">
         <header><h2>{{formTitle}}</h2><button aria-label="关闭" @click="cancel"><music-icon name="close"/></button></header>
         <p v-if="library.error" class="ml-error">{{library.error}}</p>
-        <div v-if="['add','copy','move'].includes(library.dialog)" class="ml-choices">
+        <div v-if="library.dialog==='pick'" class="ml-picker">
+          <form @submit.prevent="findSongs">
+            <input ref="search" @input="clearResults" v-model="addQuery" type="search" placeholder="搜索歌曲或歌手" aria-label="搜索歌曲">
+            <button type="submit" :disabled="library.addLoading || !addQuery.trim()">{{library.addError?'重试':'搜索'}}</button>
+          </form>
+          <p v-if="library.addLoading" class="ml-add-status">正在搜索</p>
+          <p v-else-if="library.addError" class="ml-error" role="status">{{library.addError}}</p>
+          <p v-else-if="searched && !library.addResults.length" class="ml-add-status">没有找到匹配的歌曲</p>
+          <div class="ml-results">
+            <button v-for="track in library.addResults" :key="track.id" class="ml-add-result" :aria-pressed="pickedIds.has(track.id)" @click="pick(track)">
+              <img v-if="track.cover" loading="lazy" v-media-src="track.cover" alt="">
+              <span><b>{{track.name}}</b><small>{{track.artist || track.album}}{{track.url?'':' 暂无音源'}}</small></span>
+              <music-icon :name="pickedIds.has(track.id)?'check':'plus'"/>
+            </button>
+          </div>
+          <div v-if="picks.length" class="music-tools"><button @click="picks=[]">清空</button><button class="primary" :disabled="library.saving" @click="library.addToSelected(picks)">添加 {{picks.length}} 首</button></div>
+        </div>
+        <div v-else-if="['add','copy','move'].includes(library.dialog)" class="ml-choices">
           <button v-if="library.dialog!=='move'" @click="library.dialog='create'"><i><music-icon name="plus"/></i>新建歌单</button>
           <button v-for="row in library.lists.filter(row => !row.system_key && (library.dialog==='add' || row.id!==library.selectedId))" :key="row.id" :disabled="library.saving" @click="library.dialog==='add'?library.add(row):library.transfer(row,library.dialog)">
             <img v-if="row.cover" :src="row.cover" alt="">
@@ -760,7 +836,7 @@ export const MusicLibrary = {
           <p v-if="library.dialog==='remove'">确定删除「{{list?.name}}」及其中的 {{tracks.length}} 首曲目吗？</p>
           <p v-else-if="library.dialog==='import'">将 {{library.importCount}} 份本机歌单移入当前账号</p>
           <template v-else>
-            <playlist-cover v-if="library.dialog==='create'||library.dialog==='edit'" v-model="cover" @busy="processing=$event" @error="library.error=$event"/>
+            <photo-cropper v-if="library.dialog==='create'||library.dialog==='edit'" ref="photo" variant="playlist" :output-size="384" v-model="cover" @busy="processing=$event" @error="library.error=$event"/>
             <input v-model="name" ref="name" maxlength="80" placeholder="歌单名称" aria-label="歌单名称" required>
             <textarea v-if="library.dialog==='create'||library.dialog==='edit'" v-model="description" maxlength="240" placeholder="简介" aria-label="简介"></textarea>
           </template>
@@ -799,63 +875,34 @@ export const MusicLibrary = {
                 <div class="ml-summary"><span>{{visible.length===tracks.length?'':visible.length+' / '}}{{tracks.length}} 首</span><span v-if="playable.length!==visible.length">{{playable.length}} 首可播放</span></div>
                 <p v-if="!list.system_key && list.description" class="ml-description">{{list.description}}</p>
               </div>
-              <button v-if="!list.system_key && tracks.length" class="ml-add-song" @click="toggleAdding"><music-icon :name="adding?'close':'plus'"/>{{adding?'收起':'添加歌曲'}}</button>
-              <button v-if="!list.system_key || tracks.length>1" class="ml-manage" aria-label="管理歌单" :aria-expanded="managing" @click="adding=false;managing=!managing"><music-icon :name="managing?'close':'more'"/></button>
-            </div>
-            <div v-if="managing" class="ml-summary-actions open">
-              <ui-select v-if="tracks.length>1" floating v-model="sort" aria-label="排序" :options="[{value:'custom',label:'默认顺序'},{value:'recent',label:'最近添加'},{value:'title',label:'按歌曲名'},{value:'artist',label:'按歌手'},{value:'album',label:'按专辑'}]"/>
-              <button v-if="tracks.length" @click="batch=true;marked=[];managing=false">多选</button>
-              <button v-if="!list.system_key" @click="library.choose('edit');managing=false">编辑歌单</button>
-              <button v-if="!list.system_key" @click="library.choose('duplicate');managing=false">复制歌单</button>
-              <button v-if="!list.system_key" @click="library.choose('remove');managing=false">删除歌单</button>
-            </div>
-            <div v-if="adding && !list.system_key" class="ml-inline-add">
-              <form @submit.prevent="findSongs">
-                <input ref="search" v-model="addQuery" type="search" placeholder="搜索歌曲或歌手" aria-label="搜索歌曲">
-                <button type="submit" :disabled="library.addLoading || !addQuery.trim()">{{library.addError && searched===addQuery.trim()?'重试':'搜索'}}</button>
-                <button v-if="!tracks.length" type="button" aria-label="结束选曲" @click="toggleAdding"><music-icon name="close"/></button>
-              </form>
-              <p v-if="library.addLoading" class="ml-add-status">正在搜索</p>
-              <p v-else-if="library.addError" class="ml-error" role="status">{{library.addError}}</p>
-              <p v-else-if="searched && !library.addResults.length" class="ml-add-status">没有找到匹配的歌曲</p>
-              <div class="ml-results">
-                <button v-for="track in library.addResults" :key="track.id" class="ml-add-result" :aria-pressed="picks.some(t=>t.id===track.id)" @click="pick(track)">
-                  <img v-if="track.cover" v-media-src="track.cover" alt="">
-                  <span><b>{{track.name}}</b><small>{{track.artist || track.album}}{{track.url?'':' 暂无音源'}}</small></span>
-                  <music-icon :name="picks.some(t=>t.id===track.id)?'check':'plus'"/>
-                </button>
-              </div>
-              <div v-if="picks.length" class="music-tools"><button @click="picks=[]">清空</button><button class="primary" :disabled="library.saving" @click="commitPicks">添加 {{picks.length}} 首</button></div>
+              <button v-if="!batch && !list.system_key && tracks.length" class="ml-add-song" aria-label="添加歌曲" @click="addSongs"><music-icon name="plus"/>添加歌曲</button>
+              <button v-if="!batch && (!list.system_key || tracks.length>1)" class="ml-manage" aria-label="管理歌单" aria-haspopup="menu" :aria-expanded="!!music.popup?.actions?.commands" @click="manage"><music-icon name="more"/></button>
             </div>
             <div class="music-tools ml-batch-tools" data-track-toolbar v-if="tracks.length">
               <button class="primary music-action" :aria-label="batch?'播放所选':'播放全部'" :title="batch?'播放所选':'播放全部'" :disabled="batch?!batchItems.some(t=>t.url):!playable.length" @click="music.playAll(batch?batchItems:visible,list.name)"><music-icon name="play" :filled="true"/></button>
               <button class="music-action" aria-label="加入队列" title="加入队列" :disabled="batch?!batchItems.some(t=>t.url):!playable.length" @click="music.enqueue(batch?batchItems:visible)"><music-icon name="queue"/></button>
+              <input v-if="searching && !batch" class="ml-search" type="search" v-model="query" ref="query" aria-label="搜索歌单内歌曲" placeholder="歌曲、歌手、角色或专辑" @keydown.esc.stop="toggleSearch">
               <button v-if="!batch && (tracks.length>1 || searching)" class="music-action ml-find" title="搜索歌单" aria-label="搜索歌单" :aria-expanded="searching" @click="toggleSearch"><music-icon :name="searching?'close':'search'"/></button>
-              <button v-if="!batch && sort!=='custom'" @click="sort='custom'">恢复原序</button>
-              <button v-if="batch" @click="batch=false;marked=[]">完成</button>
-              <button v-if="batch && !list.system_key" :disabled="!batchItems.length" @click="remove(batchItems.map(t=>t.itemId))">移除 {{batchItems.length}}</button>
-              <button v-if="batch" :disabled="!batchItems.length" @click="library.pending=batchItems;library.choose('copy')">复制到</button>
-              <button v-if="batch && canMove" :disabled="!batchItems.length" @click="library.pending=batchItems;library.choose('move')">移动到</button>
-            </div>
-            <div v-if="searching" class="ml-search">
-              <input type="search" v-model="query" ref="query" aria-label="搜索歌单内歌曲" placeholder="歌曲、歌手、角色或专辑" @keydown.esc.stop="toggleSearch">
+              <button v-if="!batch && !searching && sort!=='custom'" @click="sort='custom'">恢复原序</button>
+              <button v-if="batch" class="ml-batch-menu" aria-haspopup="menu" aria-label="批量操作" @click="batchMenu">已选 {{batchItems.length}} <music-icon name="more"/></button>
+              <button v-if="batch" class="ml-done" @click="batch=false;marked=[]">完成</button>
             </div>
             <ol v-track-drag="reorderVisible">
-              <li v-for="(track,i) in visible" :key="track.itemId" :data-track-id="track.itemId" :class="{current:music.player.current?.id===track.id}" @contextmenu.prevent="more($event,track)">
-                <input v-if="batch" type="checkbox" v-model="marked" :value="track.itemId">
+              <li v-for="(track,i) in visible" :key="track.itemId" :data-track-id="track.itemId" :class="{current:music.player.current?.id===track.id}" @contextmenu.prevent="!batch && more($event,track)">
+                <input v-if="batch" type="checkbox" :aria-label="track.name" v-model="marked" :value="track.itemId">
                 <span v-else>{{String(i+1).padStart(2,'0')}}</span>
                 <img v-if="track.cover" v-media-src="track.cover" alt="" loading="lazy" draggable="false">
                 <button class="ml-title" @click="select(track)">
                   <b>{{track.name}}</b><small><span v-if="!track.url" class="ml-missing">暂无音源</span><span v-if="track.versionLabel && !track.name.includes(track.versionLabel)">{{track.versionLabel}}</span><span v-if="variant(track)">{{variant(track)}}</span><span>{{track.artist}}</span></small>
                 </button>
-                <button v-if="!list.system_key && visible.length>1 && sort==='custom'" class="ml-drag-handle" data-drag-handle :disabled="library.saving||library.loading" aria-label="拖动调整顺序" title="拖动调整顺序">${icon('grip')}</button>
-                <button class="music-more" aria-label="更多操作" @click="more($event,track)"><music-icon name="more"/></button>
+                <button v-if="!batch && !list.system_key && visible.length>1 && sort==='custom'" class="ml-drag-handle" data-drag-handle :disabled="library.saving||library.loading" aria-label="拖动调整顺序" title="拖动调整顺序">${icon('grip')}</button>
+                <button v-if="!batch" class="music-more" aria-label="更多操作" @click="more($event,track)"><music-icon name="more"/></button>
               </li>
-              <li v-if="!visible.length && !adding" class="ml-list-empty">
+              <li v-if="!visible.length" class="ml-list-empty">
                 <music-icon name="search" v-if="tracks.length"/>
                 <b v-if="tracks.length">未找到匹配的曲目</b>
                 <button v-else-if="list.system_key" class="ml-start" @click="music.visit(music.routes.songs())">去选歌</button>
-                <button v-else class="ml-start" @click="toggleAdding"><music-icon name="plus"/>添加歌曲</button>
+                <button v-else class="ml-start" @click="addSongs"><music-icon name="plus"/>添加歌曲</button>
                 <button v-if="tracks.length" @click="query=''">清除搜索</button>
               </li>
             </ol>

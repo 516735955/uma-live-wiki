@@ -368,6 +368,16 @@ body:has(.mi-player) .ml-mask {
 .music-context header {
   display: none;
 }
+.music-context button.danger {
+  color: var(--ui-danger, #d74251);
+}
+@media (min-width: 761px) and (pointer: fine) {
+  .music-overlay.commands .music-context {
+    width: 194px;
+    border-radius: 13px;
+    padding: 6px;
+  }
+}
 .music-context button b,
 .music-context button[aria-checked] svg {
   margin-left: auto;

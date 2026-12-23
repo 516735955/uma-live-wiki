@@ -125,6 +125,10 @@ export const MusicMenu = {
       const opts = [];
       const add = (icon, label, run, group = false, disabled = false) =>
         opts.push({ icon, label, run, group, disabled });
+      if (actions?.commands) {
+        if (this.page === 'order') return [{ icon: 'close', label: '返回', run: '' }, ...actions.orders];
+        return actions.commands;
+      }
       if (this.setting) {
         const choice = (label, selected, run) => opts.push({ label, selected, run });
         if (this.setting === 'sleep') {
@@ -216,10 +220,13 @@ export const MusicMenu = {
       const box = this.$refs.menu;
       if (!box || !this.panel) return;
       const rect = this.panel.anchor?.getBoundingClientRect();
-      const left = rect ? rect.left + (rect.width - box.offsetWidth) / 2 : this.panel.x;
+      const anchored = rect && this.panel.actions?.commands;
+      const left = anchored ? rect.right - box.offsetWidth : rect ? rect.left + (rect.width - box.offsetWidth) / 2 : this.panel.x;
       box.style.left = Math.max(8, Math.min(left, innerWidth - box.offsetWidth - 9)) + 'px';
       const surface = this.panel.anchor?.closest('.audio-dock,.mi-footer');
-      const anchor = surface?.getBoundingClientRect().top ?? rect?.top ?? this.panel.y;
+      const anchor = anchored
+        ? (rect.bottom + box.offsetHeight + 16 <= innerHeight ? rect.bottom + 8 : rect.top - box.offsetHeight - 8)
+        : surface?.getBoundingClientRect().top ?? rect?.top ?? this.panel.y;
       const top = this.setting
         ? Math.max(8, Math.min(anchor - box.offsetHeight - 8, innerHeight - box.offsetHeight - 9))
         : Math.max(8, Math.min(anchor, innerHeight - box.offsetHeight - 9));
@@ -267,8 +274,8 @@ export const MusicMenu = {
     window.removeEventListener('resize', this.position);
     window.removeEventListener('keydown', this.keys, true);
   },
-  template: `<Teleport to="body"><div v-if="panel" class="music-overlay" :class="{immersive:music.expanded,setting:!!setting}" @click.self="music.dismissMenu()" @contextmenu.self.prevent="music.dismissMenu()">
-    <div ref="menu" class="music-context" role="menu" :aria-label="title || '歌曲操作'" @contextmenu.prevent :style="{transform:'translateY('+drag+'px)'}"
+  template: `<Teleport to="body"><div v-if="panel" class="music-overlay" :class="{immersive:music.expanded,setting:!!setting,commands:!!panel.actions?.commands}" @click.self="music.dismissMenu()" @contextmenu.self.prevent="music.dismissMenu()">
+    <div ref="menu" class="music-context" role="menu" :aria-label="title || (panel.actions?.commands && panel.actions.label) || '歌曲操作'" @contextmenu.prevent :style="{transform:'translateY('+drag+'px)'}"
       @touchstart="y=$event.touches[0].clientY" @touchmove="drag=$refs.menu.scrollTop?0:Math.max(0,$event.touches[0].clientY-y)"
       @touchcancel="drag=0" @touchend="drag>75?music.dismissMenu():drag=0">
       <header v-if="!setting && !page"><img v-if="track.cover" v-media-src="track.cover" alt=""><div><b>{{track.name}}</b><span>{{track.artist}}</span></div></header>
@@ -276,7 +283,7 @@ export const MusicMenu = {
         <button aria-label="后退 15 秒" @click="music.controller.seekBy(-15)"><music-icon name="back15"/></button>
         <button aria-label="前进 15 秒" @click="music.controller.seekBy(15)"><music-icon name="forward15"/></button>
       </div>
-      <button v-for="(opt,i) in options" :role="opt.selected!=null?'menuitemradio':'menuitem'" :aria-checked="opt.selected" :key="i" :class="{split:opt.group}" :disabled="opt.disabled" @click="act(opt)">
+      <button v-for="(opt,i) in options" :role="opt.selected!=null?'menuitemradio':'menuitem'" :aria-checked="opt.selected" :key="i" :class="{split:opt.group,danger:opt.danger}" :disabled="opt.disabled" @click="act(opt)">
         <music-icon v-if="opt.icon" :name="opt.icon"/><span>{{opt.label}}</span>
         <music-icon v-if="opt.selected" name="check"/>
         <b v-else-if="opt.run==='sleep' && music.sleepText">{{music.sleepText}}</b>

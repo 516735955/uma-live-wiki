@@ -1,64 +1,12 @@
 import { CharacterPicker } from './character-picker.js';
+import { PhotoCropper } from './photo-cropper.js';
 import { nicknamePattern as pattern } from './nickname.js';
 import {
   saveAccountChange, account, accountModal, accountRequest, askAccount, loadAccountCharacters, setEditMode,
 } from '/src/web/frontend/account-state.js';
 
-let cropperReady = null;
-function ensureCropper() {
-  return Promise.all([cropperStyles(), cropperScript()]).then(([, Cropper]) => Cropper);
-}
-
-let stylesReady;
-function cropperStyles() {
-  if (stylesReady) return stylesReady;
-  stylesReady = new Promise((resolve, reject) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = '/src/web/frontend/vendor/cropperjs/cropper.min.css';
-    link.dataset.umaCropper = '1';
-    const timeout = setTimeout(() => link.onerror(), 12000);
-    link.onload = () => { clearTimeout(timeout); resolve(); };
-    link.onerror = () => {
-      clearTimeout(timeout);
-      link.remove();
-      stylesReady = null;
-      reject(new Error('裁剪样式加载失败，请重试'));
-    };
-    document.head.appendChild(link);
-  });
-  return stylesReady;
-}
-
-function cropperScript() {
-  if (window.Cropper) return Promise.resolve(window.Cropper);
-  if (cropperReady) return cropperReady;
-  const script = document.createElement('script');
-  cropperReady = new Promise((resolve, reject) => {
-    const failed = () => reject(new Error('裁剪组件加载失败'));
-    const timeout = setTimeout(failed, 12000);
-    script.onload = () => {
-      clearTimeout(timeout);
-      if (window.Cropper) resolve(window.Cropper);
-      else failed();
-    };
-    script.onerror = () => {
-      clearTimeout(timeout);
-      failed();
-    };
-    script.src = '/src/web/frontend/vendor/cropperjs/cropper.min.js';
-    script.async = true;
-    document.head.appendChild(script);
-  }).catch(error => {
-    script.remove();
-    cropperReady = null;
-    throw error;
-  });
-  return cropperReady;
-}
-
 export const AccountSettingsPanel = {
-  components: { CharacterPicker },
+  components: { CharacterPicker, PhotoCropper },
   props: { busy: Boolean },
   emits: ['logout'],
   setup(props, { emit }) {
@@ -79,22 +27,14 @@ export const AccountSettingsPanel = {
     const showCurrent = Vue.ref(false);
     const showNew = Vue.ref(false);
 
-    // Cropper.js upload state
-    const fileInput = Vue.ref(null);
-    const cropImg = Vue.ref(null);
-    const previewUrl = Vue.ref('');
+    // Shared photo cropper state
+    const avatarImage = Vue.ref('');
     const uploadError = Vue.ref('');
-    const cropReady = Vue.ref(false);
-    let cropper = null;
-    let objectUrl = '';
 
     const oshiCharacters = Vue.computed(() => account.characters.filter(c => c.canPick ?? (c.role === 'uma')));
 
     function destroyCropper() {
-      cropReady.value = false;
-      if (cropper) { try { cropper.destroy(); } catch {} cropper = null; }
-      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = ''; }
-      previewUrl.value = '';
+      avatarImage.value = '';
     }
 
     function openSub(name) {
@@ -179,67 +119,12 @@ export const AccountSettingsPanel = {
       finally { saving.value = false; }
     }
 
-    async function onFilePicked(event) {
-      const file = event.target.files?.[0];
-      event.target.value = '';
-      if (!file) return;
-      uploadError.value = '';
-      error.value = '';
-      if (file.size > 12 * 1024 * 1024) {
-        uploadError.value = '图片体积不能超过 12MB';
-        return;
-      }
-      destroyCropper();
-      objectUrl = URL.createObjectURL(file);
-      const selected = objectUrl;
-      previewUrl.value = selected;
-      try {
-        const Cropper = await ensureCropper();
-        await Vue.nextTick();
-        if (selected !== objectUrl || !cropImg.value) return;
-        await cropImg.value.decode();
-        if (selected !== objectUrl || !cropImg.value) return;
-        cropper = new Cropper(cropImg.value, {
-          ready() { if (selected === objectUrl) cropReady.value = true; },
-          aspectRatio: 1,
-          viewMode: 1,
-          dragMode: 'move',
-          autoCropArea: 0.9,
-          responsive: true,
-          restore: false,
-          guides: false,
-          center: true,
-          highlight: false,
-          cropBoxMovable: false,
-          cropBoxResizable: false,
-          toggleDragModeOnDblclick: false,
-          background: false,
-        });
-      } catch (err) {
-        if (selected !== objectUrl) return;
-        destroyCropper();
-        uploadError.value = '无法载入裁剪工具或图片，请重试或改用 PNG、JPEG 文件。未上传原图。';
-      }
-    }
-
-    function zoom(delta) {
-      if (cropper) cropper.zoom(delta);
-    }
-
-    function resetCrop() {
-      if (cropper) cropper.reset();
-    }
-
     async function saveCroppedAvatar() {
-      if (!cropReady.value || !cropper || saving.value) return;
+      if (!avatarImage.value || saving.value) return;
       saving.value = true;
       error.value = '';
       try {
-        const canvas = cropper.getCroppedCanvas({ width: 256, height: 256, imageSmoothingEnabled: true, imageSmoothingQuality: 'high' });
-        if (!canvas) throw new Error('裁剪画布不可用');
-        let dataUrl = canvas.toDataURL('image/webp', 0.9);
-        if (!dataUrl.startsWith('data:image/webp')) dataUrl = canvas.toDataURL('image/png');
-        await saveAccountChange('/avatar', { method: 'POST', body: { image: dataUrl } });
+        await saveAccountChange('/avatar', { method: 'POST', body: { image: avatarImage.value } });
         back();
       } catch (err) {
         error.value = err.message;
@@ -283,9 +168,8 @@ export const AccountSettingsPanel = {
       account, sub, avatarTab, oshiCharacters, saving, error, message, uploadError,
       accountNickname, accountModal,
       currentPassword, newPassword, confirmPassword, showCurrent, showNew,
-      fileInput, cropImg, previewUrl, cropReady,
       openSub, back, setEditMode, selectCharacterAvatar, selectOshi, saveNames, toggleSubscriptions,
-      onFilePicked, zoom, resetCrop, saveCroppedAvatar, savePassword,
+      avatarImage, saveCroppedAvatar, savePassword,
       emitLogout: () => emit('logout'),
     };
   },
@@ -419,29 +303,9 @@ export const AccountSettingsPanel = {
         </template>
 
         <template v-else>
-          <input ref="fileInput" class="account-visually-hidden" type="file" accept="image/*,.heic,.heif,.avif,.webp,.png,.jpg,.jpeg,.gif,.bmp,.tiff" @change="onFilePicked">
           <p v-if="uploadError" class="account-inline-error" role="alert">{{ uploadError }}</p>
-          <div v-if="!previewUrl" class="avatar-dropzone" @click="fileInput?.click()">
-            <span class="avatar-drop-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18q5-6 9-3t8-2"/></svg>
-            </span>
-            <span class="avatar-drop-title">选择图片</span>
-            <span class="avatar-drop-formats">PNG / JPG / WebP / GIF / AVIF / HEIC</span>
-          </div>
-          <div v-else class="avatar-cropper-box">
-            <div class="avatar-cropper-stage">
-              <img ref="cropImg" :src="previewUrl" alt="">
-            </div>
-            <div class="avatar-cropper-toolbar">
-              <div class="avatar-zoom-group">
-                <button type="button" class="settings-action-btn" aria-label="缩小" @click="zoom(-0.15)">−</button>
-                <button type="button" class="settings-action-btn" aria-label="放大" @click="zoom(0.15)">+</button>
-                <button type="button" class="settings-action-btn" @click="resetCrop">重置</button>
-                <button type="button" class="settings-action-btn" @click="fileInput?.click()">重选</button>
-              </div>
-              <button type="button" class="account-primary" :disabled="saving || !cropReady" @click="saveCroppedAvatar">{{ saving ? '保存中…' : '保存头像' }}</button>
-            </div>
-          </div>
+          <photo-cropper v-model="avatarImage" variant="avatar"
+            :saving="saving" @error="uploadError = $event" @save="saveCroppedAvatar"/>
         </template>
       </template>
 

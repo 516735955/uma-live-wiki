@@ -3,6 +3,8 @@ const fifteen = 'M8 11l1.7-1.2V16 M16.7 10h-3.5l-.3 2.8a2.2 2.2 0 1 1-.1 2.7';
 export const paths = {
   more: 'M4 12h.1 M12 12h.1 M20 12h.1',
   filter: 'M3 5h18M6 12h12M9 19h6',
+  edit: 'M15 5l4 4M4 20l4.5-1L21 6.5a2.8 2.8 0 0 0-4-4L4.5 15z',
+  select: 'M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9M9 11l3 3 9-10',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6',
   play: 'M6 4l14 8-14 8z',
   next: 'M4 5l11 7-11 7z M19 5v14',

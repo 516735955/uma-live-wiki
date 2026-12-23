@@ -111,7 +111,9 @@ export function createMusic(domains, account, api, routes) {
       return domains.routing.navigateTo(path);
     },
     dismissMenu() {
+      const anchor = music.popup?.anchor;
       music.popup = null;
+      anchor?.focus({ preventScroll: true });
     },
     rowAction(event, track, tracks) {
       if (!track || event.target.closest('a, button, input, select, textarea, [role="button"]')) return;
@@ -254,7 +256,7 @@ export function createMusic(domains, account, api, routes) {
     }
   }
   function trackFor(song, version, release) {
-    const id = typeof version === 'string' ? version : version?.id;
+    const id = typeof version === 'string' ? song?.legacy_recordings?.[version] || version : version?.id;
     const found = release ? null : playback.playableSongRelease(song, id);
     const v = found?.version ||
       (typeof version === 'object' && version) ||
@@ -284,7 +286,7 @@ export function createMusic(domains, account, api, routes) {
         setlistNo: String(p.setlist_no ?? index + 1),
         sessionId: session.id,
         sourceContext: [event.title || event.name, session.label].filter(Boolean).join(' '),
-        recordingLabel: [p.performance_variant, track.url ? '收录音源' : '现场曲目 暂无音源']
+        recordingLabel: [typeof p.performance_variant === 'string' ? p.performance_variant : p.performance_variant?.label, track.url ? '收录音源' : '现场曲目 暂无音源']
           .filter(Boolean)
           .join(' '),
         sourceUrl: routes.events(event.id, session.id),
@@ -442,6 +444,8 @@ export function createMusic(domains, account, api, routes) {
   }
   function menu(event, track, tracks = [], actions = {}) {
     if (!track) return;
+    music.notice = '';
+    music.noticeAction = null;
     event.preventDefault?.();
     event.stopPropagation?.();
     const rect = event.currentTarget?.getBoundingClientRect?.();
@@ -454,7 +458,7 @@ export function createMusic(domains, account, api, routes) {
       items,
       x: event.clientX || rect?.left || 16,
       y: event.clientY || rect?.bottom || 40,
-      anchor: actions.selection ? event.currentTarget : null,
+      anchor: actions.selection || actions.commands ? event.currentTarget : null,
       revision: ++menuRevision,
       count: null,
       versions: [],

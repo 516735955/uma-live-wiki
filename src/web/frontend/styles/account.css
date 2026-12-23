@@ -515,6 +515,7 @@ mark.selection-hit { background: transparent; color: var(--accent-ink, var(--acc
 
 /* Cropper.js Upload Box */
 .avatar-dropzone {
+    width: 100%; font: inherit;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
     height: 280px; border: 1.5px dashed var(--hairline-strong); border-radius: 16px;
     background: var(--surface-subtle); cursor: pointer;
