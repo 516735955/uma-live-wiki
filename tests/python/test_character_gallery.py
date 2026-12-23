@@ -8,6 +8,18 @@ from pipelines.media import sync_character_assets as gallery
 
 
 class CharacterGalleryTest(unittest.TestCase):
+    def test_imported_owners_use_real_ids_or_stay_private(self):
+        lookup = gallery.load_character_lookup()
+        entries = {"one": {"char_ids": ["kiyoko-hoshina", "Trainer"]},
+                   "pair": {"char_ids": ["Jou Kitahara", "Ginjirou Musaka"]},
+                   "unknown": {"char_ids": ["未收录角色"]}}
+        self.assertTrue(gallery.reconcile_owners(entries, *lookup))
+        self.assertEqual(entries["one"]["char_ids"], ["hoshinakiyoko"])
+        self.assertEqual(entries["one"]["unresolved_owners"], ["Trainer"])
+        self.assertEqual(entries["pair"]["char_ids"], ["kitaharajo", "musaka_ginjiro"])
+        self.assertEqual(entries["unknown"]["char_ids"], [])
+        self.assertFalse(gallery.reconcile_owners(entries, *lookup))
+
     def test_one_catalog_down_does_not_stop_other_or_advance_failed_source(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

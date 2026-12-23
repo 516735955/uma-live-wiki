@@ -107,7 +107,11 @@ CHARACTER_ALIASES = {
     "misato akasaka": "akasakamisato",
     "junko hosoe": "hosoejunko",
     "ginjiro musaka": "musaka_ginjiro",
+    "ginjirou musaka": "musaka_ginjiro",
     "jo kitahara": "kitaharajo",
+    "jou kitahara": "kitaharajo",
+    "kiyoko hoshina": "hoshinakiyoko",
+    "mini the lady": "minnie_the_lady",
     "fujimasa march": "fujimasamarch",
     "shinko windy": "shinkowindy",
     "spica trainer": "spica_trainer",
@@ -157,7 +161,8 @@ def load_character_lookup() -> tuple[dict[str, str], dict[str, str]]:
                     val = (row.get(field) or "").strip()
                     if val:
                         by_name[val.lower()] = cid
-                        by_name[norm_key(val)] = cid
+                        if key := norm_key(val):
+                            by_name[key] = cid
                 zh = (row.get("zh") or "").strip()
                 if zh:
                     by_zh[zh] = cid
@@ -178,10 +183,33 @@ def resolve_char_id(name: str, by_name: dict[str, str], by_zh: dict[str, str]) -
     if low in by_name:
         return by_name[low]
     nk = norm_key(n)
-    if nk in by_name:
+    if nk and nk in by_name:
         return by_name[nk]
     UNRESOLVED_CHARACTER_NAMES.add(n)
     return ""
+
+
+def reconcile_owners(entries, by_name, by_zh):
+    """Revisit imported IDs even for records no longer returned by either catalog."""
+    changed = False
+    for row in entries.values():
+        owners = set()
+        unknown = set()
+        for previous in (row.get("char_ids") or []) + (row.get("unresolved_owners") or []):
+            key = resolve_char_id(previous, by_name, by_zh)
+            if key in CANONICAL_CHARACTER_IDS:
+                owners.add(key)
+            else:
+                unknown.add(previous)
+        if sorted(owners) == row.get("char_ids") and sorted(unknown) == row.get("unresolved_owners", []):
+            continue
+        row["char_ids"] = sorted(owners)
+        if unknown:
+            row["unresolved_owners"] = sorted(unknown)
+        else:
+            row.pop("unresolved_owners", None)
+        changed = True
+    return changed
 
 
 def game_asset_stem(name: str) -> str | None:
@@ -619,9 +647,9 @@ def main() -> int:
         by_name, by_zh = load_character_lookup()
         if not CANONICAL_CHARACTER_IDS:
             raise RuntimeError("No character index; keeping the existing gallery")
-        metadata_changed = False
         manifest = load_json(manifest_path, {"schema_version": 1, "entries": {}})
         entries: dict[str, dict] = manifest.get("entries", {})
+        metadata_changed = reconcile_owners(entries, by_name, by_zh)
         umamusu_state = load_json(umamusu_state_path, {})
         cjy_state = load_json(cjy_state_path, {})
 
