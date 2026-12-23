@@ -10,7 +10,7 @@ export const template = `
                       <button @click="music.selecting ? music.resetSelection() : music.selecting=true">{{music.selecting ? '完成' : '多选'}}</button>
                       <template v-if="music.selection.length && (music.selecting || music.selection.length>1)">
                         <button @click="music.playAll(music.selection)">播放 {{ music.selection.length }} 首</button>
-                        <button @click="music.library.save(music.selection)">收藏到歌单</button>
+                        <button @click="music.library.save(music.selection)">加入歌单</button>
                         <button @click="music.enqueue(music.selection)">加入队列</button>
                       </template>
                       <button v-else :disabled="songSearchQueuing || songCatalogLoading || !songTotal" @click="addSongSearchResults"><music-icon name="queue"/>全部加入</button>
@@ -37,7 +37,7 @@ export const template = `
                         <div class="music-tools music-hero-actions">
                             <button v-if="music.detailTrack?.url" class="primary" aria-label="播放" title="播放" @click="music.play(music.detailTrack)"><music-icon name="play" :filled="true"/></button>
                             <template v-if="music.detailTrack?.songId">
-                              <button aria-label="收藏到歌单" title="收藏到歌单" @click="music.library.save([music.detailTrack])"><music-icon name="save"/></button>
+                              <button aria-label="加入歌单" title="加入歌单" @click="music.library.save([music.detailTrack])"><music-icon name="save"/></button>
                               <button :aria-pressed="music.liked(music.detailTrack)" :aria-label="music.liked(music.detailTrack)?'取消喜欢':'喜欢'" :title="music.liked(music.detailTrack)?'取消喜欢':'喜欢'" @click="music.like(music.detailTrack)">
                                 <music-icon name="heart" :filled="music.liked(music.detailTrack)"/>
                               </button>

@@ -29,10 +29,6 @@ export const MusicTransport = {
   },
   template: `
     <div :class="dock ? 'audio-dock-controls' : 'mi-controls'">
-      <div :class="dock ? 'audio-seek-tools' : 'mi-seek-tools'">
-        <button type="button" aria-label="后退 15 秒" title="后退 15 秒" @click="ctl.seekBy(-15)"><music-icon name="back15"/></button>
-        <button type="button" aria-label="前进 15 秒" title="前进 15 秒" @click="ctl.seekBy(15)"><music-icon name="forward15"/></button>
-      </div>
       <button type="button" :title="mode" :aria-label="mode" @click="ctl.cyclePlaybackMode()">
         <music-icon :name="player.playbackMode"/>
       </button>

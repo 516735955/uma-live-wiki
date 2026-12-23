@@ -243,7 +243,7 @@ body:has(.mi-player) .ml-mask {
 }
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
   :is(.music-line-main, .ml-content li, .mi-track-row, .setlist-table tr, .album-track-list > div) .music-more {
-    opacity: 0;
+    opacity: .48;
     transition: opacity 0.15s;
   }
   :is(.music-line-main, .ml-content li, .mi-track-row, .setlist-table tr, .album-track-list > div):is(

@@ -14,7 +14,7 @@ async function main() {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     const url = new URL('/zh-Hans/music/songs', baseURL);
-    url.searchParams.set('q', '必ず掴む勝利');
+    url.searchParams.set('q', 'キャロットマンキャロット');
     url.searchParams.set('listen', 'song-rap-24bd84173c');
     url.searchParams.set('recording', 'song-rap-24bd84173c-v-d95a63dfa3');
     url.searchParams.set('panel', 'info');
@@ -50,7 +50,7 @@ async function main() {
     assert.equal(await page.locator('.mi-player').count(), 0);
     for (const width of [768, 1101, 1440]) {
       await page.setViewportSize({ width, height: 800 });
-      const rect = await page.locator('.audio-dismiss').boundingBox();
+      const rect = await page.getByRole('button', {name: '关闭播放器', exact: true}).boundingBox();
       assert(rect && rect.y + rect.height <= 800 && rect.x + rect.width <= width, 'dock close button left the viewport');
     }
     await page.goto('/zh-Hans/events/live-numbered-7th-event-2026-06-20');
@@ -61,8 +61,8 @@ async function main() {
     await rows.first().waitFor();
     const ids = () => rows.evaluateAll(items => items.map(row => row.dataset.trackId));
     const original = await ids();
-    const filter = page.locator('.ml-content select[aria-label="演唱形式"]');
-    await filter.selectOption('group');
+    await page.getByRole('button', {name: '搜索歌单', exact: true}).click();
+    await page.getByRole('searchbox', {name: '搜索歌单内歌曲'}).fill('合唱');
     const subset = await ids();
     assert(subset.length > 2 && subset.length < original.length, 'expected solo and ensemble performances');
     const grip = rows.locator('[data-drag-handle]');
@@ -77,11 +77,13 @@ async function main() {
     const shown = new Set(subset);
     const expected = original.map(id => shown.has(id) ? subset.shift() : id);
     await page.goto('/zh-Hans/music/songs?library=1');
+    await page.locator('.ml-choice-row').nth(1).click();
     await rows.first().waitFor();
     assert.deepEqual(await ids(), expected, 'reopening moved hidden performances or lost the saved order');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/zh-Hans/music/playlists');
-    await page.locator('.ml-choice-row').first().tap();
+    await page.locator('.ml-choice-row').nth(1).waitFor({ state: 'attached' });
+    if (await page.locator('.ml-choice-row').nth(1).isVisible()) await page.locator('.ml-choice-row').nth(1).tap();
     await grip.first().waitFor();
     const phoneGrip = await grip.first().boundingBox();
     await page.mouse.move(phoneGrip.x + 12, phoneGrip.y + 16);

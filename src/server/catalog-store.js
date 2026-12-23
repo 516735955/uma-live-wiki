@@ -1087,6 +1087,12 @@ class CatalogStore {
   async songs(params, edit) {
     const store = await this.get();
     const query = musicSearchText(params.get('q'));
+    if (params.has('ids')) {
+      const ids = new Set(params.get('ids').split(',').map(id => id.trim()).filter(Boolean).slice(0, 50));
+      const matched = store.songRows.filter(row => ids.has(row.summary.id));
+      const items = editedRows(matched, edit, store.makeSongRow).map(row => row.summary);
+      return { build_id: store.buildId, items, total: items.length };
+    }
     const songs = editedRows(store.songRows, edit, store.makeSongRow);
     const keys = query && searchText.variants(query).filter(Boolean);
     const rows = query ? songs.filter(row => keys.some(key => row.search.includes(key))) : songs.slice();

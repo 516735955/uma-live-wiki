@@ -135,11 +135,12 @@ export const MusicMenu = {
         } else if (this.setting === 'rate') {
           for (const rate of m.rates) choice(rate + '×', rate === m.player.playbackRate, () => m.rate(rate));
         } else {
+          const active = m.player.actualQuality || m.player.quality;
           for (const [id, label] of Object.entries(m.qualityNames)) {
-            if (id === 'exhigh' || id === m.player.quality || m.player.qualityOptions.includes(id))
-              choice(label + (m.player.actualQuality === id && m.player.quality !== id ? '（当前）' : ''), id === m.player.quality, () => m.controller.setQuality(id));
+            if (m.player.qualityOptions.includes(id) || id === m.player.actualQuality)
+              choice(label, id === active, () => m.controller.setQuality(id));
           }
-          if (m.player.qualityLoading) add('quality', '正在检查音质', null, false, true);
+          if (!opts.length) add('quality', m.player.qualityLoading ? '正在检查音质' : '暂时无法获取音质', null, false, true);
         }
         return opts;
       }
@@ -178,11 +179,13 @@ export const MusicMenu = {
       if (!one || t.id !== m.player.current?.id) add('next', '下一首播放', () => m.next(items), false, !canPlay);
       if (one && t.songId)
         add('comment', '查看评论' + (count != null ? ' (' + count + ')' : ''), () => m.comment(t));
-      if (!actions?.hero) add('save', '收藏到歌单', () => m.library.save(items), true);
+      if (!actions?.hero) add('save', '加入歌单', () => m.library.save(items), true);
       if (!actions?.inQueue) add('queue', '加入播放列表', () => m.enqueue(items), false, !canPlay);
       if (one) {
         if (t.songId && !actions?.hero) add('heart', m.liked(t) ? '取消喜欢' : '喜欢', () => m.like(t));
-        if (t.sourceUrl) add('show', '查看原场次', () => m.origin(t));
+        if (t.versionId && m.liked(t) && m.library.likes.get(t.songId) !== t.versionId)
+          add('heart', '将此版本设为喜欢', () => m.like(t, true));
+        if (t.sourceUrl && !actions?.playlist && !actions?.remove) add('show', '查看原场次', () => m.origin(t));
         if (t.songId) add('share', '分享或复制链接', () => m.share(t), true);
         add('copy', '复制歌曲名称', () => m.copy(t.name));
         if (versions.length) add('album', '其他版本（' + versions.length + '）', 'versions', true);
@@ -191,6 +194,7 @@ export const MusicMenu = {
         if (t.songId) {
           if (!actions?.hero) add('song', '歌曲资料', () => m.showSong(t));
           add('show', '相关演出', () => m.showSong(t, 'performances'));
+          if (m.maintainer) add('quality', '检查音源', () => m.inspectSource(t));
         }
       }
       if (actions?.remove) add('remove', actions.label || '从列表移除', () => actions.remove(t), true);

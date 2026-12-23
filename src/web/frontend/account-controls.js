@@ -125,8 +125,7 @@ export function registerAccountControls(app, routes) {
         <p>{{ query.trim() ? '没有匹配的订阅' : '暂无'+(labels[kindFilter] || '')+name }}</p>
       </div>
       <ul v-else-if="rows.length" class="account-fav-grid">
-        <li v-for="row in rows" :key="row.kind+':'+row.entity" class="account-fav-card"
-          @contextmenu="row.kind==='song' && $root.music.favoriteMenu($event,row.entity)">
+        <li v-for="row in rows" :key="row.kind+':'+row.entity" class="account-fav-card">
           <a class="account-fav-main" :href="row.href || undefined" @click="row.href && $emit('navigate',$event,row.href)">
             <span class="account-fav-thumb" :class="'is-' + row.kind">
               <img v-if="row.image" :src="row.image" :alt="row.title" loading="lazy" decoding="async">
@@ -141,7 +140,6 @@ export function registerAccountControls(app, routes) {
               </span>
             </span>
           </a>
-          <button type="button" class="music-more" v-if="row.kind==='song'" aria-label="歌曲操作" @click="$root.music.favoriteMenu($event,row.entity)"><music-icon name="more"/></button>
           <interest-buttons :kind="row.kind" :entity="row.entity" :title="row.title"></interest-buttons>
           <slot name="extra" :row="row"></slot>
         </li>

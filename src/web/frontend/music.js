@@ -43,7 +43,7 @@ export function createMusic(domains, account, api, routes) {
     noticeAction: null,
     sleepText: '',
     rates: [.75, 1, 1.25, 1.5, 2],
-    qualityNames: { standard: '标准', exhigh: '极高', lossless: '无损', hires: 'Hi-Res' },
+    qualityNames: { standard: '标准', higher: '较高', exhigh: '极高', lossless: '无损', hires: 'Hi-Res' },
     playbackMenu(event, selection = '') {
       if (selection === 'quality') controller.loadQualityOptions();
       menu(event, player.current, [], { nowPlaying: true, selection });
@@ -71,6 +71,25 @@ export function createMusic(domains, account, api, routes) {
     select,
     resetSelection,
     notify,
+    get maintainer() { return !!account.account.user?.maintainer; },
+    async inspectSource(track) {
+      if (!track.url) return notify('该版本尚无确认的音源');
+      try {
+        const url = new URL(songs.proxySongUrl(track.url, 'exhigh'), location.origin);
+        if (url.origin !== location.origin || url.pathname !== '/api/audio' || !url.searchParams.has('track'))
+          return notify('该版本使用外部音源');
+        url.searchParams.set('info', '1');
+        url.searchParams.set('levels', '1');
+        const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+        if (response.status === 404) return notify('录音未收录，待核对版本');
+        if (!response.ok) throw new Error();
+        const info = await response.json();
+        if (info.status === 'preview') return notify('当前只返回了试听片段');
+        if (info.status !== 'full') return notify('暂未确认完整音源，请稍后复查');
+        const source = info.source === 'radio' ? '使用电台备源' : info.hasAlternative ? '专辑音轨，已匹配电台' : '专辑音轨';
+        notify([source, ...info.levels.map(id => music.qualityNames[id])].join('  '));
+      } catch { notify('检查音源失败，请稍后重试'); }
+    },
     play,
     playAll,
     playAt,
@@ -114,18 +133,6 @@ export function createMusic(domains, account, api, routes) {
     },
     openVoice(id) {
       if (id) return music.visit(routes.voiceActors(id));
-    },
-    async favoriteMenu(event, id) {
-      event.preventDefault();
-      const { clientX, clientY } = event;
-      try {
-        const song = await getSong(id);
-        if (!song) return;
-        account.closeAccountModal();
-        menu({ clientX, clientY }, trackFor(song));
-      } catch {
-        notify('歌曲暂时无法载入');
-      }
     },
     origin(track) {
       if (!track.sourceUrl?.startsWith(routes.events() + '/')) return;
@@ -420,15 +427,10 @@ export function createMusic(domains, account, api, routes) {
     return copy(url);
   }
   function liked(track) {
-    return !!track?.songId && !!account.accountItem('song', track.songId)?.favorite;
+    return !!track?.songId && !!music.library?.likes.has(track.songId);
   }
-  async function like(track) {
-    if (!account.account.user) return account.openAccountModal('login');
-    try {
-      await account.updateItem('song', track.songId, track.name, 'favorite', !liked(track));
-    } catch (e) {
-      notify(e.message);
-    }
+  function like(track, prefer = false) {
+    return music.library.updateLike(track, prefer || !liked(track));
   }
   function comment(track) {
     if (player.current?.songId === track.songId && !music.library.shown) return open('comments');

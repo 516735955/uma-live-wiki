@@ -45,7 +45,7 @@ export const template = `
                     <div class="entity-cover album-cover-detail"><img v-media-src="coverThumb(albumDetail.data.cover,720)" :data-original="albumDetail.data.cover" :alt="albumDetail.data.name" fetchpriority="high" @error="onCatalogImageError($event)"></div>
                     <div class="entity-intro"><span class="entity-kind">{{ albumDetail.data.type || '专辑' }}</span><h1>{{ albumHeading }}</h1><dl class="entity-meta"><div><dt>发行日期</dt><dd>{{ albumDetail.data.release || '—' }}</dd></div><div><dt>商品编号</dt><dd>{{ albumDetail.data.catalog || '—' }}</dd></div><div v-if="albumDetail.data.company"><dt>发行公司</dt><dd>{{ albumDetail.data.company }}</dd></div></dl><div class="music-tools music-hero-actions">
                         <button v-if="albumPlayableCount(albumDetail)" class="primary" @click="music.playAll(music.albumTracks,albumHeading)" aria-label="播放全部" title="播放全部"><music-icon name="play" filled="true"/></button>
-                        <button v-if="music.albumTracks.length" @click="music.library.save(music.albumTracks)" aria-label="收藏到歌单" title="收藏到歌单"><music-icon name="save"/></button>
+                        <button v-if="music.albumTracks.length" @click="music.library.save(music.albumTracks)" aria-label="加入歌单" title="加入歌单"><music-icon name="save"/></button>
                         <button v-if="albumPlayableCount(albumDetail)" @click="music.enqueue(music.albumTracks)" aria-label="加入队列" title="加入队列"><music-icon name="queue"/></button>
                         <account-actions kind="album" :entity="albumDetail.data.id" :title="albumHeading"></account-actions>
                       </div></div>

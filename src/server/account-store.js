@@ -9,7 +9,7 @@ const day = 86_400;
 const sessionSeconds = 30 * day;
 const codeSeconds = 10 * 60;
 const dummyPassword = 'scrypt:' + randomBytes(16).toString('hex') + ':' + '0'.repeat(128);
-const favoriteFilter = "favorite=1 AND kind IN ('character','voice','song','album','event')";
+const favoriteFilter = "favorite=1 AND kind IN ('character','voice','event')";
 const profileColumns = ['nickname', 'game_nickname', 'oshi_character', 'avatar_kind', 'avatar_value'];
 const submissionStatuses = ['received', 'checking', 'needs_info', 'accepted', 'closed'];
 const queries = {
@@ -118,7 +118,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     CREATE TABLE IF NOT EXISTS playlists (
       id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', cover TEXT NOT NULL DEFAULT '',
-      created INTEGER NOT NULL, updated INTEGER NOT NULL, import_id TEXT NOT NULL DEFAULT ''
+      created INTEGER NOT NULL, updated INTEGER NOT NULL, import_id TEXT NOT NULL DEFAULT '', system_key TEXT NOT NULL DEFAULT ''
     );
     CREATE INDEX IF NOT EXISTS playlists_user ON playlists(user_id, updated DESC, id DESC);
     CREATE TABLE IF NOT EXISTS playlist_items (
@@ -185,7 +185,9 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     db.exec("UPDATE users SET nickname='用户' || substr(CAST(id AS TEXT), -6) WHERE nickname=''");
     const playlistColumns = new Set(db.prepare('PRAGMA table_info(playlists)').all().map(col => col.name));
     if (!playlistColumns.has('import_id')) db.exec("ALTER TABLE playlists ADD COLUMN import_id TEXT NOT NULL DEFAULT ''");
+    if (!playlistColumns.has('system_key')) db.exec("ALTER TABLE playlists ADD COLUMN system_key TEXT NOT NULL DEFAULT ''");
     db.exec("CREATE UNIQUE INDEX IF NOT EXISTS playlists_user_import ON playlists(user_id, import_id) WHERE import_id<>''");
+    db.exec("CREATE UNIQUE INDEX IF NOT EXISTS playlists_user_system ON playlists(user_id, system_key) WHERE system_key<>''");
     if (!db.prepare('PRAGMA table_info(music_comments)').all().some(col => col.name === 'submission_id'))
       db.exec('ALTER TABLE music_comments ADD COLUMN submission_id TEXT');
     db.exec('CREATE UNIQUE INDEX IF NOT EXISTS music_comments_submission ON music_comments(user_id, submission_id) WHERE submission_id IS NOT NULL');
@@ -387,6 +389,13 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
   }
 
   function addFavorite(user, kind, entity) {
+    // Songs are represented by the user's fixed liked playlist. Keep the old
+    // personal row as a read-only migration source, but never create one for a
+    // new like.
+    if (kind === 'song') {
+      updateLikedSong(user, entity, true, null, true);
+      return true;
+    }
     if (sql('SELECT 1 FROM personal WHERE user_id=? AND kind=? AND entity=? AND favorite=1').get(user, kind, entity)) return true;
     if (sql('SELECT count(*) AS count FROM personal WHERE user_id=? AND ' + favoriteFilter).get(user).count >= 2000) return false;
     sql(`INSERT INTO personal(user_id,kind,entity,favorite,updated) VALUES (?,?,?,1,?)
@@ -397,6 +406,10 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
   function updateFavorite(user, kind, entity, value) {
     return transaction(() => {
       if (value) return addFavorite(user, kind, entity);
+      if (kind === 'song') {
+        updateLikedSong(user, entity, false, null, true);
+        return true;
+      }
       sql('DELETE FROM personal WHERE user_id=? AND kind=? AND entity=?').run(user, kind, entity);
       sql('DELETE FROM subscriptions WHERE user_id=? AND kind=? AND entity=?').run(user, kind, entity);
       return true;
@@ -435,9 +448,80 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     }
     return clean;
   }
+  function ensureLikedPlaylist(user) {
+    let row = sql("SELECT id FROM playlists WHERE user_id=? AND system_key='liked'").get(user);
+    if (!row) {
+      const now = clock();
+      sql('INSERT OR IGNORE INTO playlists(user_id,name,description,cover,created,updated,import_id,system_key) VALUES (?,?,?,?,?,?,?,?)')
+        .run(user, '我喜欢的音乐', '', '', now, now, '', 'liked');
+      row = sql("SELECT id FROM playlists WHERE user_id=? AND system_key='liked'").get(user);
+    }
+    const favorites = sql("SELECT entity FROM personal WHERE user_id=? AND kind='song' AND favorite=1 ORDER BY updated ASC,entity ASC").all(user);
+    if (!favorites.length) return row.id;
+    const existing = new Set(sql("SELECT json_extract(track_json,'$.songId') AS song FROM playlist_items WHERE playlist_id=?").all(row.id).map(item => String(item.song || '')));
+    let position = Number(sql('SELECT max(position) AS position FROM playlist_items WHERE playlist_id=?').get(row.id)?.position || 0) + 1;
+    const now = clock();
+    for (const favorite of favorites) {
+      const songId = String(favorite.entity);
+      if (existing.has(songId)) continue;
+      sql('INSERT INTO playlist_items(playlist_id,position,track_json,created,updated) VALUES (?,?,?,?,?)').run(
+        row.id, position++, JSON.stringify({ id: songId, songId, name: songId, sourceContext: '我喜欢的音乐' }), now, now,
+      );
+    }
+    return row.id;
+  }
+  function likedSongRows(user) {
+    const playlistId = ensureLikedPlaylist(user);
+    return sql("SELECT json_extract(track_json,'$.songId') AS songId, json_extract(track_json,'$.versionId') AS versionId FROM playlist_items WHERE playlist_id=? AND json_extract(track_json,'$.songId') IS NOT NULL ORDER BY position,id").all(playlistId);
+  }
+  function updateLikedSong(user, songId, value, rawTrack = null, managed = false) {
+    const work = () => {
+      const playlistId = ensureLikedPlaylist(user);
+      const existing = sql("SELECT id,track_json FROM playlist_items WHERE playlist_id=? AND json_extract(track_json,'$.songId')=? ORDER BY position,id LIMIT 1").get(playlistId, songId);
+      if (!value) {
+        sql("DELETE FROM personal WHERE user_id=? AND kind='song' AND entity=?").run(user, songId);
+        sql("DELETE FROM playlist_items WHERE playlist_id=? AND json_extract(track_json,'$.songId')=?").run(playlistId, songId);
+        sql('UPDATE playlists SET updated=? WHERE id=?').run(clock(), playlistId);
+        return likedSongRows(user);
+      }
+      if (existing && !rawTrack) return likedSongRows(user);
+      const track = normalizePlaylistTrack(rawTrack || { id: songId, songId, name: songId, sourceContext: '我喜欢的音乐' });
+      track.songId = songId;
+      if (!track.id) track.id = songId;
+      const now = clock();
+      if (existing) sql('UPDATE playlist_items SET track_json=?,updated=? WHERE id=?').run(JSON.stringify(track), now, existing.id);
+      else {
+        const position = Number(sql('SELECT max(position) AS position FROM playlist_items WHERE playlist_id=?').get(playlistId)?.position || 0) + 1;
+        sql('INSERT INTO playlist_items(playlist_id,position,track_json,created,updated) VALUES (?,?,?,?,?)').run(playlistId, position, JSON.stringify(track), now, now);
+      }
+      sql('UPDATE playlists SET updated=? WHERE id=?').run(now, playlistId);
+      return likedSongRows(user);
+    };
+    return managed ? work() : transaction(work);
+  }
+  function importLikedSongs(user, tracks = []) {
+    return transaction(() => {
+      const playlistId = ensureLikedPlaylist(user);
+      const existing = new Set(likedSongRows(user).map(row => String(row.songId)));
+      let position = Number(sql('SELECT max(position) AS position FROM playlist_items WHERE playlist_id=?').get(playlistId)?.position || 0) + 1;
+      const now = clock();
+      for (const raw of tracks) {
+        const track = normalizePlaylistTrack(raw);
+        const songId = String(track.songId || '');
+        if (!songId || existing.has(songId)) continue;
+        track.songId = songId;
+        if (!track.id) track.id = songId;
+        sql('INSERT INTO playlist_items(playlist_id,position,track_json,created,updated) VALUES (?,?,?,?,?)').run(playlistId, position++, JSON.stringify(track), now, now);
+        existing.add(songId);
+      }
+      sql('UPDATE playlists SET updated=? WHERE id=?').run(now, playlistId);
+      return likedSongRows(user);
+    });
+  }
   function playlistRows(user) {
+    ensureLikedPlaylist(user);
     return sql(
-      'SELECT id,name,description,cover,created,updated,import_id FROM playlists WHERE user_id=? ORDER BY updated DESC,id DESC',
+      'SELECT id,name,description,cover,created,updated,import_id,system_key FROM playlists WHERE user_id=? ORDER BY system_key DESC,updated DESC,id DESC',
     )
       .all(user)
       .map((row) => ({
@@ -467,7 +551,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
   }
   function playlist(user, id) {
     const row = sql(
-      'SELECT id,name,description,cover,created,updated,import_id FROM playlists WHERE user_id=? AND id=?',
+      'SELECT id,name,description,cover,created,updated,import_id,system_key FROM playlists WHERE user_id=? AND id=?',
     ).get(user, id);
     if (!row) return null;
     row.items = sql(
@@ -491,17 +575,18 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
           .trim()
           .slice(0, 80) || '我的歌单';
       const row = sql(
-        'INSERT INTO playlists(user_id,name,description,cover,created,updated,import_id) VALUES (?,?,?,?,?,?,?) RETURNING id',
+        'INSERT INTO playlists(user_id,name,description,cover,created,updated,import_id,system_key) VALUES (?,?,?,?,?,?,?,?) RETURNING id',
       ).get(
         user,
         name,
         String(fields.description || '')
           .trim()
           .slice(0, 240),
-        String(fields.cover || '').slice(0, 1000),
+        String(fields.cover || '').slice(0, 400000),
         now,
         now,
         String(fields.importId || '').slice(0, 120),
+        '',
       );
       let position = 1;
       for (const raw of Array.isArray(fields.tracks) ? fields.tracks : []) {
@@ -542,7 +627,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       sql('UPDATE playlists SET name=?,description=?,cover=?,updated=? WHERE id=? AND user_id=?').run(
         fields.name == null ? old.name : String(fields.name).trim().slice(0, 80) || old.name,
         fields.description == null ? old.description : String(fields.description).trim().slice(0, 240),
-        fields.cover == null ? old.cover : String(fields.cover).slice(0, 1000),
+        fields.cover == null ? old.cover : String(fields.cover).slice(0, 400000),
         now,
         id,
         user,
@@ -551,7 +636,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
     });
   }
   function deletePlaylist(user, id) {
-    return Boolean(sql('DELETE FROM playlists WHERE id=? AND user_id=?').run(id, user).changes);
+    return Boolean(sql("DELETE FROM playlists WHERE id=? AND user_id=? AND system_key='' ").run(id, user).changes);
   }
   function addPlaylistItems(user, id, tracks = [], { replace = false, restorePositions, previousIds } = {}) {
     return transaction(() => {
@@ -627,6 +712,26 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       if (!returnRemoved) return result;
       const selected = new Set(list);
       return { playlist: result, removed: row.items.filter(item => selected.has(item.id)) };
+    });
+  }
+  function movePlaylistItems(user, sourceId, targetId, ids = []) {
+    return transaction(() => {
+      if (sourceId === targetId) return { conflict: true };
+      const source = playlist(user, sourceId);
+      const target = playlist(user, targetId);
+      if (!source || !target || source.system_key || target.system_key) return null;
+      const wanted = new Set(ids.map(Number).filter(Number.isInteger));
+      const selected = source.items.filter(item => wanted.has(item.id));
+      if (!selected.length || selected.length !== wanted.size) return { invalid: true };
+      const now = clock();
+      let position = Number(target.items.at(-1)?.position || 0) + 1;
+      for (const item of selected) {
+        sql('INSERT INTO playlist_items(playlist_id,position,track_json,created,updated) VALUES (?,?,?,?,?)')
+          .run(targetId, position++, JSON.stringify(normalizePlaylistTrack(item.track)), now, now);
+      }
+      sql('DELETE FROM playlist_items WHERE playlist_id=? AND id IN (' + selected.map(() => '?').join(',') + ')').run(sourceId, ...selected.map(item => item.id));
+      sql('UPDATE playlists SET updated=? WHERE id IN (?,?)').run(now, sourceId, targetId);
+      return { source: playlist(user, sourceId), target: playlist(user, targetId) };
     });
   }
 
@@ -925,7 +1030,7 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
   return {
     battlePlayers, nameTaken, issueCode, verifyCode, loginWithPassword, setPassword, seedAccounts, userForToken, updateProfile, removeUnusedAvatar,
     updateFavorite, submissions, submit, addEvidence, queue, review,
-    playlists: playlistRows, playlist, createPlaylist, importPlaylist, updatePlaylist, deletePlaylist, addPlaylistItems, reorderPlaylist, removePlaylistItems,
+    playlists: playlistRows, playlist, createPlaylist, importPlaylist, updatePlaylist, deletePlaylist, addPlaylistItems, reorderPlaylist, removePlaylistItems, movePlaylistItems,
     comments, userComments, addComment, deleteComment, likeComment, reportComment, moderateComment, moderationQueue,
     reportedComments, muteUser, unmuteUser, mutedUsers,
     consumeChallenge(nonce, expiry, now) {
@@ -958,6 +1063,9 @@ function openAccountStore(file, secret, clock = () => Math.floor(Date.now() / 10
       });
     },
     personal(user) { return sql(queries.favorites).all(user); },
+    likedSongs(user) { return likedSongRows(user); },
+    updateLikedSong,
+    importLikedSongs,
     subscriptions(user) {
       return sql('SELECT kind,entity,created FROM subscriptions WHERE user_id=? ORDER BY created DESC').all(user);
     },

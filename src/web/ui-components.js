@@ -442,6 +442,7 @@
               </button>
               <button class="audio-dismiss" type="button" aria-label="关闭播放器" @click="$emit('dismiss')"><music-icon name="close"/></button>
             </div>
+            <button class="audio-dismiss audio-dismiss-mobile" type="button" aria-label="关闭播放器" @click="$emit('dismiss')"><music-icon name="close"/></button>
           </div>
           <div v-if="player.status==='error'" class="audio-error" role="alert"><span>{{ player.error }}</span><button type="button" @click="$emit('retry')">重试</button></div>
           <div class="audio-live-status" aria-live="polite">{{ statusText }}</div>

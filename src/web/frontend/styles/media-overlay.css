@@ -8,22 +8,15 @@
  */
 
 /* --- 0. Seamless Focus Handling (zero jarring rectangular browser focus boxes) --- */
-:focus,
-:focus-visible,
-button:focus-visible,
-a:focus-visible,
-.audio-control:focus-visible,
-.audio-queue-toggle:focus-visible,
-.audio-dismiss:focus-visible,
-.audio-dock-vocalists button:focus-visible,
-.audio-dock-progress input:focus-visible,
-.audio-queue-play:focus-visible,
-.ui-disclosure-summary:focus-visible,
-.entity-action:focus-visible,
-.entity-tabs button:focus-visible,
-.news-language:focus-visible,
-.uma-image-viewer :is(button, a):focus-visible {
-    outline: none !important;
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible {
+    outline: 2px solid var(--ui-cobalt, #3157ed);
+    outline-offset: 2px;
+}
+.mi-player :focus-visible,
+.audio-dock :focus-visible,
+body.ui-theme-dark :focus-visible {
+    outline-color: rgba(255, 255, 255, .9);
 }
 
 /* --- 1. Modernized Native <details> Disclosures (replaces ▼ + rigid hairlines) --- */

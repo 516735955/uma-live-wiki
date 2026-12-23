@@ -1,7 +1,7 @@
 import { checkCancelled } from './request-signal.js';
 
 const prefix = '/api/account';
-export const accountKinds = { character: '角色', voice: '声优', event: '活动', song: '歌曲', album: '专辑' };
+export const accountKinds = { character: '角色', voice: '声优', event: '活动' };
 export const subscriptionKinds = new Set(['character','voice','event']);
 export const accountQuestion = Vue.shallowRef(null);
 export function askAccount(title, description, action) {
@@ -28,7 +28,7 @@ function savedEditMode() {
 
 export const account = Vue.reactive({
   enabled: false, emailLogin: false, user: null, ready: false, sessionError: '',
-  items: [], notifications: [], newsSubscribed: false,
+  items: [], likedSongs: [], notifications: [], newsSubscribed: false,
   loading: false, dataError: '', message: '', turnstileSiteKey: '',
   editMode: savedEditMode(),
   characters: [], charactersLoaded: false,
@@ -94,6 +94,7 @@ function setUser(user) {
     identityRevision++;
     stateRevision += 1;
     account.items = [];
+    account.likedSongs = [];
     account.newsSubscribed = false;
     account.notifications = [];
     account.loading = false;
@@ -183,12 +184,14 @@ export async function loadAccountCharacters() {
 export async function refreshAccount() {
   if (!account.user) return;
   const ticket = ++stateRevision;
+  const likes = account.likedSongs;
   account.loading = true;
   account.dataError = '';
   try {
     const data = await accountRequest('/state');
     if (ticket !== stateRevision) return;
     account.items = data.items;
+    if (likes === account.likedSongs) account.likedSongs = data.likedSongs || [];
     account.newsSubscribed = !!data.newsSubscribed;
     account.notifications = data.notifications;
   } catch (error) {

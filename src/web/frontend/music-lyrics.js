@@ -28,6 +28,18 @@ function alignTokens(text, tokens, words) {
       if (wordEnd <= end) { wordStart = wordEnd; wordIndex++; }
     }
     cursor = end;
+    // Keep Japanese punctuation with the word it belongs to on narrow screens.
+    // Retain each timed span so line wrapping never changes the karaoke fill.
+    const previous = result.at(-1);
+    if (previous && /^[「『（【〈《“‘(]+$/u.test(previous.text)) {
+      result.pop();
+      part.text = previous.text + raw;
+      part.runs.unshift(...previous.runs);
+    } else if (previous && /^[」』）】〉》”’)、。，．！？!?…ー]+$/u.test(raw) && !part.romaji && !part.kana) {
+      previous.text += raw;
+      previous.runs.push(...part.runs);
+      continue;
+    }
     result.push(part);
   }
   return result;
@@ -113,6 +125,7 @@ export const MusicLyrics = {
     },
     sourceLabel() {
       const source = this.version?.lyrics?.source || '';
+      if (source === 'verified_backing') return '同曲录音比对校时';
       return ({ umamusu_wiki:'Umamusu Wiki', netease_recording_metadata:'网易云音乐', netease:'网易云音乐', netease_yrc:'网易云音乐', utaten:'UtaTen', official:'官方歌词', lyrimuse:'LyriMuse', lrclib:'LRCLIB' })[source.toLowerCase()] || source || '站内整理';
     },
     translationCredit() {
@@ -342,6 +355,7 @@ export const MusicLyrics = {
   },
   template: `<section class="ml-lyrics" :class="{embedded:!compact}" :style="{'--lyric-scale':size}" @keydown.esc="dismissSettings">
     <div class="ml-lines" v-if="lines.length" ref="lines" @wheel.stop="browse" @touchmove.stop.passive="browse" @pointerdown.self="browse" @keydown.page-down="browse" @keydown.page-up="browse">
+      <p v-if="!timed" class="ml-plain">歌词暂时无法滚动</p>
       <button v-for="(row,i) in lines" :key="row.id" :data-line="row.id"
         :class="{current:i===focused||(active>=0 && follow && row.start!=null && row.start===lines[active].start), distant:compact && follow && focused>=0 && Math.abs(i-focused)>2}"
         :aria-current="i===focused?'true':undefined" @click="choose(row,i)">
@@ -365,7 +379,6 @@ export const MusicLyrics = {
     <p v-else class="ml-blank">{{music.loading && compact?'正在加载歌词':version?.instrumental?'纯音乐':version?'此版本暂无歌词':'暂无歌词'}}</p>
     <button v-if="!follow&&timed&&same" class="ml-resume" @click="resume">${icon('locate')} 当前句</button>
     <div class="ml-lyricbar" ref="adjust" v-if="lines.length">
-      <span v-if="!timed" class="ml-plain">未对时</span>
       <button v-if="hasReading||canTranslation" aria-label="读音与译文" title="读音与译文" :aria-expanded="settings==='language'" @click="toggleSettings('language')">${icon('language')}</button>
       <button aria-label="歌词设置" title="歌词设置" :aria-expanded="settings==='layout'" @click="toggleSettings('layout')">${icon('sliders')}</button>
       <button aria-label="歌词来源" title="歌词来源" :aria-expanded="settings==='source'" @click="toggleSettings('source')">${icon('info')}</button>
@@ -390,7 +403,6 @@ export const MusicLyrics = {
         <p>{{sourceLabel}}</p>
         <p v-if="translationCredit">{{translationCredit}}</p>
         <p v-if="automatic">Kuromoji 自动标注读音</p>
-        <p v-if="partial">部分歌词未对时</p>
       </template>
     </div>
   </section>`,

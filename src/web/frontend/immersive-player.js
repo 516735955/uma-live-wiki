@@ -1,5 +1,7 @@
-import { icon, clock } from '/src/web/frontend/player-icons.js';
+import { icon, clock, createDialogFocusTrap } from '/src/web/frontend/player-icons.js';
 
+const portrait = window.matchMedia?.('(max-width: 767px) and (orientation: portrait)');
+const panels = [{id:'lyrics',label:'歌词'},{id:'info',label:'信息'},{id:'related',label:'相关'},{id:'comments',label:'评论'}];
 export const ImmersivePlayer = {
   props: ['music'],
   data: () => ({
@@ -10,9 +12,11 @@ export const ImmersivePlayer = {
     fullscreenOwned: false,
     touch: null,
     lyrics: false,
+    mobileLayout: !!portrait?.matches,
     scrolled: false,
     commentsReady: false,
     fullscreenActive: false,
+    focusTrap: createDialogFocusTrap(),
   }),
   computed: {
     player() {
@@ -29,6 +33,13 @@ export const ImmersivePlayer = {
     },
     open() {
       return this.music.expanded;
+    },
+    views() {
+      return panels.filter(item => item.id !== 'comments' || this.current?.songId);
+    },
+    currentView() {
+      if (this.scrolled || this.music.tab === 'comments') return 'comments';
+      return this.tab;
     },
     tab() {
       return ['related', 'info'].includes(this.music.tab) ? this.music.tab : 'lyrics';
@@ -56,6 +67,22 @@ export const ImmersivePlayer = {
         { label: '同专辑曲目', rows: album },
       ].filter((group) => group.rows.length);
     },
+    lyricPreview() {
+      if (!this.mobileLayout || this.lyrics) return null;
+      const lyric = this.music.version?.lyrics;
+      const rows = lyric?.timings?.filter(row => row.line_id);
+      if (!rows?.length) return lyric?.lines?.length ? { text: '查看歌词' } : null;
+      const now = this.progress.position * 1000;
+      let active = rows[0];
+      for (const row of rows) {
+        const start = Number(row.start ?? row.start_ms ?? row.time ?? 0);
+        if (start <= now) active = row;
+        else break;
+      }
+      const text = lyric.lines?.[lyric.line_ids?.indexOf(active.line_id)] || active.text;
+      if (!text) return null;
+      return { text };
+    },
     armAngle() {
       // In the SVG coordinate space, move the stylus along the arm's arc at a constant radial pitch.
       const { position, percent } = this.progress;
@@ -73,12 +100,15 @@ export const ImmersivePlayer = {
     },
   },
   mounted() {
+    portrait?.addEventListener('change', this.updateLayout);
     document.addEventListener('keydown', this.key);
     document.addEventListener('fullscreenchange', this.fullscreenChanged);
   },
   beforeUnmount() {
+    portrait?.removeEventListener('change', this.updateLayout);
     document.removeEventListener('keydown', this.key);
     document.removeEventListener('fullscreenchange', this.fullscreenChanged);
+    this.focusTrap.deactivate(false);
   },
   watch: {
     open(v) {
@@ -87,9 +117,13 @@ export const ImmersivePlayer = {
       this.resetTouch();
       if (v) {
         this.lyrics = this.music.startWithLyrics || ['info', 'related'].includes(this.music.tab) || !!this.music.focusLine;
-        this.$nextTick(() => this.panel(this.music.tab, 'instant'));
+        this.$nextTick(() => {
+          this.panel(this.music.tab, 'instant');
+          this.focusTrap.activate(this.$refs.dialog);
+        });
       } else if (this.fullscreenOwned && document.fullscreenElement === document.documentElement)
         document.exitFullscreen?.();
+      if (!v) this.focusTrap.deactivate();
     },
     'music.tab'(v) {
       if (this.open) this.panel(v);
@@ -103,6 +137,7 @@ export const ImmersivePlayer = {
     },
   },
   methods: {
+    updateLayout() { this.mobileLayout = portrait.matches; },
     clock,
     key(e) {
       if (
@@ -159,11 +194,25 @@ export const ImmersivePlayer = {
     },
     change(tab) {
       this.music.tab = tab;
+      if (tab === 'comments') {
+        this.panel('comments');
+        return;
+      }
+      if (tab === 'record') {
+        this.music.tab = 'lyrics';
+        this.lyrics = false;
+        this.scrolled = false;
+        this.top();
+        return;
+      }
+      this.lyrics = true;
+      this.scrolled = false;
+      this.top();
       this.$nextTick(() => this.$refs.lyric?.reveal(this.$refs.lyric.focused, true));
     },
     summaryAction() {
       if (this.scrolled || this.music.tab === 'comments') return this.top();
-      if (this.lyrics || this.tab !== 'lyrics') return this.flip();
+      if (this.mobileLayout && this.lyrics) return this.change('record');
       this.change('info');
     },
     onScroll(event) {
@@ -177,12 +226,11 @@ export const ImmersivePlayer = {
       if (!this.fullscreenActive) this.fullscreenOwned = false;
     },
     flip() {
-      if (this.$refs.record?.offsetWidth && this.$refs.right?.offsetWidth) {
-        this.ctl.togglePlay();
+      if (this.mobileLayout && this.$refs.record?.offsetWidth) {
+        this.change('lyrics');
         return;
       }
-      this.lyrics = !this.lyrics;
-      this.change('lyrics');
+      this.ctl.togglePlay();
     },
     resetTouch() {
       this.touch = null;
@@ -233,7 +281,7 @@ export const ImmersivePlayer = {
     },
   },
   template: `<Teleport to="body"><Transition name="mi-rise">
-   <section v-if="open && current" class="mi-player" role="dialog" aria-label="正在播放" :class="{'show-words':lyrics,'has-scrolled':scrolled,'mi-drag':touch}"
+   <section v-if="open && current" ref="dialog" tabindex="-1" class="mi-player" role="dialog" aria-modal="true" aria-label="正在播放" :class="{'show-words':lyrics,'has-scrolled':scrolled,'mi-drag':touch}"
      :style="{...music.lighting,'--drag-x':dragX+'px','--drag-y':dragY+'px'}"
      @touchstart.passive="swipeStart" @touchmove.passive="swipeMove" @touchend="swipeEnd" @touchcancel="resetTouch">
     <Transition name="mi-wash">
@@ -241,18 +289,21 @@ export const ImmersivePlayer = {
     </Transition>
     <header class="mi-header">
       <button aria-label="收起播放器" title="收起播放器" @click="music.close()">${icon('minimize')}</button>
-      <button class="mi-summary" :aria-label="scrolled?'回到播放页':lyrics?'切换到唱片':'查看歌曲信息'" @click="summaryAction">
+      <button class="mi-summary" :aria-label="scrolled?'回到播放页':mobileLayout && lyrics?'回到唱片':'歌曲信息'" @click="summaryAction">
         <img v-if="current.cover" v-media-src="current.cover" alt="">
-        <span><b>{{current.name}}</b><small class="mi-singers" v-credit-scroll :key="current.id"><span>{{music.singerLine}}</span></small></span>
+        <span><b class="mi-singers" v-credit-scroll :key="'title-'+current.id"><span>{{current.name}}</span></b><small class="mi-singers" v-credit-scroll :key="current.id"><span>{{music.singerLine}}</span></small></span>
       </button>
       <button class="mi-full" :title="fullscreenActive?'退出全屏':'全屏'" :aria-label="fullscreenActive?'退出全屏':'全屏'" @click="fullscreen"><music-icon :name="fullscreenActive?'restore':'fullscreen'"/></button>
-      <button class="mi-header-tools" aria-label="更多播放操作" title="更多播放操作" @click="music.playbackMenu($event)">${icon('more')}</button>
-      <button v-if="current.songId" class="mi-share" aria-label="分享歌曲" title="分享歌曲" @click="music.share(current)">${icon('share')}</button>
+      <button v-if="mobileLayout && lyrics && !scrolled" class="mi-header-tools" aria-label="切换唱片" title="切换唱片" @click="change('record')"><music-icon name="album"/></button>
+      <button v-if="current.songId && (!mobileLayout || !lyrics || scrolled)" class="mi-share" aria-label="分享歌曲" title="分享歌曲" @click="music.share(current)">${icon('share')}</button>
+      <nav v-if="!mobileLayout" class="mi-view-tabs" role="tablist" aria-label="播放页视图">
+        <button v-for="item in views" :key="item.id" role="tab" :aria-selected="currentView===item.id" @click="change(item.id)">{{item.label}}</button>
+      </nav>
     </header>
     <div class="mi-scroll" ref="scroll" @scroll.passive="onScroll">
       <div class="mi-stage" ref="body">
         <div class="mi-left">
-          <button ref="record" class="mi-vinyl" :class="{spinning:player.status==='playing'}" @click="flip" aria-label="唱片" :title="playing?'暂停':'播放'">
+          <button ref="record" class="mi-vinyl" :class="{spinning:player.status==='playing'}" @click="flip" aria-label="唱片" :title="mobileLayout?'查看歌词':playing?'暂停':'播放'">
             <div class="mi-disc"><img v-if="current.cover" v-media-src="current.cover" :key="current.id" :alt="current.name"><i></i></div>
             <svg class="mi-arm" viewBox="0 0 300 270" aria-hidden="true">
               <defs><linearGradient id="armSteel" x1="0" y1="0" x2=".9" y2=".15">
@@ -283,9 +334,12 @@ export const ImmersivePlayer = {
               <circle cx="49" cy="37" r="20" fill="url(#armBearing)"/><circle cx="49" cy="37" r="9" fill="#52525b" stroke="#eee"/><circle cx="49" cy="37" r="6.5" fill="url(#armSteel)"/>
             </svg>
           </button>
+          <button v-if="lyricPreview && !lyrics" class="mi-lyric-preview" type="button" aria-label="打开歌词" @click="change('lyrics')">
+            <span>{{lyricPreview.text}}</span>
+          </button>
           <div class="mi-actions">
             <button v-if="current.songId" :aria-pressed="music.liked(current)" :class="{liked:music.liked(current)}" :title="music.liked(current)?'取消喜欢':'喜欢'" :aria-label="music.liked(current)?'取消喜欢':'喜欢'" @click="music.like(current)">${icon('heart')}</button>
-            <button title="收藏到歌单" aria-label="收藏到歌单" @click="music.library.save([current])"><music-icon name="save"/></button>
+            <button title="加入歌单" aria-label="加入歌单" @click="music.library.save([current])"><music-icon name="save"/></button>
             <button v-if="current.songId" aria-label="评论" title="查看评论" @click="comments">${icon('comment')}</button>
             <button title="更多操作" aria-label="更多操作" @click="music.playbackMenu($event)">${icon('more')}</button>
           </div>
@@ -304,6 +358,12 @@ export const ImmersivePlayer = {
           </div>
           <button v-if="music.error" @click="music.loadDetails()">{{music.error}}</button>
           <music-lyrics v-else v-show="tab==='lyrics'" ref="lyric" :music="music" :version="music.version" :song="music.song" :compact="true"/>
+          <div v-if="tab==='lyrics'" class="mi-mobile-actions" aria-label="歌曲操作">
+            <button v-if="current.songId" :aria-pressed="music.liked(current)" :aria-label="music.liked(current)?'取消喜欢':'喜欢'" @click="music.like(current)">${icon('heart')}</button>
+            <button aria-label="加入歌单" @click="music.library.save([current])"><music-icon name="save"/></button>
+            <button v-if="current.songId" aria-label="评论" @click="comments">${icon('comment')}</button>
+            <button aria-label="更多操作" @click="music.playbackMenu($event)">${icon('more')}</button>
+          </div>
           <div v-if="!music.error && tab==='info'" class="mi-list mi-info">
             <button v-if="current.albumId" class="mi-album" @click="music.showAlbum(current)">
               <img v-if="current.cover" v-media-src="current.cover" alt="">

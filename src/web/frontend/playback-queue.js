@@ -1,10 +1,10 @@
 import { trackDrag } from '/src/web/frontend/track-drag.js';
-import { icon, clock } from '/src/web/frontend/player-icons.js';
+import { icon, clock, createDialogFocusTrap } from '/src/web/frontend/player-icons.js';
 
 export const PlaybackQueue = {
   props: ['music'],
   directives: { trackDrag },
-  data: () => ({ confirming: false, origin: null, offset: 0 }),
+  data: () => ({ confirming: false, origin: null, offset: 0, focusTrap: createDialogFocusTrap() }),
   computed: {
     player() {
       return this.music.player;
@@ -16,9 +16,11 @@ export const PlaybackQueue = {
   mounted() {
     this.findPlaying();
     document.addEventListener('keydown', this.key, true);
+    this.$nextTick(() => this.focusTrap.activate(document.querySelector('.playback-queue [role="dialog"]')));
   },
   beforeUnmount() {
     document.removeEventListener('keydown', this.key, true);
+    this.focusTrap.deactivate();
   },
   watch: {
     'player.current.id'() {
@@ -81,7 +83,7 @@ export const PlaybackQueue = {
   },
   template: `<Teleport to="body">
     <div class="mi-pop playback-queue" :class="{immersive:music.expanded}" @click.self="ctl.closePanel()">
-      <section role="dialog" aria-label="播放列表" :style="{transform:'translateY('+offset+'px)',transition:origin==null?'transform .2s ease':'none'}">
+      <section role="dialog" aria-modal="true" aria-label="播放列表" :style="{transform:'translateY('+offset+'px)',transition:origin==null?'transform .2s ease':'none'}">
         <header @touchstart.passive="begin" @touchmove.passive="slide" @touchend="release" @touchcancel="release">
           <h2>播放列表 <span>{{player.queue.length}}</span></h2>
           <button aria-label="关闭面板" @click="ctl.closePanel()">${icon('close')}</button>
@@ -94,7 +96,7 @@ export const PlaybackQueue = {
           </template>
           <template v-else>
             <button @click="findPlaying">${icon('locate')} 当前播放</button>
-            <button @click="save">${icon('save')} 收藏全部</button>
+            <button @click="save">${icon('save')} 加入歌单</button>
             <button @click="confirming=true" aria-label="清空播放列表" title="清空播放列表">${icon('remove')}</button>
           </template>
         </div>

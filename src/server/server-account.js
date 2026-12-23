@@ -82,6 +82,34 @@ function validatePlaylistTracks(tracks) {
   }
 }
 
+function validateLikedTracks(tracks) {
+  check(Array.isArray(tracks) && tracks.length <= 1000, 400, '喜欢歌曲列表无效。');
+  validatePlaylistTracks(tracks);
+  for (const track of tracks) check(typeof track.songId === 'string' && track.songId.length > 0, 400, '歌曲编号无效。');
+}
+function validateLikedRecording(snapshot, songId, track) {
+  const song = snapshot.songsById.get(songId);
+  check(song, 404, '该歌曲已调整。');
+  if (track) {
+    check(track.songId === songId, 400, '歌曲编号不一致。');
+    check(!track.versionId || song.versions?.some(version => version.id === track.versionId),
+      400, '这段录音不属于当前歌曲。');
+  }
+}
+function validatePlaylistCover(value) {
+  if (value == null || value === '') return;
+  check(typeof value === 'string' && value.length <= 170000, 400, '歌单封面过大。');
+  if (value.startsWith('data:')) {
+    const match = value.match(/^data:image\/(webp|png|jpeg);base64,([A-Za-z0-9+/=]+)$/);
+    check(match, 400, '歌单封面格式无效。');
+    check(Buffer.byteLength(match[2], 'base64') <= 120 * 1024, 400, '歌单封面不能超过 120 KB。');
+    return;
+  }
+  let url;
+  try { url = new URL(value, 'https://wiki.invalid'); } catch {}
+  check(url && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password, 400, '歌单封面地址无效。');
+}
+
 function validatePlaylistImportId(value) {
   if (value == null || value === '') return '';
   check(typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/.test(value), 400, '导入来源编号无效。');
@@ -363,9 +391,10 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
   }
 
   async function personalState(user) {
+    const likedSongs = store.likedSongs(user.id);
     const stored = store.personal(user.id);
     const subscriptionsEnabled = store.subscriptionsEnabled(user.id);
-    if (!stored.length && !subscriptionsEnabled) return { items: [], notifications: [], newsSubscribed:false };
+    if (!stored.length && !subscriptionsEnabled) return { items: [], likedSongs, notifications: [], newsSubscribed:false };
     const data = await catalog.snapshot();
     const rows = stored.filter(row => row.kind !== 'event' || data.find('event', row.entity));
     const subscriptions = subscriptionsEnabled ? store.activeSubscriptions(user.id) : [];
@@ -388,6 +417,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
     return {
       items: rows.map(row => ({ ...row, subscribed: subscriptionsEnabled && subscribed.has(row.kind + ':' + row.entity),
         ...(data.find(row.kind, row.entity) || { title: '资料已调整', href: '', image: '', subtitle: '' }) })),
+      likedSongs,
       notifications,
       newsSubscribed,
     };
@@ -462,7 +492,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
           check(store.userForToken(token), 401, '请先登录。');
           body = await jsonBody(req, avatarBody, 400);
         } else {
-          body = await jsonBody(req, route.startsWith('/playlists') ? maxPlaylistBody : maxBody);
+          body = await jsonBody(req, route.startsWith('/playlists') || route === '/likes/import' ? maxPlaylistBody : maxBody);
         }
       }
       if (method === 'POST' && ['/send-code', '/verify', '/login-password'].includes(route)) {
@@ -532,6 +562,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
           '歌单名称无效。',
         );
         validatePlaylistTracks(body.tracks);
+        validatePlaylistCover(body.cover);
         const importId = validatePlaylistImportId(body.importId);
         if (importId) {
           const result = store.importPlaylist(user.id, { ...body, importId });
@@ -542,23 +573,35 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       const playlistMatch = route.match(/^\/playlists\/(\d+)$/);
       const playlistItemsMatch = route.match(/^\/playlists\/(\d+)\/items$/);
       const playlistReorderMatch = route.match(/^\/playlists\/(\d+)\/reorder$/);
+      const playlistMoveMatch = route.match(/^\/playlists\/(\d+)\/move$/);
       if (playlistMatch) {
         const id = Number(playlistMatch[1]);
         const existing = store.playlist(user.id, id);
         check(existing, 404, '歌单不存在。');
+        check(!existing.system_key || method === 'GET', 409, '系统歌单只能通过喜欢操作维护。');
         if (method === 'GET') return send(200, { playlist: existing });
-        if (method === 'PATCH') return send(200, { playlist: store.updatePlaylist(user.id, id, body) });
+        if (method === 'PATCH') {
+          validatePlaylistCover(body.cover);
+          return send(200, { playlist: store.updatePlaylist(user.id, id, body) });
+        }
         if (method === 'DELETE') {
           check(store.deletePlaylist(user.id, id), 404, '歌单不存在。');
           return send(200, { ok: true });
         }
       }
       if (playlistItemsMatch || playlistReorderMatch) {
-        check(
-          store.playlist(user.id, Number((playlistItemsMatch || playlistReorderMatch)[1])),
-          404,
-          '歌单不存在。',
-        );
+        const targetPlaylist = store.playlist(user.id, Number((playlistItemsMatch || playlistReorderMatch)[1]));
+        check(targetPlaylist, 404, '歌单不存在。');
+        check(!targetPlaylist.system_key, 409, '系统歌单只能通过喜欢操作维护。');
+      }
+      if (playlistMoveMatch && method === 'POST') {
+        check(Number.isInteger(body.targetId) && body.targetId > 0, 400, '目标歌单无效。');
+        check(Array.isArray(body.ids) && body.ids.length > 0 && body.ids.length <= 1000, 400, '曲目编号无效。');
+        const result = store.movePlaylistItems(user.id, Number(playlistMoveMatch[1]), body.targetId, body.ids);
+        check(result, 404, '歌单不存在。');
+        check(!result.conflict, 409, '不能移动到同一歌单。');
+        check(!result.invalid, 409, '曲目已更新，请刷新后重试。');
+        return send(200, result);
       }
       if (playlistItemsMatch && method === 'POST') {
         const tracks = Array.isArray(body.tracks) ? body.tracks : [];
@@ -701,6 +744,20 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
         return send(200, { ok: true, hasPassword: true });
       }
       if (method === 'GET' && route === '/state') return send(200, await personalState(user));
+      if (method === 'GET' && route === '/likes') return send(200, { likedSongs: store.likedSongs(user.id) });
+      if (method === 'PUT' && route === '/likes') {
+        check(typeof body.songId === 'string' && body.songId.length > 0 && body.songId.length <= 160, 400, '歌曲编号无效。');
+        check(typeof body.value === 'boolean', 400, '喜欢状态无效。');
+        if (body.track !== undefined) validateLikedTracks([body.track]);
+        if (body.value) validateLikedRecording(await catalogStore.get(), body.songId, body.track);
+        return send(200, { likedSongs: store.updateLikedSong(user.id, body.songId, body.value, body.track || null) });
+      }
+      if (method === 'POST' && route === '/likes/import') {
+        validateLikedTracks(body.tracks);
+        const snapshot = await catalogStore.get();
+        for (const track of body.tracks) validateLikedRecording(snapshot, track.songId, track);
+        return send(200, { likedSongs: store.importLikedSongs(user.id, body.tracks) });
+      }
       if (method === 'PUT' && route === '/subscription-settings') {
         check(typeof body.enabled === 'boolean', 400, '订阅开关无效。');
         store.setSubscriptionsEnabled(user.id, body.enabled);
@@ -788,6 +845,7 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
       }
       if (method === 'PUT' && route === '/item') {
         const { kind, entity, field, value } = body;
+        check(kind !== 'album', 400, '专辑不支持收藏。');
         check(validEntity(kind, entity), 400, '资料条目无效。');
         check(field === 'favorite' && typeof value === 'boolean' && !Object.hasOwn(body, 'follow') &&
           !Object.hasOwn(body, 'progress'), 400, '此条目不支持该操作。');
@@ -798,9 +856,9 @@ function createAccountService({ config, catalogStore, animeStore, horseStore, ra
         }
         check(store.updateFavorite(user.id, kind, entity, value),
           409, '个人资料已达上限，请先移除不需要的条目。');
-        const { notifications, items } = await personalState(user);
-        const item = value ? items.find(row => row.kind===kind && row.entity===entity) : null;
-        return send(200, { ok: true, item, notifications });
+        const state = await personalState(user);
+        const item = value ? state.items.find(row => row.kind===kind && row.entity===entity) : null;
+        return send(200, { ok: true, item, likedSongs: state.likedSongs, notifications: state.notifications });
       }
       if (method === 'POST' && route === '/notifications/read') {
         const { notifications } = await personalState(user);

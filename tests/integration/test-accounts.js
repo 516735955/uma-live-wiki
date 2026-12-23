@@ -470,7 +470,7 @@ async function apiTest(dir) {
       set(first, 'character', 'espoircity', 'favorite', true),
       set(other, 'voice', 'va-0020', 'favorite', true),
       set(first, 'song', songId, 'favorite', true),
-      set(other, 'album', albumId, 'favorite', true),
+      set(other, 'album', albumId, 'favorite', true, 400),
     ]);
     await set(first, 'event', eventId, 'favorite', true);
     await set(first, 'event', concertId, 'favorite', true);
@@ -478,14 +478,22 @@ async function apiTest(dir) {
     await set(first, 'character', 'espoircity', 'follow', true, 400);
     await set(first, 'character', 'espoircity', 'progress', 'planned', 400);
     const state = (await other.request('/state', fan)).data;
-    assert.deepEqual(state.items.map(row => row.kind).sort(), ['album', 'character', 'event', 'event', 'song', 'voice']);
+    assert.deepEqual(state.items.map(row => row.kind).sort(), ['character', 'event', 'event', 'voice']);
+    assert.deepEqual(state.likedSongs, [{ songId, versionId: null }]);
+    const preferred = await other.request('/likes', { cookie: fan.cookie, method: 'PUT', body: {
+      songId, value: true, track: { id: songId + ':live', songId, versionId: songId + '-v-088b617bc8', name: '首选版本' },
+    } });
+    assert.deepEqual(preferred.data.likedSongs, [{ songId, versionId: songId + '-v-088b617bc8' }]);
+    const importedLikes = await other.request('/likes/import', { cookie: fan.cookie, method: 'POST', body: {
+      tracks: [{ id: songId + ':other', songId, name: '重复歌曲' }],
+    } });
+    assert.deepEqual(importedLikes.data.likedSongs, [{ songId, versionId: songId + '-v-088b617bc8' }]);
     for (const row of state.items) {
       assert.equal(row.favorite, 1);
       assert.equal(typeof row.image, 'string');
       assert.equal(typeof row.subtitle, 'string');
       assert.ok(!('follow' in row) && !('progress' in row));
     }
-    assert.match(state.items.find(row => row.kind === 'album').image, /media\/music\/(?:albums|previews)\//);
     assert.equal(state.notifications.length, 1);
     assert.equal(state.notifications[0].date, '2026-12-12');
     assert.equal(state.notifications[0].read, false);
@@ -494,8 +502,8 @@ async function apiTest(dir) {
     assert.equal((await other.request('/state', fan)).data.notifications[0].read, true);
     assert.deepEqual((await first.request('/state', secondDevice)).data.items.map(row => row.kind), ['event']);
     await other.request('/merge-favorites', { method: 'POST', cookie: fan.cookie, body: { items: [] }, code: 404 });
-    await set(other, 'song', songId, 'favorite', false);
-    assert.equal((await first.request('/state', fan)).data.items.some(row => row.entity === songId), false);
+    await other.request('/likes', { cookie: fan.cookie, method: 'PUT', body: { songId, value: false } });
+    assert.equal((await first.request('/state', fan)).data.likedSongs.some(row => row.songId === songId), false);
 
     const getEvent = (server, headers) => server.requestPublic('/api/catalog/event?id=' + eventId, { headers });
     const before = await getEvent(other);

@@ -53,3 +53,49 @@ export const icon = (name) => {
 };
 export const clock = (seconds) =>
   Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+
+const dialogs = [];
+export function createDialogFocusTrap() {
+  let root = null;
+  let previous = null;
+  let listener = null;
+  const selector = 'button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const focusables = () => root && typeof root.querySelectorAll === 'function' ? Array.from(root.querySelectorAll(selector)).filter((node) => {
+    const style = getComputedStyle(node);
+    return style.display !== 'none' && style.visibility !== 'hidden' && node.getClientRects().length;
+  }) : [];
+  const onKeydown = (event) => {
+    if (!root || event.key !== 'Tab' || dialogs.at(-1) !== root || document.querySelector('.music-context')) return;
+    const items = focusables();
+    if (!items.length) { event.preventDefault(); root.focus?.(); return; }
+    if (event.shiftKey && (document.activeElement === items[0] || !root.contains(document.activeElement))) {
+      event.preventDefault(); items[items.length - 1].focus();
+    } else if (!event.shiftKey && document.activeElement === items[items.length - 1]) {
+      event.preventDefault(); items[0].focus();
+    }
+  };
+  return {
+    activate(nextRoot) {
+      this.deactivate(false);
+      root = nextRoot && typeof nextRoot.querySelectorAll === 'function' ? nextRoot : null;
+      if (!root) return;
+      dialogs.push(root);
+      previous = document.activeElement;
+      listener = onKeydown;
+      document.addEventListener('keydown', listener, true);
+      requestAnimationFrame(() => {
+        if (root && dialogs.at(-1) === root && !root.contains(document.activeElement))
+          (root.hasAttribute('tabindex') ? root : focusables()[0])?.focus({ preventScroll: true });
+      });
+    },
+    deactivate(restore = true) {
+      if (listener) document.removeEventListener('keydown', listener, true);
+      listener = null;
+      const target = previous;
+      if (root && dialogs.includes(root)) dialogs.splice(dialogs.lastIndexOf(root), 1);
+      root = null;
+      previous = null;
+      if (restore && target && document.contains(target)) requestAnimationFrame(() => target.focus?.({ preventScroll: true }));
+    },
+  };
+}

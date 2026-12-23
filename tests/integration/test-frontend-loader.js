@@ -77,7 +77,7 @@ function loadFrontend(context) {
   context.location = context.window.location;
   context.account = context.accountFeatures.account;
   context.openAccountModal = () => {};
-  for (const name of ['player-icons', 'player-controls', 'track-drag', 'music-library', 'music', 'music-rows', 'music-lyrics', 'playback-queue', 'immersive-player']) {
+  for (const name of ['player-icons', 'player-controls', 'track-drag', 'playlist-cover', 'music-library', 'music', 'music-rows', 'music-lyrics', 'playback-queue', 'immersive-player']) {
     const source = read(path.join(directory, name + '.js')).replace(/^import\s+[^;]+;\n/gm, '');
     const names = Array.from(source.matchAll(/^export (?:const|function) (\w+)/gm), match => match[1]);
     const code = '(function(){' + source.replace(/^export /gm, '') + ';return {' + names.join(',') + '};})()';

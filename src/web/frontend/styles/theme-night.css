@@ -373,7 +373,7 @@ body.ui-theme-dark .archive-surface:not(:has(.entity-detail)) .archive-toolbar::
 }
 
 
-body.ui-theme-dark .audio-queue-toggle em {
+body.ui-theme-dark .audio-queue-toggle sup {
     background: var(--accent-primary);
     color: #060b18;
     border-color: #070d1e;
@@ -497,6 +497,19 @@ body.ui-theme-dark .account-status {
 }
 body.ui-theme-dark .account-danger {
     color: var(--accent-secondary-end);
+}
+body.ui-theme-dark .audio-dock {
+    border-top-color: var(--hairline-strong);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, .35);
+}
+body.ui-theme-dark .audio-error {
+    color: #ffe7e7;
+    background: color-mix(in srgb, #7f2834 82%, var(--surface-panel));
+    border-color: #e86b78;
+}
+body.ui-theme-dark .audio-error button {
+    background: var(--accent-secondary);
+    color: #160b18;
 }
 
 /* Mobile dark-mode polish for unified mobile components */
