@@ -274,7 +274,7 @@
       "broadcast_time_kind": "announced",
       "time_precision": "minute",
       "broadcast_date": "2026-12-26",
-      "metadata_checked_at": 1797997792.4224267,
+      "metadata_checked_at": 1798000133.1970606,
       "video_id": "HMX1wzOPUlI",
       "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
       "thumbnail": "https://i.ytimg.com/vi/HMX1wzOPUlI/maxresdefault.jpg",
@@ -478,5 +478,12 @@
       ]
     }
   ],
-  "errors": 0
+  "errors": 0,
+  "fallback": "pakatube",
+  "youtube_errors": 3,
+  "verified_videos": [
+    "9yqgwmWVSlI",
+    "HMX1wzOPUlI",
+    "VRz6ccj8Rlk"
+  ]
 }
