@@ -251,10 +251,12 @@
         }
 
         /* ===== SCROLLBAR ===== */
-        ::-webkit-scrollbar { width: 9px; height: 9px; }
-        ::-webkit-scrollbar-track { background: #f0eef6; }
-        ::-webkit-scrollbar-thumb {
-            background: #c6c3d2; border-radius: 5px;
-            border: 2px solid transparent; background-clip: padding-box;
+        @media (hover: hover) and (pointer: fine) {
+            ::-webkit-scrollbar { width: 9px; height: 9px; }
+            ::-webkit-scrollbar-track { background: #f0eef6; }
+            ::-webkit-scrollbar-thumb {
+                background: #c6c3d2; border-radius: 5px;
+                border: 2px solid transparent; background-clip: padding-box;
+            }
+            ::-webkit-scrollbar-thumb:hover { background: #a9a5ba; background-clip: padding-box; }
         }
-        ::-webkit-scrollbar-thumb:hover { background: #a9a5ba; background-clip: padding-box; }

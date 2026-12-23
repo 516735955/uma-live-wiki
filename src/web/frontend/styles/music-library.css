@@ -251,7 +251,7 @@ body:has(.ml-mask) {
   box-shadow: 0 6px 18px #15245a22;
 }
 .ml-caption { flex: 1; min-width: 0; margin-left: 5px; }
-.ml-caption h2 { font-size: 24px; }
+.ml-caption h2 { font-size: 24px; overflow-wrap: anywhere; }
 .ml-caption .ml-summary { justify-content: flex-start; gap: 12px; }
 .ml-caption .ml-summary span { margin: 0; }
 .ml-description { font-size: 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; }
@@ -868,13 +868,11 @@ body:has(.ml-mask) {
   .ml-caption h2 { font-size: 18px; }
   .ml-caption { margin: 0; }
   .ml-heading { gap: 9px; }
-  .ml-heading:has(.ml-description) { flex-wrap: wrap; }
-  .ml-caption:has(.ml-description) { min-width: min(38%, 160px); }
   .ml-caption .ml-description { font-size: 14px; margin-top: 2px; }
   .ml-heading-cover { width: 58px; height: 58px; }
   .ml-box .ml-add-song { padding: 0 10px; }
   .ml-box .ml-add-song svg { display: none; }
-  .ml-box .ml-manage { width: 32px; }
+  .ml-box .ml-manage { width: 40px; }
   .ml-box .ml-inline-add { padding: 10px; }
   .ml-chooser form { padding: 16px; }
   .ml-standalone .ml-content li button:not(.ml-title) { min-height: 44px; min-width: 40px; }
@@ -953,6 +951,11 @@ body:has(.ml-mask) {
   .ml-thread .mc-thread {
     padding: 0 15px 24px;
   }
+}
+@media (max-width: 380px) {
+  .ml-heading { gap: 6px; }
+  .ml-box .ml-add-song { width: 40px; padding: 0; font-size: 0; gap: 0; }
+  .ml-box .ml-add-song svg { display: block; width: 20px; height: 20px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .ml-mask {
