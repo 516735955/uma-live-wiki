@@ -177,24 +177,27 @@ export function createMusic(domains, account, api, routes) {
       music.noticeAction = null;
     }, action ? 5500 : 2200);
   }
-  async function getSong(id) {
+  async function getSong(id, recording) {
     if (!id) return null;
     if (songs.songDetail.value?.id === id && songs.songDetail.value.detail_complete) return songs.songDetail.value;
-    if (recent.has(id)) return recent.get(id);
-    if (!lookup.has(id)) {
+    const key = new URLSearchParams({ id });
+    if (recording) key.set('recording', recording);
+    const path = '/api/catalog/song?' + key;
+    if (recent.has(path)) return recent.get(path);
+    if (!lookup.has(path)) {
       lookup.set(
-        id,
+        path,
         api
-          .request('/api/catalog/song?id=' + encodeURIComponent(id))
+          .request(path)
           .then(({ song }) => {
             if (recent.size >= 12) recent.delete(recent.keys().next().value);
-            if (song) recent.set(id, song);
+            if (song) recent.set(path, song);
             return song;
           })
-          .finally(() => lookup.delete(id)),
+          .finally(() => lookup.delete(path)),
       );
     }
-    return lookup.get(id);
+    return lookup.get(path);
   }
   let revision = 0,
     relatedRevision = 0;
@@ -208,7 +211,7 @@ export function createMusic(domains, account, api, routes) {
     music.loading = !!track?.songId;
     if (!track?.songId) return;
     try {
-      const song = await getSong(track.songId);
+      const song = await getSong(track.songId, track.versionId);
       if (ticket !== revision) return;
       if (!song) throw new Error('Missing song');
       music.song = song;
@@ -311,7 +314,7 @@ export function createMusic(domains, account, api, routes) {
   }
   async function playStamp(songId, versionId, seconds) {
     try {
-      const song = await getSong(songId);
+      const song = await getSong(songId, versionId);
       const track = trackFor(song, versionId);
       if (!track.url || (versionId && track.versionId !== versionId)) return notify('该条评论对应的录音暂不可用');
       playAt(track, Number(seconds));
@@ -464,7 +467,7 @@ export function createMusic(domains, account, api, routes) {
         current.count = n;
       })
       .catch(() => {});
-    getSong(track.songId)
+    getSong(track.songId, track.versionId)
       .then((song) => {
         current.versions = (song?.versions || [])
           .filter((v) => v.id !== track.versionId)
@@ -500,7 +503,7 @@ export function createMusic(domains, account, api, routes) {
     if (!q.get('listen')) return;
     const start = player.current;
     try {
-      const song = await getSong(q.get('listen'));
+      const song = await getSong(q.get('listen'), q.get('recording'));
       if (start !== player.current || !song || !location.href.startsWith(initial.origin + initial.pathname))
         return;
       const track = trackFor(song, q.get('recording') || undefined);

@@ -144,6 +144,12 @@ async function main() {
   assert(scopedAlbum.catalog_songs.every(song => !song.performances && !song.detail_complete));
   const solo = await store.album('album-lacz-10116', '');
   const umapyoi = (await store.song('song-228f943b49')).song;
+  const timed = umapyoi.versions.find(v => v.lyrics?.timings?.length);
+  const playerSong = (await store.song(umapyoi.id, undefined, timed.id)).song;
+  assert.equal(playerSong.detail_complete, false);
+  assert.deepEqual(playerSong.versions.filter(v => v.lyrics), [timed]);
+  assert.deepEqual(playerSong.versions.map(v => v.releases), umapyoi.versions.map(v => v.releases));
+  assert.equal(await store.song(umapyoi.id, undefined, 'missing-recording'), null);
   const recordingFor = albumId => umapyoi.versions.find(version => version.releases.some(release => release.album_id === albumId && !version.version_label.includes('Size') && !version.version_label.includes('Remastered')));
   assert.notStrictEqual(recordingFor('album-laca-15621').id, recordingFor('album-laca-15859').id, 'different officially credited singing ensembles must not share a recording');
   assert.strictEqual(recordingFor('album-laca-15621').releases.find(release => release.album_id === 'album-laca-15621').vocalists.length, 3, 'STARTING GATE 01 retains all three credited singers');

@@ -166,7 +166,7 @@ exports.createService = function (deps) {
       else if (urlPath === "/api/catalog/songs")
         result = await deps.catalogStore.songs(params, listEdit('song', state));
       else if (urlPath === "/api/catalog/song")
-        result = await deps.catalogStore.song(params.get("id"));
+        result = await deps.catalogStore.song(params.get("id"), undefined, params.get("recording"));
       else if (urlPath === "/api/catalog/creators")
         result = await deps.catalogStore.creators(params);
       else if (urlPath === "/api/catalog/creator")

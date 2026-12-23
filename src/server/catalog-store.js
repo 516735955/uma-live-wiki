@@ -344,10 +344,15 @@ function timingDocument(music, reference, positionsOnly = false) {
   });
 }
 
-function hydrateSong(song, music) {
+function hydrateSong(song, music, recording) {
   return Object.assign({}, song, {
-    detail_complete: true,
+    detail_complete: !recording,
     versions: (song.versions || []).map((version) => {
+      // Keep the version picker usable without expanding every transcript.
+      if (recording && version.id !== recording) {
+        const { id, title, version_label, instrumental, releases } = version;
+        return { id, title, version_label, instrumental, releases };
+      }
       const lyric = version.has_lyrics ? lyricDocument(music, version.lyrics_ref) : null;
       const timing = lyric ? timingDocument(music, version.lyrics_ref) : null;
       return Object.assign({}, version, {
@@ -1116,11 +1121,12 @@ class CatalogStore {
     };
   }
 
-  async song(id, snapshot) {
+  async song(id, snapshot, recording) {
     const store = snapshot || await this.get();
     const target = songIdentityKey(id);
     const song = store.songsById.get(String(id)) || store.songAliases.get(target);
-    return song ? { build_id: store.buildId, song: hydrateSong(song, store.music) } : null;
+    if (!song || (recording && !song.versions?.some(v => v.id === recording))) return null;
+    return { build_id: store.buildId, song: hydrateSong(song, store.music, recording) };
   }
 
   async creators(params) {
