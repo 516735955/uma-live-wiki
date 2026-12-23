@@ -30,12 +30,12 @@
     },
     "programs": {
       "bytes": 23920,
-      "checked_at": 1798015542,
+      "checked_at": 1798016164,
       "error": "",
       "file": "programs.json",
-      "sha256": "c4691334ec4b7057c6ef83cafe81433ae10985f270bbf92436f7658e58e7bae9",
-      "success_at": 1798015542,
-      "updated_at": 1798013982
+      "sha256": "0db9e0f1cc98c55769da25d2c8253a298e10067f22f66ba9bc22327977a7f829",
+      "success_at": 1798016164,
+      "updated_at": 1798016164
     },
     "setlists": {
       "bytes": 175527,
