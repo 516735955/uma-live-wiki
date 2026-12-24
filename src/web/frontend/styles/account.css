@@ -104,31 +104,78 @@ body.account-modal-open { overflow: hidden; }
 #battle-app .account-modal-backdrop *,
 #battle-app .account-modal-backdrop *::before,
 #battle-app .account-modal-backdrop *::after,
-#issue .account-modal-backdrop,
-#issue .account-modal-backdrop *,
-#issue .account-modal-backdrop *::before,
-#issue .account-modal-backdrop *::after { box-sizing: border-box; }
-#issue .account-modal-backdrop {
+html.identify-page .account-modal-backdrop,
+html.identify-page .account-modal-backdrop *,
+html.identify-page .account-modal-backdrop *::before,
+html.identify-page .account-modal-backdrop *::after { box-sizing: border-box; }
+html.identify-page .account-modal-backdrop,
+html.identify-page .interest-feedback,
+html.identify-page .account-question {
     --surface-panel: #ffffff;
     --surface-raised: #ebf4f0;
     --surface-subtle: #f5faf7;
     --surface-canvas: #f3f9f5;
     --surface-hover: rgba(12, 120, 106, 0.08);
     --ink-1: #123845;
-    --ink-2: #46656f;
-    --ink-3: #5a757e;
-    --hairline: rgba(18, 56, 69, 0.11);
-    --hairline-strong: rgba(12, 120, 106, 0.24);
+    --ink-2: #3d5b65;
+    --ink-3: #47636c;
+    --hairline: rgba(18, 56, 69, 0.14);
+    --hairline-strong: #7b9e93;
     --accent-primary: #0c786a;
     --accent-primary-deep: #085d52;
     --accent-primary-soft: rgba(12, 120, 106, 0.12);
     --accent-ring: rgba(12, 120, 106, 0.24);
     --accent-secondary: #ebb02e;
     --accent-secondary-soft: #fff5cf;
+    --shadow-control: 0 2px 8px rgba(18, 56, 69, 0.09);
 }
-#issue .account-modal-dialog.is-auth:not(:has(form)) {
+html.identify-page .account-tab-count {
+    background: var(--accent-secondary);
+    color: var(--ink-1);
+}
+html.identify-page .account-modal-dialog {
+    box-shadow: 0 24px 64px rgba(18, 56, 69, 0.24), 0 0 0 1px var(--hairline);
+}
+html.identify-page .account-modal-dialog.is-auth:not(:has(form)) {
     height: auto;
     min-height: 210px;
+}
+.account-modal-backdrop :is(button, a, input, select, textarea):focus-visible {
+    outline: 2.5px solid var(--accent-primary);
+    outline-offset: 2px;
+}
+.account-modal-backdrop :is(.account-input, .account-textarea):focus-visible {
+    outline: 2px solid transparent;
+}
+/* Shared account-modal feedback / favorite / confirmation classes for standalone pages */
+.account-modal-backdrop .fix-feedback {
+    margin: 0; padding: 10px 12px; border-radius: 10px; font-size: var(--text-meta); font-weight: 600;
+    background: var(--accent-primary-soft); color: var(--accent-primary-deep); border: 1px solid var(--hairline-strong);
+}
+.account-modal-backdrop .fix-feedback.error {
+    background: #fff0f2; color: #9c1f2c; border-color: #e4a6ae;
+}
+.account-modal-backdrop .info-inline-action {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 12px;
+    border-radius: 9px; border: 1px solid var(--hairline-strong); background: var(--surface-panel);
+    color: var(--accent-primary-deep); font: inherit; font-size: var(--text-meta); font-weight: 600; cursor: pointer;
+}
+.account-modal-backdrop .info-inline-action:hover { background: var(--accent-primary-soft); }
+.account-modal-backdrop .sub-search { margin-bottom: 10px; }
+.account-modal-backdrop .interest-buttons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.interest-feedback {
+    position: fixed; bottom: max(18px, env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+    z-index: 2300; padding: 9px 16px; border-radius: 999px; background: var(--ink-1, #123845); color: #fff;
+    font-size: 0.88rem; font-weight: 600; box-shadow: 0 8px 24px rgba(18, 56, 69, 0.26);
+}
+.account-question {
+    position: fixed; inset: 0; z-index: 2250; display: grid; place-items: center; padding: 20px;
+    background: rgba(18, 42, 50, 0.56); backdrop-filter: blur(8px);
+}
+.account-question > div, .account-question > section, .account-question > article {
+    width: min(400px, 100%); padding: 22px; border-radius: 18px; background: var(--surface-panel, #fff);
+    color: var(--ink-1, #123845); border: 1px solid var(--hairline, rgba(18, 56, 69, 0.14));
+    box-shadow: 0 20px 48px rgba(18, 56, 69, 0.24); display: grid; gap: 14px;
 }
 
 .account-modal-backdrop {
@@ -778,4 +825,16 @@ mark.selection-hit { background: transparent; color: var(--accent-ink, var(--acc
         border-left: 1px solid var(--hairline);
     }
     .account-modal-dialog.is-auth .auth-foot { grid-area: 2 / 1; align-self: end; justify-content: center; padding: 10px; border: 0; }
+}
+@media (pointer: coarse) {
+    .account-modal-close { width: 40px; height: 40px; }
+    .account-eye-btn { width: 40px; height: 40px; }
+    .account-pill-chip { min-height: 38px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .account-modal-backdrop,
+    .account-modal-dialog,
+    .account-modal-dialog.is-auth,
+    .account-modal-dialog.is-hub { animation: none !important; }
+    .account-modal-backdrop * { transition: none !important; }
 }

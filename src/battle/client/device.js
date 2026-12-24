@@ -40,10 +40,13 @@ function connect(callback) {
   if (!android) return () => {};
   const open = () => {
     channel = window.tracenPort;
+    if (!channel) return;
     channel.onmessage = ({data}) => {
-      const { type, value } = JSON.parse(data);
-      if (type === 'insets') { applyInsets(value); return; }
-      callback(type, value);
+      try {
+        const { type, value } = JSON.parse(data);
+        if (type === 'insets') { applyInsets(value); return; }
+        callback(type, value);
+      } catch {}
     };
     post('orientation', prefs.orientation);
     post('ready');
@@ -51,7 +54,10 @@ function connect(callback) {
   };
   if (window.tracenPort) open();
   window.addEventListener('tracen-connect', open);
-  return () => window.removeEventListener('tracen-connect', open);
+  return () => {
+    window.removeEventListener('tracen-connect', open);
+    if (channel) channel.onmessage = null;
+  };
 }
 async function poster(url, action) {
   const image = await (await fetch(url)).blob();

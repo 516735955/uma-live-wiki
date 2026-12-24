@@ -1,4 +1,4 @@
-// Illustrated section marks use the same two ink colours throughout the issue.
+// Hand-crafted pastel-filled icons for each identify mode and honor badge.
 const drawings={
   colors:'<path fill="#7c9bfc" d="M6 22 26 10l18 30-20 12z"/><path fill="#ff7e95" d="M21 8h23v43H21z"/><g transform="rotate(27 32 45)"><rect x="23" y="8" width="23" height="46" rx="4" fill="#ffdf6e"/><path fill="#fff9ed" d="M23 23h23v13H23z"/><circle cx="34" cy="46" r="3" fill="#fcfcfc"/></g>',
   ears:'<path fill="#b28772" d="M11 52Q3 31 15 8q14 6 15 32L34 43Q35 17 52 6q7 31-7 46"/><path stroke="#ffcfce" stroke-width="5" d="m16 20 5 20m27-20-6 19"/><path fill="#b28772" d="M7 54q2-16 21-19l-4 6q14-9 28 9"/>',

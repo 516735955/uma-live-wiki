@@ -20,7 +20,7 @@ function sticker(entries,costumeId) {
   return images.find(e=>String(e.pose)==='0011')||images[0];
 }
 
-export function useAlbum({home,g,r,hero,answerIndex,request,find,tell}) {
+export function useAlbum({home,g,r,hero,answerIndex,reviewing,request,find,tell}) {
   const page=ref(null), query=ref(''), mode=ref('all'), preview=ref(null), albums=ref(null);
   const loading=ref(false), failed=ref(false), stamps=ref(null), memory=ref(null);
   const demoRatio=ref(0), demoLoaded=ref(false), demoFailed=ref(false);
@@ -58,7 +58,7 @@ export function useAlbum({home,g,r,hero,answerIndex,request,find,tell}) {
     return {left:b[0]*100+'%',top:b[1]*100+'%',width:b[2]*100+'%',height:b[3]*100+'%'};
   });
   const badgeInfo=ref(null);
-  let active;
+  let active, demoController;
 
   const layerReady=ref(false);
   const demoReady=computed(()=>demoLoaded.value && (!preview.value?.image || layerReady.value));
@@ -101,21 +101,29 @@ export function useAlbum({home,g,r,hero,answerIndex,request,find,tell}) {
       demonstrate(p.type, p.character);
     }
   }
+  function clearFilters() {
+    query.value='';
+    mode.value='all';
+  }
   function closePreview() {
+    demoController?.abort();
+    demoController=null;
     preview.value=null;
     resetPreviewMedia();
   }
   async function demonstrate(type,character) {
+    demoController?.abort();
+    const ctrl=demoController=new AbortController();
     resetPreviewMedia();
     const ticket={kind:'demo',type,character,loading:true};
     sample.value=0;zoom.value=false;
     preview.value=ticket;
     try{
-      const ex=await request('example',{type,...(character&&{character})});
-      if(Vue.toRaw(preview.value)===ticket)preview.value={kind:'demo',type,character,...ex};
+      const ex=await request('example',{type,...(character&&{character})},null,ctrl.signal);
+      if(!ctrl.signal.aborted && Vue.toRaw(preview.value)===ticket)preview.value={kind:'demo',type,character,...ex};
     } catch {
-      if(Vue.toRaw(preview.value)!==ticket)return;
-      preview.value=null;tell('示例读取失败，请重试');
+      if(ctrl.signal.aborted || Vue.toRaw(preview.value)!==ticket)return;
+      preview.value=null;tell('示例加载失败，请重试');
     }
   }
   function close(){
@@ -139,20 +147,20 @@ export function useAlbum({home,g,r,hero,answerIndex,request,find,tell}) {
   const reward=computed(()=>g.value?.phase==='end'&&(
     g.value.progress?.discoveries?.find(d=>d.outfit&&d.outfit!=='school')||
     g.value.progress?.discoveries?.find(d=>d.outfit)));
-  watch([()=>r.value?.answer,()=>hero.value?.id,()=>reward.value?.outfit,()=>g.value?.phase,()=>answerIndex?.value],async(vals,old,onCleanup)=>{
-    const [answer,id,outfit,phase]=vals;
+  watch([()=>r.value?.answer,()=>hero.value?.id,()=>reward.value?.outfit,()=>g.value?.phase,()=>answerIndex?.value,()=>reviewing?.value],async(vals,old,onCleanup)=>{
+    const [answer,id,outfit,phase,,isReviewing]=vals;
     stamps.value=null;memory.value=null;badgeInfo.value=null;
     if(!answer)return;
     const controller=new AbortController();
     onCleanup(()=>controller.abort());
-    if(outfit && phase==='end' && r.value===g.value.result) {
+    if(outfit && phase==='end' && !isReviewing) {
       const award=reward.value;
       const [rows,book]=await Promise.all([pictures(award.id,controller.signal).catch(()=>[]),
         request('album',{character:award.id},null,controller.signal).catch(()=>null)]);
       if(controller.signal.aborted)return;
-      badgeInfo.value=book?.outfits.find(o=>String(o.id)===outfit);
+      badgeInfo.value=book?.outfits?.find(o=>String(o.id)===outfit) || null;
       memory.value=sticker(rows,outfit)?.url||badgeInfo.value?.full;
-    } else if(phase==='reveal'||g.value?.mode==='daily'||(phase==='end'&&r.value!==g.value.result)){
+    } else if(phase==='reveal'||g.value?.mode==='daily'||isReviewing){
       const rows=await pictures(id,controller.signal).catch(()=>[]);
       if(controller.signal.aborted)return;
       if(r.value?.correct)stamps.value=rows.find(e=>e.category==='stamp'&&e.charIds?.length===1&&!e.caption?.includes('(EN)'))?.url;
@@ -160,7 +168,7 @@ export function useAlbum({home,g,r,hero,answerIndex,request,find,tell}) {
   });
   return Vue.reactive({
     sample,pointer,zoom,demoFrame,demoLoaded,demoFailed,demoReady,layerReady,photoLoaded,photoFailed,photoRetry,
-    demonstrate,openPhoto,closePreview,onDemoLoad,onDemoError,onPhotoLoad,onPhotoError,retryPreview,
+    demonstrate,openPhoto,closePreview,clearFilters,onDemoLoad,onDemoError,onPhotoLoad,onPhotoError,retryPreview,
     badgeInfo,page,query,mode,open,close,roster,entry,progress,preview,albums,loading,failed,
     stamps,memory,reward,outfits,
   });

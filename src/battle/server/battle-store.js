@@ -523,24 +523,31 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     WHERE account_id IS NOT NULL AND instr(partition,'?')=0`);
   const identifyAccounts = db.prepare(`SELECT account_id FROM battle_profiles
     WHERE account_id IS NOT NULL AND account_id <> '' AND json_type(stats,'$.identify')='object' ORDER BY account_id`);
+  const hasIdentifyRow = db.prepare(`SELECT 1 AS ok FROM battle_profiles
+    WHERE account_id = ? AND json_type(stats,'$.identify')='object' LIMIT 1`);
   const identifyRows = db.prepare(`SELECT account_id, json_extract(stats,'$.identify') AS game FROM battle_profiles
     WHERE account_id IS NOT NULL AND account_id <> '' AND json_type(stats,'$.identify')='object'`);
   // A draining instance can still write scores, replays and profiles.
   const version = db.prepare('PRAGMA data_version');
-  let seen = version.get().data_version, generation = 0, careers;
+  let seen = version.get().data_version, generation = 0, identifyGeneration = 0, careers;
   const boards = new Map();
   const cache = new Map();
-  function invalidate(id) {
+  function invalidate(id, external = false) {
     if (id == null) cache.clear();
     else cache.delete(String(id));
     boards.clear();
     careers = undefined;
     generation++;
+    if (external) identifyGeneration++;
   }
   function revision() {
     const current = version.get().data_version;
-    if (current !== seen) { seen = current; invalidate(); }
+    if (current !== seen) { seen = current; invalidate(null, true); }
     return generation;
+  }
+  function identifyRevision() {
+    revision();
+    return identifyGeneration;
   }
   function ability(id) {
     revision();
@@ -634,6 +641,7 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       trim.run(Number(lastInsertRowid) - 5000);
     },
     revision,
+    identifyRevision,
     top(keys, limit) {
       revision();
       const key = JSON.stringify(keys);
@@ -658,6 +666,10 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       revision();
       return identifyAccounts.all().map(({account_id:id}) => String(id));
     },
+    hasIdentifyProfile(id) {
+      revision();
+      return Boolean(hasIdentifyRow.get(String(id)));
+    },
     *identificationRows() {
       for (const row of identifyRows.iterate()) yield [String(row.account_id), JSON.parse(row.game)];
     },
@@ -666,10 +678,17 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       db.exec('BEGIN IMMEDIATE');
       try {
         const previous = profile(id);
+        const prevIdentify = JSON.stringify(previous.stats?.identify ?? null);
         const merged = typeof incoming === 'function' ? incoming(previous) : mergeProfile(previous, incoming);
+        if (!merged) {
+          db.exec('ROLLBACK');
+          return previous;
+        }
+        const nextIdentify = JSON.stringify(merged.stats?.identify ?? null);
         writeProfile.run(id, ...Object.values(merged).map(value => JSON.stringify(value)));
         db.exec('COMMIT');
         generation++;
+        if (nextIdentify !== prevIdentify) identifyGeneration++;
         return merged;
       } catch (error) {
         db.exec('ROLLBACK');
@@ -1204,9 +1223,11 @@ function createStore(dataDir, options = {}) {
       return careerRows;
     },
     identifyAccounts: () => persist().identifyAccounts(),
+    hasIdentifyProfile: id => persist().hasIdentifyProfile?.(id) ?? persist().identifyAccounts().includes(String(id)),
     identificationRows: () => persist().identificationRows?.(),
     identificationProfile: id => persist().profile(id).stats.identify,
     revision: () => persist().revision?.(),
+    identifyRevision: () => persist().identifyRevision?.() ?? persist().revision?.(),
     pauseSolo: (player, expires, summary, payload) => persist().pauseSolo(player, expires, summary, payload),
     pausedSolo: (player, at, runId) => persist().pausedSolo(player, at, runId),
     takePausedSolo: (player, at, runId) => persist().takePausedSolo(player, at, runId),

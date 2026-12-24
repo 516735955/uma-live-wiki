@@ -9,6 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {createStore} = require('../../src/battle/server/battle-store');
 const {createGame} = require('../../src/battle/server/identify-game');
+const {points} = require('../../src/web/frontend/identify/rules.js');
 
 const root=path.resolve(__dirname,'../../data');
 const db=path.join(os.tmpdir(),`uma-identify-session-${process.pid}-${Date.now()}.sqlite`);
@@ -81,6 +82,27 @@ const advance=ms=>{clock+=ms;};
     assert.equal((await request('GET','state')).value,null);
     assert.equal(game.active(),false,'the final exit releases the process');
 
+    for (const mode of ['solo','daily']) {
+      const start=(await request('POST','begin',owner,{}, {type:'profile',mode})).value;
+      const act=(action,value)=>request('POST','act',owner,{}, {id:start.id,index:0,action,value});
+      await act('ready');
+      advance(1320);
+      assert.deepEqual((await act('lock')).value.lock,{until:null});
+      // An open search survives both observation expiry and the solo idle limit.
+      for(let i=0;i<16;i++){
+        advance(60000);
+        const active=(await request('GET','state')).value;
+        assert.equal(active.phase,'play');
+        assert.equal(active.profile,undefined);
+        assert.deepEqual(active.lock,{until:null});
+      }
+      const answered=(await act('answer','specialweek')).value;
+      assert.equal(answered.result.elapsed,1000);
+      assert.equal(answered.result.timeout,false);
+      if(mode==='daily')await act('next');
+      await act('leave');
+    }
+
     // Invalid transition inputs must be rejected instead of silently
     // refreshing the current state.
     const invalid=(await request('POST','begin',owner,{}, {type:'profile',mode:'daily',nickname:'测试'})).value;
@@ -119,7 +141,7 @@ const advance=ms=>{clock+=ms;};
     assert.equal((await request('GET','state',owner)).value,null);
     advance(1300);
     const locked=(await act(a,'lock')).value;
-    assert.ok(locked.lock);
+    assert.deepEqual(locked.lock,{until:locked.now+10000});
     assert.equal(locked.players.find(player=>player.id===locked.me).answerOrder,1);
     assert.equal(locked.clues,undefined);
     advance(4500);
@@ -130,13 +152,20 @@ const advance=ms=>{clock+=ms;};
     assert.equal(peer.players.find(player=>player.id===locked.me).pick,undefined);
     const bLocked=(await act(b,'lock')).value;
     assert.equal(bLocked.players.find(player=>player.id===bLocked.me).answerOrder,2);
+    assert.equal(bLocked.lock.until-locked.lock.until,4500);
+    advance(5499);
+    assert.deepEqual((await request('GET','state',a)).value.lock,locked.lock);
     assert.equal((await act(a,'answer','specialweek')).status,200);
     assert.equal((await act(a,'answer','silencesuzuka')).status,200);
-    advance(16000);
+    advance(4852);
+    const lateAnswer=await act(b,'answer','specialweek');
+    assert.equal(lateAnswer.value.submitted,true);
+    advance(6000);
     const result=(await act(a,'ready')).value;
     assert.equal(result.phase,'reveal');
     assert.equal(result.result.pick,'specialweek');
-    assert.equal(result.players.find(player=>player.id===result.me).total,result.result.correct?locked.lock.score:0);
+    assert.equal(result.result.elapsed,locked.now-locked.start);
+    assert.equal(result.players.find(player=>player.id===result.me).total,result.result.correct?points('history',result.result.elapsed):0);
     assert.equal(result.players[1].total,0);
     assert.equal((await request('GET','state',b)).value.result.pick,null);
     assert.equal((await request('GET','review',a,{id:room.id,index:'0'})).status,409);
@@ -203,6 +232,86 @@ const advance=ms=>{clock+=ms;};
     limits.set('identify-card:203.0.113.9', 90);
     const rateLimited=await request('GET','card',{guestId:'rl',ip:'203.0.113.9',accountId:null,account:null},{account:'1'});
     assert.equal(rateLimited.status,429);
+
+    // P0-S2: colors swatches must NOT be exposed during load or pre-start, only after g.start.
+    const colorOwner={guestId:'color-anti-cheat',accountId:null,account:null};
+    const cStart=(await request('POST','begin',colorOwner,{},{type:'colors',mode:'solo'})).value;
+    assert.equal(cStart.phase,'load');
+    assert.equal(cStart.visual,undefined,'colors swatches must be withheld during load');
+    const cReady=(await request('POST','act',colorOwner,{},{id:cStart.id,index:0,action:'ready'})).value;
+    assert.equal(cReady.phase,'play');
+    assert.equal(cReady.visual,undefined,'colors swatches must be withheld during pre-start');
+    advance(400);
+    const cLive=(await request('GET','state',colorOwner)).value;
+    assert.equal(cLive.visual?.kind,'swatches');
+    await request('POST','act',colorOwner,{},{id:cStart.id,index:0,action:'leave'});
+
+    // P0-S3: Guest daily receives yesterday's puzzle (cannot spoil today's authed daily).
+    const authed={guestId:'g-auth',accountId:'7777',account:{nickname:'正式选手',favoriteCharacterId:'specialweek'}};
+    const guestSpy={guestId:'g-spy',accountId:null,account:null};
+    const gDaily=(await request('POST','begin',guestSpy,{},{type:'profile',mode:'daily'})).value;
+    const aDaily=(await request('POST','begin',authed,{},{type:'profile',mode:'daily'})).value;
+    await request('POST','act',guestSpy,{},{id:gDaily.id,index:0,action:'ready'});
+    await request('POST','act',authed,{},{id:aDaily.id,index:0,action:'ready'});
+    advance(13000);
+    const gRev=(await request('POST','act',guestSpy,{},{id:gDaily.id,index:0,action:'ready'})).value;
+    const aRev=(await request('POST','act',authed,{},{id:aDaily.id,index:0,action:'ready'})).value;
+    assert.notEqual(gRev.result.answer,aRev.result.answer,'guest daily must not reveal today ranked daily answer');
+    await request('POST','act',guestSpy,{},{id:gDaily.id,index:0,action:'next'});
+    await request('POST','act',guestSpy,{},{id:gDaily.id,index:0,action:'leave'});
+    await request('POST','act',authed,{},{id:aDaily.id,index:0,action:'next'});
+    await request('POST','act',authed,{},{id:aDaily.id,index:0,action:'leave'});
+
+    // P1-B3: History clue-boundary anti-spoofing prevents claiming stage 3 after seeing stage 4 choices.
+    const histOwner={guestId:'hist-anti-spoof',accountId:null,account:null};
+    const hGame=(await request('POST','begin',histOwner,{},{type:'history',mode:'solo'})).value;
+    await request('POST','act',histOwner,{},{id:hGame.id,index:0,action:'ready'});
+    advance(16500);
+    // Fetch state at 16.5s so stage-4 choices are delivered to histOwner.
+    const hStage4=(await request('GET','state',histOwner)).value;
+    assert.ok(hStage4.choices?.length===4);
+    // Attempt to spoof ms=15999 (stage 3). Server must clamp ms >= 16000.
+    const hLocked=(await request('POST','act',histOwner,{},{id:hGame.id,index:0,action:'lock',ms:15999})).value;
+    assert.deepEqual(hLocked.lock,{until:null});
+    assert.deepEqual(hLocked.choices,hStage4.choices);
+    advance(60000);
+    const hAnswer=(await request('POST','act',histOwner,{},{id:hGame.id,index:0,action:'answer',value:hLocked.choices[0]})).value;
+    assert.ok(hAnswer.result.elapsed>=16000,'history lock must not cross backward past exposed clue tier');
+    await request('POST','act',histOwner,{},{id:hGame.id,index:0,action:'leave'});
+
+    // P2-B3/B5: Malformed JSON code object returns 409 (not 503), and unsupported HTTP method returns 405.
+    const badCode=await request('POST','begin',{guestId:'bad-code',accountId:null,account:null},{},{code:{toString:null,valueOf:null}});
+    assert.equal(badCode.status,409);
+    const badMethod=await request('DELETE','home',{guestId:'bad-method',accountId:null,account:null});
+    assert.equal(badMethod.status,405);
+
+    // P1-B1: 2-player final-round rage-quit after survivor already submitted finishes & preserves survivor score.
+    const rHost={guestId:'rq-host',accountId:null,account:null};
+    const rPeer={guestId:'rq-peer',accountId:null,account:null};
+    const rqRoom=(await request('POST','begin',rHost,{},{type:'profile',mode:'room'})).value;
+    await request('POST','begin',rPeer,{},{code:rqRoom.code});
+    await request('POST','act',rHost,{},{id:rqRoom.id,index:-1,action:'start'});
+    for (let idx=0; idx<10; idx++) {
+      await request('POST','act',rHost,{},{id:rqRoom.id,index:idx,action:'ready'});
+      await request('POST','act',rPeer,{},{id:rqRoom.id,index:idx,action:'ready'});
+      advance(1200);
+      await request('POST','act',rHost,{},{id:rqRoom.id,index:idx,action:'lock',ms:100});
+      await request('POST','act',rHost,{},{id:rqRoom.id,index:idx,action:'answer',value:'specialweek'});
+      if (idx < 9) {
+        await request('POST','act',rPeer,{},{id:rqRoom.id,index:idx,action:'lock',ms:500});
+        await request('POST','act',rPeer,{},{id:rqRoom.id,index:idx,action:'answer',value:'silencesuzuka'});
+        advance(8000);
+        // Trigger reveal -> next load transition.
+        await request('POST','act',rHost,{},{id:rqRoom.id,index:idx,action:'ready'}).catch(()=>{});
+      } else {
+        // On final round (#9), peer rage-quits after host already submitted!
+        await request('POST','act',rPeer,{},{id:rqRoom.id,index:idx,action:'leave'});
+      }
+    }
+    const afterRageQuit=(await request('GET','state',rHost)).value;
+    assert.equal(afterRageQuit?.phase,'end','final-round rage-quit must complete match for the remaining player');
+    assert.equal(afterRageQuit.players.length,2,'standings must retain both players');
+    await request('POST','act',rHost,{},{id:rqRoom.id,index:9,action:'leave'});
 
     console.log('identify session integration ok');
   } finally {

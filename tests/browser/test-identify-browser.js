@@ -51,9 +51,13 @@ async function run(browser) {
   await host.reload({waitUntil:'domcontentloaded'});
   await wait(host,'.lock');
   const firstClue = await host.locator('.canvas img').getAttribute('src');
+  await wait(host,'.sandglass');
+  assert.doesNotMatch(await host.locator('.timer').innerText(),/\d\s*分/);
   assert.ok(await host.locator('.canvas img').evaluate(img=>img.naturalWidth));
   await click(host,'作答');
   await host.locator('.search input').fill('tbz');
+  assert.match(await host.locator('.timer').innerText(),/不限时/);
+  assert.doesNotMatch(await host.locator('.timer').innerText(),/\d\s*分|秒/);
   await host.locator('.search input').dispatchEvent('keydown',{key:'Enter',isComposing:true,bubbles:true});
   assert.equal(await host.locator('.search input').count(),1);
   let failPortrait;
@@ -105,9 +109,11 @@ async function run(browser) {
   await click(host,'开始挑战');
   await wait(host,'.lock');
   assert.equal(await host.locator('.hud h2').innerText(),'看耳朵');
+  const afterExit = host.waitForResponse('**/identify/home?*');
   await click(host,'退出');
   await click(host,'确定');
   await wait(host,'.hub');
+  await (await afterExit).finished();
 
   await host.reload({waitUntil:'domcontentloaded'});
   await wait(host,'.hub');
@@ -157,13 +163,13 @@ async function run(browser) {
   await tap('作答');
   await host.locator('.search input').fill('tbz');
   // Some webviews send a click even after dragging within the same target.
-  const candidate=host.locator('.search button').first();
+  const candidate=host.locator('.search .list button').first();
   const pressed={pointerId:4,pointerType:'touch',isPrimary:true,clientX:15,clientY:15,button:0,buttons:1};
   await candidate.dispatchEvent('pointerdown',pressed);
   await candidate.dispatchEvent('pointermove',{...pressed,clientY:42});
   await candidate.dispatchEvent('click',{...pressed,detail:1});
   assert.equal(await host.locator('.search input').count(),1);
-  await host.locator('.search button').first().tap();
+  await host.locator('.search .list button').first().tap();
   await wait(host,'.result');
   assert.equal(actions.filter(action=>action==='answer').length,1);
   await tap('退出');
@@ -182,9 +188,11 @@ async function run(browser) {
   await wait(host,'.lock');
   await click(host,'作答');
   await wait(peer,'.lanes .writing');
+  assert.match(await host.locator('.timer').innerText(),/已锁分\s*(?:10|[0-9])\.\d 秒/);
+  await wait(peer,'.sandglass');
   assert.equal(await host.locator('.deduction').count(),0);
   assert.equal(await peer.locator('.deduction').count(),1);
-  await host.locator('.search button').first().click();
+  await host.locator('.search .list button').first().click();
   await peer.locator('.lanes .answered').first().waitFor({timeout:3000});
   await click(peer,'退出');
   await click(peer,'确定');
@@ -213,8 +221,8 @@ async function run(browser) {
   await click(host,'开始挑战');
   await wait(host,'.lock');
   await click(host,'作答');
-  await wait(host,'.search button');
-  await host.locator('.search button').first().click();
+  await wait(host,'.search .list button');
+  await host.locator('.search .list button').first().click();
   await wait(host,'.result');
   await click(host,'下一题');
   await wait(host,'.lock');
@@ -224,8 +232,8 @@ async function run(browser) {
   await wait(host,'.empty-hits');
   assert.equal(await host.locator('.empty-hits').innerText(), '没有匹配的角色');
   await host.locator('.search input').fill('特别');
-  await wait(host,'.search button');
-  assert.ok((await host.locator('.search button').first().innerText()).includes('特别周'));
+  await wait(host,'.search .list button');
+  assert.ok((await host.locator('.search .list button').first().innerText()).includes('特别周'));
   await click(host,'退出');
   await click(host,'确定');
   await wait(host,'.hub');
@@ -246,6 +254,143 @@ async function run(browser) {
   await host.keyboard.press('Enter');
   await host.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   assert.equal(await host.locator('.hub').count(), 1, 'Enter on focused nav button must stay in hub');
+
+  // Regression A11y/Mobile: Guest mobile header keeps 登录 label visible & modal marks hub inert.
+  await host.setViewportSize({width:393,height:755});
+  assert.equal(await host.locator('.mast .user.is-guest b').isVisible(), true, 'guest login label must remain visible on mobile');
+  await click(host,'单人');
+  await click(host,'视觉');
+  await click(host,'看示例');
+  await wait(host,'.demo.complete');
+  assert.equal(await host.locator('main.hub').evaluate(el => el.inert), true, 'hub must be inert while demo dialog is open');
+  await click(host,'关闭');
+  assert.equal(await host.locator('main.hub').evaluate(el => el.inert), false, 'hub must become interactive after closing demo');
+
+  // Regression iOS zoom + inline room error (no duplicate toast covering CTA) + safe-channel toast positioning.
+  await click(host,'联机');
+  assert.ok(await host.locator('.join input').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16), 'room join input must be >=16px on mobile');
+  await host.locator('.join input').fill('000000');
+  await click(host,'加入房间');
+  await wait(host,'.field-error');
+  assert.equal(await host.locator('.toast').count(), 0, 'inline room error must not spawn a redundant toast');
+  await host.locator('.join input').fill('');
+  await click(host,'创建房间');
+  await wait(host,'.waiting');
+  await click(host,'复制邀请链接');
+  await wait(host,'.toast');
+  const toastClear = await host.evaluate(() => {
+    const hud = document.querySelector('.hud')?.getBoundingClientRect();
+    const go = document.querySelector('.waiting .go')?.getBoundingClientRect();
+    const toast = document.querySelector('.toast')?.getBoundingClientRect();
+    return Boolean(toast && (!hud || toast.top >= hud.bottom - 1) && (!go || toast.bottom <= go.top));
+  });
+  assert.equal(toastClear, true, 'toast must sit in safe channel without overlapping HUD or primary CTA');
+  await click(host,'退出');
+  await click(host,'确定');
+  await wait(host,'.hub');
+
+  // Regression Album input >=16px & clearFilters button.
+  await click(host,'图鉴');
+  await wait(host,'.album-tools input');
+  assert.ok(await host.locator('.album-tools input').evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16), 'album search input must be >=16px on mobile');
+  await host.locator('.album-tools input').fill('zzzzz-not-a-horse');
+  await wait(host,'.album .empty .pill');
+  await click(host,'清除筛选');
+  assert.ok(await host.locator('.album button').count() > 100, 'clearFilters must restore full album');
+
+  // Regression IME live filtering, Safari compositionend guard, Escape clear, clear button, ARIA combobox, and provisional-lock recovery.
+  await click(host,'单人');
+  await click(host,'档案');
+  await click(host,'开始挑战');
+  await wait(host,'.lock');
+  // Force lock + state to both fail completely -> provisional lock must NOT deadlock.
+  const transientLock = route => {
+    if (route.request().postDataJSON()?.action === 'lock') return route.abort();
+    return route.continue();
+  };
+  const transientState = route => route.abort();
+  await host.route('**/identify/act?*', transientLock);
+  await host.route('**/identify/state?*', transientState);
+  await click(host,'作答');
+  await wait(host,'.lock');
+  await host.unroute('**/identify/act?*', transientLock);
+  await host.unroute('**/identify/state?*', transientState);
+  // Retry lock cleanly and test combobox ARIA + 16px input + IME + Escape + clear button.
+  await click(host,'作答');
+  await wait(host,'.search input');
+  const searchInput = host.locator('.search input');
+  assert.ok(await searchInput.evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 16), 'search input must be >=16px on mobile');
+  assert.equal(await searchInput.getAttribute('role'), 'combobox');
+  assert.equal(await searchInput.getAttribute('aria-controls'), 'identify-hits');
+  // Simulate active Chinese Pinyin IME composition: list filters live while composing.
+  await searchInput.evaluate(el => {
+    el.focus();
+    el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
+    el.value = 'tbz';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await host.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  assert.ok((await host.locator('.search .list button').first().innerText()).includes('特别周'), 'IME pre-commit input must filter candidates live');
+  assert.ok(await searchInput.getAttribute('aria-activedescendant'), 'filtered combobox must expose aria-activedescendant');
+  // Safari fires compositionend immediately before Enter -> must NOT auto-submit!
+  await searchInput.evaluate(el => {
+    el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'tbz' }));
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  });
+  assert.equal(await host.locator('.search input').count(), 1, 'Enter right after compositionend must not submit');
+  // After 80ms, Escape clears non-empty query instead of popping exit confirm.
+  await host.waitForTimeout(80);
+  await host.keyboard.press('Escape');
+  assert.equal(await searchInput.inputValue(), '', 'Escape must clear search query first');
+  assert.equal(await host.locator('.dialog').count(), 0, 'Escape on non-empty query must not open exit confirm');
+  // Clear button resets query.
+  await searchInput.fill('特别');
+  await wait(host,'.search-clear');
+  await host.locator('.search-clear').click();
+  assert.equal(await searchInput.inputValue(), '', 'clear button must clear query');
+  await click(host,'退出');
+  await click(host,'确定');
+  await wait(host,'.hub');
+
+  // Casual summaries use the direct answer time and support last-row review.
+  await click(host,'台词');
+  await click(host,'留言配对');
+  await click(host,'开始专题');
+  for (let round = 0; round < 3; round++) {
+    await wait(host,'.passage .letters button');
+    for (let li = 0; li < 3; li++) {
+      await host.locator('.passage .letters button').nth(li).click();
+      await host.locator('.passage .choices button').nth(li).click();
+    }
+    await click(host,'提交配对');
+    await wait(host,'.result');
+    await click(host, round === 2 ? '查看成绩' : '下一题');
+  }
+  await wait(host,'.final');
+  assert.equal(await host.locator('.final .recap .recap-time').count(), 3);
+  assert.ok((await host.locator('.final .review-heading').innerText()).includes('作答用时'), 'casual summary must label time as 作答用时');
+  await host.locator('.final .recap').nth(2).click();
+  await wait(host,'.result');
+  await click(host,'返回成绩');
+  await wait(host,'.final');
+  const afterRecap = host.waitForResponse('**/identify/home?*');
+  await click(host,'返回首页');
+  await wait(host,'.hub');
+  await (await afterRecap).finished();
+
+  // Regression Stale identify-release 502 recovery clears localStorage and lets new games start.
+  await host.evaluate(() => localStorage.setItem('identify-release', 'stale-dead-release'));
+  await host.route('**/identify/*battle_release=stale-dead-release*', route => route.fulfill({status:502,contentType:'text/plain',body:'Bad Gateway'}));
+  await host.reload({waitUntil:'domcontentloaded'});
+  await wait(host,'.hub');
+  await host.waitForFunction(() => localStorage.getItem('identify-release') === null, {timeout: 6000});
+  await click(host,'单人');
+  await click(host,'档案');
+  await click(host,'开始挑战');
+  await wait(host,'.lock');
+  await click(host,'退出');
+  await click(host,'确定');
+  await wait(host,'.hub');
 
   assert.deepEqual(errors,[]);
 }

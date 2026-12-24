@@ -13,6 +13,7 @@ export const IdentifySearch = {
     active: { type: Boolean, default: false },
     canSubmit: { type: Boolean, default: false },
     roundKey: { type: String, default: '' },
+    lockedAt: { type: Number, default: 0 },
   },
   emits: ['select'],
   setup(props, { emit, expose }) {
@@ -22,6 +23,8 @@ export const IdentifySearch = {
     const cursor = ref(0);
     const navigated = ref(false);
     let pressed = null;
+    let composing = false;
+    let composedAt = 0;
 
     const matches = computed(() => {
       const q = query.value.trim();
@@ -30,12 +33,18 @@ export const IdentifySearch = {
     });
 
     const showHighlight = computed(() => Boolean(query.value.trim() || navigated.value));
+    const activeDescendant = computed(() => (
+      showHighlight.value && matches.value[cursor.value]
+        ? 'identify-opt-' + matches.value[cursor.value].row.id
+        : undefined
+    ));
 
     watch(() => props.roundKey, () => {
       query.value = '';
       cursor.value = 0;
       navigated.value = false;
       pressed = null;
+      composing = false;
       if (hits.value) hits.value.scrollTop = 0;
     });
 
@@ -49,6 +58,21 @@ export const IdentifySearch = {
     function resetPressed() { pressed = null; }
     function focus() { field.value?.focus({ preventScroll: true }); }
     function blur() { field.value?.blur(); }
+    function clear() {
+      query.value = '';
+      focus();
+    }
+    function onInput(e) {
+      // Update immediately even during Chinese Pinyin IME composition so typing
+      // "tbz" or "donghai" filters the 138-character list before IME confirmation.
+      query.value = e.target.value;
+    }
+    function onCompositionStart() { composing = true; }
+    function onCompositionEnd(e) {
+      composing = false;
+      composedAt = performance.now();
+      query.value = e.target.value;
+    }
 
     // Mobile browsers can retarget the lock button's click after the list
     // appears. A physical click must start on this choice in this round.
@@ -76,7 +100,9 @@ export const IdentifySearch = {
       const down = pressed;
       pressed = null;
       if (!props.active) return;
-      if (!event.detail && !event.pointerType) {
+      // Allow keyboard activation and assistive-tech taps (e.g. VoiceOver) that
+      // dispatch click without pointerdown once past the 350ms lock-retarget window.
+      if (!event.pointerType && (!event.detail || (!down && performance.now() - props.lockedAt > 350))) {
         emit('select', id, false);
         return;
       }
@@ -87,7 +113,21 @@ export const IdentifySearch = {
     }
 
     function navigate(e) {
-      if (e.isComposing || e.keyCode === 229) return;
+      // Safari/WebKit fires compositionend before keydown on Enter/Escape; ignore
+      // keys within 60ms of compositionend so confirming IME never auto-submits.
+      if (e.isComposing || e.keyCode === 229 || composing) return;
+      if ((e.key === 'Enter' || e.key === 'Escape') && performance.now() - composedAt < 60) {
+        if (e.key === 'Escape') e.stopPropagation();
+        return;
+      }
+      if (e.key === 'Escape') {
+        if (query.value) {
+          e.preventDefault();
+          e.stopPropagation();
+          query.value = '';
+        }
+        return;
+      }
       if (e.key === 'Enter') {
         e.preventDefault();
         if (!e.repeat && showHighlight.value && matches.value[cursor.value]) {
@@ -99,7 +139,11 @@ export const IdentifySearch = {
         const list = hits.value;
         const horizontal = ['ArrowLeft', 'ArrowRight'].includes(e.key);
         if (!list || !matches.value.length || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
-        if (horizontal && query.value && field.value?.selectionStart !== query.value.length) return;
+        if (horizontal && query.value && field.value) {
+          const { selectionStart, selectionEnd } = field.value;
+          if (e.key === 'ArrowLeft' && (selectionStart > 0 || selectionEnd > 0)) return;
+          if (e.key === 'ArrowRight' && selectionEnd < query.value.length) return;
+        }
         const columns = Math.max(1, getComputedStyle(list).gridTemplateColumns.split(' ').length);
         const step = horizontal ? 1 : (matches.value.length <= columns ? 1 : columns);
         e.preventDefault();
@@ -119,20 +163,27 @@ export const IdentifySearch = {
       }
     }
 
-    expose({ focus, blur, resetPressed });
+    expose({ focus, blur, resetPressed, clear });
 
     return {
-      field, hits, query, cursor, matches, showHighlight,
+      field, hits, query, cursor, matches, showHighlight, activeDescendant,
+      onInput, onCompositionStart, onCompositionEnd, clear,
       candidateDown, candidateMove, candidateCancel, chooseCandidate, navigate,
     };
   },
   template: `
     <div class="search">
-      <input ref="field" v-model="query" placeholder="输入角色名、拼音或简称" aria-label="输入角色名、拼音或简称"
-        enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" @keydown="navigate">
-      <div class="list" ref="hits" role="listbox" aria-label="候选角色列表">
-        <button v-for="(hit,i) in matches" :key="hit.row.id" type="button" role="option"
-          :aria-selected="showHighlight && i===cursor ? 'true' : 'false'"
+      <div class="search-field">
+        <input ref="field" :value="query" placeholder="输入角色名、拼音或简称" aria-label="输入角色名、拼音或简称"
+          role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="identify-hits"
+          :aria-activedescendant="activeDescendant"
+          enterkeyhint="go" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"
+          @input="onInput" @compositionstart="onCompositionStart" @compositionend="onCompositionEnd" @keydown="navigate">
+        <button v-if="query" type="button" class="search-clear" aria-label="清空搜索" @mousedown.prevent @click="clear">×</button>
+      </div>
+      <div class="list" id="identify-hits" ref="hits" role="listbox" aria-label="候选角色列表">
+        <button v-for="(hit,i) in matches" :key="hit.row.id" :id="'identify-opt-'+hit.row.id" type="button" role="option"
+          tabindex="-1" :aria-selected="showHighlight && i===cursor ? 'true' : 'false'"
           :class="{on: showHighlight && i===cursor}" @mousedown.prevent
           @pointerdown="candidateDown(hit.row.id,$event)" @pointermove="candidateMove"
           @pointercancel="candidateCancel" @pointerleave="candidateCancel" @click="chooseCandidate(hit.row.id,$event)">

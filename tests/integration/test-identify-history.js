@@ -61,6 +61,15 @@ for(const run of [first,historyDeck({count:138,seed:'alternate'})])for(const row
   const h=horses[row.answer];
   if (h.races.length>1 && h.races.some(r=>r.place===1 && ['G1','JpnⅠ'].includes(r.grade)))
     assert.match(row.clues[3],/(一级赛|日本地方一级赛) 第 1 名/);
+  // Regression P2-B6: Clue #5 must not repeat the exact race already revealed in clue #4.
+  const raceIn4 = row.clues[3].match(/《([^》]+)》/)?.[1];
+  const raceIn5 = row.clues[4].match(/赢过《([^》]+)》/)?.[1];
+  if (raceIn4 && raceIn5) {
+    const distinctG1 = new Set(h.races.filter(r => r.place === 1 && ['G1', 'JpnⅠ'].includes(r.grade)).map(r => raceName(r.name)));
+    if (distinctG1.size > 1 || h.races.length > 1) {
+      assert.notEqual(raceIn5, raceIn4, `${row.answer} repeated G1 race ${raceIn4} in clues #4 and #5`);
+    }
+  }
 }
 assert.deepEqual(
   historyDeck({ count: 30, seed: 'same' }),

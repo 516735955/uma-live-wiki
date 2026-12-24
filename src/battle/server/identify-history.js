@@ -61,21 +61,32 @@ const tier={G1:1,'JpnⅠ':1,G2:2,'JpnⅡ':2,G3:3,'JpnⅢ':3};
 function question(id,rnd) {
   const h=horses[id];
   const starts=openings.get(id);
-  const {a,b,candidates}=starts[Math.floor(rnd()*starts.length)];
-  const unique=text=>candidates.filter(k=>index.get(text).has(k)).length===1;
+  const fallbackFacts=clues.get(id)||[h.year+' 年出生','毛色为'+coatName(h.coat)];
+  const opening=starts?.length ? starts[Math.floor(rnd()*starts.length)]
+    : {a:fallbackFacts[0],b:fallbackFacts[1]||born(h),candidates:ids};
+  const {a,b,candidates}=opening;
+  const unique=text=>candidates.filter(k=>index.get(text)?.has(k)).length===1;
   const races=shuffle(h.races,rnd);
   // Save a signature win for the easier fourth clue. Break ties by race
   // grade, with the seeded shuffle choosing among equally strong results.
   const highlights=races.slice().sort((l,r)=>l.place-r.place || tier[l.grade]-tier[r.grade]);
   const third=races.find(r=>r!==highlights[0]&&unique(result(r)))||races.find(r=>unique(result(r)));
   const fourth=highlights.find(r=>r!==third);
-  const best=h.races.filter(r=>r.place===1&&['G1','JpnⅠ'].includes(r.grade));
-  const hints=landmark[id] || [
-    third ? result(third) : born(h),
-    fourth ? result(fourth) : record(h),
-    h.award && awardName(h.award.title) ? h.award.year+' 年获得「'+awardName(h.award.title)+'」' :
-      best.length ? '赢过《'+raceName(best[0].name)+'》，生涯共 '+h.wins+' 胜' : fourth ? record(h) : born(h)
-  ];
+  const g1Wins=h.races.filter(r=>r.place===1&&['G1','JpnⅠ'].includes(r.grade));
+  // Prefer a G1/JpnI victory with a distinct race name not already revealed in clues #3 or #4.
+  const freshBest=g1Wins.filter(r=>r!==third && r!==fourth && r.name!==third?.name && r.name!==fourth?.name);
+  const thirdText=third ? result(third) : born(h);
+  const fourthText=fourth ? result(fourth) : record(h);
+  const fifthCandidates=[
+    h.award && awardName(h.award.title) ? h.award.year+' 年获得「'+awardName(h.award.title)+'」' : null,
+    freshBest.length ? '赢过《'+raceName(freshBest[0].name)+'》，生涯共 '+h.wins+' 胜' : null,
+    fourth ? record(h) : null,
+    g1Wins.length ? '赢过《'+raceName(g1Wins[0].name)+'》，生涯共 '+h.wins+' 胜' : null,
+    born(h),
+    '生涯共出赛 '+h.runs+' 次，曾战分级赛 '+h.races.length+' 场',
+  ].filter(Boolean);
+  const fifthText=fifthCandidates.find(text=>text!==thirdText && text!==fourthText && text!==a && text!==b) || fifthCandidates[0];
+  const hints=landmark[id] || [thirdText, fourthText, fifthText];
   const plausible=shuffle(candidates.filter(k=>k!==id),rnd);
   const others=shuffle([...index.get(a)].filter(k=>!candidates.includes(k)),rnd);
   const pool=[...plausible,...others];

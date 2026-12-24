@@ -262,11 +262,13 @@ function poseRunner(actor, time, lag) {
 }
 
 export class BattleStage3D {
-  constructor(container, { mode = 'pet', onTap, onContextLost } = {}) {
+  constructor(container, { mode = 'pet', onTap, onContextLost, reducedMotion = false } = {}) {
     this.container = container;
     this.mode = mode;
     this.onTap = onTap;
     this.onContextLost = onContextLost;
+    this.reducedMotion = Boolean(reducedMotion);
+    this.paused = false;
     this.reusable = new Map();
     this.sceneBudget = (navigator.deviceMemory <= 4 || matchMedia('(max-width: 760px)').matches) ? 24 : 64;
     this.actors = [];
@@ -284,7 +286,7 @@ export class BattleStage3D {
     this.finishTrack = null;
     this.finishState = { active: false };
     this.onVisibilityChange = () => {
-      if (!document.hidden && this.visible && !this.raf) this.animate();
+      if (!document.hidden && this.visible && !this.paused && !this.reducedMotion && !this.raf) this.animate();
     };
     this.initScene();
   }
@@ -935,9 +937,31 @@ export class BattleStage3D {
     this.trimScenes();
   }
 
+  setPaused(paused) {
+    this.paused = Boolean(paused);
+    if (this.paused) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    } else if (!this.disposed && this.visible && !document.hidden && !this.reducedMotion && !this.raf) {
+      this.clock.getDelta();
+      this.animate();
+    }
+  }
+
+  renderStill() {
+    if (this.disposed) return;
+    for (const actor of this.actors) actor.mixer?.update(0);
+    this.renderer.render(this.scene, this.camera);
+  }
+
   animate() {
-    if (this.disposed || !this.visible || !this.container?.isConnected) { this.raf = 0; return; }
+    if (this.disposed || this.paused || !this.visible || !this.container?.isConnected) { this.raf = 0; return; }
     if (document.hidden) { this.raf = 0; return; }
+    if (this.reducedMotion) {
+      this.raf = 0;
+      this.renderStill();
+      return;
+    }
     this.raf = requestAnimationFrame(() => this.animate());
     const rawDt = Math.min(this.clock.getDelta(), 0.05);
     const t = this.clock.elapsedTime;
@@ -1029,5 +1053,6 @@ export class BattleStage3D {
     disposeObject(this.shadowDisc);
     this.renderer.dispose();
     this.renderer.forceContextLoss?.();
+    this.renderer.domElement?.remove();
   }
 }

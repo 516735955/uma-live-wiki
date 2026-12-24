@@ -8,6 +8,7 @@ const VISUAL_TYPES = ['ears', 'ornament', 'tail', 'eyes', 'hair', 'shoes', 'silh
 const ALL_TYPES = new Set([...FORMAL_TYPES, ...CASUAL_TYPES]);
 const MAX_HISTORY = 100;
 const MAX_DAYS = 120;
+const MAX_STREAK = 100000;
 
 const { careerLevels: levels, careerValue: value } = require('../../web/frontend/battle/rating-and-achievements.js');
 
@@ -43,8 +44,9 @@ function normalized(raw) {
   }
   for (const [day, row] of Object.entries(value.daily || {})) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !row || typeof row !== 'object') continue;
-    result.daily[day] = {};
-    for (const type of FORMAL_TYPES) if (row[type] != null) result.daily[day][type] = score(row[type]);
+    const cleaned = {};
+    for (const type of FORMAL_TYPES) if (row[type] != null) cleaned[type] = integer(row[type], 0, 1000);
+    if (Object.keys(cleaned).length) result.daily[day] = cleaned;
   }
   for (const [key, row] of Object.entries(value.reservations || {})) {
     if (/^\d{4}-\d{2}-\d{2}:.+:.+$/.test(key) && row && typeof row === 'object') result.reservations[key] = { runId: String(row.runId || '') };
@@ -63,11 +65,11 @@ function normalized(raw) {
   }]));
   result.badges = [...new Set((Array.isArray(value.badges) ? value.badges : []).filter(v => typeof v === 'string'))].slice(-100);
   result.featured = [...new Set((Array.isArray(value.featured) ? value.featured : []).filter(v => typeof v === 'string'))].slice(0, 3);
-  result.bestStreak = integer(value.bestStreak, 0, MAX_DAYS);
-  result.currentStreak = integer(value.currentStreak, 0, MAX_DAYS);
+  result.bestStreak = integer(value.bestStreak, 0, MAX_STREAK);
+  result.currentStreak = integer(value.currentStreak, 0, MAX_STREAK);
   result.hasFormal = Boolean(value.hasFormal) || result.history.some(row => row.completed && !row.room && FORMAL_TYPES.includes(row.type));
-  result.roomWinStreak = integer(value.roomWinStreak, 0, MAX_HISTORY);
-  result.bestRoomWinStreak = integer(value.bestRoomWinStreak, 0, MAX_HISTORY);
+  result.roomWinStreak = integer(value.roomWinStreak, 0, MAX_STREAK);
+  result.bestRoomWinStreak = integer(value.bestRoomWinStreak, 0, MAX_STREAK);
   for (const type of FORMAL_TYPES) result.bestSevenDayByType[type] = integer(value.bestSevenDayByType?.[type], 0, 7000);
   return result;
 }
@@ -155,7 +157,8 @@ function createRecords(options = {}) {
       profile.stats ??= {};
       const data = normalized(profile.stats.identify);
       output = operation(data);
-      if (output?.save !== false) profile.stats.identify = data;
+      if (output?.save === false) return null;
+      profile.stats.identify = data;
       return profile;
     });
     return output?.save === false ? output.value : output;
@@ -166,7 +169,7 @@ function createRecords(options = {}) {
     const day = dateAt(input.startedAt ?? input.at ?? now()), key = `${day}:${type}:${runId}`;
     return transaction(id, data => {
       const sameDay = Object.keys(data.reservations).some(value => value.startsWith(`${day}:${type}:`));
-      if (sameDay || Object.hasOwn(data.daily[day] || {}, type)) return false;
+      if (sameDay || Object.hasOwn(data.daily[day] || {}, type)) return { save: false, value: false };
       data.reservations[key] = { runId };
       trimDays(data, day);
       return true;
@@ -264,7 +267,7 @@ function createRecords(options = {}) {
   function ranking(input = {}) {
     const {type, board = 'overall'} = input;
     const viewerId = account(input.viewerId), at = now(), day = input.date || dateAt(at);
-    const revision = store.revision?.();
+    const revision = store.identifyRevision?.() ?? store.revision?.();
     if (revision == null || revision !== standings?.revision || day !== standings.day) {
       const rows = store.identificationRows?.() ??
         (store.identifyAccounts?.() || store.careers?.()?.map(row => row[0]) || []).map(id => [id,store.identificationProfile(id)]);
@@ -303,7 +306,11 @@ function createRecords(options = {}) {
   function feature(id, ids) {
     const user = account(id); if (!user) return null;
     return transaction(user, data => {
-      data.featured = [...new Set(ids.filter(key => data.badges.includes(key)))].slice(0, 3);
+      const next = [...new Set(ids.filter(key => data.badges.includes(key)))].slice(0, 3);
+      if (next.length === data.featured.length && next.every((v, i) => v === data.featured[i])) {
+        return { save: false, value: data.featured };
+      }
+      data.featured = next;
       return data.featured;
     });
   }

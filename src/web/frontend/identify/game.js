@@ -1,7 +1,7 @@
-import { account, accountModal, openAccountModal, closeAccountModal, startAccount } from '../account-state.js';
+import { account, accountModal, openAccountModal, closeAccountModal, startAccount, refreshSession } from '../account-state.js';
 import { registerAccountControls } from '../account-controls.js';
 import { createSelectionSearch } from '../selection-search.js';
-import { kinds, visual, casual, duration, points, stage as clueStage } from './rules.js';
+import { kinds, visual, casual, duration, points, roomAnswerMs, stage as clueStage } from './rules.js';
 import { drawPortrait, decodeLayer, sizeLayer } from './portrait.js';
 import { transfer, rememberRelease, savedRelease } from './connection.js';
 import { useAlbum } from './album.js';
@@ -37,22 +37,36 @@ const awards = Object.fromEntries(Object.entries({
 }).map(([id,a])=>['identify-'+id,a]));
 const formal = Object.keys(kinds).filter(t=>!casual.includes(t));
 const api = '/api/battle/identify/';
-const badge = level=>'/media/battle/ranks/'+level.toLowerCase()+'.png';
+const badge = level=>'/media/battle/ranks/'+String(level||'g').toLowerCase()+'.png';
 const link = id=>'/zh-Hans/database/characters/'+encodeURIComponent(id);
 const first = id=>Array.isArray(id)?id[0]:id;
 const abc = i=>'ABC'[i];
 const dateLabel = at=>new Date(at).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai',month:'short',day:'numeric'});
 const session = startAccount();
 const companionAnimation='/api/battle/stage/anm_min_eve_type00_music01_loop.umac';
+const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
+
+function withRetryParam(url, count) {
+  if (!url || !count) return url;
+  try {
+    const parsed = new URL(url, location.origin);
+    if (parsed.origin !== location.origin) return url;
+    parsed.searchParams.set('_r', String(count));
+    return parsed.pathname + parsed.search;
+  } catch { return url; }
+}
 
 function setup() {
   const home=ref(), g=ref(), tab=ref('solo'), type=ref('colors'), code=ref(''), board=ref('overall'), shelf=ref('album');
   const rankType=ref('colors'), rankFailed=ref(false), ready=ref(false), recovering=ref(false);
   const pending=ref(''), sending=ref(null), leaving=ref(''), imageError=ref(false), painted=ref(false);
   const review=ref(null), fetchingReview=ref(-1), reviewClue=ref(), answerIndex=ref(0);
-  const ranking=ref([]), card=ref(), loadingBoard=ref(false), error=ref(''), confirm=ref(''), busy=ref(false);
-  const clue=ref(null), pet=ref(), loadFailed=ref(false), model=ref(false), canvas=ref(), searchRef=ref(), meterBar=ref();
+  const ranking=ref([]), card=ref(), cardLoading=ref(false), loadingBoard=ref(false), error=ref(''), toastTone=ref('info');
+  const confirm=ref(''), busy=ref(false), roomError=ref(''), announcement=ref('');
+  const clue=ref(null), revealClue=ref(null), pet=ref(), loadFailed=ref(false), model=ref(false);
+  const canvas=ref(), searchRef=ref(), meterBar=ref();
   const letter=ref(0), pairs=ref([]), provisional=ref(null), playing=ref(false);
+  const lockedAt=ref(0), portraitRetry=ref(0), compareFailed=ref(false);
   const mine=computed(()=>home.value?.mine);
   const favorite=computed(()=>home.value?.pet?.companionCharacterId || 'daringtact');
   const collection=computed(()=>mine.value?.collection || []);
@@ -63,7 +77,8 @@ function setup() {
     (!mine.value?'游客练习':used(type.value)?'再次练习':'今日首战'):casual.includes(type.value)?'开始专题':'开始挑战');
   let index=new Map(), stage, audio, notice, boardRequest=0, watcher, generation=0, homeRequest=0;
   let cardRequest=0, reviewRequest, midnight, animation, retryTimer, returnReset, guestName='';
-  let outlineBlob=null, outlineRequest=null;
+  let outlineBlob=null, outlineRequest=null, revealClueRequest=null, boardController=null, cardController=null;
+  let recoverAttempts=0, sharing=false, lastFocused=null, pendingBacks=0;
   const searchFn=ref(null);
   const person=id=>index.get(id)||index.get('daringtact')||{};
   const name=id=>Array.isArray(id)?id.map(name).join('、'):person(id).zh;
@@ -77,6 +92,7 @@ function setup() {
     return previous>position(p)?'升'+(previous-position(p)):'';
   }
   const r=computed(()=>review.value||g.value?.result);
+  const reviewing=computed(()=>!!review.value);
   function letterResult(i){
     const row=r.value;
     if(!row||row.timeout)return '';
@@ -84,26 +100,41 @@ function setup() {
     return i===row.correctIndex?'right':i===row.pick?'wrong':'';
   }
   function firstLetter(row){
-    if(row.type==='match'&&row.pick&&!row.correct)return row.answer.findIndex((id,i)=>id!==row.pick[i]);
-    return row.correctIndex??0;
+    if(row.type==='match'&&row.pick&&!row.correct){
+      const idx=row.answer.findIndex((id,i)=>id!==row.pick[i]);
+      return idx>=0?idx:0;
+    }
+    return Math.max(0,row.correctIndex??0);
   }
   const line=computed(()=>(r.value||g.value)?.lines?.[letter.value]);
   const hero=computed(()=>person(line.value?.characterId||first(r.value?.answer)));
-  const album=useAlbum({home,g,r,hero,answerIndex,request,find:q=>searchFn.value?searchFn.value(q):[],tell});
+  const album=useAlbum({home,g,r,hero,answerIndex,reviewing,request,find:q=>searchFn.value?searchFn.value(q):[],tell});
   const sample=ref(0), ratio=ref(0), outlineMask=ref('');
   const dailyResult=computed(()=>g.value?.phase==='end'&&g.value.mode==='daily'&&!review.value);
-  const art=computed(()=>r.value?.reveal?.full||hero.value.img);
+  const baseArt=computed(()=>r.value?.reveal?.full||hero.value.img);
+  const art=computed(()=>withRetryParam(baseArt.value, portraitRetry.value));
+  const fullBodyArt=computed(()=>Boolean(r.value?.reveal?.fullBody));
   const portraitFailed=ref(false);
 
+  function announce(msg) {
+    if (!msg) return;
+    announcement.value = '';
+    nextTick(() => { announcement.value = msg; });
+  }
   function revokeOutline() {
     outlineRequest?.abort();
     outlineRequest=null;
     if (outlineBlob) { URL.revokeObjectURL(outlineBlob); outlineBlob=null; }
     outlineMask.value='';
   }
+  function revokeRevealClue() {
+    revealClueRequest?.abort();
+    revealClueRequest=null;
+    if (revealClue.value) { URL.revokeObjectURL(revealClue.value); revealClue.value=null; }
+  }
 
-  watch(art,()=>{ratio.value=0;portraitFailed.value=false;},{flush:'sync'});
-  watch([art,()=>r.value?.answer],()=>{sample.value=0;},{flush:'sync'});
+  watch(baseArt,()=>{ratio.value=0;portraitFailed.value=false;portraitRetry.value=0;compareFailed.value=false;},{flush:'sync'});
+  watch([baseArt,()=>r.value?.answer],()=>{sample.value=0;},{flush:'sync'});
   watch(()=>r.value?.outline, async (url) => {
     revokeOutline();
     if (!url) return;
@@ -114,6 +145,18 @@ function setup() {
       outlineBlob = img.src;
       outlineMask.value = 'url("' + img.src + '")';
     } catch { /* Keep the unmasked full-body illustration if silhouette fails. */ }
+  }, { immediate: true });
+  // When reloading directly onto reveal, decode the no-store clue image once
+  // into a blob URL so traced + compare share it instead of fetching twice.
+  watch([()=>r.value?.visual?.asset, ()=>clue.value, ()=>review.value], async ([asset, liveClue, rev]) => {
+    revokeRevealClue();
+    if (!asset || liveClue || rev) return;
+    const ctrl = revealClueRequest = new AbortController();
+    try {
+      const img = await decodeLayer(asset, ctrl.signal, kinds[g.value?.type] || '本题视觉线索图');
+      if (ctrl.signal.aborted) { URL.revokeObjectURL(img.src); return; }
+      revealClue.value = img.src;
+    } catch {}
   }, { immediate: true });
 
   function measure({target}){
@@ -127,6 +170,10 @@ function setup() {
     // put the answer marker on an unrelated part of the illustration.
     ratio.value=0;
     portraitFailed.value=true;
+  }
+  function retryPortrait(){
+    portraitRetry.value++;
+    portraitFailed.value=false;
   }
   const originalStyle=computed(()=>outlineMask.value ? {
     maskImage: outlineMask.value,
@@ -146,6 +193,13 @@ function setup() {
       '--tx':(0.5-x-w/2)*100+'cqw','--ty':(0.5-y-h/2)*100+'cqh',
       '--zoom':Math.max(1,Math.min(6,.78/w,.48/h))};
   });
+  // Keep a crisp locator bracket on the portrait after the 0.9s trace animation
+  // settles (for non-full-frame crops) so players can always inspect the part.
+  const locatorBox=computed(()=>{
+    const box=r.value?.reveal?.locator?.box;
+    if(!box||!ratio.value||box[2]>=0.98)return null;
+    return {left:box[0]*100+'%',top:box[1]*100+'%',width:box[2]*100+'%',height:box[3]*100+'%'};
+  });
   const marker=computed(()=>r.value?.reveal?.locator?.samples?.[sample.value]);
   const spot=computed(()=>marker.value&&{left:marker.value[0]*100+'%',top:marker.value[1]*100+'%',
     '--sample':r.value.reveal.locator.colors[sample.value]});
@@ -155,53 +209,94 @@ function setup() {
   const clock=ref(0);
   let offset=0;
   const time=()=>performance.now()+offset;
-  const started=computed(()=>g.value?.phase==='play'&&clock.value>=g.value.start&&
-    (!g.value.visual||painted.value||g.value.lock||g.value.submitted));
+  const hasClueData=computed(()=>{
+    const state=g.value;
+    if(!state)return false;
+    if(state.lock||state.submitted)return true;
+    if(visual.includes(state.type))return Boolean(state.visual && painted.value);
+    if(state.type==='profile')return Boolean(state.profile);
+    if(state.type==='history')return Boolean(state.clues?.length);
+    return Boolean(state.lines?.length);
+  });
+  const started=computed(()=>g.value?.phase==='play'&&clock.value>=g.value.start&&hasClueData.value);
   const typing=computed(()=>started.value&&!sending.value&&!g.value.submitted&&!!(g.value.lock||provisional.value));
   const observing=computed(()=>started.value&&!sending.value&&!g.value.submitted&&!typing.value&&clock.value<g.value.until);
-  const remaining=computed(()=>Math.max(0,(typing.value?(g.value.lock||provisional.value).until:g.value.until)-clock.value));
-  const fraction=computed(()=>{
-    if(!g.value)return 1;
-    if(g.value.phase==='reveal'&&!g.value.code) {
-      if(r.value?.timeout)return 0;
-      return Math.max(0,Math.min(1,1-(r.value?.elapsed||0)/duration(g.value.type)));
-    }
-    return Math.min(1,remaining.value/(typing.value?6000:g.value.phase==='reveal'?7500:duration(g.value.type)));
+  const currentLock=computed(()=>g.value?.lock||provisional.value);
+  // A null deadline belongs to the search phase. Never fall back to the expired observation timer.
+  const deadline=computed(()=>{
+    const state=g.value;
+    if(!state)return null;
+    if(state.phase==='play')return state.submitted?null:currentLock.value?currentLock.value.until:state.until;
+    return state.phase==='reveal'&&state.code ? state.until : null;
   });
+  const remaining=computed(()=>deadline.value==null?null:Math.max(0,deadline.value-clock.value));
+  const canSubmit=computed(()=>remaining.value==null||remaining.value>0);
   const meterTone=computed(()=>{
     if(!g.value)return '';
-    if(g.value.phase==='reveal'&&!g.value.code)return r.value?.correct?'ok':'miss';
-    if(g.value.phase==='play'&&remaining.value<=2000)return 'urgent';
+    if(g.value.phase==='reveal'&&!g.value.code)return r.value?.correct?'ok':'neutral';
+    if(g.value.phase==='play'&&remaining.value!=null&&remaining.value<=2000)return 'urgent';
+    if(g.value.phase==='play'&&currentLock.value&&deadline.value==null)return 'ok';
     return '';
   });
-  const seconds=computed(()=>(Math.ceil(remaining.value/100)/10).toFixed(1));
-  const score=computed(()=>g.value.lock?.score??provisional.value?.score??points(g.value.type,clock.value-g.value.start));
-  const finalChoice=computed(()=>g.value.type==='history'&&clueStage((g.value.lock||provisional.value)?.ms)===4);
+  const seconds=computed(()=>remaining.value==null?'':(Math.ceil(remaining.value/100)/10).toFixed(1));
+  // History follows the five score bands. Other modes use the remaining
+  // observation time so sand is already visibly falling in the first second.
+  const sandLevel=computed(()=>{
+    const {type,start}=g.value;
+    const elapsed=clock.value-start;
+    const span=duration(type);
+    const floor=points(type,span);
+    const fill=type==='history'?(points(type,elapsed)-floor)/(1000-floor):1-elapsed/span;
+    return Math.min(1,Math.max(0,fill));
+  });
+  const finalChoice=computed(()=>Boolean(
+    g.value?.type==='history' && g.value.choices?.length
+  ));
+  const waitingChoices=computed(()=>Boolean(
+    g.value?.type==='history' && typing.value && provisional.value && clueStage(provisional.value.ms)===4 && !g.value.choices?.length
+  ));
   const roundKey=computed(()=>g.value?g.value.id+':'+g.value.index:'');
+
+  function syncMeter(now = time()) {
+    const bar = meterBar.value;
+    const state = g.value;
+    if (!bar || !state) return;
+    let frac = 1;
+    if (state.phase === 'reveal' && !state.code) {
+      frac = r.value?.timeout ? 0 : Math.max(0, Math.min(1, 1 - (r.value?.elapsed || 0) / duration(state.type)));
+    } else if (deadline.value!=null) {
+      const denom = state.phase === 'reveal' ? 7500 : currentLock.value ? roomAnswerMs : duration(state.type);
+      frac = Math.max(0, Math.min(1, (deadline.value - now) / denom));
+    }
+    bar.style.transform = 'scaleX(' + frac + ')';
+  }
 
   function runClock() {
     animation=0;
     const state=g.value;
     if(!state || !(state.phase==='play'||state.phase==='reveal'&&state.code)) return;
     const now=time();
-    const isTyping = state.phase==='play' && Boolean(state.lock || provisional.value);
-    const deadline=state.phase==='play'?(state.lock?.until||provisional.value?.until||state.until):state.until;
-    if (meterBar.value) {
-      const denom = isTyping ? 6000 : state.phase==='reveal' ? 7500 : duration(state.type);
-      const frac = Math.max(0, Math.min(1, (deadline - now) / denom));
-      meterBar.value.style.transform = 'scaleX(' + frac + ')';
-    }
-    // Keep the progress bar at 60fps via direct transform while throttling
-    // root Vue reactivity to ~16fps (sufficient for 0.1s countdown & score).
+    syncMeter(now);
+    if(deadline.value==null)return;
     const justStarted = state.phase==='play' && clock.value < state.start && now >= state.start;
-    if (justStarted || Math.abs(now - clock.value) >= 60 || now >= deadline) clock.value=now;
-    if(now<deadline) animation=requestAnimationFrame(runClock);
+    if (justStarted || Math.abs(now - clock.value) >= 60 || now >= deadline.value) clock.value=now;
+    if(now<deadline.value) animation=requestAnimationFrame(runClock);
   }
+  watch([g, r, typing, started], () => syncMeter(), { flush: 'post' });
+  watch(() => g.value?.clues?.length, (len, prev) => {
+    if (len && prev && len > prev && g.value?.type === 'history') {
+      announce(`第 ${len} 条线索：${g.value.clues[len - 1]}`);
+    }
+  });
 
-  function tell(message) {
-    error.value=message;
+  function tell(message, tone = 'error') {
+    toastTone.value = tone;
+    error.value = '';
     clearTimeout(notice);
-    notice=setTimeout(()=>{if(ready.value)error.value='';},3100);
+    nextTick(() => {
+      error.value = message;
+      notice = setTimeout(() => { if (ready.value) error.value = ''; }, 3100);
+    });
   }
   async function request(op, params={}, body, signal) {
     const active=['state','watch','act','review'].includes(op);
@@ -211,8 +306,20 @@ function setup() {
     return transfer(url,{body,signal,decode:res=>res.json(),retry:replayable||op==='home'||op==='review',
       limit:op==='watch'?17000:replayable?2400:8000});
   }
+  function scheduleMidnight(nowMs) {
+    clearTimeout(midnight);
+    midnight=setTimeout(()=>{
+      if(!g.value)refresh().then(()=>{if(tab.value==='rank')rank();}).catch(()=>{
+        tell('未能刷新今日擂台');
+        scheduleMidnight(Date.now());
+      });
+    },86400000-(nowMs+28800000)%86400000+100);
+  }
+  let homeController;
   async function refresh() {
     const token=++homeRequest;
+    homeController?.abort();
+    const controller=homeController=new AbortController();
     let favoriteId='';
     try{
       const profile=JSON.parse(localStorage.getItem('uma.battle.profile.v1'));
@@ -220,7 +327,15 @@ function setup() {
       favoriteId=f?.id||f?.character_id||(typeof f==='string'?f:'');
       guestName=typeof profile?.nickname==='string'?profile.nickname:'';
     }catch{}
-    const [h]=await Promise.all([request('home',{favorite:favoriteId}),window.UmaSearch.ready()]);
+    let h;
+    try {
+      [h]=await Promise.all([request('home',{favorite:favoriteId},null,controller.signal),window.UmaSearch.ready()]);
+    }catch(error){
+      if(controller.signal.aborted)return;
+      throw error;
+    }finally{
+      if(homeController===controller)homeController=null;
+    }
     if(token!==homeRequest)return;
     if(!home.value || h.release!==home.value.release) {
       index=new Map(h.roster.map(p=>[p.id,p]));
@@ -228,15 +343,19 @@ function setup() {
     }
     if(home.value?.accountId!==h.accountId)album.close();
     home.value=h;
-    clearTimeout(midnight);
-    midnight=setTimeout(()=>{
-      if(!g.value)refresh().then(()=>{if(tab.value==='rank')rank();}).catch(()=>tell('未能刷新今日擂台'));
-    },86400000-(h.now+28800000)%86400000+100);
+    // Keep account-state synchronized with server cookie identity so retrying
+    // after offline boot never produces split-brain login state.
+    const accountUserId = account.user?.id != null ? String(account.user.id) : null;
+    const serverAccountId = h.accountId != null ? String(h.accountId) : null;
+    if (account.ready && (account.sessionError || accountUserId !== serverAccountId)) {
+      void refreshSession();
+    }
+    scheduleMidnight(h.now);
   }
   async function boot() {
     error.value='';
     try {
-      await session.then(refresh);
+      await (account.sessionError ? refreshSession() : session).then(refresh);
       const inviteCode=new URLSearchParams(location.search).get('room');
       if(inviteCode&&/^\d{6}$/.test(inviteCode)){tab.value='room';restoreType('room');code.value=inviteCode;}
       if(home.value.active||savedRelease())await recover();
@@ -251,30 +370,46 @@ function setup() {
       else if(tab.value==='rank')rank();
     }).catch(()=>tell('账号同步失败'));
   });
-  watch([()=>pet.value,()=>home.value?.pet?.modelUrl],async ([target,url],previous,onCleanup)=>{
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const anyModalOpen = computed(() => Boolean(accountModal.open || album.preview || card.value || cardLoading.value || confirm.value));
+  watch(anyModalOpen, paused => { stage?.setPaused?.(paused); });
+  // Load 3D companion non-blockingly and only when a lobby tab is actually visible.
+  watch([()=>pet.value,()=>home.value?.pet?.modelUrl,()=>menu.value],async ([target,url,isMenu],previous,onCleanup)=>{
     const preload=new AbortController();
     let cancelled=false;
     onCleanup(()=>{cancelled=true;preload.abort();});
+    if(!target||!url||!isMenu) {
+      if(!target||!url){ stage?.dispose(); stage=null; model.value=false; loadFailed.value=false; }
+      else stage?.setPaused?.(true);
+      return;
+    }
+    if (stage && stage.container === target && stage._modelUrl === url) {
+      stage.setPaused(anyModalOpen.value);
+      return;
+    }
     stage?.dispose(); stage=null; model.value=false; loadFailed.value=false;
-    if(!target||!url)return;
     const timer=setTimeout(()=>preload.abort(),12000);
     for(const asset of [url,companionAnimation]){
-      prefetchBattleAsset(asset,{priority:'high',signal:preload.signal}).catch(()=>{});
+      prefetchBattleAsset(asset,{priority:'low',signal:preload.signal}).catch(()=>{});
     }
     try {
       const {BattleStage3D}=await import('../battle/stage-3d.js');
-      if(cancelled||target!==pet.value)return;
+      if(cancelled||target!==pet.value||!menu.value)return;
       const current=stage=new BattleStage3D(target,{
         mode:'feature',
+        reducedMotion,
         onTap:()=>current.triggerReadyPose(),
         onContextLost:()=>{ if(current===stage){ model.value=false; loadFailed.value=true; } },
       });
+      current._modelUrl = url;
       const id=favorite.value;
       await current.setActors([{id,characterId:id,label:name(id),modelUrl:url,expression:'happy',
         animUrl:companionAnimation}]);
       if(current===stage){
         model.value=!!stage.actors.length;
         loadFailed.value=!model.value;
+        if (reducedMotion) current.renderStill();
+        current.setPaused(anyModalOpen.value || !menu.value);
       }
     } catch { if(!cancelled&&target===pet.value)loadFailed.value=true; }
     finally {clearTimeout(timer);preload.abort();}
@@ -307,9 +442,22 @@ function setup() {
     if(busy.value||g.value)return;
     dismiss();
     album.close();
+    roomError.value='';
     tab.value=id;
     restoreType(id);
     if(id==='rank'){rankType.value=casual.includes(type.value)?'quote':type.value;rank();}
+  }
+  function tabKeydown(event, keys, current, onSelect) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const idx = keys.indexOf(current);
+    const nextIdx = event.key === 'Home' ? 0 : event.key === 'End' ? keys.length - 1 :
+      (idx + (event.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length;
+    onSelect(keys[nextIdx]);
+    nextTick(() => {
+      const container = event.currentTarget?.parentElement;
+      container?.children[nextIdx]?.focus?.();
+    });
   }
 
   // Host route bridge for the shared <account-modal> component so links such as
@@ -332,32 +480,60 @@ function setup() {
   }
   function openProfileModal() {
     openAccountModal(home.value?.accountId ? 'settings' : '', '', action => {
+      if (action === 'card' && home.value?.accountId) {
+        // Keep layered=true across modal handoff so history.back() doesn't
+        // dismiss the newly opened player card.
+        cardLoading.value = true;
+        closeAccountModal();
+        void showCard(home.value.accountId);
+        return;
+      }
       closeAccountModal();
-      if (action === 'card' && home.value?.accountId) void showCard(home.value.accountId);
-      else if (action === 'recent') { visit('album'); shelf.value = 'history'; }
+      if (action === 'recent') { visit('album'); shelf.value = 'history'; }
     });
   }
 
   async function rank(){
+    boardController?.abort();
+    const ctrl = boardController = new AbortController();
     const token=++boardRequest;
-    ranking.value=[]; loadingBoard.value=true;rankFailed.value=false;
-    try {const rows=await request('board',{board:board.value,type:rankType.value});if(token===boardRequest)ranking.value=rows;}
-    catch{if(token===boardRequest)rankFailed.value=true;}
-    finally{if(token===boardRequest)loadingBoard.value=false;}
+    ranking.value=[]; loadingBoard.value=true; rankFailed.value=false;
+    try {
+      const rows=await request('board',{board:board.value,type:rankType.value},null,ctrl.signal);
+      if(token===boardRequest && !ctrl.signal.aborted)ranking.value=rows;
+    } catch {
+      if(token===boardRequest && !ctrl.signal.aborted)rankFailed.value=true;
+    } finally {
+      if(token===boardRequest)loadingBoard.value=false;
+    }
   }
   async function showCard(accountId){
+    cardController?.abort();
+    const ctrl = cardController = new AbortController();
     const token=++cardRequest;
+    cardLoading.value=true;
     try{
-      const data=await request('card',{account:accountId});
-      if(token===cardRequest&&!g.value)card.value=data;
-    }catch{if(token===cardRequest)tell('名片读取失败');}
+      const data=await request('card',{account:accountId},null,ctrl.signal);
+      if(token===cardRequest && !ctrl.signal.aborted && !g.value)card.value=data;
+    }catch{
+      if(token===cardRequest && !ctrl.signal.aborted)tell('名片加载失败');
+    }finally{
+      if(token===cardRequest)cardLoading.value=false;
+    }
   }
   async function feature(id){
-    if(busy.value)return;
+    if(busy.value||!mine.value)return;
+    const expectedAccount = home.value?.accountId;
     const f=mine.value.featured;
     if(!f.includes(id)&&f.length>=3)return tell('最多精选三枚徽章');
     busy.value=true;
-    try{home.value.mine=await request('feature',{}, {ids:f.includes(id)?f.filter(k=>k!==id):f.concat(id)});}
+    try{
+      const next = await request('feature',{}, {ids:f.includes(id)?f.filter(k=>k!==id):f.concat(id)});
+      if (home.value?.accountId === expectedAccount) {
+        home.value.mine = next;
+        tell(next.featured.includes(id) ? '已设为名片精选' : '已取消精选', 'info');
+      }
+    }
     catch{tell('保存失败，请重试');}finally{busy.value=false;}
   }
   function ask(action){
@@ -370,7 +546,13 @@ function setup() {
   function focusSearch(){
     if(typing.value&&!confirm.value&&!leaving.value)searchRef.value?.focus();
   }
-  function dismiss(){confirm.value='';card.value=null;cardRequest++;}
+  function dismiss(){
+    confirm.value='';
+    card.value=null;
+    cardLoading.value=false;
+    cardController?.abort();
+    cardRequest++;
+  }
   function cancelDialog(){dismiss();nextTick(focusSearch);}
   function stop(){
     if(audio){audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();audio=null;}
@@ -379,6 +561,7 @@ function setup() {
   function switchLine(i){stop();letter.value=i;}
   async function listen(){
     if(playing.value)return stop();
+    if(!line.value?.voiceId)return;
     const url=api+'voice?'+new URLSearchParams({voice:line.value.voiceId,battle_release:g.value.release});
     const current=audio=new Audio(url);
     current.onended=stop;playing.value=true;
@@ -386,29 +569,63 @@ function setup() {
     current.onerror=failed;
     try{await current.play();}catch{failed();}
   }
-  async function shareDaily(){
+  async function copyFallback(text) {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none;top:0;left:0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    return ok;
+  }
+  async function shareText(text, url, copiedMsg) {
+    if (sharing) return;
+    sharing = true;
+    try {
+      if (navigator.share) {
+        try {
+          await navigator.share({ text, url });
+          return;
+        } catch (e) {
+          if (e?.name === 'AbortError') return;
+          // Fall through to clipboard copy on WebView / desktop share errors.
+        }
+      }
+      const ok = await copyFallback(url ? text + ' ' + url : text);
+      if (ok) tell(copiedMsg, 'info');
+      else tell('复制失败，请手动分享');
+    } catch {
+      tell('分享未完成');
+    } finally {
+      sharing = false;
+    }
+  }
+  function shareDaily(){
     if(!dailyResult.value||g.value.practice)return;
     const text=`托雷纳识马挑战 ${g.value.date} ${kinds[g.value.type]} ${own.value.total} 分`;
-    const url=location.origin+location.pathname;
-    try{
-      if(navigator.share)await navigator.share({text,url});
-      else {await navigator.clipboard.writeText(text+' '+url);tell('今日成绩已复制');}
-    }catch(e){if(e.name!=='AbortError')tell('分享未完成');}
+    return shareText(text, location.origin+location.pathname, '今日成绩已复制');
   }
-  async function shareFinal(){
+  function shareFinal(){
     if(!g.value||g.value.phase!=='end')return;
     const summary=g.value.code
       ? `托雷纳识马挑战 联机第 ${place.value} 名（${kinds[g.value.type]} ${own.value.total} 分）`
       : `托雷纳识马挑战 ${kinds[g.value.type]} ${own.value.total} 分（答对 ${totalCorrect.value}/${g.value.count}）`;
-    const url=location.origin+location.pathname;
-    try{
-      if(navigator.share)await navigator.share({text:summary,url});
-      else {await navigator.clipboard.writeText(summary+' '+url);tell('成绩摘要已复制');}
-    }catch(e){if(e.name!=='AbortError')tell('分享未完成');}
+    return shareText(summary, location.origin+location.pathname, '成绩摘要已复制');
   }
   async function invite(){
-    try{await navigator.clipboard.writeText(location.origin+location.pathname+'?room='+g.value.code);tell('邀请链接已复制');}
-    catch{tell('房间号 '+g.value.code);}
+    const url=location.origin+location.pathname+'?room='+g.value.code;
+    try {
+      const ok = await copyFallback(url);
+      if (ok) tell('邀请链接已复制', 'info');
+      else tell('房间号 ' + g.value.code, 'info');
+    } catch { tell('房间号 ' + g.value.code, 'info'); }
   }
   // One outstanding watch per tab. A new action supersedes its response.
   function cancelWatch(){
@@ -418,15 +635,17 @@ function setup() {
   async function follow(){
     const game=g.value;
     if(!game||(!game.code&&['end','reveal'].includes(game.phase)))return;
+    if(document.hidden || navigator.onLine===false)return;
     const token=generation;
     watcher=new AbortController();
-    const started=performance.now();
+    const startedAt=performance.now();
     try{
       const next=await request('watch',{id:game.id,v:game.version},null,watcher.signal);
       if(token!==generation)return;
+      recoverAttempts=0;
       // Two tabs belonging to one player can replace each other's watch.
       // A displaced watch carries no change. Do not immediately displace its successor.
-      if(next?.id===game.id && next.version===game.version && performance.now()-started<1000){
+      if(next?.id===game.id && next.version===game.version && performance.now()-startedAt<1000){
         retryTimer=setTimeout(()=>{if(token===generation)follow();},1200);
         return;
       }
@@ -434,27 +653,31 @@ function setup() {
     }catch{
       if(token!==generation)return;
       recovering.value=true;
-      retryTimer=setTimeout(()=>{if(token===generation)recover();},600);
+      if(!document.hidden && navigator.onLine!==false) {
+        retryTimer=setTimeout(()=>{if(token===generation)recover();},600);
+      }
     }
   }
   async function receive(next, sent, retryReady=true){
     const prev=g.value;
     cancelWatch();
     recovering.value=false;
+    recoverAttempts=0;
     if(next && prev && prev.id===next.id && next.version<prev.version)return follow();
     const changed=!prev||!next||prev.id!==next.id||prev.index!==next.index;
     if(changed){
       pressed=null;sending.value=null;
       searchRef.value?.resetPressed();
       closeReview(false);painted.value=false;imageError.value=false;
+      revokeRevealClue();
       if(clue.value){URL.revokeObjectURL(clue.value);clue.value=null;}
       canvas.value?.replaceChildren();
     }
     if(!next){
-      g.value=null;rememberRelease(null);revokeOutline();
+      g.value=null;rememberRelease(null);revokeOutline();revokeRevealClue();
       if(prev) {
         stop();dismiss();
-        if(!leaving.value)tell(prev.phase==='lobby'?'房间已关闭':prev.phase==='load'?'准备超时，已返回首页':'对局已结束');
+        if(!leaving.value)tell(prev.phase==='lobby'?'房间已关闭':prev.phase==='load'?'准备超时，已返回首页':'对局已结束','info');
         refresh().catch(()=>{if(!g.value)tell('暂时无法同步战绩');});
       }
       return;
@@ -467,29 +690,46 @@ function setup() {
     }
     if(next.phase==='reveal'&&prev?.phase!=='reveal'){
       pressed=null;switchLine(firstLetter(next.result));
+      const res=next.result;
+      announce((res.timeout?'超时':res.correct?'答对了':'答错了')+'，'+name(res.answer)+'，得分 '+res.score);
     }
-    if(next.phase==='end'&&prev?.phase!=='end')stop();
+    if(next.phase==='end'&&prev?.phase!=='end'){
+      stop();
+      const me=next.players?.find(t=>t.id===next.me);
+      if(me) announce('本局结束，总分 '+me.total+' 分');
+    }
     const at=performance.now();
-    if(sent!=null||!prev)offset=next.now-at+(sent==null?0:Math.min(175,(at-sent)/2));
+    if(sent!=null||!prev) {
+      offset=next.now-at+(sent==null?0:Math.min(175,(at-sent)/2));
+    } else if (Math.abs((next.now - at) - offset) > 500) {
+      // Recover from OS sleep or tab throttling drift on long-lived games.
+      offset = next.now - at;
+    }
     clock.value=time();
+    const needPaint = Boolean(
+      (next.phase==='load'||next.phase==='play') && next.visual && !next.lock && !next.submitted &&
+      (!canvas.value?.firstChild || !painted.value)
+    );
+    if (needPaint) painted.value = false;
     g.value=next;
     if(!canExit.value)dismiss();
     ready.value=true;
     provisional.value=null;
     if(!animation)runClock();
+    syncMeter();
     const ticket=generation;
     imageError.value=false;
-    if(next.phase==='load'||(next.phase==='play'&&next.visual&&(!canvas.value?.firstChild||!painted.value))){
+    if(next.phase==='load'||needPaint){
       await nextTick();
       if(ticket!==generation)return;
       if(next.visual&&(!canvas.value?.firstChild||!painted.value)){
         painted.value=false;
         watcher=new AbortController();
         try{
-          const image=await drawPortrait(canvas.value,next.visual,watcher.signal);
+          const image=await drawPortrait(canvas.value,next.visual,watcher.signal,kinds[next.type]+'题图');
           if(ticket!==generation){if(image)URL.revokeObjectURL(image);return;}
           if(clue.value)URL.revokeObjectURL(clue.value);
-          clue.value=image;painted.value=true;
+          clue.value=image||null;painted.value=true;
         }
         catch{
           if(ticket===generation){
@@ -515,32 +755,62 @@ function setup() {
     if(pending.value)return;
     cancelWatch();
     const token=generation, sent=performance.now();
-    try{const data=await request('state');if(token===generation)await receive(data,sent,retryReady);}
-    catch{if(token===generation){recovering.value=true;retryTimer=setTimeout(()=>{if(token===generation)recover();},1400);}}
+    try{
+      const data=await request('state');
+      if(token===generation)await receive(data,sent,retryReady);
+    }catch(e){
+      if(token!==generation)return;
+      recoverAttempts++;
+      // If a retired blue-green release returns 502/503/504 (or fails twice)
+      // with no local active game, drop the stale release token and retry once
+      // against the active slot so the client is never soft-locked.
+      if (!g.value && savedRelease() && ((e?.status >= 500) || recoverAttempts >= 2)) {
+        rememberRelease(null);
+        recoverAttempts = 0;
+        try {
+          const fallback = await request('state');
+          if (token === generation) await receive(fallback, performance.now(), retryReady);
+          return;
+        } catch {}
+      }
+      recovering.value=true;
+      if (document.hidden || navigator.onLine === false) return;
+      const delay = Math.min(15000, Math.round(1400 * (1.8 ** Math.min(4, recoverAttempts - 1))));
+      retryTimer=setTimeout(()=>{if(token===generation)recover();},delay);
+    }
   }
   async function begin(joinCode,restart=false){
-    if(busy.value||g.value||!ready.value||recovering.value||album.preview||(!restart&&home.value.pet?.modelUrl&&!loadFailed.value&&!model.value))return;
-    busy.value=true;error.value='';
+    if(busy.value||g.value||!ready.value||recovering.value||album.preview)return;
+    busy.value=true;error.value='';roomError.value='';
     if(restart)leaving.value='正在重开';
     let next;
+    const sent=performance.now();
     try{
       next=await request('begin',{}, {type:type.value,mode:tab.value,instantResult:true,code:joinCode,favorite:favorite.value,nickname:guestName});
       code.value='';
     }catch(e){
-      await recover();
-      if(!g.value)tell(e.status?e.message:'未能开始，请检查网络');
+      if (e.status === 409 || savedRelease()) await recover();
+      if(!g.value){
+        const msg = e.status ? e.message : '未能开始，请检查网络';
+        if (joinCode) roomError.value = msg;
+        else tell(msg);
+      }
       return;
     }finally{
       busy.value=false;
       if(restart)leaving.value='';
     }
-    return receive(next);
+    return receive(next,sent);
   }
-  function join(){if(/^\d{6}$/.test(code.value))return begin(code.value);tell('请输入六位房间号');}
+  function join(){
+    roomError.value='';
+    if(/^\d{6}$/.test(code.value))return begin(code.value);
+    roomError.value='请输入六位数字房间号';
+  }
   let lockRequest,operation,pressed;
   async function act(action,value){
     if(!g.value||(pending.value&&action!=='leave'))return;
-    const game=g.value,ms=action==='lock'?provisional.value.ms:Math.max(0,Math.round(time()-game.start));
+    const game=g.value,ms=action==='lock'?(provisional.value?.ms??Math.max(0,Math.round(time()-game.start))):Math.max(0,Math.round(time()-game.start));
     operation?.abort();
     const current=operation=new AbortController();
     cancelWatch();pending.value=action;
@@ -551,6 +821,11 @@ function setup() {
     }catch(e){
       if(current!==operation)return;
       operation=null;pending.value='';
+      // Never leave provisional lock stranded if lock + recover both fail.
+      if(action==='lock') {
+        provisional.value=null;
+        if(!animation)runClock();
+      }
       await recover(action!=='ready');
       if(g.value?.id!==game.id)return;
       if(action==='leave')tell(e.status?e.message:'退出失败，请重试');
@@ -565,14 +840,19 @@ function setup() {
     if(!observing.value||pending.value||confirm.value||leaving.value||event?.button>0||
        event?.type==='pointerdown'&&event.isPrimary===false)return;
     pressed=null;
+    lockedAt.value=performance.now();
     const ms=Math.min(duration(g.value.type)-1,Math.max(0,Math.floor(time()-g.value.start)));
-    provisional.value={score:points(g.value.type,ms),ms,until:g.value.start+ms+6000};
+    clock.value=time();
+    provisional.value={ms,until:g.value.code?clock.value+roomAnswerMs:null};
+    announce(g.value.code?'已锁分，请在 10 秒内作答':'已锁分，作答不限时');
+    if(!animation)runClock();
+    syncMeter(clock.value);
     nextTick(focusSearch);
     lockRequest=act('lock');
   }
   // Touch disambiguation for final-stage 4-choice buttons (history clue #5).
   function candidateDown(id,event){
-    pressed=id&&event.isPrimary&&event.button===0&&remaining.value>0&&typing.value
+    pressed=id&&event.isPrimary&&event.button===0&&canSubmit.value&&typing.value
       ? {id,game:g.value.id,round:g.value.index,pointer:event.pointerId,type:event.pointerType,target:event.currentTarget,
         x:event.clientX,y:event.clientY,at:event.timeStamp} : null;
   }
@@ -589,14 +869,14 @@ function setup() {
     const down=pressed;
     pressed=null;
     if(!typing.value)return;
-    if(!event.detail&&!event.pointerType)return answer(id);
+    if(!event.pointerType && (!event.detail || (!down && performance.now()-lockedAt.value>350)))return answer(id);
     if(down?.id!==id||down.target!==event.currentTarget||down.game!==g.value.id||down.round!==g.value.index||
        Math.hypot(event.clientX-down.x,event.clientY-down.y)>9||
        (event.pointerType===down.type&&event.pointerId!==down.pointer))return;
     answer(id,event.timeStamp-down.at<350);
   }
   async function answer(value,pressedInTime=false){
-    if(confirm.value || leaving.value || !started.value || g.value.submitted || sending.value || (!remaining.value&&!pressedInTime))return;
+    if(confirm.value || leaving.value || !started.value || g.value.submitted || sending.value || (!canSubmit.value&&!pressedInTime))return;
     const id=g.value.id, round=g.value.index;
     const attempt=sending.value=Symbol();
     pressed=null;
@@ -605,7 +885,13 @@ function setup() {
       if(provisional.value)await lockRequest;
       if(leaving.value||g.value?.id!==id||g.value.index!==round||g.value.phase!=='play'||g.value.submitted)return;
       if(!g.value.lock&&!casual.includes(g.value.type)){
+        provisional.value=null;
+        if(!animation)runClock();
         tell('锁分未成功，请重试');
+        return;
+      }
+      if(g.value.type==='history' && finalChoice.value && !g.value.choices?.includes(value)){
+        tell('选项已更新，请从四个候选中选择');
         return;
       }
       await act('answer',value);
@@ -635,8 +921,10 @@ function setup() {
   function closeReview(restore=true){
     reviewRequest?.abort();reviewRequest=null;
     fetchingReview.value=-1;
-    if(reviewClue.value)URL.revokeObjectURL(reviewClue.value);
+    if(reviewClue.value && reviewClue.value!==clue.value)URL.revokeObjectURL(reviewClue.value);
     reviewClue.value=null;
+    portraitFailed.value=false;
+    compareFailed.value=false;
     if(!review.value)return;
     stop();review.value=null;letter.value=0;
     if(restore)nextTick(()=>{
@@ -650,34 +938,69 @@ function setup() {
     reviewScroll=document.querySelector('.review-list')?.scrollTop||0;
     const ctrl=reviewRequest=new AbortController();
     fetchingReview.value=i;
+    portraitFailed.value=false;
+    portraitRetry.value=0;
+    compareFailed.value=false;
     try{
-      const row=i===game.count-1?game.result:await request('review',{id:game.id,index:i},null,ctrl.signal);
-      let img;
-      if(row.visual?.asset)img=await decodeLayer(row.visual.asset,ctrl.signal);
+      const isLast = i===game.count-1;
+      const row=isLast?game.result:await request('review',{id:game.id,index:i},null,ctrl.signal);
+      let imgSrc = null;
+      if (isLast && clue.value) {
+        imgSrc = clue.value;
+      } else if (row.visual?.asset) {
+        const img = await decodeLayer(row.visual.asset, ctrl.signal, kinds[game.type]+'题图');
+        if (ctrl.signal.aborted || game.id !== g.value?.id) {
+          URL.revokeObjectURL(img.src);
+          return;
+        }
+        imgSrc = img.src;
+      }
       if(ctrl.signal.aborted || game.id!==g.value?.id){
-        if(img)URL.revokeObjectURL(img.src);
+        if(imgSrc && imgSrc!==clue.value)URL.revokeObjectURL(imgSrc);
         return;
       }
-      answerIndex.value=i;reviewClue.value=img?.src;
+      answerIndex.value=i;reviewClue.value=imgSrc;
       switchLine(firstLetter(row));review.value=row;
     }catch(e){
-      if(!ctrl.signal.aborted)tell(e.status===409?'本场复盘已结束':'未能载入原题，请重试');
+      if(!ctrl.signal.aborted)tell(e.status===409?'本场复盘已结束':'未能加载原题，请重试');
     }finally{if(reviewRequest===ctrl)fetchingReview.value=-1;}
   }
-  const inset=computed(()=>review.value?reviewClue.value:clue.value||r.value?.visual?.asset);
-  const reviewing=computed(()=>!!review.value);
+  const inset=computed(()=>review.value?reviewClue.value:clue.value||revealClue.value||r.value?.visual?.asset);
   function next(){
     if(reviewing.value)return closeReview();
     if(g.value?.phase==='reveal'&&!g.value.code)act('next');
   }
 
+  // Modal focus trap & focus restoration for confirm, card, and album.preview.
+  const localModal = computed(() => Boolean(confirm.value || card.value || album.preview));
+  watch(localModal, (open, wasOpen) => {
+    if (open && !wasOpen) {
+      lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      nextTick(() => {
+        const dialog = document.querySelector('.veil:not(.arriving) [role="dialog"], .veil:not(.arriving) [role="alertdialog"], .veil.photo-zoom');
+        const firstEl = dialog?.querySelector(FOCUSABLE) || dialog;
+        if (firstEl instanceof HTMLElement) {
+          if (!firstEl.hasAttribute('tabindex') && firstEl === dialog) firstEl.setAttribute('tabindex', '-1');
+          firstEl.focus({ preventScroll: true });
+        }
+      });
+    } else if (!open && wasOpen) {
+      const target = lastFocused;
+      lastFocused = null;
+      nextTick(() => {
+        if (typing.value && !confirm.value && !leaving.value) focusSearch();
+        else if (target?.isConnected) target.focus({ preventScroll: true });
+      });
+    }
+  });
+
   // Keep one browser entry for a match or overlay. Browser back follows the
   // same exit rules as the on-screen controls, including the last-round lock.
-  const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value||album.page||album.preview));
-  let returning=false;
+  const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value||cardLoading.value||album.page||album.preview));
   function writeEntry(overlay,replace=false){
     const url=new URL(location.href);
-    url.searchParams.delete('room');
+    // Keep ?room= until the user joins or switches away from the room tab.
+    if (tab.value !== 'room' || !code.value || g.value) url.searchParams.delete('room');
     url.searchParams.delete('tab');
     const state={...history.state,identify:overlay?'overlay':'home',tab:tab.value};
     if(replace)history.replaceState(state,'',url);
@@ -695,11 +1018,10 @@ function setup() {
   });
   watch([ready,layered,tab],()=>{
     if(!ready.value)return;
-    if(returning){
+    if(pendingBacks>0){
       if(layered.value){
-        // User opened a new overlay before the previous history.back() settled.
-        returning=false;
-        clearTimeout(returnReset);
+        // Keep pendingBacks armed so the still-queued popstate is swallowed
+        // rather than dismissing the newly opened overlay.
         writeEntry(true);
       }
       return;
@@ -707,9 +1029,9 @@ function setup() {
     if(!history.state?.identify)writeEntry(false,true);
     if(layered.value)writeEntry(true,history.state.identify==='overlay');
     else if(history.state.identify==='overlay'){
-      returning=true;
+      pendingBacks++;
       clearTimeout(returnReset);
-      returnReset=setTimeout(()=>{returning=false;},400);
+      returnReset=setTimeout(()=>{pendingBacks=0;},400);
       history.back();
     }else if(history.state.tab!==tab.value)writeEntry(false);
   });
@@ -718,7 +1040,7 @@ function setup() {
     if(accountModal.open)return closeAccountModal();
     if(album.preview){album.closePreview();return;}
     if(album.page)return album.close();
-    if(card.value||confirm.value)return cancelDialog();
+    if(card.value||cardLoading.value||confirm.value)return cancelDialog();
     if(review.value||fetchingReview.value>=0)return closeReview();
     if(!g.value)return;
     if(g.value.phase==='end')return leave();
@@ -726,9 +1048,9 @@ function setup() {
     else if(g.value.phase==='reveal'&&!g.value.code)next();
   }
   function onPopState(e){
-    if(returning){
-      returning=false;
-      clearTimeout(returnReset);
+    if(pendingBacks>0){
+      pendingBacks--;
+      if(pendingBacks===0) clearTimeout(returnReset);
       writeEntry(layered.value,true);
       return;
     }
@@ -736,14 +1058,38 @@ function setup() {
       writeEntry(true);
       back();
     }else if(Object.hasOwn(tabs,e.state?.tab)){
+      if (busy.value) return;
       visit(e.state.tab);
       if(e.state.identify==='overlay')writeEntry(false,true);
     }
   }
   function onKeyDown(e){
     if(e.isComposing||e.keyCode===229||e.defaultPrevented||accountModal.open||leaving.value||e.metaKey||e.ctrlKey||e.altKey)return;
-    if(e.key==='Escape'){e.preventDefault();if(!e.repeat)back();return;}
-    if(e.target.matches('input,select,textarea,[contenteditable]')||confirm.value||card.value||album.preview)return;
+    if (e.key === 'Tab' && localModal.value) {
+      const dialog = document.querySelector('.veil:not(.arriving) [role="dialog"], .veil:not(.arriving) [role="alertdialog"], .veil.photo-zoom');
+      const items = dialog ? [...dialog.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null) : [];
+      if (items.length) {
+        const firstEl = items[0], lastEl = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === firstEl || !dialog.contains(document.activeElement))) {
+          e.preventDefault(); lastEl.focus();
+        } else if (!e.shiftKey && (document.activeElement === lastEl || !dialog.contains(document.activeElement))) {
+          e.preventDefault(); firstEl.focus();
+        }
+      }
+      return;
+    }
+    if(e.key==='Escape'){
+      if(e.target?.matches?.('input') && e.target.value) return;
+      e.preventDefault();
+      if(!e.repeat)back();
+      return;
+    }
+    if(e.target.matches('input,select,textarea,[contenteditable]')||confirm.value||card.value||cardLoading.value||album.preview)return;
+    if((e.key==='r'||e.key==='R') && !e.repeat && (reviewing.value||g.value?.phase==='reveal'||dailyResult.value) && line.value?.voiceId) {
+      e.preventDefault();
+      listen();
+      return;
+    }
     if(e.key==='Enter'){
       // Never hijack Enter when the user explicitly focused a button or link.
       if(e.target.closest('button,a,[role="button"],summary'))return;
@@ -761,32 +1107,39 @@ function setup() {
       }
     }
     const choice=Number(e.key)-1;
-    if((reviewing.value||g.value?.phase==='reveal')&&r.value?.lines?.length>1){
-      if(!e.repeat&&choice>=0&&choice<3)switchLine(choice);
+    const lineCount=r.value?.lines?.length || 0;
+    if((reviewing.value||g.value?.phase==='reveal')&&lineCount>1){
+      if(!e.repeat&&choice>=0&&choice<lineCount)switchLine(choice);
       if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
         e.preventDefault();
-        switchLine((letter.value+(e.key==='ArrowRight'?1:2))%3);
+        switchLine((letter.value+(e.key==='ArrowRight'?1:lineCount-1))%lineCount);
       }
       return;
     }
     if(!started.value||e.repeat)return;
     if(typing.value&&g.value.choices?.[choice])answer(g.value.choices[choice]);
     else if(observing.value&&casual.includes(g.value.type)){
-      if(choice>=0&&choice<3)g.value.type==='match'?pair(g.value.choices[choice]):switchLine(choice);
-      if(e.key==='ArrowRight'||e.key==='ArrowLeft')switchLine((letter.value+(e.key==='ArrowRight'?1:2))%3);
+      const count=g.value.lines?.length||3;
+      if(choice>=0&&choice<count)g.value.type==='match'?pair(g.value.choices[choice]):switchLine(choice);
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();
+        switchLine((letter.value+(e.key==='ArrowRight'?1:count-1))%count);
+      }
     }
   }
   function size(){
     const viewport=window.visualViewport;
-    if(viewport&&viewport.scale!==1)return;
     const root=document.documentElement, h=Math.round(viewport?.height||innerHeight);
-    root.style.setProperty('--screen',h+'px');
-    root.style.setProperty('--pan',Math.round(viewport?.offsetTop||0)+'px');
+    const zoomed = viewport && viewport.scale > 1.15;
+    if(!zoomed){
+      root.style.setProperty('--screen',h+'px');
+      root.style.setProperty('--pan',Math.round(viewport?.offsetTop||0)+'px');
+    }
     root.classList.toggle('compact',h<540);
     root.classList.toggle('keyboard',h<innerHeight-100||h<330||(h<540&&innerWidth<640));
   }
   function resume(){
-    if(document.hidden||busy.value||pending.value||!ready.value)return;
+    if(document.hidden||busy.value||pending.value||!ready.value||navigator.onLine===false)return;
     size();
     if(g.value||recovering.value)recover();
     else refresh().then(()=>{
@@ -795,9 +1148,20 @@ function setup() {
     }).catch(()=>tell('网络连接已断开'));
   }
   function onPageShow(e){if(e.persisted)resume();}
-  function onVisibilityChange(){if(document.hidden)stop();else resume();}
-  function onOffline(){if(g.value)recovering.value=true;}
-
+  function onPageHide(){
+    homeController?.abort();
+    cancelWatch();
+  }
+  function onVisibilityChange(){
+    if(document.hidden){
+      stop();
+      cancelWatch();
+    }else resume();
+  }
+  function onOffline(){
+    cancelWatch();
+    if(g.value)recovering.value=true;
+  }
   size();
   window.addEventListener('popstate',onPopState);
   document.addEventListener('keydown',onKeyDown);
@@ -806,6 +1170,7 @@ function setup() {
   window.addEventListener('resize',size);
   window.addEventListener('online',resume);
   window.addEventListener('pageshow',onPageShow);
+  window.addEventListener('pagehide',onPageHide);
   document.addEventListener('visibilitychange',onVisibilityChange);
   window.addEventListener('offline',onOffline);
 
@@ -816,12 +1181,16 @@ function setup() {
     clearTimeout(midnight);
     clearTimeout(returnReset);
     operation?.abort();
+    homeController?.abort();
     reviewRequest?.abort();
+    boardController?.abort();
+    cardController?.abort();
     disconnectDevice?.();
     stop();
     revokeOutline();
+    revokeRevealClue();
     if(clue.value)URL.revokeObjectURL(clue.value);
-    if(reviewClue.value)URL.revokeObjectURL(reviewClue.value);
+    if(reviewClue.value && reviewClue.value!==clue.value)URL.revokeObjectURL(reviewClue.value);
     stage?.dispose();
     window.removeEventListener('popstate',onPopState);
     document.removeEventListener('keydown',onKeyDown);
@@ -830,6 +1199,7 @@ function setup() {
     window.removeEventListener('resize',size);
     window.removeEventListener('online',resume);
     window.removeEventListener('pageshow',onPageShow);
+    window.removeEventListener('pagehide',onPageHide);
     document.removeEventListener('visibilitychange',onVisibilityChange);
     window.removeEventListener('offline',onOffline);
   });
@@ -838,15 +1208,17 @@ function setup() {
   const spent=ms=>(ms/1000).toFixed(2)+' 秒';
 
   return {
-    hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,album,
-    art,frame,portraitFailed,measure,sizeLayer,originalStyle,marker,locate,spot,sample,dailyResult,loadFailed,canvas,searchRef,meterBar,searchFn,
+    hall,home,g,clue,tab,type,code,board,shelf,ranking,card,cardLoading,loadingBoard,error,toastTone,roomError,announcement,
+    confirm,busy,pet,model,album,
+    art,fullBodyArt,frame,portraitFailed,retryPortrait,compareFailed,measure,sizeLayer,originalStyle,marker,locate,locatorBox,
+    spot,sample,dailyResult,loadFailed,canvas,searchRef,meterBar,searchFn,lockedAt,
     letter,pairs,playing,rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,
     inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
     mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,
-    canExit,started,typing,observing,remaining,fraction,meterTone,seconds,score,finalChoice,roundKey,letterResult,
-    boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,
+    canExit,started,typing,observing,remaining,meterTone,seconds,sandLevel,canSubmit,finalChoice,waitingChoices,roundKey,letterResult,
+    boot,visit,selectGroup,tabKeydown,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,
     answer,pair,candidateDown,candidateMove,candidateCancel,chooseCandidate,ask,cancelDialog,leaving,leave,again,
-    account,openAccountModal,openProfileModal,internalLink,navNavigate,appLink,portraitError,shareDaily,shareFinal,
+    account,accountModal,openAccountModal,openProfileModal,internalLink,navNavigate,appLink,portraitError,shareDaily,shareFinal,
     kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,swatchLabels,intros,awards,formal,badge,link,first,abc,dateLabel,
   };
 }

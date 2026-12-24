@@ -5,6 +5,7 @@ export const kinds = {
 };
 export const visual = Object.keys(kinds).slice(0,8);
 export const casual = ['match','reverse'];
+export const roomAnswerMs = 10000;
 export const duration = type => ({profile:12,quote:18,history:20,match:60,reverse:45}[type] || 8) * 1000;
 export const stage = ms => Math.max(0,Math.min(4,Math.floor(ms / 4000)));
 export function points(type, ms) {

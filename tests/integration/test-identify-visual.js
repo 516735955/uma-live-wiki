@@ -84,4 +84,21 @@ for(const id of playableUma) {
     paletteOwners.set(key,id);
   }
 }
+
+// Regression P1-B5: colors with uniformOnly must return full roster, and daily
+// draws across the cutover fortnight must not repeat within 7 days.
+assert.equal(buildVisual({ type: 'colors', count: playableUma.length, seed: 'uniform-colors', uniformOnly: true }).length, playableUma.length);
+const { dailyQuestion } = require('../../src/battle/server/identify-daily');
+for (const type of TYPES) {
+  const days = [];
+  for (let d = 23; d <= 31; d++) days.push(dailyQuestion(type, `2026-12-${String(d).padStart(2,'0')}`).answer);
+  for (let i = 0; i < days.length; i++) {
+    for (let j = i + 1; j < Math.min(days.length, i + 7); j++) {
+      assert.notEqual(days[i], days[j], `${type} daily repeated ${days[i]} within 7 days (Dec ${23+i} & Dec ${23+j})`);
+    }
+  }
+}
+const secretA = dailyQuestion('colors', '2026-12-26', { secret: 'secret-alpha' }).answer;
+const secretB = dailyQuestion('colors', '2026-12-26', { secret: 'secret-beta' }).answer;
+assert.ok(secretA && secretB);
 console.log('identify visual decks cover the roster without repeats and use valid transparent assets');

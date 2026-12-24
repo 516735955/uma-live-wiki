@@ -112,6 +112,30 @@ try {
     type:'profile',score:8000,completed:true,rounds:allRight});
   assert.equal(recordsB.profile('9012').badges.includes('identify-perfect'),true);
 
+  // Streaks past 120 (MAX_DAYS) and room win streaks past 100 must never be truncated.
+  for (let i = 0; i < 13; i++) {
+    recordsA.finish({accountId:'9020',runId:`long-streak-${i}`,startedAt:at+i*1000,finishedAt:at+i*1000+500,
+      type:'profile',score:8000,completed:true,rounds:allRight});
+  }
+  assert.equal(recordsB.profile('9020').winStreak, 130);
+  for (let i = 0; i < 105; i++) {
+    recordsA.finish({accountId:'9021',runId:`long-room-${i}`,startedAt:at+i*1000,finishedAt:at+i*1000+500,
+      type:'profile',score:5000,room:true,won:true,completed:true,rounds:[{answer:'specialweek',correct:true,score:5000}]});
+  }
+  assert.equal(recordsB.profile('9021').roomWinStreak, 105);
+
+  // Cache isolation: duplicate reserveDaily, no-op feature, and listening-game
+  // profile writes must not bump storeA.identifyRevision().
+  const revBefore = storeA.identifyRevision();
+  assert.equal(recordsA.reserveDaily({ accountId: '9001', runId: 'dup-check', type: 'quote', startedAt: at }), false);
+  assert.equal(storeA.identifyRevision(), revBefore, 'duplicate reserveDaily must not invalidate identify standings');
+  recordsA.feature('9001', ['identify-first']);
+  const revAfterFeature = storeA.identifyRevision();
+  recordsA.feature('9001', ['identify-first']);
+  assert.equal(storeA.identifyRevision(), revAfterFeature, 'unchanged feature() must not bump identifyRevision');
+  storeA.syncProfile('9001', p => ({ ...p, stats: { ...p.stats, highestRating: 777 } }));
+  assert.equal(storeA.identifyRevision(), revAfterFeature, 'listening-game syncProfile must not invalidate identify standings');
+
   console.log('identify records integration ok');
 } finally {
   storeA.close();

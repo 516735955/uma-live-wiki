@@ -10,10 +10,10 @@ export function sizeLayer(img) {
 }
 
 // Decoding is part of preparation. Never put a stale response in the next round.
-export function decodeLayer(url, signal) {
+export function decodeLayer(url, signal, alt = '本题视觉线索图') {
   return transfer(url,{signal,limit:4500,retry:true,async decode(res,attempt){
     const img=new Image();
-    img.alt='';
+    img.alt=alt;
     img.src=URL.createObjectURL(await res.blob());
     try {
       await img.decode();
@@ -26,7 +26,8 @@ export function decodeLayer(url, signal) {
   }});
 }
 
-export async function drawPortrait(container, visual, signal) {
+export async function drawPortrait(container, visual, signal, label = '本题视觉线索图') {
+  if (!container?.isConnected) throw new Error('画布未就绪');
   if(visual.kind==='swatches'){
     const grid=document.createElement('div');
     grid.className='spectrum';
@@ -40,10 +41,10 @@ export async function drawPortrait(container, visual, signal) {
     container.replaceChildren(grid);
     return;
   }
-  const img=await decodeLayer(visual.asset,signal);
+  const img=await decodeLayer(visual.asset,signal,label);
   if(signal.aborted || !container?.isConnected) {
     URL.revokeObjectURL(img.src);
-    return;
+    throw new Error('画布已切换');
   }
   sizeLayer(img);
   container.replaceChildren(img);
