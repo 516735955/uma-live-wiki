@@ -18,8 +18,11 @@ const { createService } = require('../../src/server/server-character-gallery');
     comic: { category: '1koma', caption: '1koma - Yukino Bijin 2 (EN)' },
     reaction: { category: 'stamp', caption: 'In-game stamp (EN)', source_file: '100063GL.png' },
     story: { category: 'story', caption: 'Story Still - 幻想世界ウマネスト' },
+    mainStory: { category: 'story', caption: 'Story Still - Main Story Act 1 Dream in the Making' },
+    mainStoryPart2: { category: 'story', caption: 'Story Still - Main Story Act 2 種を貴方に、希望は巡る' },
     card: { category: 'support', caption: 'Yukino Bijin SSR Support Card', source_file: 'Support Card 30031.png' },
     post: { category: 'socials', caption: 'New Years 2022', source_file: 'Uma musu anime-1344659609970114565-20201231 070008-img1.jpg' },
+    unknownYear: { category: 'socials', caption: 'New Years 2024', source_file: 'new-years-artwork.png' },
   };
   for (const [id, row] of Object.entries(entries)) {
     Object.assign(row, { path: id + '.webp', source_key: id, char_ids: ['yukinobijin'], timestamp: '2030-01-01' });
@@ -36,7 +39,12 @@ const { createService } = require('../../src/server/server-character-gallery');
     assert.equal(byId.comic.published, '');
     assert.equal(byId.story.spoiler, true);
     assert.equal(byId.story.published, '2021-06-29');
+    assert.equal(byId.mainStory.published, '2022-03-18');
+    assert.match(byId.mainStory.title, /第一部 终章前篇/);
+    assert.equal(byId.mainStoryPart2.published, '2025-07-22');
+    assert.match(byId.mainStoryPart2.title, /第二部 后篇/);
     assert.equal(byId.post.published, '2021-01-01');
+    assert.equal(byId.unknownYear.published, '');
     assert.ok(gallery.entries.every(e => !/[a-zA-Z]/.test(e.title)));
     assert.deepEqual(stickers.entries.map(e => e.id), ['reaction']);
     await fs.writeFile(manifest, '{');

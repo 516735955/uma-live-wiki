@@ -70,7 +70,8 @@ function artDate(row, episodes) {
   }
   const month = file.match(/^(20\d{2})[ _-](0[1-9]|1[0-2])(?:[ _.-]|$)/);
   if (month) return month.slice(1,3).join('-');
-  return caption.match(/\b20[12]\d\b/)?.[0] || '';
+  // An anniversary in a title may differ from the publication year.
+  return '';
 }
 
 const dressId = row => row.asset_stem?.match(/_(\d{6})(?:_\d{4})?$/)?.[1];
