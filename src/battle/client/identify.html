@@ -228,12 +228,14 @@
       </article>
       <article v-else-if="g.phase==='reveal'||reviewing||dailyResult" class="result" :class="{daily:dailyResult}" :style="{'--tone':hero.main}">
         <div class="portrait">
-          <div class="art-frame" :key="r.reveal?.full||hero.img" :style="frame" :class="{aligned:frame}">
-            <img class="original" :style="originalStyle" :src="r.reveal?.full||hero.img" @load="measure" @error="portraitError" :alt="hero.zh">
+          <button class="pill" type="button" v-if="portraitFailed" @click="portraitFailed=false">重新加载立绘</button>
+          <div v-else class="art-frame" :key="art" :style="frame" :class="{aligned:frame}">
+            <img class="original" :style="originalStyle" :src="art" fetchpriority="high" @load="measure" @error="portraitError" :alt="hero.zh">
             <img v-if="inset&&locate" class="traced" :style="locate" :src="inset" alt="">
             <i v-if="marker&&frame" class="swatch-pin" :style="spot"></i>
           </div>
-          <img v-if="album.stamps||dailyResult&&album.memory" class="cheer" :src="album.stamps||album.memory" alt="">
+          <div v-if="!frame&&!portraitFailed" class="demo-loading" role="status" aria-label="立绘加载中"><i aria-hidden="true"></i></div>
+          <img v-if="frame&&(album.stamps||dailyResult&&album.memory)" class="cheer" :src="album.stamps||album.memory" alt="">
         </div>
         <div class="copy" :class="g.type">
           <div class="verdict" :class="{miss:!r.correct}">{{r.timeout?'超时':r.correct?'答对了！':'答错了'}}<strong>{{r.score?'+'+r.score:'0 分'}}</strong></div>

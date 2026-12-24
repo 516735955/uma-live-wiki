@@ -56,8 +56,19 @@ async function run(browser) {
   await host.locator('.search input').fill('tbz');
   await host.locator('.search input').dispatchEvent('keydown',{key:'Enter',isComposing:true,bubbles:true});
   assert.equal(await host.locator('.search input').count(),1);
+  let failPortrait;
+  const delayedPortrait = new Promise(resolve => {failPortrait=resolve;});
+  await host.route(/\/media\/characters\/illustrations\/|\/api\/character-gallery\/image\?path=/, async route => {
+    await delayedPortrait;
+    await route.abort();
+  }, {times:1});
   await host.keyboard.press('Enter');
   await wait(host,'.result');
+  await wait(host,'.portrait [role="status"]');
+  failPortrait();
+  await click(host,'重新加载立绘');
+  await wait(host,'.portrait .aligned .original');
+  assert.equal(await host.locator('.portrait [role="status"]').count(),0);
   const paired = host.locator('.result .answer-tags.paired img');
   if (await paired.count()) {
     assert.equal(await paired.count(), 2);

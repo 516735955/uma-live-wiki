@@ -472,8 +472,9 @@ main.splash{background:var(--page)}
 .art-frame{position:relative;container-type:size}
 .art-frame:not(.aligned){width:100%;height:100%;visibility:hidden}
 .art-frame img{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 10px 10px #18343a20)}
-.original{width:100%;height:100%;inset:0;animation:develop .24s ease-out both}
-.art-frame:has(.traced) .original{animation-delay:.22s}
+.original{width:100%;height:100%;inset:0}
+.art-frame.aligned .original{animation:develop .18s ease-out both}
+.portrait .demo-loading i{max-width:52cqw}
 .traced{animation:align-part .9s both cubic-bezier(.33,.7,.2,1)}
 @keyframes align-part{
   0%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(var(--zoom))}

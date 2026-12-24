@@ -93,6 +93,7 @@ function setup() {
   const sample=ref(0), ratio=ref(0), outlineMask=ref('');
   const dailyResult=computed(()=>g.value?.phase==='end'&&g.value.mode==='daily'&&!review.value);
   const art=computed(()=>r.value?.reveal?.full||hero.value.img);
+  const portraitFailed=ref(false);
 
   function revokeOutline() {
     outlineRequest?.abort();
@@ -101,7 +102,8 @@ function setup() {
     outlineMask.value='';
   }
 
-  watch([art,()=>r.value?.answer],()=>{ratio.value=0;sample.value=0;},{flush:'sync'});
+  watch(art,()=>{ratio.value=0;portraitFailed.value=false;},{flush:'sync'});
+  watch([art,()=>r.value?.answer],()=>{sample.value=0;},{flush:'sync'});
   watch(()=>r.value?.outline, async (url) => {
     revokeOutline();
     if (!url) return;
@@ -121,12 +123,10 @@ function setup() {
   }
   function portraitError({target}){
     if(!target?.isConnected)return;
-    if(hero.value?.img && target.dataset.fallback!=='1'){
-      target.dataset.fallback='1';
-      target.src=hero.value.img;
-      return;
-    }
-    ratio.value ||= .75;
+    // The locator belongs to this exact costume. A different portrait would
+    // put the answer marker on an unrelated part of the illustration.
+    ratio.value=0;
+    portraitFailed.value=true;
   }
   const originalStyle=computed(()=>outlineMask.value ? {
     maskImage: outlineMask.value,
@@ -839,7 +839,7 @@ function setup() {
 
   return {
     hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,album,
-    frame,measure,sizeLayer,originalStyle,marker,locate,spot,sample,dailyResult,loadFailed,canvas,searchRef,meterBar,searchFn,
+    art,frame,portraitFailed,measure,sizeLayer,originalStyle,marker,locate,spot,sample,dailyResult,loadFailed,canvas,searchRef,meterBar,searchFn,
     letter,pairs,playing,rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,
     inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
     mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,
