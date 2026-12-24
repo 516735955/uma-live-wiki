@@ -217,6 +217,10 @@ async function main() {
     Array.isArray(payload.information_list) && payload.information_list.length > 0 &&
     payload.information_list.length <= 20 && payload.total >= payload.information_list.length);
 
+  if (!findings.length && base.hostname === '127.0.0.1' && expectedCommit) {
+    await checkJson('/api/release?warmup=done', payload => payload.commit === expectedCommit);
+  }
+
   if (findings.length) {
     console.error('Deployment check failed:');
     findings.forEach((item) => console.error('- ' + item));

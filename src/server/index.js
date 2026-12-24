@@ -124,6 +124,7 @@ services.scheduler = require("./server-scheduler.js").createService({
 services.updates = require('./public-updates').createUpdates({ catalogStore, animeStore, horseStore,
   editorial, news:services.news, newsTopics:services.newsTopics, active:() => !autoCrawlDisabled() });
 let releasedDrainingCaches = false;
+let warmupFinished = false;
 services.application = require("./server-application.js").createService({
   http, path, ROOT, fs, crypto, loadNewsImage, loadRemoteImage, previewImage, loadLocalPreview, PORT, catalogStore, animeStore, releaseInfo,
   AUTO_CRAWL_DISABLED: NO_AUTO_CRAWL,
@@ -145,6 +146,17 @@ services.application = require("./server-application.js").createService({
   handleAudioProxy: services.audio.handleAudioProxy,
   handleBattle: services.battle.handle,
   hasBattleSessions: services.battle.hasSessions,
+  finishWarmup() {
+    // Collect short-lived catalog and response buffers before the two slots
+    // share memory. Keep the validated snapshots warm for the first visitor.
+    if (warmupFinished || !process.env.UMA_ACTIVE_FILE || !autoCrawlDisabled() ||
+        services.battle.hasSessions() || !global.gc) return;
+    warmupFinished = true;
+    const before = process.memoryUsage.rss();
+    global.gc();
+    console.log('[server] standby warmup RSS (MiB)', Math.round(before / 1048576),
+      Math.round(process.memoryUsage.rss() / 1048576));
+  },
   releaseDrainingCaches() {
     // Keep games and replays resident. A rollback can reload these read-only catalogs.
     if (releasedDrainingCaches || !process.env.UMA_ACTIVE_FILE || !autoCrawlDisabled()) return;

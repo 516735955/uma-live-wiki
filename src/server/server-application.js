@@ -116,9 +116,14 @@ exports.createService = function (deps) {
         return deps.handleSubscriptions(req,res,urlPath,params);
       if (urlPath === '/api/video-notification' && process.env.UMA_EXTERNAL_CATALOG_SYNC === '1')
         return dataSync.notify(deps.ROOT, req, res, params);
-      if (req.method === "GET" && urlPath === "/api/release" && params.get('drain') === '1' &&
+      if (req.method === "GET" && urlPath === "/api/release" &&
+          (params.get('drain') === '1' || params.get('warmup') === 'done') &&
           ['127.0.0.1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && req.headers.host === '127.0.0.1:' + deps.PORT &&
           !req.headers['x-forwarded-proto'] && deps.hasBattleSessions) {
+        if (params.get('warmup') === 'done') {
+          deps.finishWarmup?.();
+          return deps.sendJson(res, 200, { commit: deps.releaseInfo.commit }, { cacheControl: 'no-store' });
+        }
         // The probe itself is the only connection allowed on an idle instance.
         return server.getConnections((err, count) => {
           const idle = !err && count === 1;

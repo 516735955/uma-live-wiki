@@ -17,7 +17,7 @@ async function main() {
     '<div id="battle-app"></div><meta name="uma-release" content="' + commit + '">' +
     Object.values(battleAssets).map(asset => '<link href="' + asset + '">').join('');
   const models = ['c1', 'c2'].map(characterId => ({ characterId, assetUrl: '/api/battle/model?id=' + characterId }));
-  let mode = '', sockets = new Set(), reused = false;
+  let mode = '', sockets = new Set(), reused = false, warmups = 0;
   const server = http.createServer((req, res) => {
     if (sockets.has(req.socket)) reused = true;
     sockets.add(req.socket);
@@ -35,7 +35,8 @@ async function main() {
       return res.end(shell + '<script id="uma-battle-entry" type="application/json">' + JSON.stringify(entry) + '</script>');
     }
     let data;
-    if (url === '/api/release') data = {commit: mode === 'version' ? 'b'.repeat(40) : commit};
+    if (url === '/api/release?warmup=done') warmups++;
+    if (url === '/api/release' || url === '/api/release?warmup=done') data = {commit: mode === 'version' ? 'b'.repeat(40) : commit};
     else if (url === '/api/battle/bootstrap?shape=compact&deferVoice=1') data = { models };
     else if (url === '/release.json') data = {commit, assets:{'/src/web/bundle.css':asset, '/src/web/app.js':asset, '/src/web/vendor/vue.global.prod.js':asset, ...battleAssets}};
     else if (url === '/api/home-summary') data = {stats:{songs:1}};
@@ -64,13 +65,14 @@ async function main() {
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   try {
     for (mode of ['', 'version', 'missing', 'wrong-model', 'wrong-shell', 'wrong-hall', 'wrong-home']) {
-      sockets = new Set(); reused = false;
+      sockets = new Set(); reused = false; warmups = 0;
       const result = await new Promise(resolve => execFile(process.execPath,
         [path.join(__dirname,'../../deploy/release/check-deployment.js'), 'http://127.0.0.1:' + server.address().port, commit],
         (error, stdout, stderr) => resolve({error,stdout,stderr})));
       assert.strictEqual(!!result.error, !!mode, result.stderr);
       assert(!reused, 'checks must use fresh connections across nginx reloads');
       assert(sockets.size > 10, 'full checker executed');
+      assert.strictEqual(warmups, mode ? 0 : 1, 'only successful checks finish standby warmup');
     }
   } finally { await new Promise(resolve => server.close(resolve)); }
   console.log('fresh deployment connections preserve version and asset failures');
