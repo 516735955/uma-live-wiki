@@ -262,10 +262,11 @@ function poseRunner(actor, time, lag) {
 }
 
 export class BattleStage3D {
-  constructor(container, { mode = 'pet', onTap } = {}) {
+  constructor(container, { mode = 'pet', onTap, onContextLost } = {}) {
     this.container = container;
     this.mode = mode;
     this.onTap = onTap;
+    this.onContextLost = onContextLost;
     this.reusable = new Map();
     this.sceneBudget = (navigator.deviceMemory <= 4 || matchMedia('(max-width: 760px)').matches) ? 24 : 64;
     this.actors = [];
@@ -338,9 +339,16 @@ export class BattleStage3D {
       }
       if (actor && nearest < 0.28) this.onTap?.(actor);
     };
+    this.onContextLostEvent = event => {
+      event.preventDefault();
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+      this.onContextLost?.();
+    };
     this.resize();
     this.renderer.domElement.addEventListener('pointermove', this.onPointerMove, { passive: true });
     this.renderer.domElement.addEventListener('click', this.onClick);
+    if (this.onContextLost) this.renderer.domElement.addEventListener('webglcontextlost', this.onContextLostEvent);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
 
     if (window.ResizeObserver) {
@@ -1010,6 +1018,7 @@ export class BattleStage3D {
     this.visibilityObserver?.disconnect();
     this.renderer.domElement.removeEventListener('pointermove', this.onPointerMove);
     this.renderer.domElement.removeEventListener('click', this.onClick);
+    this.renderer.domElement.removeEventListener('webglcontextlost', this.onContextLostEvent);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.clearActors();
     if (this.finishTrack) {

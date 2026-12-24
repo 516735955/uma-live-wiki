@@ -19,12 +19,23 @@ const owner={guestId:'session-test',accountId:null,account:null};
 const release='session-test';
 const json=(res,status,value)=>{res.status=status;res.value=value;res.end();};
 const readBody=async req=>req.body;
-const validateGuest=()=>{};
-const game=createGame({store,now:()=>clock,json,readBody,validateGuest,release,
+const validateGuest=(input,who)=>{
+  if (!who.accountId && input?.nickname === 'taken-name')
+    throw Object.assign(new Error('nickname_unavailable'), { status: 409, code: 'nickname_unavailable' });
+};
+const limits = new Map();
+const guard = {
+  limited(bucket, max) {
+    const n = (limits.get(bucket) || 0) + 1;
+    limits.set(bucket, n);
+    return n > max;
+  },
+};
+const game=createGame({store,guard,now:()=>clock,json,readBody,validateGuest,release,
   audio:()=>path.join(assets,'missing.mp3'),serveAsset() { throw new Error('asset not expected'); }});
 function request(method,op,ownerArg=owner,params={},body) {
   const req={method,body};
-  const res={destroyed:false,status:0,value:undefined,end(){this.done=true;},writeHead(status){this.status=status;},setHeader(){},once(){}};
+  const res={destroyed:false,status:0,headers:{},value:undefined,end(data){this.done=true;if(data!==undefined)this.raw=data;},writeHead(status,headers){this.status=status;if(headers)Object.assign(this.headers,headers);},setHeader(k,v){this.headers[k]=v;},once(){}};
   return Promise.resolve(game.handle(req,res,op,ownerArg,new URLSearchParams(params))).then(()=>res);
 }
 const advance=ms=>{clock+=ms;};
@@ -129,6 +140,70 @@ const advance=ms=>{clock+=ms;};
     assert.equal(result.players[1].total,0);
     assert.equal((await request('GET','state',b)).value.result.pick,null);
     assert.equal((await request('GET','review',a,{id:room.id,index:'0'})).status,409);
+
+    // Clean up active room before running hardening assertions.
+    for (const guest of [a,b,c]) await request('POST','act',guest,{},{id:room.id,index:0,action:'leave'});
+
+    // Guest stale/taken nickname falls back gracefully instead of returning 409.
+    const guestFallbackOwner={guestId:'guest-fallback-1',accountId:null,account:null};
+    res=await request('POST','begin',guestFallbackOwner,{},{type:'profile',mode:'daily',nickname:'taken-name'});
+    assert.equal(res.status,200);
+    assert.equal(res.value.players[0].nickname,'游客gue');
+    await request('POST','act',guestFallbackOwner,{},{id:res.value.id,index:0,action:'leave'});
+
+    // Waiting lobby survives mobile app switching (>35s, e.g. 60s) and still
+    // expires after the 180s lobby idle limit.
+    const lobbyHost={guestId:'lobby-host-1',accountId:null,account:null};
+    const lobbyPeer={guestId:'lobby-peer-1',accountId:null,account:null};
+    const lobby=(await request('POST','begin',lobbyHost,{},{type:'history',mode:'room'})).value;
+    await request('POST','begin',lobbyPeer,{},{code:lobby.code});
+    advance(60000);
+    // Peer pings state -> triggers idle check on host (60s > old 35s limit, < 180s).
+    const after60=await request('GET','state',lobbyPeer);
+    assert.equal(after60.status,200);
+    assert.equal(after60.value.phase,'lobby');
+    assert.equal(after60.value.players.length,2);
+    // Watch deduplication: a second watch from the same player resolves the first.
+    const w1Req={method:'GET'};
+    let w1Resolved=false;
+    const w1Res={destroyed:false,status:0,end(){w1Resolved=true;},writeHead(s){this.status=s;},setHeader(){},once(){}};
+    const w1Promise=game.handle(w1Req,w1Res,'watch',lobbyPeer,new URLSearchParams({id:lobby.id,v:String(after60.value.version)}));
+    const w2Req={method:'GET'};
+    const w2Res={destroyed:false,status:0,end(){},writeHead(s){this.status=s;},setHeader(){},once(){}};
+    game.handle(w2Req,w2Res,'watch',lobbyPeer,new URLSearchParams({id:lobby.id,v:String(after60.value.version)}));
+    await w1Promise;
+    assert.equal(w1Resolved,true,'stale watch for same player must be evicted immediately');
+    await request('POST','act',lobbyHost,{},{id:lobby.id,index:-1,action:'leave'});
+
+    // Example & detail respect look param and cache headers cleanly.
+    const ex=await request('GET','example',owner,{type:'eyes'});
+    assert.equal(ex.status,200);
+    assert.ok(ex.value.image.includes('look='));
+    const lookParam=new URL('http://x'+ex.value.image).searchParams.get('look');
+    const detWithLook=await request('GET','detail',owner,{type:'eyes',look:lookParam});
+    assert.equal(detWithLook.status,200);
+    assert.equal(detWithLook.headers['Cache-Control'],'private, max-age=3600');
+    const detNoLook=await request('GET','detail',owner,{type:'eyes'});
+    assert.equal(detNoLook.status,200);
+    assert.equal(detNoLook.headers['Cache-Control'],'private, no-cache');
+
+    // Per-IP open lobby cap blocks creating >8 simultaneous lobby rooms from one IP.
+    const floodRooms=[];
+    for (let i=0;i<8;i++) {
+      const h={guestId:`flood-${i}`,ip:'198.51.100.7',accountId:null,account:null};
+      const created=await request('POST','begin',h,{},{type:'profile',mode:'room'});
+      assert.equal(created.status,200);
+      floodRooms.push({owner:h,id:created.value.id});
+    }
+    const ninth=await request('POST','begin',{guestId:'flood-8',ip:'198.51.100.7',accountId:null,account:null},{},{type:'profile',mode:'room'});
+    assert.equal(ninth.status,409);
+    for (const r of floodRooms) await request('POST','act',r.owner,{},{id:r.id,index:-1,action:'leave'});
+
+    // Rate limiting returns 429 when guard trips.
+    limits.set('identify-card:203.0.113.9', 90);
+    const rateLimited=await request('GET','card',{guestId:'rl',ip:'203.0.113.9',accountId:null,account:null},{account:'1'});
+    assert.equal(rateLimited.status,429);
+
     console.log('identify session integration ok');
   } finally {
     game.close(); store.close();

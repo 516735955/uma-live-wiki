@@ -12,7 +12,15 @@ DATA = ROOT / "data/sources/battle"
 
 def is_skin(rgb):
     r, g, b = rgb
-    return r > 145 and g > 65 and b > 35 and r > g * 1.12 and r > b * 1.12
+    if r > 145 and g > 65 and b > 35 and r > g * 1.12 and r > b * 1.12:
+        return True
+    # Exclude pale anime peach/beige skin while keeping pale golden blonde hair.
+    if r >= 218 and g >= 180 and b >= 150 and r > g > b:
+        rg = r - g
+        gb = g - b
+        if 8 <= rg <= 48 and 18 <= (r - b) <= 82 and gb <= rg * 1.65:
+            return True
+    return False
 
 
 def bucket(rgb):

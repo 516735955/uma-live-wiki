@@ -1,29 +1,39 @@
 import { account, accountModal, openAccountModal, closeAccountModal, startAccount } from '../account-state.js';
 import { registerAccountControls } from '../account-controls.js';
-import { createSelectionSearch, SearchLabel } from '../selection-search.js';
+import { createSelectionSearch } from '../selection-search.js';
 import { kinds, visual, casual, duration, points, stage as clueStage } from './rules.js';
 import { drawPortrait, decodeLayer } from './portrait.js';
 import { transfer, rememberRelease, savedRelease } from './connection.js';
 import { useAlbum } from './album.js';
 import { Glyph } from './glyph.js';
-import { device } from '/src/battle/client/device.js';
+import { IdentifySearch } from './search-picker.js';
+import { device, external } from '/src/battle/client/device.js';
 import { prefetchBattleAsset } from '../battle/asset-cache.js';
 
-const { ref, computed, watch, nextTick, onMounted } = Vue;
+const { ref, computed, watch, nextTick, onMounted, onUnmounted } = Vue;
 const tabs = {solo:'单人',daily:'每日擂台',room:'联机',rank:'排行',album:'图鉴'};
 const titles = {solo:'单人挑战',daily:'每日擂台',room:'好友对战'};
 const domains = {visual:'视觉',quote:'台词',profile:'档案',history:'史实'};
 const boards = {overall:'综合榜',type:'题型榜',daily:'今日榜'};
 const shelves = {album:'角色图鉴',badges:'徽章',history:'战绩'};
-const fields = {height:'身高 cm',birth:'生日',weight:'体重'};
+const fields = {height:'身高',birth:'生日',weight:'体重'};
+const swatchLabels = ['发色 1','发色 2','衣装 1','衣装 2','衣装 3','衣装 4','配饰'];
 const intros = {
-  quote:'读中日双语留言，猜她是谁。',match:'把三封留言分别交还给写信人。',reverse:'三段话里，哪句是她说的？',
-  history:'每四秒揭晓一条线索，越早认出得分越高。',profile:'从身高、生日和体重里认出她。',
+  quote:'读中日双语留言，猜她是谁',
+  match:'把三封留言分别交还给写信人',
+  reverse:'三段话里，哪句是她说的？',
+  history:'每 4 秒揭示一条原型马线索，越早认出得分越高',
+  profile:'从身高、生日和体重里认出她',
 };
 const awards = Object.fromEntries(Object.entries({
-  first:['初次报到','完成首场比赛'],'all-types':['全能训练员','参加全部正式题型'],'seven-days':['一周全勤','连续七天参与擂台'],
-  master:['首席观察员','单人挑战达到 9000 分'],'ten-streak':['一气呵成','单局连对十题'],'first-win':['初露锋芒','首次赢得联机比赛'],
-  perfect:['火眼金睛','十道题全部答对'],'room-streak':['三连冠','联机连续赢得三场'],
+  first:['初次报到','完成首场比赛'],
+  'all-types':['全能训练员','参加全部正式题型'],
+  'seven-days':['一周全勤','连续七天参与擂台'],
+  master:['首席观察员','单人挑战达到 9000 分'],
+  'ten-streak':['一气呵成','连续答对十题'],
+  'first-win':['初露锋芒','首次赢得联机比赛'],
+  perfect:['火眼金睛','单局十题全部答对'],
+  'room-streak':['三连冠','联机连续赢得三场'],
 }).map(([id,a])=>['identify-'+id,a]));
 const formal = Object.keys(kinds).filter(t=>!casual.includes(t));
 const api = '/api/battle/identify/';
@@ -41,8 +51,8 @@ function setup() {
   const pending=ref(''), sending=ref(null), leaving=ref(''), imageError=ref(false), painted=ref(false);
   const review=ref(null), fetchingReview=ref(-1), reviewClue=ref(), answerIndex=ref(0);
   const ranking=ref([]), card=ref(), loadingBoard=ref(false), error=ref(''), confirm=ref(''), busy=ref(false);
-  const clue=ref(null), pet=ref(), loadFailed=ref(false), model=ref(false), canvas=ref(), field=ref(), hits=ref();
-  const query=ref(''), cursor=ref(0), letter=ref(0), pairs=ref([]), provisional=ref(null), playing=ref(false);
+  const clue=ref(null), pet=ref(), loadFailed=ref(false), model=ref(false), canvas=ref(), searchRef=ref(), meterBar=ref();
+  const letter=ref(0), pairs=ref([]), provisional=ref(null), playing=ref(false);
   const mine=computed(()=>home.value?.mine);
   const favorite=computed(()=>home.value?.pet?.companionCharacterId || 'daringtact');
   const collection=computed(()=>mine.value?.collection || []);
@@ -51,8 +61,10 @@ function setup() {
   const used=t=>mine.value?.dailyTypes[t]?.reserved;
   const cta=computed(()=>tab.value==='room'?'创建房间':tab.value==='daily'?
     (!mine.value?'游客练习':used(type.value)?'再次练习':'今日首战'):casual.includes(type.value)?'开始专题':'开始挑战');
-  let index=new Map(), search, stage, audio, notice, boardRequest=0, watcher, generation=0, homeRequest=0;
-  let cardRequest=0, reviewRequest, midnight, animation, retryTimer, guestName='';
+  let index=new Map(), stage, audio, notice, boardRequest=0, watcher, generation=0, homeRequest=0;
+  let cardRequest=0, reviewRequest, midnight, animation, retryTimer, returnReset, guestName='';
+  let outlineBlob=null, outlineRequest=null;
+  const searchFn=ref(null);
   const person=id=>index.get(id)||index.get('daringtact')||{};
   const name=id=>Array.isArray(id)?id.map(name).join('、'):person(id).zh;
   const own=computed(()=>g.value?.players.find(t=>t.id===g.value.me));
@@ -77,22 +89,52 @@ function setup() {
   }
   const line=computed(()=>(r.value||g.value)?.lines?.[letter.value]);
   const hero=computed(()=>person(line.value?.characterId||first(r.value?.answer)));
-  const album=useAlbum({home,g,r,hero,request,find:q=>search(q),tell});
-  const sample=ref(0), ratio=ref(0);
+  const album=useAlbum({home,g,r,hero,answerIndex,request,find:q=>searchFn.value?searchFn.value(q):[],tell});
+  const sample=ref(0), ratio=ref(0), outlineMask=ref('');
   const dailyResult=computed(()=>g.value?.phase==='end'&&g.value.mode==='daily'&&!review.value);
   const art=computed(()=>r.value?.reveal?.full||hero.value.img);
+
+  function revokeOutline() {
+    outlineRequest?.abort();
+    outlineRequest=null;
+    if (outlineBlob) { URL.revokeObjectURL(outlineBlob); outlineBlob=null; }
+    outlineMask.value='';
+  }
+
   watch([art,()=>r.value?.answer],()=>{ratio.value=0;sample.value=0;},{flush:'sync'});
+  watch(()=>r.value?.outline, async (url) => {
+    revokeOutline();
+    if (!url) return;
+    const ctrl = outlineRequest = new AbortController();
+    try {
+      const img = await decodeLayer(url, ctrl.signal);
+      if (ctrl.signal.aborted) { URL.revokeObjectURL(img.src); return; }
+      outlineBlob = img.src;
+      outlineMask.value = 'url("' + img.src + '")';
+    } catch { /* Keep the unmasked full-body illustration if silhouette fails. */ }
+  }, { immediate: true });
+
   function measure({target}){
-    if(target.isConnected) ratio.value=target.naturalWidth/target.naturalHeight;
+    if(target.isConnected && target.naturalWidth && target.naturalHeight) {
+      ratio.value=target.naturalWidth/target.naturalHeight;
+    }
   }
-  // Apply the matching silhouette only after it loads. A missing outline
-  // must never hide the full illustration during a replay.
-  function maskPortrait({target}){
-    if(!target.isConnected)return;
-    const art=target.parentElement.querySelector('.original');
-    art.style.maskImage='url("'+target.src+'")';
-    art.style.maskSize='100% 100%';
+  function portraitError({target}){
+    if(!target?.isConnected)return;
+    if(hero.value?.img && target.dataset.fallback!=='1'){
+      target.dataset.fallback='1';
+      target.src=hero.value.img;
+      return;
+    }
+    ratio.value ||= .75;
   }
+  const originalStyle=computed(()=>outlineMask.value ? {
+    maskImage: outlineMask.value,
+    WebkitMaskImage: outlineMask.value,
+    maskSize: '100% 100%',
+    WebkitMaskSize: '100% 100%',
+  } : null);
+
   const frame=computed(()=>ratio.value?{
     aspectRatio:String(ratio.value),width:'min(100cqw,'+(100*ratio.value)+'cqh)'
   }:null);
@@ -118,21 +160,44 @@ function setup() {
   const typing=computed(()=>started.value&&!sending.value&&!g.value.submitted&&!!(g.value.lock||provisional.value));
   const observing=computed(()=>started.value&&!sending.value&&!g.value.submitted&&!typing.value&&clock.value<g.value.until);
   const remaining=computed(()=>Math.max(0,(typing.value?(g.value.lock||provisional.value).until:g.value.until)-clock.value));
-  const fraction=computed(()=>g.value.phase==='reveal'&&!g.value.code?1:Math.min(1,remaining.value/(typing.value?6000:g.value.phase==='reveal'?7500:duration(g.value.type))));
+  const fraction=computed(()=>{
+    if(!g.value)return 1;
+    if(g.value.phase==='reveal'&&!g.value.code) {
+      if(r.value?.timeout)return 0;
+      return Math.max(0,Math.min(1,1-(r.value?.elapsed||0)/duration(g.value.type)));
+    }
+    return Math.min(1,remaining.value/(typing.value?6000:g.value.phase==='reveal'?7500:duration(g.value.type)));
+  });
+  const meterTone=computed(()=>{
+    if(!g.value)return '';
+    if(g.value.phase==='reveal'&&!g.value.code)return r.value?.correct?'ok':'miss';
+    if(g.value.phase==='play'&&remaining.value<=2000)return 'urgent';
+    return '';
+  });
   const seconds=computed(()=>(Math.ceil(remaining.value/100)/10).toFixed(1));
   const score=computed(()=>g.value.lock?.score??provisional.value?.score??points(g.value.type,clock.value-g.value.start));
   const finalChoice=computed(()=>g.value.type==='history'&&clueStage((g.value.lock||provisional.value)?.ms)===4);
-  const matches=computed(()=>query.value.trim()?search(query.value):home.value.roster.map(row=>({row})));
+  const roundKey=computed(()=>g.value?g.value.id+':'+g.value.index:'');
+
   function runClock() {
     animation=0;
     const state=g.value;
     if(!state || !(state.phase==='play'||state.phase==='reveal'&&state.code)) return;
     const now=time();
+    const isTyping = state.phase==='play' && Boolean(state.lock || provisional.value);
     const deadline=state.phase==='play'?(state.lock?.until||provisional.value?.until||state.until):state.until;
-    if (now-clock.value>=16||now>=deadline) clock.value=now;
-    if(now<deadline)
-      animation=requestAnimationFrame(runClock);
+    if (meterBar.value) {
+      const denom = isTyping ? 6000 : state.phase==='reveal' ? 7500 : duration(state.type);
+      const frac = Math.max(0, Math.min(1, (deadline - now) / denom));
+      meterBar.value.style.transform = 'scaleX(' + frac + ')';
+    }
+    // Keep the progress bar at 60fps via direct transform while throttling
+    // root Vue reactivity to ~16fps (sufficient for 0.1s countdown & score).
+    const justStarted = state.phase==='play' && clock.value < state.start && now >= state.start;
+    if (justStarted || Math.abs(now - clock.value) >= 60 || now >= deadline) clock.value=now;
+    if(now<deadline) animation=requestAnimationFrame(runClock);
   }
+
   function tell(message) {
     error.value=message;
     clearTimeout(notice);
@@ -144,23 +209,22 @@ function setup() {
     const url=api+op+'?'+new URLSearchParams({...params,...(release?{battle_release:release}:{})});
     const replayable=op==='act'&&['ready','lock','answer','next','save','leave'].includes(body?.action);
     return transfer(url,{body,signal,decode:res=>res.json(),retry:replayable||op==='home'||op==='review',
-      // Two attempts still fit inside the six-second input window.
       limit:op==='watch'?17000:replayable?2400:8000});
   }
   async function refresh() {
     const token=++homeRequest;
-    let favorite='';
+    let favoriteId='';
     try{
       const profile=JSON.parse(localStorage.getItem('uma.battle.profile.v1'));
       const f=profile?.guestFavorite;
-      favorite=f?.id||f?.character_id||(typeof f==='string'?f:'');
+      favoriteId=f?.id||f?.character_id||(typeof f==='string'?f:'');
       guestName=typeof profile?.nickname==='string'?profile.nickname:'';
     }catch{}
-    const [h]=await Promise.all([request('home',{favorite}),window.UmaSearch.ready()]);
+    const [h]=await Promise.all([request('home',{favorite:favoriteId}),window.UmaSearch.ready()]);
     if(token!==homeRequest)return;
     if(!home.value || h.release!==home.value.release) {
       index=new Map(h.roster.map(p=>[p.id,p]));
-      search=createSelectionSearch(h.roster);
+      searchFn.value=createSelectionSearch(h.roster);
     }
     if(home.value?.accountId!==h.accountId)album.close();
     home.value=h;
@@ -193,8 +257,6 @@ function setup() {
     onCleanup(()=>{cancelled=true;preload.abort();});
     stage?.dispose(); stage=null; model.value=false; loadFailed.value=false;
     if(!target||!url)return;
-    // The actor and its animation share the stage cache, including in-flight reads.
-    // A restored question has no lobby canvas, so it never starts these downloads.
     const timer=setTimeout(()=>preload.abort(),12000);
     for(const asset of [url,companionAnimation]){
       prefetchBattleAsset(asset,{priority:'high',signal:preload.signal}).catch(()=>{});
@@ -202,7 +264,11 @@ function setup() {
     try {
       const {BattleStage3D}=await import('../battle/stage-3d.js');
       if(cancelled||target!==pet.value)return;
-      const current=stage=new BattleStage3D(target,{mode:'feature',onTap:()=>current.triggerReadyPose()});
+      const current=stage=new BattleStage3D(target,{
+        mode:'feature',
+        onTap:()=>current.triggerReadyPose(),
+        onContextLost:()=>{ if(current===stage){ model.value=false; loadFailed.value=true; } },
+      });
       const id=favorite.value;
       await current.setActors([{id,characterId:id,label:name(id),modelUrl:url,expression:'happy',
         animUrl:companionAnimation}]);
@@ -213,6 +279,7 @@ function setup() {
     } catch { if(!cancelled&&target===pet.value)loadFailed.value=true; }
     finally {clearTimeout(timer);preload.abort();}
   },{flush:'post'});
+
   const choices = {};
   function preference(mode) {
     try {return choices[mode]||localStorage.getItem('identify.type.'+mode);}catch{return choices[mode];}
@@ -244,6 +311,33 @@ function setup() {
     restoreType(id);
     if(id==='rank'){rankType.value=casual.includes(type.value)?'quote':type.value;rank();}
   }
+
+  // Host route bridge for the shared <account-modal> component so links such as
+  // privacy policy, favorites, notifications, and maintainer tools never crash.
+  function navNavigate(path) {
+    if (!path) return;
+    const target = new URL(path, location.origin);
+    if (target.origin === location.origin) window.open(target.href, '_blank', 'noopener,noreferrer');
+  }
+  function internalLink(event, action) {
+    if (!event || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    action?.();
+  }
+  function appLink(event, path) {
+    if(!device.installed || !path || !event || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    external(new URL(path, location.href).href);
+  }
+  function openProfileModal() {
+    openAccountModal(home.value?.accountId ? 'settings' : '', '', action => {
+      closeAccountModal();
+      if (action === 'card' && home.value?.accountId) void showCard(home.value.accountId);
+      else if (action === 'recent') { visit('album'); shelf.value = 'history'; }
+    });
+  }
+
   async function rank(){
     const token=++boardRequest;
     ranking.value=[]; loadingBoard.value=true;rankFailed.value=false;
@@ -251,10 +345,10 @@ function setup() {
     catch{if(token===boardRequest)rankFailed.value=true;}
     finally{if(token===boardRequest)loadingBoard.value=false;}
   }
-  async function showCard(account){
+  async function showCard(accountId){
     const token=++cardRequest;
     try{
-      const data=await request('card',{account});
+      const data=await request('card',{account:accountId});
       if(token===cardRequest&&!g.value)card.value=data;
     }catch{if(token===cardRequest)tell('名片读取失败');}
   }
@@ -269,11 +363,12 @@ function setup() {
   function ask(action){
     if(!canExit.value||leaving.value)return;
     pressed=null;
+    searchRef.value?.resetPressed();
     confirm.value=action;
-    field.value?.blur();
+    searchRef.value?.blur();
   }
   function focusSearch(){
-    if(typing.value&&!confirm.value&&!leaving.value)field.value?.focus({preventScroll:true});
+    if(typing.value&&!confirm.value&&!leaving.value)searchRef.value?.focus();
   }
   function dismiss(){confirm.value='';card.value=null;cardRequest++;}
   function cancelDialog(){dismiss();nextTick(focusSearch);}
@@ -300,6 +395,17 @@ function setup() {
       else {await navigator.clipboard.writeText(text+' '+url);tell('今日成绩已复制');}
     }catch(e){if(e.name!=='AbortError')tell('分享未完成');}
   }
+  async function shareFinal(){
+    if(!g.value||g.value.phase!=='end')return;
+    const summary=g.value.code
+      ? `托雷纳识马挑战 联机第 ${place.value} 名（${kinds[g.value.type]} ${own.value.total} 分）`
+      : `托雷纳识马挑战 ${kinds[g.value.type]} ${own.value.total} 分（答对 ${totalCorrect.value}/${g.value.count}）`;
+    const url=location.origin+location.pathname;
+    try{
+      if(navigator.share)await navigator.share({text:summary,url});
+      else {await navigator.clipboard.writeText(summary+' '+url);tell('成绩摘要已复制');}
+    }catch(e){if(e.name!=='AbortError')tell('分享未完成');}
+  }
   async function invite(){
     try{await navigator.clipboard.writeText(location.origin+location.pathname+'?room='+g.value.code);tell('邀请链接已复制');}
     catch{tell('房间号 '+g.value.code);}
@@ -314,9 +420,17 @@ function setup() {
     if(!game||(!game.code&&['end','reveal'].includes(game.phase)))return;
     const token=generation;
     watcher=new AbortController();
+    const started=performance.now();
     try{
       const next=await request('watch',{id:game.id,v:game.version},null,watcher.signal);
-      if(token===generation)await receive(next);
+      if(token!==generation)return;
+      // Two tabs belonging to one player can replace each other's watch.
+      // A displaced watch carries no change. Do not immediately displace its successor.
+      if(next?.id===game.id && next.version===game.version && performance.now()-started<1000){
+        retryTimer=setTimeout(()=>{if(token===generation)follow();},1200);
+        return;
+      }
+      await receive(next);
     }catch{
       if(token!==generation)return;
       recovering.value=true;
@@ -331,18 +445,16 @@ function setup() {
     const changed=!prev||!next||prev.id!==next.id||prev.index!==next.index;
     if(changed){
       pressed=null;sending.value=null;
+      searchRef.value?.resetPressed();
       closeReview(false);painted.value=false;imageError.value=false;
       if(clue.value){URL.revokeObjectURL(clue.value);clue.value=null;}
-      // A backgrounded tab may miss the entire reveal and reuse its canvas.
       canvas.value?.replaceChildren();
     }
     if(!next){
-      g.value=null;rememberRelease(null);
+      g.value=null;rememberRelease(null);revokeOutline();
       if(prev) {
         stop();dismiss();
         if(!leaving.value)tell(prev.phase==='lobby'?'房间已关闭':prev.phase==='load'?'准备超时，已返回首页':'对局已结束');
-        // Game selection already belongs to the lobby. A slow stats response
-        // must not keep leave pending or restore a previous tab or question.
         refresh().catch(()=>{if(!g.value)tell('暂时无法同步战绩');});
       }
       return;
@@ -350,7 +462,7 @@ function setup() {
     if(!prev||prev.release!==next.release)rememberRelease(next.release);
     if(changed){
       type.value=next.type;tab.value=next.mode;
-      query.value='';pairs.value=[null,null,null];letter.value=0;provisional.value=null;stop();
+      pairs.value=[null,null,null];letter.value=0;provisional.value=null;stop();
       if(prev?.id!==next.id)dismiss();
     }
     if(next.phase==='reveal'&&prev?.phase!=='reveal'){
@@ -379,12 +491,20 @@ function setup() {
           if(clue.value)URL.revokeObjectURL(clue.value);
           clue.value=image;painted.value=true;
         }
-        catch{if(ticket===generation)imageError.value='题图加载失败';return;}
+        catch{
+          if(ticket===generation){
+            imageError.value='题图加载失败';
+            // Keep multiplayer rooms synced even while waiting for manual image retry.
+            if(next.code)follow();
+          }
+          return;
+        }
       }
       if(ticket!==generation)return;
       if(next.phase==='load'&&!next.ready){
         if(retryReady)return act('ready');
         imageError.value='准备确认失败';
+        if(next.code)follow();
         return;
       }
     }
@@ -421,8 +541,6 @@ function setup() {
   async function act(action,value){
     if(!g.value||(pending.value&&action!=='leave'))return;
     const game=g.value,ms=action==='lock'?provisional.value.ms:Math.max(0,Math.round(time()-game.start));
-    // Leave is scoped to the match ID. It can interrupt a slow round request,
-    // even if the server has already moved to the next question.
     operation?.abort();
     const current=operation=new AbortController();
     cancelWatch();pending.value=action;
@@ -447,28 +565,23 @@ function setup() {
     if(!observing.value||pending.value||confirm.value||leaving.value||event?.button>0||
        event?.type==='pointerdown'&&event.isPrimary===false)return;
     pressed=null;
-    const ms=Math.min(duration(g.value.type)-1,Math.max(0,Math.floor(clock.value-g.value.start)));
+    const ms=Math.min(duration(g.value.type)-1,Math.max(0,Math.floor(time()-g.value.start)));
     provisional.value={score:points(g.value.type,ms),ms,until:g.value.start+ms+6000};
     nextTick(focusSearch);
     lockRequest=act('lock');
   }
-  // Mobile browsers can retarget the lock button's click after the list
-  // appears. A physical click must start on this choice in this round.
+  // Touch disambiguation for final-stage 4-choice buttons (history clue #5).
   function candidateDown(id,event){
     pressed=id&&event.isPrimary&&event.button===0&&remaining.value>0&&typing.value
       ? {id,game:g.value.id,round:g.value.index,pointer:event.pointerId,type:event.pointerType,target:event.currentTarget,
         x:event.clientX,y:event.clientY,at:event.timeStamp} : null;
   }
-  // A vertical swipe is scrolling the candidate list, not an answer. Relying
-  // only on pointercancel is insufficient on older mobile WebViews, which may
-  // keep the original button as the click target after scrolling starts.
   function candidateMove(event){
     const down=pressed;
     if(!down||event.pointerId!==down.pointer)return;
     if(Math.hypot(event.clientX-down.x,event.clientY-down.y)>9)pressed=null;
   }
   function candidateCancel(event){
-    // A normal touch release sends pointerleave before the compatibility click.
     if(event?.type==='pointerleave'&&!event.buttons)return;
     if(!event||!pressed||event.pointerId==null||event.pointerId===pressed.pointer)pressed=null;
   }
@@ -477,7 +590,6 @@ function setup() {
     pressed=null;
     if(!typing.value)return;
     if(!event.detail&&!event.pointerType)return answer(id);
-    // WebKit reports a compatibility mouse click for a touch pointer.
     if(down?.id!==id||down.target!==event.currentTarget||down.game!==g.value.id||down.round!==g.value.index||
        Math.hypot(event.clientX-down.x,event.clientY-down.y)>9||
        (event.pointerType===down.type&&event.pointerId!==down.pointer))return;
@@ -489,10 +601,13 @@ function setup() {
     const attempt=sending.value=Symbol();
     pressed=null;
     try {
-      field.value?.blur();
+      searchRef.value?.blur();
       if(provisional.value)await lockRequest;
       if(leaving.value||g.value?.id!==id||g.value.index!==round||g.value.phase!=='play'||g.value.submitted)return;
-      if(!g.value.lock&&!casual.includes(g.value.type))return;
+      if(!g.value.lock&&!casual.includes(g.value.type)){
+        tell('锁分未成功，请重试');
+        return;
+      }
       await act('answer',value);
     }finally{if(sending.value===attempt)sending.value=null;}
   }
@@ -555,6 +670,7 @@ function setup() {
     if(reviewing.value)return closeReview();
     if(g.value?.phase==='reveal'&&!g.value.code)act('next');
   }
+
   // Keep one browser entry for a match or overlay. Browser back follows the
   // same exit rules as the on-screen controls, including the last-round lock.
   const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value||album.page||album.preview));
@@ -571,24 +687,36 @@ function setup() {
   const initialTab=history.state?.tab||new URLSearchParams(location.search).get('tab');
   if(Object.hasOwn(tabs,initialTab))tab.value=initialTab;
   restoreType(tab.value);
-  device.connect(action=>{
+  const disconnectDevice = device.connect(action=>{
     if(action!=='back')return;
     if(layered.value||confirm.value)return back();
     if(tab.value!=='solo')return visit('solo');
     location.replace(hall);
   });
   watch([ready,layered,tab],()=>{
-    if(!ready.value||returning)return;
+    if(!ready.value)return;
+    if(returning){
+      if(layered.value){
+        // User opened a new overlay before the previous history.back() settled.
+        returning=false;
+        clearTimeout(returnReset);
+        writeEntry(true);
+      }
+      return;
+    }
     if(!history.state?.identify)writeEntry(false,true);
     if(layered.value)writeEntry(true,history.state.identify==='overlay');
     else if(history.state.identify==='overlay'){
-      returning=true;history.back();
+      returning=true;
+      clearTimeout(returnReset);
+      returnReset=setTimeout(()=>{returning=false;},400);
+      history.back();
     }else if(history.state.tab!==tab.value)writeEntry(false);
   });
   function back(){
     if(leaving.value)return;
     if(accountModal.open)return closeAccountModal();
-    if(album.preview){album.preview=null;return;}
+    if(album.preview){album.closePreview();return;}
     if(album.page)return album.close();
     if(card.value||confirm.value)return cancelDialog();
     if(review.value||fetchingReview.value>=0)return closeReview();
@@ -597,8 +725,13 @@ function setup() {
     if(canExit.value)ask('exit');
     else if(g.value.phase==='reveal'&&!g.value.code)next();
   }
-  window.addEventListener('popstate',e=>{
-    if(returning){returning=false;writeEntry(false,true);return;}
+  function onPopState(e){
+    if(returning){
+      returning=false;
+      clearTimeout(returnReset);
+      writeEntry(layered.value,true);
+      return;
+    }
     if(layered.value){
       writeEntry(true);
       back();
@@ -606,33 +739,14 @@ function setup() {
       visit(e.state.tab);
       if(e.state.identify==='overlay')writeEntry(false,true);
     }
-  });
-  watch(query,()=>{pressed=null;cursor.value=0;if(hits.value)hits.value.scrollTop=0;});
-  function navigate(e){
-    if(e.isComposing||e.keyCode===229)return;
-    if(e.key==='Enter'){
-      e.preventDefault();
-      if(!e.repeat&&query.value.trim()&&matches.value[cursor.value])answer(matches.value[cursor.value].row.id);
-    }else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){
-      const list=hits.value, horizontal=['ArrowLeft','ArrowRight'].includes(e.key);
-      if(!list||!matches.value.length||e.shiftKey||e.altKey||e.metaKey||e.ctrlKey)return;
-      if(horizontal&&query.value&&field.value.selectionStart!==query.value.length)return;
-      const columns=getComputedStyle(list).gridTemplateColumns.split(' ').length;
-      const step=horizontal?1:(matches.value.length<=columns?1:columns);
-      e.preventDefault();
-      cursor.value=Math.max(0,Math.min(matches.value.length-1,cursor.value+(['ArrowUp','ArrowLeft'].includes(e.key)?-step:step)));
-      const row=list.children[cursor.value];
-      if(!row)return;
-      const area=list.getBoundingClientRect(),item=row.getBoundingClientRect();
-      if(item.bottom>area.bottom)list.scrollTop+=item.bottom-area.bottom;
-      if(item.top<area.top)list.scrollTop-=area.top-item.top;
-    }
   }
-  document.addEventListener('keydown',e=>{
+  function onKeyDown(e){
     if(e.isComposing||e.keyCode===229||e.defaultPrevented||accountModal.open||leaving.value||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==='Escape'){e.preventDefault();if(!e.repeat)back();return;}
     if(e.target.matches('input,select,textarea,[contenteditable]')||confirm.value||card.value||album.preview)return;
     if(e.key==='Enter'){
+      // Never hijack Enter when the user explicitly focused a button or link.
+      if(e.target.closest('button,a,[role="button"],summary'))return;
       if(!g.value&&!menu.value)return;
       e.preventDefault();
       if(e.repeat)return;
@@ -661,7 +775,7 @@ function setup() {
       if(choice>=0&&choice<3)g.value.type==='match'?pair(g.value.choices[choice]):switchLine(choice);
       if(e.key==='ArrowRight'||e.key==='ArrowLeft')switchLine((letter.value+(e.key==='ArrowRight'?1:2))%3);
     }
-  });
+  }
   function size(){
     const viewport=window.visualViewport;
     if(viewport&&viewport.scale!==1)return;
@@ -671,10 +785,6 @@ function setup() {
     root.classList.toggle('compact',h<540);
     root.classList.toggle('keyboard',h<innerHeight-100||h<330||(h<540&&innerWidth<640));
   }
-  size();
-  window.visualViewport?.addEventListener('resize',size);
-  window.visualViewport?.addEventListener('scroll',size);
-  window.addEventListener('resize',size);
   function resume(){
     if(document.hidden||busy.value||pending.value||!ready.value)return;
     size();
@@ -684,19 +794,63 @@ function setup() {
       else if(tab.value==='rank')rank();
     }).catch(()=>tell('网络连接已断开'));
   }
+  function onPageShow(e){if(e.persisted)resume();}
+  function onVisibilityChange(){if(document.hidden)stop();else resume();}
+  function onOffline(){if(g.value)recovering.value=true;}
+
+  size();
+  window.addEventListener('popstate',onPopState);
+  document.addEventListener('keydown',onKeyDown);
+  window.visualViewport?.addEventListener('resize',size);
+  window.visualViewport?.addEventListener('scroll',size);
+  window.addEventListener('resize',size);
   window.addEventListener('online',resume);
-  window.addEventListener('pageshow',e=>{if(e.persisted)resume();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else resume();});
-  window.addEventListener('offline',()=>{if(g.value)recovering.value=true;});
+  window.addEventListener('pageshow',onPageShow);
+  document.addEventListener('visibilitychange',onVisibilityChange);
+  window.addEventListener('offline',onOffline);
+
+  onUnmounted(()=>{
+    cancelWatch();
+    cancelAnimationFrame(animation);
+    clearTimeout(notice);
+    clearTimeout(midnight);
+    clearTimeout(returnReset);
+    operation?.abort();
+    reviewRequest?.abort();
+    disconnectDevice?.();
+    stop();
+    revokeOutline();
+    if(clue.value)URL.revokeObjectURL(clue.value);
+    if(reviewClue.value)URL.revokeObjectURL(reviewClue.value);
+    stage?.dispose();
+    window.removeEventListener('popstate',onPopState);
+    document.removeEventListener('keydown',onKeyDown);
+    window.visualViewport?.removeEventListener('resize',size);
+    window.visualViewport?.removeEventListener('scroll',size);
+    window.removeEventListener('resize',size);
+    window.removeEventListener('online',resume);
+    window.removeEventListener('pageshow',onPageShow);
+    document.removeEventListener('visibilitychange',onVisibilityChange);
+    window.removeEventListener('offline',onOffline);
+  });
+
   const totalCorrect=computed(()=>g.value?.review?.filter(row=>row.correct).length||0);
   const spent=ms=>(ms/1000).toFixed(2)+' 秒';
-  return {hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,album,frame,measure,maskPortrait,marker,locate,spot,sample,dailyResult,loadFailed,canvas,field,hits,query,cursor,letter,pairs,playing,
-    rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
-    mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,canExit,started,typing,observing,
-    fraction,seconds,score,matches,finalChoice,letterResult,boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,answer,pair,candidateDown,candidateMove,candidateCancel,chooseCandidate,
-    ask,cancelDialog,leaving,leave,again,navigate,account,openAccountModal,shareDaily,kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,intros,awards,formal,badge,link,first,abc,dateLabel};
+
+  return {
+    hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,album,
+    frame,measure,originalStyle,marker,locate,spot,sample,dailyResult,loadFailed,canvas,searchRef,meterBar,searchFn,
+    letter,pairs,playing,rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,
+    inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
+    mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,
+    canExit,started,typing,observing,remaining,fraction,meterTone,seconds,score,finalChoice,roundKey,letterResult,
+    boot,visit,selectGroup,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,
+    answer,pair,candidateDown,candidateMove,candidateCancel,chooseCandidate,ask,cancelDialog,leaving,leave,again,
+    account,openAccountModal,openProfileModal,internalLink,navNavigate,appLink,portraitError,shareDaily,shareFinal,
+    kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,swatchLabels,intros,awards,formal,badge,link,first,abc,dateLabel,
+  };
 }
-const app=Vue.createApp({setup,components:{SearchLabel,Glyph}});
+const app=Vue.createApp({setup,components:{Glyph,IdentifySearch}});
 registerAccountControls(app,window.UmaRoutes);
 app.provide('umaAccount',{account,openAccountModal,session});
 app.mount('#issue');

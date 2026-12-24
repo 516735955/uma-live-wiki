@@ -19,12 +19,16 @@ function check(ok, message='此操作已过期') {
 }
 
 function createGame(options) {
-  const {store, now, json, readBody, serveAsset, release} = options;
+  const {store, guard, now, json, readBody, serveAsset, release} = options;
   const records = createRecords(options);
   const roster = store.identificationRoster();
   const allowed = new Set(roster.map(row=>row.id));
   const games = new Map(), members = new Map(), codes = new Map();
   const touch = g => { g.version++; };
+  function limit(bucket, max, span) {
+    if (guard?.limited?.(bucket, max, span))
+      throw Object.assign(new Error('操作过于频繁，请稍后重试'), { status: 429, code: 'rate_limited' });
+  }
   function me(owner, input={}) {
     const favorite = owner.account?.favoriteCharacterId || input.favorite;
     return {id:uid(), key:key(owner), accountId:owner.accountId,
@@ -110,7 +114,7 @@ function createGame(options) {
     if (!p.accountId || p.saved || g.practice) return;
     const saved=records.finish({accountId:p.accountId,runId:g.id,startedAt:g.created,finishedAt:g.finished,type:g.type,
       score:p.total,daily:g.mode==='daily',room:g.mode==='room',practice:g.practice,completed:true,
-      won:!!g.code && g.standings?.every(other=>p.id===other.id || p.total>other.total),rounds:p.rows});
+      won:!!g.code && p.total>0 && g.standings?.every(other=>p.id===other.id || p.total>=other.total),rounds:p.rows});
     p.saved=!!saved;
     if(saved) p.progress={level:saved.level,points:saved.points,awards:saved.earned||[],gain:saved.gain||0,best:saved.best||false,collected:saved.collected||0,discoveries:saved.discoveries||[]};
   }
@@ -171,7 +175,10 @@ function createGame(options) {
       else return remove(g);
     }
     if (g.code && g.phase!=='end' && g.phase!=='load') {
-      for (const t of [...g.people]) if(at-t.seen>35000) {
+      // Hosts on mobile often switch apps briefly to share an invite link; keep
+      // waiting rooms resilient longer than active timed rounds.
+      const idleLimit = g.phase==='lobby' ? 180000 : 35000;
+      for (const t of [...g.people]) if(at-t.seen>idleLimit) {
         detach(g,t);
         if (!games.has(g.id)) return;
       }
@@ -189,24 +196,40 @@ function createGame(options) {
     touch(g);
   }
   function begin(owner,b) {
+    if (owner.ip) limit('identify-begin:'+owner.ip, 60, 60000);
     const old=members.get(key(owner));
     if(old?.phase==='end') detach(old,old.people.find(t=>t.key===key(owner)));
     check(!members.has(key(owner)),'还有未结束的对局');
-    options.validateGuest(b,owner);
-    const p=me(owner,b);
-    if (b.code) {
-      const g=codes.get(String(b.code).trim().toUpperCase());
+    let input = b;
+    try {
+      options.validateGuest(input,owner);
+    } catch {
+      // Stale guest nicknames shared with the listening game must never lock
+      // guests out of the identification challenge where no nickname editor exists.
+      if (!owner.accountId && input?.nickname) input = { ...input, nickname: '' };
+      else throw Object.assign(new Error('该昵称不可用，请换一个'), { game: true });
+    }
+    const p=me(owner,input);
+    if (input.code) {
+      if (owner.ip) limit('identify-join:'+owner.ip, 30, 60000);
+      const g=codes.get(String(input.code).trim().toUpperCase());
       check(g && g.phase==='lobby' && g.people.length<4,'房间已满或已关闭');
       g.people.push(p); touch(g); members.set(p.key,g);
       return expose(g,p);
     }
-    check(Object.hasOwn(kinds,b.type) && typeof b.type==='string' && ['solo','daily','room'].includes(b.mode),'请选择题型');
-    check(!casual.includes(b.type)||b.mode==='solo','专题仅供单人练习');
+    check(Object.hasOwn(kinds,input.type) && typeof input.type==='string' && ['solo','daily','room'].includes(input.mode),'请选择题型');
+    check(!casual.includes(input.type)||input.mode==='solo','专题仅供单人练习');
     check(games.size<1000,'当前比赛较多，请稍后再试');
-    const daily=b.mode==='daily', room=b.mode==='room';
-    const g={id:uid(),people:[p],version:0,type:b.type,mode:b.mode,date:day(now()),created:now(),
-      count:daily?1:casual.includes(b.type)?3:10,index:-1,watches:new Set(),practice:casual.includes(b.type),
-      instantResult:daily&&b.instantResult===true};
+    const daily=input.mode==='daily', room=input.mode==='room';
+    if (room && owner.ip) {
+      let openByIp = 0;
+      for (const existing of games.values()) if (existing.code && existing.phase==='lobby' && existing.ownerIp===owner.ip) openByIp++;
+      check(openByIp < 8, '同一网络待开始房间过多，请稍后再试');
+    }
+    const g={id:uid(),people:[p],version:0,type:input.type,mode:input.mode,date:day(now()),created:now(),
+      ownerIp:owner.ip||null,
+      count:daily?1:casual.includes(input.type)?3:10,index:-1,watches:new Set(),practice:casual.includes(input.type),
+      instantResult:daily&&input.instantResult===true};
     if (room) {
       do {g.code=String(randomInt(100000,1000000));} while(codes.has(g.code));
       g.phase='lobby';g.until=now()+900000;codes.set(g.code,g);
@@ -297,21 +320,31 @@ function createGame(options) {
           const type=params.get('type');
           check(visual.includes(type));
           const id=params.get('character');
+          const requestedLook=op==='detail'?params.get('look'):null;
           let costume;
           if(id){
             check(allowed.has(id)&&owner.accountId);
             const found=records.profile(owner.accountId).discoveries[id];
             check(found?.parts?.includes(type));
-            costume=found.lastByPart?.[type] || (type==='colors'?found.outfits?.[0]:'school');
+            const allowedLook = requestedLook && (
+              requestedLook === found.lastByPart?.[type] ||
+              found.outfits?.includes(requestedLook) ||
+              requestedLook === 'school'
+            ) ? requestedLook : null;
+            costume=allowedLook || found.lastByPart?.[type] || (type==='colors'?found.outfits?.[0]:'school');
           }
           const sample=id?null:buildVisual({type,seed:'club',count:1})[0];
           const example=id||sample.answer;
-          const part=compareVisual(type,example,costume||sample?.reveal.costumeId);
+          const preferredLook = id ? costume : sample.reveal.costumeId;
+          const part=compareVisual(type,example,preferredLook) || compareVisual(type,example);
           check(part);
           if(op==='detail'){
             check(part.asset);
-            const bytes=await readFile(path.join(__dirname,'identify-layers',part.asset));
-            res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'private, max-age=3600'});
+            let bytes;
+            try { bytes=await readFile(path.join(__dirname,'identify-layers',part.asset)); }
+            catch { check(false,'示例图暂不可用'); }
+            const cacheable = requestedLook && requestedLook === String(part.costumeId);
+            res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':cacheable?'private, max-age=3600':'private, no-cache'});
             return res.end(bytes);
           }
           return out({id:example,full:part.full,box:part.box,
@@ -329,6 +362,7 @@ function createGame(options) {
           return out(records.ranking({board,type,viewerId:owner.accountId}));
         }
         if(op==='card') {
+          if (owner.ip) limit('identify-card:'+owner.ip, 90, 60000);
           const id=params.get('account');
           check(/^\d{1,20}$/.test(id));
           const card=records.card(id);
@@ -347,6 +381,7 @@ function createGame(options) {
           if (params.has('id')) check(params.get('id')===g.id,'对局已切换');
           const v=Number(params.get('v'));
           if(v!==g.version) return out(expose(g,p));
+          for (const existing of [...g.watches]) if (existing.player === p) existing.respond(g);
           const watch={v,player:p,until:now()+12000,respond:cur=>{
             g.watches.delete(watch);
             if(!res.destroyed)out(cur&&cur.people.includes(p)?expose(cur,p):null);
@@ -367,7 +402,9 @@ function createGame(options) {
           } else if(params.has('compare'))asset=reviewing && comparisonAt(g,p,reviewIndex)?.asset;
           check(asset);
           const file=path.join(__dirname,'identify-layers',asset);
-          const bytes=await readFile(file);
+          let bytes;
+          try { bytes=await readFile(file); }
+          catch { check(false,'题图暂不可用'); }
           res.writeHead(200,{'Content-Type':'image/webp','Cache-Control':'private, no-store'});
           return res.end(bytes);
         }
@@ -388,6 +425,7 @@ function createGame(options) {
       check(['start','ready','lock','answer','next','leave','rematch','save'].includes(b.action),'未知操作');
       return out(action(g,p,b));
     }catch(e){
+      if(e.status)return json(res,e.status,{error:e.code,message:e.message});
       if(!e.game)throw e;
       return json(res,409,{message:e.message});
     }

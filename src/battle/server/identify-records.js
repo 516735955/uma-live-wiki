@@ -186,8 +186,15 @@ function createRecords(options = {}) {
       const oldCount = Object.keys(data.collection).length;
       const best = !daily && !input.room && points > data.types[type].best;
       const correct = rounds.filter(row => row && row.correct === true).length;
-      let chain = 0, bestChain = 0;
-      for (const round of rounds) { if (round?.correct === true) { chain++; bestChain = Math.max(bestChain, chain); } else chain = 0; }
+      let chain = 0, bestChain = 0, running = data.currentStreak || 0, peakRunning = data.bestStreak || 0;
+      for (const round of rounds) {
+        if (round?.correct === true) {
+          chain++; bestChain = Math.max(bestChain, chain);
+          running++; peakRunning = Math.max(peakRunning, running);
+        } else {
+          chain = 0; running = 0;
+        }
+      }
       const row = { runId, at, type, score: points, daily, room: Boolean(input.room), completed: true, correct, played: rounds.length, won: Boolean(input.room && input.won), bestChain };
       data.history.push(row);
       const contributes = formal && !input.room;
@@ -225,8 +232,8 @@ function createRecords(options = {}) {
         }
       }
       data.history = data.history.slice(-MAX_HISTORY);
-      data.bestStreak = Math.max(data.bestStreak, bestChain);
-      data.currentStreak = bestChain;
+      data.bestStreak = Math.max(data.bestStreak, bestChain, peakRunning);
+      data.currentStreak = running;
       if (input.room) { data.roomWinStreak = input.won ? data.roomWinStreak + 1 : 0; data.bestRoomWinStreak = Math.max(data.bestRoomWinStreak, data.roomWinStreak); }
       if (daily) {
         data.bestSevenDayByType[type] = Math.max(data.bestSevenDayByType[type], sevenDayBestForType(data, type));

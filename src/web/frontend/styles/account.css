@@ -103,7 +103,33 @@ body.account-modal-open { overflow: hidden; }
 #battle-app .account-modal-backdrop,
 #battle-app .account-modal-backdrop *,
 #battle-app .account-modal-backdrop *::before,
-#battle-app .account-modal-backdrop *::after { box-sizing: border-box; }
+#battle-app .account-modal-backdrop *::after,
+#issue .account-modal-backdrop,
+#issue .account-modal-backdrop *,
+#issue .account-modal-backdrop *::before,
+#issue .account-modal-backdrop *::after { box-sizing: border-box; }
+#issue .account-modal-backdrop {
+    --surface-panel: #ffffff;
+    --surface-raised: #ebf4f0;
+    --surface-subtle: #f5faf7;
+    --surface-canvas: #f3f9f5;
+    --surface-hover: rgba(12, 120, 106, 0.08);
+    --ink-1: #123845;
+    --ink-2: #46656f;
+    --ink-3: #5a757e;
+    --hairline: rgba(18, 56, 69, 0.11);
+    --hairline-strong: rgba(12, 120, 106, 0.24);
+    --accent-primary: #0c786a;
+    --accent-primary-deep: #085d52;
+    --accent-primary-soft: rgba(12, 120, 106, 0.12);
+    --accent-ring: rgba(12, 120, 106, 0.24);
+    --accent-secondary: #ebb02e;
+    --accent-secondary-soft: #fff5cf;
+}
+#issue .account-modal-dialog.is-auth:not(:has(form)) {
+    height: auto;
+    min-height: 210px;
+}
 
 .account-modal-backdrop {
     position: fixed;

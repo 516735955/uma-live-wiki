@@ -21,6 +21,8 @@ export async function drawPortrait(container, visual, signal) {
   if(visual.kind==='swatches'){
     const grid=document.createElement('div');
     grid.className='spectrum';
+    grid.setAttribute('role','img');
+    grid.setAttribute('aria-label','七格角色配色');
     for(const color of visual.colors) {
       const tile=document.createElement('i');
       tile.style.backgroundColor=color;

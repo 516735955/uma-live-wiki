@@ -150,6 +150,64 @@ async function run(browser) {
   await click(peer,'退出');
   await click(peer,'确定');
   await wait(host,'.hub');
+
+  // Regression P0-2: Color swatches in example modal must render visibly (>10px)
+  // and respond to click selection.
+  await click(host,'单人');
+  await click(host,'视觉');
+  await click(host,'极简色块');
+  await click(host,'看示例');
+  await wait(host,'.demo .palette button');
+  const swatchCount = await host.locator('.demo .palette button').count();
+  assert.equal(swatchCount, 7, 'color example must show all 7 swatches');
+  for (let i = 0; i < swatchCount; i++) {
+    const sb = await host.locator('.demo .palette button').nth(i).boundingBox();
+    assert.ok(sb && sb.width > 10 && sb.height > 10, `swatch ${i} must have visible dimensions`);
+  }
+  await host.locator('.demo .palette button').nth(2).click();
+  assert.ok(await host.locator('.demo .palette button').nth(2).evaluate(el => el.classList.contains('chosen')));
+  await click(host,'关闭');
+
+  // Regression P0-1: Answering round 1 without typing in search input must NOT
+  // leave round 2's search list blank or stuck on a stale VNode.
+  await click(host,'档案');
+  await click(host,'开始挑战');
+  await wait(host,'.lock');
+  await click(host,'作答');
+  await wait(host,'.search button');
+  await host.locator('.search button').first().click();
+  await wait(host,'.result');
+  await click(host,'下一题');
+  await wait(host,'.lock');
+  await click(host,'作答');
+  await wait(host,'.search input');
+  await host.locator('.search input').fill('zzzzz');
+  await wait(host,'.empty-hits');
+  assert.equal(await host.locator('.empty-hits').innerText(), '没有匹配的角色');
+  await host.locator('.search input').fill('特别');
+  await wait(host,'.search button');
+  assert.ok((await host.locator('.search button').first().innerText()).includes('特别周'));
+  await click(host,'退出');
+  await click(host,'确定');
+  await wait(host,'.hub');
+
+  // Regression P0-4: Opening account modal and exercising privacy link must not
+  // throw TypeError (internalLink / navNavigate bridge must exist).
+  await host.locator('.mast .user').click();
+  await wait(host,'.account-modal-backdrop');
+  const privacyLink = host.locator('.account-modal-backdrop a[href*="privacy"]');
+  if (await privacyLink.count()) {
+    await privacyLink.first().click();
+  }
+  await host.keyboard.press('Escape');
+
+  // Regression P1-4: Pressing Enter on a focused tab button must not hijack to
+  // start a game.
+  await host.locator('.mast nav button').nth(1).focus();
+  await host.keyboard.press('Enter');
+  await host.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(await host.locator('.hub').count(), 1, 'Enter on focused nav button must stay in hub');
+
   assert.deepEqual(errors,[]);
 }
 

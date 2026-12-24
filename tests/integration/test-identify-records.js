@@ -88,6 +88,30 @@ try {
   assert.equal(board.at(-1).rank,32);
   assert.equal(recordsB.ranking({board:'type',type:'history',viewerId:'5001'}).length,30);
   assert.equal(recordsB.ranking({board:'type',type:'history'}).length,30);
+
+  // Cumulative 10-answer streak across games unlocks identify-ten-streak
+  // without unlocking single-game perfect (identify-perfect).
+  const halfWrongHalfRight = [
+    ...Array.from({length:5}, (_,i)=>({answer:'specialweek',correct:false,score:0})),
+    ...Array.from({length:5}, (_,i)=>({answer:'specialweek',correct:true,score:800})),
+  ];
+  const halfRightHalfWrong = [
+    ...Array.from({length:5}, (_,i)=>({answer:'specialweek',correct:true,score:800})),
+    ...Array.from({length:5}, (_,i)=>({answer:'specialweek',correct:false,score:0})),
+  ];
+  recordsA.finish({accountId:'9012',runId:'streak-1',startedAt:at,finishedAt:at+1000,
+    type:'profile',score:4000,completed:true,rounds:halfWrongHalfRight});
+  assert.equal(recordsB.profile('9012').badges.includes('identify-ten-streak'),false);
+  assert.equal(recordsB.profile('9012').badges.includes('identify-perfect'),false);
+  recordsA.finish({accountId:'9012',runId:'streak-2',startedAt:at+2000,finishedAt:at+3000,
+    type:'profile',score:4000,completed:true,rounds:halfRightHalfWrong});
+  assert.equal(recordsB.profile('9012').badges.includes('identify-ten-streak'),true);
+  assert.equal(recordsB.profile('9012').badges.includes('identify-perfect'),false);
+  const allRight = Array.from({length:10}, ()=>({answer:'specialweek',correct:true,score:800}));
+  recordsA.finish({accountId:'9012',runId:'streak-3',startedAt:at+4000,finishedAt:at+5000,
+    type:'profile',score:8000,completed:true,rounds:allRight});
+  assert.equal(recordsB.profile('9012').badges.includes('identify-perfect'),true);
+
   console.log('identify records integration ok');
 } finally {
   storeA.close();

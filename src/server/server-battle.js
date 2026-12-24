@@ -811,7 +811,7 @@ function createService(options) {
       const owner = await clientContext(req, res, options.resolveAccount);
       if (endpoint.startsWith('identify/')) {
         identify ??= require('../battle/server/identify-game').createGame({
-          ...options, store, now, json, readBody, validateGuest,
+          ...options, store, guard, now, json, readBody, validateGuest,
           audio: (source) => assetPath(store.assetsDir, source), serveAsset
         });
         return await identify.handle(req, res, endpoint.slice(9), owner, params);
@@ -886,7 +886,8 @@ function createService(options) {
       if (res.headersSent) return res.destroy();
       if (!error.status) {
         console.error('[battle] request failed', error.code ?? error.name);
-        return json(res, 503, { error: 'service_unavailable', message: '托雷纳听音挑战暂不可用' });
+        const label = urlPath.startsWith('/api/battle/identify/') ? '托雷纳识马挑战暂不可用' : '托雷纳听音挑战暂不可用';
+        return json(res, 503, { error: 'service_unavailable', message: label });
       }
       if (error.status === 413) res.setHeader('Connection', 'close');
       return json(res, error.status, { error: error.code, message: messages[error.code] ?? '服务暂不可用' });
