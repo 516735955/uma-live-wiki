@@ -8,6 +8,30 @@ from pipelines.media import sync_character_assets as gallery
 
 
 class CharacterGalleryTest(unittest.TestCase):
+    def test_costume_release_uses_name_and_owner_not_card_number(self):
+        entries = {
+            "stand": {"asset_stem": "chara_stand_1029_102913", "category": "stand",
+                      "caption": "Snowy Girl of Tea and Cake"},
+            "late": {"asset_stem": "chara_stand_1029_102902", "category": "stand",
+                     "caption": "熟れしめでたし実り姫"},
+            "card": {"source_file": "Support Card 30031.png", "category": "support"},
+        }
+        releases = gallery.gallery_releases(entries, [{"id": 30031, "release": "2021-04-15"}], [
+            {"id": 102902, "title_jp": "茶の子雪ん子", "release": "2024-01-31"},
+            {"id": 102903, "title_jp": "熟れしめでたし実り姫", "release": "2026-11-10"},
+            {"id": 100102, "title_jp": "茶の子雪ん子", "release": "2025-07-31"},
+        ])
+        self.assertEqual(releases["outfits"]["102913"], ["2024-01-31", "茶の子雪ん子"])
+        self.assertEqual(releases["outfits"]["102902"], ["2026-11-10", "熟れしめでたし実り姫"])
+        self.assertEqual(releases["cards"], {"30031": "2021-04-15"})
+
+    def test_partial_refresh_preserves_previous_valid_dates(self):
+        manifest = {"entries": {"card": {"source_file": "Support Card 30031.png", "category": "support"}},
+                    "releases": {"cards": {"30031": "2021-04-15"}, "outfits": {}}}
+        with patch.object(gallery, "http_get", return_value=b'[{"id": 30031, "release":"2026-02-31"}]'):
+            self.assertFalse(gallery.refresh_releases(manifest))
+        self.assertEqual(manifest["releases"]["cards"]["30031"], "2021-04-15")
+
     def test_imported_owners_resolve_playable_and_gallery_only_ids(self):
         lookup = gallery.load_character_lookup()
         entries = {"one": {"char_ids": ["kiyoko-hoshina", "Spica Trainer"]},

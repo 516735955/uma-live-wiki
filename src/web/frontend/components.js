@@ -14,6 +14,28 @@ import { MusicLibrary, SongComments } from '/src/web/frontend/music-library.js';
 
 export function registerComponents(umaApp, routes) {
   umaApp.directive('credit-scroll', creditScroll);
+  // Keep offscreen pictures out of the decoder queue even on WebKit builds
+  // which eagerly fetch both a dynamic src and its srcset.
+  let galleryObserver;
+  const loadPreview = img => {
+    img.sizes = img.dataset.sizes;
+    img.srcset = img.dataset.srcset;
+    img.src = img.dataset.thumb;
+  };
+  umaApp.directive('gallery-preview', {
+    mounted(img) {
+      if (!window.IntersectionObserver) return loadPreview(img);
+      galleryObserver ??= new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting || !target.isConnected) continue;
+          galleryObserver.unobserve(target);
+          loadPreview(target);
+        }
+      }, { rootMargin: '360px 0px' });
+      galleryObserver.observe(img);
+    },
+    unmounted(img) { galleryObserver?.unobserve(img); },
+  });
   for (const [name, component] of Object.entries({
     MusicMenu, MusicIcon, MusicRow, MusicMore, ImmersivePlayer, MusicLyrics, PlaybackQueue, MusicLibrary, SongComments,
     MusicTransport, MusicOutput,

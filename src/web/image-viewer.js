@@ -19,7 +19,7 @@ function original(img) {
   return url.href;
 }
 function eligible(img) {
-  const value = img.getAttribute('src') || '';
+  const value = img.getAttribute('src') || img.dataset.thumb || '';
   return value && !/^(data:|blob:)|placeholder|\.svg(?:[?#]|$)/i.test(value) && !img.closest('.pswp');
 }
 function decorate(images = document.querySelectorAll(selector)) {
@@ -48,25 +48,26 @@ async function openViewer(img) {
   catch { if (img.isConnected) location.assign(original(img)); return; }
   finally { opening = false; }
   if (!img.isConnected || !eligible(img)) return;
-  const gallery = img.closest('.anime-stills, .racing-gallery, .news-detail-body');
+  const gallery = img.closest('.anime-stills, .racing-gallery, .news-detail-body, .art-grid');
+  const artwork = gallery?.classList.contains('art-grid');
   const images = gallery ? Array.from(gallery.querySelectorAll('img')).filter(eligible) : [img];
   const trigger = img.closest('button, a') || img;
   const data = images.map(element => ({
-    src: original(element), msrc: element.currentSrc || element.src,
-    width: Number(element.dataset.width) || element.naturalWidth || 1280,
-    height: Number(element.dataset.height) || element.naturalHeight || 720,
+    src: original(element), msrc: element.currentSrc || element.src || element.dataset.thumb,
+    width: Number(artwork ? element.getAttribute('width') : element.dataset.width) || element.naturalWidth || 1280,
+    height: Number(artwork ? element.getAttribute('height') : element.dataset.height) || element.naturalHeight || 720,
     alt: element.alt || '', source: element.dataset.source || element.dataset.original || element.dataset.mediaOriginal || original(element),
     element
   }));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pswp = new PhotoSwipe({
-    dataSource: data, index: images.indexOf(img), bgOpacity: .94, mainClass: 'uma-image-viewer',
+    dataSource: data, index: images.indexOf(img), bgOpacity: artwork ? 1 : .94, mainClass: artwork ? 'uma-image-viewer art-viewer' : 'uma-image-viewer',
     showHideAnimationType: getComputedStyle(img).objectFit==='cover'?'fade':'zoom',
     showAnimationDuration: reduced ? 0 : 240, hideAnimationDuration: reduced ? 0 : 190,
     easing: 'cubic-bezier(.22,1,.36,1)', counter: false, zoom: false, returnFocus: false,
     preloaderDelay: 450, preload: [0,0], initialZoomLevel: levels=>Math.min(1,levels.fit), secondaryZoomLevel: 1,
     arrowPrev: data.length>1, arrowNext: data.length>1,
-    maxZoomLevel: 4, paddingFn: v => ({top:v.x<650?68:76,bottom:16,left:v.x<650?12:74,right:v.x<650?12:74}),
+    maxZoomLevel: 4, paddingFn: v => ({top:v.x<650?68:76,bottom:artwork ? (v.x<650 ? 116 : 72) : 16,left:v.x<650?12:74,right:v.x<650?12:74}),
     closeSVG: icon('<path d="m6 6 12 12M18 6 6 18"/>'),
     arrowPrevSVG: icon('<path d="m14 5-7 7 7 7"/>'),
     arrowNextSVG: icon('<path d="m10 5 7 7-7 7"/>'),
@@ -206,8 +207,37 @@ async function openViewer(img) {
     readySlides.clear();
   });
   pswp.on('uiRegister', () => {
+    if (artwork) pswp.ui.registerElement({
+      name:'art-caption', appendTo:'root', isButton:false, className:'art-caption',
+      onInit: el => {
+        const title = document.createElement('strong');
+        const date = document.createElement('time');
+        const source = document.createElement('a');
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        source.textContent = '查看出处';
+        el.append(title, date, source);
+        const update = () => {
+          const { alt, element } = data[pswp.currIndex];
+          title.textContent = alt;
+          const value = element.dataset.published;
+          date.hidden = !value;
+          if (value) {
+            const [y, m, d] = value.split('-');
+            date.dateTime = value;
+            date.textContent = y + ' 年' + (m ? ' ' + Number(m) + ' 月' : '') + (d ? ' ' + Number(d) + ' 日' : '');
+          }
+          source.hidden = !/^https?:\/\//i.test(element.dataset.source || '');
+          if (!source.hidden) source.href = element.dataset.source;
+          else source.removeAttribute('href');
+        };
+        pswp.on('change', update);
+        update();
+      }
+    });
     pswp.ui.registerElement({name:'title',order:1,isButton:false,className:'viewer-title',onInit:el=>{
-      const update = () => el.textContent = (data[pswp.currIndex].alt || '查看原图') + (data.length>1?' · '+(pswp.currIndex+1)+' / '+data.length:'');
+      const update = () => el.textContent = artwork ? (pswp.currIndex+1)+' / '+data.length :
+        (data[pswp.currIndex].alt || '查看原图') + (data.length>1?' · '+(pswp.currIndex+1)+' / '+data.length:'');
       pswp.on('change',update); update();
     }});
     pswp.ui.registerElement({name:'out',order:5,isButton:true,ariaLabel:'缩小',html:icon('<path d="M5 12h14"/>'),onClick:()=>zoom(.8)});
@@ -253,10 +283,34 @@ async function openViewer(img) {
   pswp.on('change',updateControls);
   pswp.on('afterInit',updateControls);
   const position={x:scrollX,y:scrollY};
+  const route = location.href;
+  const back = event => {
+    if (location.href !== route || history.state?.artViewer) return;
+    event.stopImmediatePropagation();
+    if (!pswp.opener.isOpen) closeAfterOpening = true;
+    else pswp.close();
+  };
+  if (artwork) {
+    history.pushState({ ...history.state, artViewer: true }, '', route);
+    window.addEventListener('popstate', back, true);
+  }
   document.body.classList.add('image-viewer-open');
   pswp.on('destroy',()=>{
     activeViewer=null;activeTrigger=null;document.body.classList.remove('image-viewer-open');
-    requestAnimationFrame(()=>{if(trigger.isConnected) trigger.focus({preventScroll:true});window.scrollTo(position.x,position.y)});
+    if (artwork) {
+      window.removeEventListener('popstate', back, true);
+      if (location.href === route && history.state?.artViewer) {
+        window.addEventListener('popstate', event => {
+          if (location.href === route) event.stopImmediatePropagation();
+        }, {capture: true, once: true});
+        history.back();
+      }
+    }
+    requestAnimationFrame(()=>{
+      if (!trigger.isConnected || location.href !== route) return;
+      trigger.focus({preventScroll:true});
+      window.scrollTo(position.x,position.y);
+    });
   });
   pswp.init();
 }

@@ -13,6 +13,20 @@ All new image ingestion pipelines should call `pipelines.media.lossless_webp.enc
 
 ## Character gallery asset sync (`sync_character_assets.py`)
 
+The daily character-assets step uses `--refresh-releases` even when no new image files need downloading.
+The [trainee catalog](https://api.dotgg.gg/cgfw/getgacha?game=umamusume&type=trainees) joins on character and normalized costume name.
+The [support catalog](https://api.dotgg.gg/cgfw/getgacha?game=umamusume&type=supports) joins on card number.
+Missing releases retain the last known date. The server includes an initial catalog for existing installations.
+
+Gallery labels use original Japanese outfit names and Chinese image titles.
+Support titles are indexed by the card number from the [card catalog](https://wiki.biligame.com/umamusume/支援卡/json) and [Simplified Chinese edition](https://wiki.biligame.com/umamusume/简中协助卡一览).
+New support cards without a translated title display the character and card type until the translation is added.
+The [story event calendar](https://wikiwiki.jp/vip_umamusu/ストーリーイベント) supplies launch dates for event stills.
+Episode art uses the anime catalog. Original social post IDs encode the publication time in the
+[Snowflake format](https://github.com/twitter-archive/snowflake/blob/snowflake-2010/src/main/scala/com/twitter/service/snowflake/IdWorker.scala).
+Only verified year, month or day precision is displayed. Missing dates sort last.
+File timestamps, wiki uploads and local sync times never determine release order.
+
 Syncs filtered, deduplicated official character assets to `/var/www/umamusume/shared/character_assets/` (outside Git, configurable via `UMA_CHARACTER_ASSETS_DIR` or `--output-root`):
 
 ```text
@@ -51,7 +65,7 @@ result in `data/auto_update/character-assets.json`.
 python3 pipelines/media/sync_character_assets.py --dry-run
 
 # Incremental sync (default; skips unchanged SHA1/timestamp or unchanged _version.json)
-python3 pipelines/media/sync_character_assets.py --incremental --workers 1 --webp-method 4
+python3 pipelines/media/sync_character_assets.py --incremental --workers 1 --webp-method 4 --refresh-releases
 
 # Initial bulk backfill (recommended on a workstation before rsyncing to server)
 python3 pipelines/media/sync_character_assets.py --full --workers 4 --webp-method 6 --output-root /path/to/stage
@@ -59,4 +73,4 @@ python3 pipelines/media/sync_character_assets.py --full --workers 4 --webp-metho
 
 ### Scheduled incremental updates
 
-Registered as the `character-assets` step inside `pipelines/synchronization/sync_knowledge.py` (runs daily in production via `umamusume-knowledge.service` with `--source both --incremental --workers 1 --webp-method 4`, protected by `.sync.lock`). A failed source retains its last good data. The other source still updates. A weekly complete listing also checks for files added without a version bump. Summer and winter uniforms are included. Gallery sync runs on the production host and is skipped during automated GitHub refreshes.
+Registered as the `character-assets` step inside `pipelines/synchronization/sync_knowledge.py` (runs daily in production via `umamusume-knowledge.service` with `--source both --incremental --workers 1 --webp-method 4 --refresh-releases`, protected by `.sync.lock`). A failed source retains its last good data. The other source still updates. A weekly complete listing also checks for files added without a version bump. Summer and winter uniforms are included. Gallery sync runs on the production host and is skipped during automated GitHub refreshes.

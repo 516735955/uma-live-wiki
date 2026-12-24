@@ -37,6 +37,7 @@ import json
 import os
 from pathlib import Path
 import re
+import unicodedata
 import shutil
 import subprocess
 import sys
@@ -644,6 +645,60 @@ def process_one(cand: dict, output_root: Path, *, webp_method: int, use_cwebp: b
     }
 
 
+def gallery_releases(entries: dict, supports: list, trainees: list) -> dict:
+    """Use Japanese launch dates. A trainee card ID is not a dress ID."""
+    def key(name):
+        return re.sub(r"[\W_]", "", unicodedata.normalize("NFKC", name or "").casefold())
+
+    def released(row):
+        try:
+            return dt.date.fromisoformat(row.get("release", "")).isoformat()
+        except (ValueError, TypeError):
+            return ""
+
+    racewear = load_json(REPO_ROOT / "data/sources/battle/racewear.json", {})
+    labels = {str(look["costumeId"]): look.get("label") for character in racewear.values()
+              for look in [character, *character.get("alternates", {}).values()] if look.get("costumeId")}
+    cards = {str(row["id"]): released(row) for row in supports if released(row)}
+    matches = {}
+    for row in trainees:
+        if not row.get("title_jp") or not released(row):
+            continue
+        for name in (row["title_jp"], row.get("title")):
+            if key(name):
+                matches.setdefault((str(row["id"])[:4], key(name)), set()).add((released(row), row["title_jp"]))
+    result = {"cards": {}, "outfits": {}}
+    for entry in entries.values():
+        if entry.get("category") == "support":
+            m = re.search(r"Support Card (\d+)", entry.get("source_file", ""), re.I)
+            if m and m[1] in cards:
+                result["cards"][m[1]] = cards[m[1]]
+        elif entry.get("category") in {"stand", "chibi"}:
+            m = re.search(r"_(\d{4})_(\d{6})(?:_\d+)?$", entry.get("asset_stem") or "")
+            if not m or not m[2].startswith(m[1]):
+                continue
+            caption = re.split(r" - Chibi", entry.get("caption", ""))[0]
+            names = [key(labels.get(m[2])), key(caption)]
+            candidates = set().union(*(matches.get((m[1], name), set()) for name in names))
+            if len(candidates) == 1:
+                result["outfits"][m[2]] = list(candidates.pop())
+    return result
+
+
+def refresh_releases(manifest: dict) -> bool:
+    api = "https://api.dotgg.gg/cgfw/getgacha?game=umamusume&type="
+    catalogs = [json.loads(http_get(api + group, timeout=15, retries=2)) for group in ("supports", "trainees")]
+    if not all(isinstance(data, list) and data for data in catalogs):
+        raise ValueError("missing game releases")
+    dates = gallery_releases(manifest.get("entries", {}), *catalogs)
+    old = manifest.get("releases", {})
+    merged = {key: {**old.get(key, {}), **values} for key, values in dates.items()}
+    if old == merged:
+        return False
+    manifest["releases"] = merged
+    return True
+
+
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Sync filtered, deduplicated official character assets.")
     p.add_argument("--source", choices=("umamusu", "0xcjy", "both"), default="both")
@@ -652,6 +707,7 @@ def parse_args() -> argparse.Namespace:
     mode.add_argument("--incremental", action="store_true", default=True)
     mode.add_argument("--full", action="store_true")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--refresh-releases", action="store_true", help="Refresh verified support and costume launch dates")
     p.add_argument("--limit", type=int, default=0, help="Process at most N pending assets (0 = all).")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--webp-method", type=int, default=6, choices=range(0, 7))
@@ -806,6 +862,8 @@ def main() -> int:
                                     "summary": manifest.get("summary", {}), "failed": len(errors)})
             return 1
 
+        if args.refresh_releases and not pending:
+            metadata_changed |= read_source("releases", lambda: refresh_releases(manifest), False)
         if not pending:
             print("[character-assets] 0 pending assets from reachable catalogs")
             if sources.get("umamusu", {}).get("ok"):
@@ -885,6 +943,9 @@ def main() -> int:
                         flush=True,
                     )
 
+        if args.refresh_releases:
+            manifest["entries"] = entries
+            read_source("releases", lambda: refresh_releases(manifest), False)
         flush_checkpoint()
         if sources.get("umamusu", {}).get("ok"):
             save_json(

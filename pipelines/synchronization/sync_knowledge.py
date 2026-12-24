@@ -105,7 +105,7 @@ STEPS = [
     ('racing-build', ['build_racing.py']),
     ('entity-localization', ['localize-entities.js']),
     ('search-pronunciations', ['build-search-pronunciations.js']),
-    ('character-assets', ['media/sync_character_assets.py', '--source', 'both', '--incremental', '--workers', '1', '--webp-method', '4']),
+    ('character-assets', ['media/sync_character_assets.py', '--source', 'both', '--incremental', '--workers', '1', '--webp-method', '4', '--refresh-releases']),
 ]
 
 STEP_OUTPUTS = {

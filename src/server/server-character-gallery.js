@@ -1,8 +1,9 @@
 const path = require('node:path');
 const fs = require('node:fs');
+const { createLabels } = require('./gallery-labels.js');
 
 const DEFAULT_ROOT = '/var/www/umamusume/shared/character_assets';
-const CATEGORIES = new Set(['stand', 'support', 'story', 'valentines', '1koma', 'socials', 'anime', 'chibi', 'stamp']);
+const CATEGORIES = new Set(['stand', 'support', 'story', 'valentines', '1koma', 'socials', 'anime', 'chibi', 'stamp', 'merch', 'other']);
 const MIME = { webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', avif: 'image/avif' };
 
 function safeAssetPath(root, relative) {
@@ -33,12 +34,12 @@ function entryView(entry, imageUrl) {
     sourceUrl: entry.source_url || (entry.source === 'umamusu' && entry.source_file
       ? 'https://umamusu.wiki/File:' + encodeURIComponent(entry.source_file.replaceAll(' ', '_')) : ''),
     sourceFile: entry.source_file || '',
-    version: /(?:\(\s*en\s*\)|[-_]en(?:[-_.]|$))/i.test(`${entry.source_file || ''} ${entry.caption || ''}`) ? 'en' : 'original',
+    version: /(?:\(\s*en\s*\)|[ _-]en[._-]|\dgl\.)/i.test(`${entry.source_file || ''} ${entry.caption || ''}`) ? 'en' : 'original',
     variantKey: String(entry.source_file || entry.caption || entry.source_key || entry.path || '').replace(/\s*\(\s*en\s*\)\s*/ig, ' ').replace(/\.[a-z0-9]+$/i, '').trim().toLowerCase(),
     // Thumb requests use the existing bounded local preview cache; full-size
     // lightbox requests keep the original immutable source.
-    thumb: imageUrl(entry.path, 480),
-    url: imageUrl(entry.path),
+    thumb: imageUrl(entry, category === 'stamp' && entry.width <= 160 ? 160 : 480),
+    url: imageUrl(entry),
   };
 }
 
@@ -46,13 +47,23 @@ exports.createService = function createCharacterGalleryService(options = {}) {
   const root = path.resolve(options.root || process.env.UMA_CHARACTER_ASSETS_DIR || DEFAULT_ROOT);
   const previewImage = options.previewImage;
   const manifestFile = path.join(root, 'manifest.json');
-  let cache = { stamp: '', data: null, approved: new Map(), byCharacter: new Map() };
+  let cache = { stamp: '', approved: new Map(), byCharacter: new Map() };
+  let pending;
   async function manifest() {
+    if (pending) return pending;
+    pending = refresh().catch(error => {
+      if (cache.stamp) return cache;
+      throw error;
+    }).finally(() => { pending = null; });
+    return pending;
+  }
+  async function refresh() {
     const stat = await fs.promises.stat(manifestFile);
-    const stamp = `${stat.mtimeMs}:${stat.size}`;
-    if (cache.data && cache.stamp === stamp) return cache;
+    const stamp = [stat.ino, stat.mtimeMs, stat.size].join(':');
+    if (cache.stamp === stamp) return cache;
     const parsed = JSON.parse(await fs.promises.readFile(manifestFile, 'utf8'));
-    const data = parsed && parsed.entries && typeof parsed.entries === 'object' ? parsed.entries : {};
+    const data = parsed?.entries;
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('invalid gallery manifest');
     const approved = new Map();
     const byCharacter = new Map();
     for (const entry of Object.values(data)) {
@@ -68,10 +79,22 @@ exports.createService = function createCharacterGalleryService(options = {}) {
         byCharacter.get(key).push(entry);
       }
     }
-    cache = { stamp, data, approved, byCharacter };
+    cache = { stamp, approved, byCharacter, labels: new WeakMap(), describe: createLabels(parsed) };
     return cache;
   }
-  function imageUrl(relative, width) { return '/api/character-gallery/image?path=' + encodeURIComponent(relative) + (width ? '&w=' + encodeURIComponent(width) : ''); }
+  function imageUrl(entry, width) {
+    return '/api/character-gallery/image?path=' + encodeURIComponent(entry.path)
+      + (entry.sha256 ? '&v=' + entry.sha256.slice(0, 12) : '') + (width ? '&w=' + width : '');
+  }
+  function galleryView(entry, gallery) {
+    let label = gallery.labels.get(entry);
+    if (!label) {
+      label = gallery.describe(entry);
+      gallery.labels.set(entry, label);
+    }
+    const { id, category, sourceUrl, version, width, height, thumb, url, spoiler } = entryView(entry, imageUrl);
+    return { id, category, sourceUrl, version, width, height, thumb, url, spoiler, ...label };
+  }
   async function handle(req, res, params, sendJson) {
     try {
       if (params.has('path')) {
@@ -79,13 +102,19 @@ exports.createService = function createCharacterGalleryService(options = {}) {
         const gallery = await manifest();
         const relative = params.get('path');
         const approvedEntry = gallery.approved.get(relative);
-        if (!file || !approvedEntry || !fs.existsSync(file)) return sendJson(res, 404, { error: 'gallery image not found' });
+        if (!file || !approvedEntry) return sendJson(res, 404, { error: 'gallery image not found' });
         const extension = path.extname(file).slice(1).toLowerCase();
         const stat = await fs.promises.lstat(file);
         if (!stat.isFile()) return sendJson(res, 404, { error: 'gallery image not found' });
         const width = params.get('w');
         if (width && previewImage) {
-          const preview = await previewImage(approvedEntry.sha256 || relative, width, () => fs.promises.readFile(file), { ifNoneMatch: req.headers['if-none-match'] });
+          const controller = new AbortController();
+          const cancel = () => controller.abort();
+          res.once('close', cancel);
+          const preview = await previewImage(approvedEntry.sha256 || relative, width, () => fs.promises.readFile(file), {
+            ifNoneMatch: req.headers['if-none-match'], signal: controller.signal,
+          }).finally(() => res.off('close', cancel));
+          if (res.destroyed) return;
           if (preview.etag && req.headers['if-none-match'] === preview.etag) {
             res.writeHead(304, { ETag: preview.etag, 'Cache-Control': 'public, max-age=86400, immutable' });
             return res.end();
@@ -103,9 +132,18 @@ exports.createService = function createCharacterGalleryService(options = {}) {
       const category = params.get('category');
       if (category && !CATEGORIES.has(category)) return sendJson(res, 400, { error: 'invalid gallery category' });
       const gallery = await manifest();
-      const entries = (gallery.byCharacter.get(id) || []).filter(entry => !category || entry.category === category);
-      return sendJson(res, 200, { characterId: id, entries: entries.map(entry => entryView(entry, imageUrl)) }, { cacheControl: 'public, max-age=300, must-revalidate' });
+      const view = params.get('view');
+      const rows = (gallery.byCharacter.get(id) || []).filter(entry =>
+        (!category || entry.category === category) && (view !== 'stickers' || ['stamp', 'chibi'].includes(entry.category)));
+      const entries = view === 'gallery'
+        ? rows.map(row => galleryView(row, gallery)).sort((a,b) =>
+          (b.published || '').localeCompare(a.published || '') ||
+          a.title.localeCompare(b.title, 'zh-Hans') ||
+          Number(a.version === 'en') - Number(b.version === 'en') || a.id.localeCompare(b.id))
+        : rows.map(row => entryView(row, imageUrl));
+      return sendJson(res, 200, { characterId: id, entries }, { cacheControl: 'public, max-age=300, must-revalidate' });
     } catch (error) {
+      if (res.destroyed) return;
       if (/invalid preview width/i.test(error.message || '')) return sendJson(res, 400, { error: 'invalid preview width' });
       if (params.has('path')) return sendJson(res, error.code === 'ENOENT' ? 404 : 503, { error: 'gallery image unavailable' });
       if (error.code === 'ENOENT') return sendJson(res, 200, { characterId: params.get('id') || '', entries: [] }, { cacheControl: 'public, max-age=60' });

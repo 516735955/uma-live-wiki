@@ -1,4 +1,4 @@
-export const bindings = ["coverThumb","onCatalogImageError","isActive","voiceHrefByName","openEvent","eventKindLabel","playRelationRelease","addSongTrack","relationSong","relationSongVersions","relationReleaseVocalists","expandedRelationSongId","toggleRelationSong","openAlbumFromSong","voiceName","voicePhoto","voicePhotoByName","charDetail","charSort","characterSortOptions","charSection","charHasPedigree","setCharSection","charAppearance","characterGallery","galleryRevealed","galleryCategory","galleryCategoryOptions","galleryEntries","charHistoryQuery","charHistoryKind","charHistoryEvents","horseUrlForCharacter","horseVideosForCharacter","openVoice","appearanceIsLoading","appearanceError","retryAppearance","loadCharacterGallery","pedigreeStatus","pedigreeError","retryPedigree","animeError","retryAnime","characterAnimeWorks","animeLink","appearanceSessionLabel","appearanceDateLabel","historyKindOptions","routes","internalLink","daringTactHeroActive","daringTactCrowned"];
+export const bindings = ["coverThumb","onCatalogImageError","isActive","voiceHrefByName","openEvent","eventKindLabel","playRelationRelease","addSongTrack","relationSong","relationSongVersions","relationReleaseVocalists","expandedRelationSongId","toggleRelationSong","openAlbumFromSong","voiceName","voicePhoto","voicePhotoByName","charDetail","charSort","characterSortOptions","charSection","charHasPedigree","setCharSection","charAppearance","characterGallery","galleryRevealed","galleryGroups","charHistoryQuery","charHistoryKind","charHistoryEvents","horseUrlForCharacter","horseVideosForCharacter","openVoice","appearanceIsLoading","appearanceError","retryAppearance","loadCharacterGallery","pedigreeStatus","pedigreeError","retryPedigree","animeError","retryAnime","characterAnimeWorks","animeLink","appearanceSessionLabel","appearanceDateLabel","historyKindOptions","routes","internalLink","daringTactHeroActive","daringTactCrowned"];
 bindings.push("charPedigreeApplicable");
 bindings.push("daringTactCharacterId");
 export const template = `
@@ -48,20 +48,35 @@ export const template = `
                     </dl>
                     <div class="c-detail-block" id="cDetailBlock"></div>
                 </section>
-                <section v-if="charSection==='gallery'" class="entity-section character-gallery" aria-labelledby="character-gallery-title">
-                    <div class="character-gallery-head"><div><span class="entity-kind">角色图库</span><h2 id="character-gallery-title">{{ charDetail.zh }}的资料图</h2></div><ui-select v-model="galleryCategory" :options="galleryCategoryOptions" label="分类"></ui-select><span v-if="!characterGallery.loading && galleryEntries.length" class="character-gallery-count">{{ galleryEntries.length }} 张</span></div>
+                <section v-if="charSection==='gallery'" class="entity-section character-gallery" aria-label="角色图库">
                     <div v-if="characterGallery.loading" class="ui-state ui-state-loading" role="status">图库加载中</div>
                     <content-state v-else-if="characterGallery.error" state="error" subject="角色图库" :retry="true" @retry="loadCharacterGallery(charDetail.id, true)"></content-state>
-                    <content-state v-else-if="!galleryEntries.length" state="uncollected" subject="角色图库"></content-state>
-                    <div v-else class="character-gallery-grid">
-                        <figure v-for="item in galleryEntries" :key="item.id" class="character-gallery-card" :class="{'is-spoiler':item.spoiler}">
-                            <button type="button" class="image-view-trigger character-gallery-image" :aria-label="item.spoiler && !galleryRevealed[item.id] ? '点击查看剧情图' : ((item.caption || charDetail.zh) + '，查看大图')" @click="item.spoiler && !galleryRevealed[item.id] ? galleryRevealed[item.id] = true : null">
-                                <template v-if="item.spoiler && !galleryRevealed[item.id]"><span class="character-gallery-spoiler">剧情图<span>点击查看</span></span></template>
-                                <img v-else v-media-src="item.thumb || item.url" :data-original="item.url" :data-source="item.sourceUrl || item.source" :alt="item.caption || charDetail.zh" loading="lazy" decoding="async">
-                            </button>
-                            <figcaption><strong>{{ item.caption || '角色资料图' }}</strong><span>{{ item.category === 'stand' ? '立绘' : item.category === 'support' ? '支援卡' : item.category === 'story' ? '剧情' : item.category === 'valentines' ? '情人节' : item.category === '1koma' ? '一格漫' : item.category === 'chibi' ? 'Q版' : item.category === 'stamp' ? '表情' : '资料图' }}<template v-if="item.version === 'en'">　英文版</template><a v-if="item.sourceUrl" :href="item.sourceUrl" target="_blank" rel="noopener" @click.stop>出处</a></span></figcaption>
-                        </figure>
-                    </div>
+                    <content-state v-else-if="!galleryGroups.length" state="uncollected" subject="角色图库"></content-state>
+                    <template v-else>
+                      <section v-for="group in galleryGroups" :key="group.key" class="art-section" :data-art="group.key">
+                        <h2>{{group.label}}</h2>
+                        <div v-for="part in group.parts" :key="part.key" class="art-series" :class="{'is-mini':part.name==='迷你角色'}">
+                          <h3 v-if="part.name && group.key!=='story'">{{part.name}}</h3>
+                          <button v-if="group.key==='story'" type="button" class="art-reveal"
+                            :aria-expanded="!!galleryRevealed[part.key]" @click="galleryRevealed[part.key]=!galleryRevealed[part.key]">
+                            <strong>{{part.name}}</strong><span>{{galleryRevealed[part.key]?'收起':'查看剧情图'}}</span>
+                          </button>
+                          <div v-if="group.key!=='story'||galleryRevealed[part.key]" class="art-grid">
+                            <figure v-for="item in part.items" :key="item.id" class="art-plate" :class="{'is-tall':item.height>item.width*1.1}">
+                              <button v-if="galleryRevealed['error:'+item.id]" type="button" class="art-retry"
+                                @click="delete galleryRevealed['error:'+item.id]">重新载入图片</button>
+                              <button v-else type="button" class="image-view-trigger art-image" :aria-label="'放大查看'+item.label">
+                                <img v-gallery-preview :key="item.url" :data-thumb="item.thumb" :data-srcset="item.srcset" :data-sizes="item.sizes"
+                                  :data-original="item.url" :data-source="item.sourceUrl || null" :data-published="item.published || null"
+                                  :width="item.width" :height="item.height" :alt="item.label" loading="lazy" decoding="async"
+                                  @error="galleryRevealed['error:'+item.id]=true">
+                              </button>
+                              <figcaption v-if="group.key!=='story'">{{item.label}}</figcaption>
+                            </figure>
+                          </div>
+                        </div>
+                      </section>
+                    </template>
                 </section>
                 <section v-if="charSection==='pedigree'" class="pedigree-section">
                     <div v-if="!charHasPedigree || pedigreeStatus==='uncollected'" class="entity-section">

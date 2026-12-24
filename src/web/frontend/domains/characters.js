@@ -12,34 +12,58 @@ export function createCharacters(deps) {
   const charDetail = deps.ref(null);
   const characterGallery = deps.ref({ id: '', entries: [], loading: false, error: '' });
   const galleryRevealed = deps.reactive({});
-  const galleryCategory = deps.ref('all');
-  const galleryCategoryOptions = [
-    { value: 'all', label: '全部' }, { value: 'stand', label: '立绘' }, { value: 'support', label: '支援卡' },
-    { value: 'chibi', label: 'Q版' }, { value: 'stamp', label: '表情' }, { value: '1koma', label: '一格漫' },
-    { value: 'valentines', label: '情人节' }, { value: 'story', label: '剧情图' }, { value: 'anime', label: '动画图' },
-    { value: 'socials', label: '官方贺图' },
+  const gallerySections = [
+    ['stand', '游戏素材'], ['1koma', '一格漫画'], ['story', '剧情插画'],
+    ['anime', '动画美术'], ['socials', '官方插画'], ['support', '支援卡'],
+    ['merch', '官方周边'], ['other', '其他作品'], ['valentines', '情人节巧克力'], ['stamp', '游戏表情'],
   ];
-  const galleryEntries = deps.computed(() => {
-    const entries = characterGallery.value.entries || [];
-    return galleryCategory.value === 'all' ? entries : entries.filter(item => item.category === galleryCategory.value);
+  const costumes = ['决胜服', '校服', '私服', '舞台服', '其他服装', '角色原案', '迷你角色'];
+  const galleryGroups = deps.computed(() => {
+    const groups = new Map();
+    for (const item of characterGallery.value.entries) {
+      const key = item.section;
+      if (!groups.has(key)) groups.set(key, new Map());
+      const rows = groups.get(key);
+      const name = key === 'stand' ? item.subgroup : key === 'story' ? item.title : '';
+      if (!rows.has(name)) rows.set(name, { name, items: [], key: key + '-' + name });
+      const compact = key === 'stamp' || name === '迷你角色';
+      const wide = ['story','socials','anime','other','merch','1koma','valentines'].includes(key);
+      const sizes = compact ? '(max-width: 620px) 23vw, 155px'
+        : wide ? '(max-width: 620px) 92vw, (max-width: 980px) 45vw, 400px'
+          : '(max-width: 620px) 43vw, 264px';
+      const widths = compact || item.width <= 480 ? [160, 480] : [160, 480, 960];
+      const srcset = widths.map(w => item.url + '&w=' + w + ' ' + w + 'w').join(', ');
+      const label = item.title + (item.version === 'en' ? '（英文版）' : '');
+      rows.get(name).items.push({ ...item, label, srcset, sizes });
+    }
+    return gallerySections.filter(([key]) => groups.has(key)).map(([key, label]) => {
+      const parts = Array.from(groups.get(key).values());
+      if (key === 'stand') parts.sort((a,b) => costumes.indexOf(a.name) - costumes.indexOf(b.name));
+      return { key, label, parts };
+    });
   });
-  const galleryLoads = {};
-
-  function loadCharacterGallery(id, force = false) {
-    if (!id) return Promise.resolve();
-    if (!force && galleryLoads[id]) return galleryLoads[id];
-    characterGallery.value = { id, entries: [], loading: true, error: '' };
+  let galleryLoad;
+  function cancelGallery() {
+    galleryLoad?.abort();
+    galleryLoad = null;
     Object.keys(galleryRevealed).forEach(key => delete galleryRevealed[key]);
-    const request = deps.api.request('/api/character-gallery' + deps.api.query({ id }))
-      .then(data => {
-        if (characterGallery.value.id === id) characterGallery.value = { id, entries: Array.isArray(data?.entries) ? data.entries : [], loading: false, error: '' };
-      })
-      .catch(() => {
-        if (characterGallery.value.id === id) characterGallery.value = { id, entries: [], loading: false, error: '图库暂时无法载入，请重试。' };
-      })
-      .finally(() => { delete galleryLoads[id]; });
-    galleryLoads[id] = request;
-    return request;
+  }
+  async function loadCharacterGallery(id, force = false) {
+    if (!id || (!force && characterGallery.value.id === id && galleryLoad)) return;
+    cancelGallery();
+    const controller = galleryLoad = new AbortController();
+    characterGallery.value = { id, entries: [], loading: true, error: '' };
+    try {
+      const data = await deps.api.request('/api/character-gallery' + deps.api.query({ id, view: 'gallery' }),
+        { signal: controller.signal, fresh: force });
+      if (galleryLoad !== controller) return;
+      if (data?.characterId !== id || !Array.isArray(data.entries)) throw new Error('Invalid gallery');
+      characterGallery.value = { id, entries: data.entries, loading: false, error: '' };
+    } catch {
+      if (galleryLoad === controller) characterGallery.value = { id, entries: [], loading: false, error: '图库暂时无法载入，请重试。' };
+    } finally {
+      if (galleryLoad === controller) galleryLoad = null;
+    }
   }
 
   const charSort = deps.ref("default");
@@ -168,7 +192,6 @@ export function createCharacters(deps) {
         Vue.nextTick(deps.renderCharBlood);
       });
     }
-    if (section === 'gallery' && charDetail.value) loadCharacterGallery(charDetail.value.id);
     if (section === "anime") deps.loadAnimeCatalogOptional();
     if ((section === "songs" || section === "events") && charDetail.value) {
       loadRelationshipData("character", charDetail.value.id);
@@ -188,8 +211,7 @@ export function createCharacters(deps) {
       charDetail.value = found;
       charSection.value = "profile";
       characterGallery.value = { id: found.id, entries: [], loading: false, error: '' };
-      galleryCategory.value = 'all';
-      Object.keys(galleryRevealed).forEach(key => delete galleryRevealed[key]);
+      cancelGallery();
       if (!isCurrent.fromRoute) deps.resetPageScroll();
       deps.pushUrl(isCurrent.fromRoute);
       deps.loadAnimeCatalogOptional('character', found.id);
@@ -302,7 +324,14 @@ export function createCharacters(deps) {
     );
   }
   function start() {
+    deps.watch(() => deps.activeTab.value === 'database' && deps.dbView.value === 'characters' &&
+      charSection.value === 'gallery' && charDetail.value?.id, id => {
+      if (id) loadCharacterGallery(id);
+      else cancelGallery();
+    }, { immediate: true });
     window.addEventListener?.('uma-catalog-change', () => {
+      if (charSection.value === 'gallery' && charDetail.value && deps.dbView.value === 'characters' &&
+          deps.activeTab.value === 'database') loadCharacterGallery(charDetail.value.id, true);
       Object.keys(appearanceSongs).forEach(key => delete appearanceSongs[key]);
       appearanceIndex.value = {voice_actors:{},characters:{}};
       if (charDetail.value && ['songs','events'].includes(charSection.value))
@@ -332,9 +361,7 @@ export function createCharacters(deps) {
     appearanceSongs,
     charAppearance,
     characterGallery,
-    galleryCategory,
-    galleryCategoryOptions,
-    galleryEntries,
+    galleryGroups,
     galleryRevealed,
     charDetail,
     charHistoryKind,
