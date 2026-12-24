@@ -132,12 +132,25 @@ class KnowledgeTests(unittest.TestCase):
                 self.assertEqual(knowledge_io.event_archive('official-programs.json'), b'new')
                 self.assertTrue(fetch.call_args.args[0][-1].endswith('?ref=' + '2' * 40))
 
+    def test_scheduler_waits_for_the_opposite_slot(self):
+        with patch.object(subprocess, 'run') as show:
+            for state in ('activating', 'active', 'deactivating', ''):
+                show.return_value = subprocess.CompletedProcess([], 0, state)
+                self.assertFalse(runner.slot_idle('8081'))
+                self.assertIn('umamusume@8080.service', show.call_args.args[0])
+            show.return_value = subprocess.CompletedProcess([], 0, 'inactive\n')
+            self.assertTrue(runner.slot_idle('8080'))
+            self.assertIn('umamusume@8081.service', show.call_args.args[0])
+            show.side_effect = subprocess.TimeoutExpired('systemctl', 3)
+            self.assertFalse(runner.slot_idle('8080'))
+
     def test_scheduler_owns_only_active_release_and_defers_maintenance(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             active = root / 'active-release'
             with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', root / 'runner.json'), \
                  patch.dict(os.environ, {'UMA_ACTIVE_FILE': str(active)}), \
+                 patch.object(runner, 'slot_idle', return_value=False) as idle, \
                  patch.object(runner, 'available_memory_mib', return_value=400) as memory, \
                  patch.object(runner, 'run_updates', return_value=0) as update:
                 runner.run_scheduled()
@@ -146,6 +159,9 @@ class KnowledgeTests(unittest.TestCase):
                 runner.run_scheduled()
                 update.assert_not_called()
                 active.write_text(str(root) + ':8080\n')
+                runner.run_scheduled()
+                update.assert_not_called()
+                idle.return_value = True
                 runner.run_scheduled()
                 update.assert_called_once_with(recent=True)
                 memory.return_value = 900

@@ -32,7 +32,8 @@ RECENT_STEPS = RECENT_SOURCES | BACKFILLS | {'catalogs', 'event-localization', '
 # During a release both game servers may stay resident until the last replay
 # ends. Allow room for a source worker or a full catalog builder respectively.
 SOURCE_HEADROOM_MIB = 256
-BUILD_HEADROOM_MIB = 512
+# The service may use 512 MiB. Keep another 128 MiB available for requests.
+BUILD_HEADROOM_MIB = 640
 COLLECTOR_SCRIPTS = {
     'crawl_events.py', 'crawl_official_programs.py', 'crawl_horses.py',
     'overseas_profiles.py', 'overseas_references.py', 'fetch_venue_profiles.py',
@@ -480,13 +481,32 @@ def dispatch_token():
     return legacy
 
 
+def slot_idle(port):
+    # A draining service releases the deploy lock between probes. Check the
+    # service itself while the source lock still excludes the next cutover.
+    if port not in ('8080', '8081'):
+        return False
+    peer = '8081' if port == '8080' else '8080'
+    try:
+        result = subprocess.run(
+            ['systemctl', 'show', '--property=ActiveState', '--value', f'umamusume@{peer}.service'],
+            capture_output=True, text=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return result.returncode == 0 and result.stdout.strip() in ('inactive', 'failed')
+
+
 def run_scheduled():
     # The deployment lock on the source directory is held by main(). A timer
     # that started just before cutover must not update a retired generation.
     active = os.environ.get('UMA_ACTIVE_FILE')
     if not active or not Path(active).is_file():
         return 0
-    if Path(active).read_text(encoding='utf-8').strip().rsplit(':', 1)[0] != str(ROOT):
+    release, _, port = Path(active).read_text(encoding='utf-8').strip().rpartition(':')
+    if release != str(ROOT):
+        return 0
+    if not slot_idle(port):
+        print('[knowledge] waiting for the other game instance to retire', flush=True)
         return 0
     token = dispatch_token()
     if available_memory_mib() >= SOURCE_HEADROOM_MIB and (ROOT / 'release.json').is_file():
