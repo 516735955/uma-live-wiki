@@ -53,14 +53,17 @@ export function useAlbum({home,g,r,hero,answerIndex,request,find,tell}) {
     if(!p || !demoLoaded.value)return null;
     const b=p.box;
     const pt=p.samples?.[sample.value];
-    if(pt)return {left:pt[0]*100+'%',top:pt[1]*100+'%',background:p.colors[sample.value]};
+    if(pt)return {left:pt[0]*100+'%',top:pt[1]*100+'%','--sample':p.colors[sample.value]};
     if(!b||b[2]===1)return null;
-    return {left:(b[0]+b[2]/2)*100+'%',top:(b[1]+b[3]/2)*100+'%'};
+    return {left:b[0]*100+'%',top:b[1]*100+'%',width:b[2]*100+'%',height:b[3]*100+'%'};
   });
   const badgeInfo=ref(null);
   let active;
 
+  const layerReady=ref(false);
+  const demoReady=computed(()=>demoLoaded.value && (!preview.value?.image || layerReady.value));
   function resetPreviewMedia() {
+    layerReady.value=false;
     demoRatio.value=0; demoLoaded.value=false; demoFailed.value=false;
     photoLoaded.value=false; photoFailed.value=false; photoRetry.value=0;
   }
@@ -73,10 +76,9 @@ export function useAlbum({home,g,r,hero,answerIndex,request,find,tell}) {
     if (!target?.isConnected || !target.naturalWidth || !target.naturalHeight) return;
     demoRatio.value=target.naturalWidth/target.naturalHeight;
     demoLoaded.value=true;
-    demoFailed.value=false;
   }
-  function onDemoError() {
-    demoLoaded.value=false;
+  function onDemoError({target}) {
+    if(!target?.isConnected)return;
     demoFailed.value=true;
   }
   function onPhotoLoad({target}) {
@@ -157,7 +159,7 @@ export function useAlbum({home,g,r,hero,answerIndex,request,find,tell}) {
     }
   });
   return Vue.reactive({
-    sample,pointer,zoom,demoFrame,demoLoaded,demoFailed,photoLoaded,photoFailed,photoRetry,
+    sample,pointer,zoom,demoFrame,demoLoaded,demoFailed,demoReady,layerReady,photoLoaded,photoFailed,photoRetry,
     demonstrate,openPhoto,closePreview,onDemoLoad,onDemoError,onPhotoLoad,onPhotoError,retryPreview,
     badgeInfo,page,query,mode,open,close,roster,entry,progress,preview,albums,loading,failed,
     stamps,memory,reward,outfits,

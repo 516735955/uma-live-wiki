@@ -26,8 +26,27 @@ async function run(browser) {
     await route.abort();
   });
   await click(host,'看眼睛');
+  await host.route('**/identify/detail?*', route=>route.abort(), {times:1});
+  await click(host,'看示例');
+  await wait(host,'.demo .photo-error');
+  await click(host,'重试');
+  await wait(host,'.demo.complete .demo-detail img');
+  for (const size of [{width:852,height:393},{width:393,height:755}]) {
+    await host.setViewportSize(size);
+    const bounds = await host.locator('.demo-detail img').evaluate(img=>{
+      const demo=img.closest('.demo');
+      const art=demo.querySelector('.demo-art').getBoundingClientRect();
+      const body=demo.querySelector('.demo-body').getBoundingClientRect();
+      const sample=img.getBoundingClientRect();
+      return [art.bottom<=body.top||art.right<=body.left,
+        sample.width>0 && sample.width<=img.naturalWidth*2.75+1 && sample.bottom<=body.bottom+1];
+    });
+    assert.deepEqual(bounds,[true,true]);
+  }
+  await click(host,'关闭');
   await click(host,'开始挑战');
   await wait(host,'.lock');
+  assert.ok(await host.locator('.canvas img').evaluate(img=>img.clientWidth<=img.naturalWidth*2.75+1));
   assert.equal(drops,2);
   await host.reload({waitUntil:'domcontentloaded'});
   await wait(host,'.lock');

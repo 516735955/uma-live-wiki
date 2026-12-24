@@ -2,7 +2,7 @@ import { account, accountModal, openAccountModal, closeAccountModal, startAccoun
 import { registerAccountControls } from '../account-controls.js';
 import { createSelectionSearch } from '../selection-search.js';
 import { kinds, visual, casual, duration, points, stage as clueStage } from './rules.js';
-import { drawPortrait, decodeLayer } from './portrait.js';
+import { drawPortrait, decodeLayer, sizeLayer } from './portrait.js';
 import { transfer, rememberRelease, savedRelease } from './connection.js';
 import { useAlbum } from './album.js';
 import { Glyph } from './glyph.js';
@@ -148,7 +148,7 @@ function setup() {
   });
   const marker=computed(()=>r.value?.reveal?.locator?.samples?.[sample.value]);
   const spot=computed(()=>marker.value&&{left:marker.value[0]*100+'%',top:marker.value[1]*100+'%',
-    background:r.value.reveal.locator.colors[sample.value]});
+    '--sample':r.value.reveal.locator.colors[sample.value]});
   const horseLink=computed(()=>'/zh-Hans/database/horses/'+encodeURIComponent(r.value.reveal.horseId||hero.value.id));
   const canExit=computed(()=>g.value && g.value.phase!=='end'&&
     !(g.value.index+1===g.value.count&&(sending.value||g.value.submitted||g.value.phase==='reveal')));
@@ -839,7 +839,7 @@ function setup() {
 
   return {
     hall,home,g,clue,tab,type,code,board,shelf,ranking,card,loadingBoard,error,confirm,busy,pet,model,album,
-    frame,measure,originalStyle,marker,locate,spot,sample,dailyResult,loadFailed,canvas,searchRef,meterBar,searchFn,
+    frame,measure,sizeLayer,originalStyle,marker,locate,spot,sample,dailyResult,loadFailed,canvas,searchRef,meterBar,searchFn,
     letter,pairs,playing,rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,
     inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
     mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,

@@ -1,5 +1,14 @@
 import { transfer } from './connection.js';
 
+// Preserve the original aspect ratio. A tiny eye and a full silhouette should
+// never be stretched to the same box, even when the screen rotates.
+export function sizeLayer(img) {
+  const edge = Math.max(img.naturalWidth, img.naturalHeight);
+  if (!edge) return;
+  const scale = Math.min(2.75, 1.25 + 48 / edge);
+  img.style.setProperty('--detail-width', Math.round(img.naturalWidth * scale) + 'px');
+}
+
 // Decoding is part of preparation. Never put a stale response in the next round.
 export function decodeLayer(url, signal) {
   return transfer(url,{signal,limit:4500,retry:true,async decode(res,attempt){
@@ -36,6 +45,7 @@ export async function drawPortrait(container, visual, signal) {
     URL.revokeObjectURL(img.src);
     return;
   }
+  sizeLayer(img);
   container.replaceChildren(img);
   return img.src;
 }

@@ -245,11 +245,11 @@
           <p v-if="!r.comparison && r.reveal?.outfit" class="outfit">{{r.reveal.outfit}}</p>
           <div v-if="r.comparison||inset||r.visual?.colors" class="compare">
             <div class="actual">
-              <img v-if="inset" :src="inset" :alt="kinds[g.type]">
+              <img v-if="inset" :key="inset" :src="inset" @load="sizeLayer($event.target)" :alt="kinds[g.type]">
               <div v-else class="palette"><button v-for="(c,i) in r.visual.colors" :key="i" type="button" :class="{chosen:sample===i}" :aria-pressed="sample===i?'true':'false'" :title="swatchLabels[i]" :aria-label="swatchLabels[i]" :style="{background:c}" @click="sample=i"></button></div>
             </div>
             <div v-if="r.comparison" class="mistake">
-              <img v-if="r.comparison.asset" :src="r.comparison.asset" :alt="name(r.pick)">
+              <img v-if="r.comparison.asset" :key="r.comparison.asset" :src="r.comparison.asset" @load="sizeLayer($event.target)" :alt="name(r.pick)">
               <div v-else class="palette"><i v-for="(c,i) in r.comparison.colors" :key="i" :style="{background:c}"></i></div>
             </div>
           </div>
@@ -317,19 +317,21 @@
       <div v-if="album.photoFailed" class="photo-error" @click.stop><p>图片加载失败</p><button type="button" class="pill" @click="album.retryPreview()">重试</button></div>
       <img v-if="!album.photoFailed" :key="album.preview.url+'#'+album.photoRetry" class="photo-full" :class="{loaded:album.photoLoaded}" :src="album.preview.url" alt="收藏插画" @load="album.onPhotoLoad" @error="album.onPhotoError">
     </div>
-    <article class="demo" v-else>
+    <article class="demo" v-else :class="{complete:album.demoReady&&!album.demoFailed}">
+      <div v-if="album.demoFailed" class="photo-error"><p>示例加载失败</p><button type="button" class="pill" @click="album.retryPreview()">重试</button></div>
+      <div v-else-if="!album.demoReady" class="demo-loading" role="status"><i aria-hidden="true"></i></div>
       <div class="demo-art">
-        <div v-if="!album.demoLoaded && !album.demoFailed" class="demo-loading" role="status"><i aria-hidden="true"></i></div>
-        <div v-if="album.demoFailed" class="photo-error"><p>立绘加载失败</p><button type="button" class="pill" @click="album.retryPreview()">重试</button></div>
-        <div v-show="!album.demoFailed" class="demo-art-frame" :style="album.demoFrame" :class="{aligned:album.demoLoaded}">
+        <div class="demo-art-frame" :style="album.demoFrame" :class="{aligned:album.demoLoaded}">
           <img :src="album.preview.full" :alt="name(album.preview.id)" @load="album.onDemoLoad" @error="album.onDemoError">
-          <i class="swatch-pin" v-if="album.pointer" :style="album.pointer"></i>
+          <i v-if="album.pointer" :class="album.preview.samples?'swatch-pin':'detail-locator'" :style="album.pointer"></i>
         </div>
       </div>
       <div class="demo-body">
-        <h2>{{name(album.preview.id)}}</h2>
+        <a class="role-tag" :href="link(album.preview.id)" target="_blank" rel="noopener" @click="appLink($event,link(album.preview.id))"><img :src="person(album.preview.id).av" alt=""><b>{{name(album.preview.id)}}</b></a>
         <p v-if="album.preview.outfit" class="demo-outfit">{{album.preview.outfit}}</p>
-        <img v-if="album.preview.image" :src="album.preview.image" alt="所选部位">
+        <div v-if="album.preview.image" class="demo-detail">
+          <img :src="album.preview.image" @load="sizeLayer($event.target);album.layerReady=true" @error="album.onDemoError" :alt="kinds[album.preview.type]">
+        </div>
         <div v-else class="palette">
           <button v-for="(c,i) in album.preview.colors" :key="i" type="button" :title="swatchLabels[i]" :aria-label="swatchLabels[i]" :aria-pressed="album.sample===i?'true':'false'" :class="{chosen:album.sample===i}" :style="{background:c}" @click="album.sample=i"></button>
         </div>
