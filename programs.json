@@ -6,7 +6,7 @@
       "series_id": "official-special",
       "title": "プリンセスコネクト！Re:Dive×ウマ娘 プリティーダービーコラボ記念生放送！",
       "date": "2026-10-17",
-      "metadata_checked_at": 1798104178.887563,
+      "metadata_checked_at": 1798104941.72996,
       "video_id": "0rKu9PQsHBk",
       "url": "https://www.youtube.com/watch?v=0rKu9PQsHBk",
       "thumbnail": "https://i1.ytimg.com/vi/0rKu9PQsHBk/hqdefault.jpg",
@@ -90,6 +90,38 @@
           "url": "https://www.youtube.com/watch?v=0rKu9PQsHBk"
         }
       ]
+    },
+    {
+      "id": "official-special-20261224-title-d8e3267a826b",
+      "series_id": "official-special",
+      "title": "【ウマ娘の日常】「聖夜のキセキ」編",
+      "date": "2026-12-24",
+      "published_time": "18:00",
+      "published_date": "2026-12-24",
+      "publication_source_url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
+      "time_precision": "minute",
+      "source_time_text": "2026-12-24T18:00:32+09:00",
+      "metadata_checked_at": 1798104941.733573,
+      "video_id": "6nr5EFy8B9c",
+      "url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
+      "thumbnail": "https://i3.ytimg.com/vi/6nr5EFy8B9c/hqdefault.jpg",
+      "duration": null,
+      "cast_status": "pending",
+      "cast": [],
+      "characters": [],
+      "sessions": [],
+      "source_description": "オマエら！\nキセキ、フジ、ミラクル、ミラ子がクリスマスパーティーをやるみたいだぞ！\n\n▼ウマ娘の日常動画の再生リストもあるぞ！\nhttps://www.youtube.com/playlist?list=PLzFNGS7Rcf-PrLz1bGlZHy8wZb0YWoesv\n\n---+-----+-----+-----+-----+-----+-----+-----+---\n\nキセキのチャンネル登録！\nhttps://www.youtube.com/@UMAMUSUME_official?sub_confirmation=1\n\n【ウマ娘 プリティーダービー 公式ポータルサイト】\nhttps://umamusume.jp\n\n【ウマ娘 プリティーダービー 公式X（Twitter）】\nhttps://x.com/uma_musu\n\n【CyStore】\nhttps://cystore.com/\n\n【ぱかチューブっ!公式サイト】\nhttps://pakatube.umamusume.jp\n\n【ぱかチューブっ!公式X（Twitter）】\nhttps://x.com/pakatube\n\nSupported by \"CRIWARE\". CRIWARE is a trademark of CRI Middleware Co., Ltd.",
+      "summary": "オマエら！ キセキ、フジ、ミラクル、ミラ子がクリスマスパーティーをやるみたいだぞ！",
+      "source_kind": "official_youtube",
+      "source_url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
+      "sources": [
+        {
+          "kind": "official_youtube",
+          "label": "官方 YouTube",
+          "url": "https://www.youtube.com/watch?v=6nr5EFy8B9c"
+        }
+      ],
+      "media": []
     },
     {
       "id": "paka-live-tv-prime-009",
@@ -274,7 +306,7 @@
       "broadcast_time_kind": "announced",
       "time_precision": "minute",
       "broadcast_date": "2026-12-26",
-      "metadata_checked_at": 1798104178.8920333,
+      "metadata_checked_at": 1798104941.732558,
       "video_id": "HMX1wzOPUlI",
       "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
       "thumbnail": "https://i.ytimg.com/vi/HMX1wzOPUlI/maxresdefault.jpg",
