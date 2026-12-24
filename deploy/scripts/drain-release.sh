@@ -43,6 +43,22 @@ while true; do
   flock -u 9
   if [ "$status" = legacy ]; then sleep 30; else sleep 5; fi
 done
+# With both slots alive and the deployment lock held, retire only the old
+# battle routing rules. A failed validation or reload leaves the slot serving.
+RETIRED_COMMIT="${RELEASE##*/}"
+CONF="$ROOT/deploy/nginx-uma-live-wiki.conf"
+if grep -Fq "$RETIRED_COMMIT:/api/battle/" "$CONF"; then
+  ACTIVE_PORT="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1])).active.port' "$ROOT/shared/deployment.json")"
+  [[ "$ACTIVE_PORT" =~ ^808[01]$ && "$ACTIVE_PORT" != "$PORT" ]] || exit 1
+  cp -p "$CONF" "$CONF.before-drain"
+  sed "/set .*uma_battle_upstream /s|127\.0\.0\.1:$PORT|127.0.0.1:$ACTIVE_PORT|g" "$CONF" > "$CONF.drain"
+  mv -f "$CONF.drain" "$CONF"
+  if ! nginx -t || ! systemctl reload nginx; then
+    mv -f "$CONF.before-drain" "$CONF"
+    exit 1
+  fi
+  rm "$CONF.before-drain"
+fi
 systemctl stop "$SERVICE"
 node "$ROOT/deploy/deployment-state.js" merge-legacy-news "$ROOT" "$RELEASE"
 

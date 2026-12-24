@@ -109,6 +109,8 @@ services.battle = require("./server-battle.js").createService({
   resolveAccount: services.account.resolveAccount,
   battlePlayers: services.account.battlePlayers,
   nameTaken: services.account.nameTaken,
+  isDraining: () => Boolean(process.env.UMA_ACTIVE_FILE && autoCrawlDisabled()),
+  dailySecret: process.env.UMA_IDENTIFY_DAILY_SECRET || '',
   devAssets: process.env.NODE_ENV !== 'production',
 });
 services.scheduler = require("./server-scheduler.js").createService({
@@ -194,3 +196,21 @@ if (!NO_AUTO_CRAWL && (monitorCatalog || (key && from))) {
   });
 }
 for (const service of Object.values(services)) service.start?.();
+
+let shuttingDown = false;
+function gracefulShutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`[server] received ${signal}, closing services`);
+  function finish() {
+    for (const service of Object.values(services)) {
+      try { service.close?.(); }
+      catch (error) { console.error('[server] close failed', error?.code || error?.name); }
+    }
+    process.exit(0);
+  }
+  setTimeout(finish, 4000).unref();
+  services.application.server.close(finish);
+}
+process.once('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.once('SIGINT', () => gracefulShutdown('SIGINT'));
