@@ -39,6 +39,15 @@ async function run(browser) {
   assert.equal(await host.locator('.search input').count(),1);
   await host.keyboard.press('Enter');
   await wait(host,'.result');
+  const paired = host.locator('.result .answer-tags.paired img');
+  if (await paired.count()) {
+    assert.equal(await paired.count(), 2);
+    for (const size of [{width:852,height:393},{width:393,height:755}]) {
+      await host.setViewportSize(size);
+      await host.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.ok(await paired.evaluateAll(images=>images.every(img=>img.clientHeight===img.clientWidth && img.clientWidth>=26)));
+    }
+  }
   await host.goBack();
   await click(host,'取消');
   await host.keyboard.press('Enter');

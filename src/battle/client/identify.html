@@ -237,11 +237,12 @@
         </div>
         <div class="copy" :class="g.type">
           <div class="verdict" :class="{miss:!r.correct}">{{r.timeout?'超时':r.correct?'答对了！':'答错了'}}<strong>{{r.score?'+'+r.score:'0 分'}}</strong></div>
-          <div class="answer-tags" aria-label="答案角色">
+          <p v-if="r.comparison && r.reveal?.outfit" class="outfit">{{r.reveal.outfit}}</p>
+          <div class="answer-tags" :class="{paired:r.comparison}" aria-label="答案角色">
             <a class="role-tag" :href="link(hero.id)" target="_blank" rel="noopener" @click="appLink($event,link(hero.id))"><img :src="person(hero.id).av" alt=""><b>{{hero.zh}}</b></a>
-            <a v-if="r.pick&&!r.correct&&!casual.includes(g.type)&&!r.comparison" class="role-tag wrong" :href="link(r.pick)" target="_blank" rel="noopener" @click="appLink($event,link(r.pick))"><img :src="person(r.pick).av" alt=""><b>你选了 {{name(r.pick)}}</b></a>
+            <a v-if="r.pick&&!r.correct&&!casual.includes(g.type)" class="role-tag wrong" :aria-label="'你选了'+name(r.pick)" :href="link(r.pick)" target="_blank" rel="noopener" @click="appLink($event,link(r.pick))"><img :src="person(r.pick).av" alt=""><b>{{r.comparison?'':'你选了 '}}{{name(r.pick)}}</b></a>
           </div>
-          <p v-if="r.reveal?.outfit" class="outfit">{{r.reveal.outfit}}</p>
+          <p v-if="!r.comparison && r.reveal?.outfit" class="outfit">{{r.reveal.outfit}}</p>
           <div v-if="r.comparison||inset||r.visual?.colors" class="compare">
             <div class="actual">
               <img v-if="inset" :src="inset" :alt="kinds[g.type]">
@@ -250,7 +251,6 @@
             <div v-if="r.comparison" class="mistake">
               <img v-if="r.comparison.asset" :src="r.comparison.asset" :alt="name(r.pick)">
               <div v-else class="palette"><i v-for="(c,i) in r.comparison.colors" :key="i" :style="{background:c}"></i></div>
-              <a class="role-tag wrong" :href="link(r.pick)" target="_blank" rel="noopener" @click="appLink($event,link(r.pick))"><img :src="person(r.pick).av" alt=""><b>{{name(r.pick)}}</b></a>
             </div>
           </div>
           <div v-else-if="g.type==='history'" class="clues list"><p v-for="(c,i) in r.clues" :key="i">{{c}}</p></div>

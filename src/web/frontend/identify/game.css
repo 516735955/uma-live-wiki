@@ -481,8 +481,10 @@ main.splash{background:var(--page)}
   background:#eff8f2;color:#146856;text-align:center;
 }
 .compare .mistake{background:#fff0eb;border-color:#efc7bb;color:#b43b3f}
-.compare .mistake .role-tag{width:100%;justify-content:center;margin-top:auto}
-.compare img{height:100%;width:100%;max-height:165px;min-height:0;object-fit:contain}
+.compare>div>img{height:100%;width:100%;max-height:165px;min-height:0;object-fit:contain}
+.copy .links:empty{display:none}
+.copy .answer-tags.paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7em;align-items:stretch}
+.answer-tags.paired .role-tag{justify-content:center;text-align:center;min-width:0;line-height:1.25}
 .palette{display:flex;width:100%;gap:5px;align-items:stretch}
 .compare .palette{height:clamp(46px,9vh,88px)}
 .palette>:is(button,i){
@@ -524,10 +526,10 @@ main.splash{background:var(--page)}
 .picked img{height:1.8em;aspect-ratio:1;border-radius:50%}
 .picked a{color:var(--turf-deep);text-decoration:underline;text-underline-offset:3px}
 .answer-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.role-tag{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--turf) 46%,var(--line));border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;line-height:1.2}
+.role-tag{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--turf) 46%,var(--line));border-radius:999px;background:var(--paper);color:var(--ink);text-decoration:none;line-height:1.2}
 .role-tag img{width:28px;height:28px;flex:none;border-radius:50%;object-fit:cover;object-position:top center}
 .role-tag b{font-size:.98rem;font-weight:750}
-.role-tag.wrong{border-color:color-mix(in srgb,var(--coral) 56%,var(--line));background:color-mix(in srgb,var(--coral) 8%,var(--surface));color:var(--coral-deep,var(--ink))}
+.role-tag.wrong{border-color:color-mix(in srgb,var(--red) 56%,var(--line));background:color-mix(in srgb,var(--red) 8%,var(--paper));color:#96303c}
 
 /* Multiplayer lobby & lanes */
 .cast{display:flex;width:100%;gap:.7em;justify-content:center;min-height:0;max-width:100%}
@@ -758,9 +760,10 @@ main.splash{background:var(--page)}
   .compare .palette{height:44px}
   .room .compare,.daily .compare{height:min(13.5vh,130px)}
   .copy:has(.compare){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;grid-template-rows:auto auto;gap:9px}
-  .copy:has(.compare) h1{grid-area:1/1;font-size:clamp(22px,5.8vw,34px)}
+  .copy:has(.compare) .answer-tags.paired{grid-column:1/-1}
   .copy:has(.compare) .verdict{grid-area:1/2;font-size:1em;gap:.45em}
-  .copy:has(.compare)>:is(.outfit,.picked,.compare,.growth){grid-column:1/-1}
+  .copy:has(.compare)>:is(.outfit,.picked,.compare,.growth,.actions,.go,.advance,.pill){grid-column:1/-1}
+  .copy:has(.mistake)>.outfit{grid-area:1/1}
   .copy:has(.compare) .links{margin:0;gap:5px}
   .copy:has(.compare) .links .pill{padding:.5em .7em}
   .copy:has(.compare)>.go{padding:.62em .7em}
@@ -853,7 +856,7 @@ main.splash{background:var(--page)}
   .headline h1{font-size:24px}
   .cast img{height:20vh}
   .compare>div{padding:6px;flex-direction:row;gap:6px}
-  .compare img{width:46%;min-width:0}
+  .compare>div>img{min-width:0}
   .compare .palette{height:40px}
   .final:not(.daily){display:grid;grid-template-columns:minmax(210px,34%) 1fr;grid-template-rows:auto 1fr auto;gap:8px 16px}
   .final:not(.daily) .review-list{grid-row:1/-1;grid-column:2}
