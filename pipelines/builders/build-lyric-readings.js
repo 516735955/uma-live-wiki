@@ -6,7 +6,10 @@
  */
 const fs = require('fs');
 const path = require('path');
-const kuromoji = require('kuromoji');
+const zlib = require('node:zlib');
+const DynamicDictionaries = require('kuromoji/src/dict/DynamicDictionaries');
+const SurrogateAwareString = require('kuromoji/src/util/SurrogateAwareString');
+const Tokenizer = require('kuromoji/src/Tokenizer');
 const { kanaToRomaji } = require('../../src/shared/search-text.js');
 
 const root = path.join(__dirname, '../..');
@@ -18,14 +21,78 @@ const dictionary = fs.existsSync(bundledDictionary)
   ? bundledDictionary
   : path.join(root, 'node_modules/kuromoji/dict');
 
+// The release ships single-member gzip dictionaries. Decode each into its
+// final ArrayBuffer so the tokenizer never holds three copies of the 96 MiB set.
+async function unpack(file) {
+  const packed = fs.readFileSync(file);
+  const size = packed.readUInt32LE(packed.length - 4);
+  if (!size || size > 64 * 1024 * 1024) throw new Error('Invalid dictionary size');
+  const bytes = new Uint8Array(size);
+  const stream = zlib.createGunzip({chunkSize: 128 * 1024});
+  stream.end(packed);
+  let pos = 0;
+  for await (const chunk of stream) {
+    bytes.set(chunk, pos);
+    pos += chunk.length;
+  }
+  if (pos !== size) throw new Error('Incomplete dictionary');
+  return bytes.buffer;
+}
+
+async function tokenizerFor(lines) {
+  const read = name => unpack(path.join(dictionary, name + '.dat.gz'));
+  const dict = new DynamicDictionaries();
+  dict.loadTrie(new Int32Array(await read('base')), new Int32Array(await read('check')));
+  // Visit exactly the prefixes Kuromoji looks up when building its lattice.
+  // A daily update generally uses only a few hundred of the 325k map keys.
+  const used = new Set();
+  for (const text of lines) {
+    for (const sentence of Tokenizer.splitByPunctuation(text)) {
+      const chars = new SurrogateAwareString(sentence);
+      for (let pos = 0; pos < chars.length; pos++) {
+        for (const item of dict.trie.commonPrefixSearch(chars.slice(pos))) used.add(item.v);
+      }
+    }
+  }
+  const info = dict.token_info_dictionary;
+  const addMapping = info.addMapping;
+  info.addMapping = (key, id) => {
+    if (used.has(key)) addMapping.call(info, key, id);
+  };
+  const bytes = async name => new Uint8Array(await read(name));
+  dict.loadTokenInfoDictionaries(await bytes('tid'), await bytes('tid_pos'), await bytes('tid_map'));
+  delete info.addMapping;
+  dict.loadConnectionCosts(new Int16Array(await read('cc')));
+  dict.loadUnknownDictionaries(await bytes('unk'), await bytes('unk_pos'), await bytes('unk_map'),
+    await bytes('unk_char'), new Uint32Array(await read('unk_compat')), await bytes('unk_invoke'));
+  return new Tokenizer(dict);
+}
+
 function writeAtomic(target, data) {
   const temp = `${target}.${process.pid}.tmp`;
-  // Keep generated tokens on one reviewable line per canonical lyric line.
+  // Write in batches so the entire serialized document is never duplicated.
   const { reading_tokens_by_id: readings, ...base } = data;
-  const rows = Object.entries(readings).map(([id, tokens]) => '    ' + JSON.stringify(id) + ': ' + JSON.stringify(tokens));
-  fs.writeFileSync(temp, JSON.stringify(base, null, 2).slice(0, -2)
-    + ',\n  "reading_tokens_by_id": {\n' + rows.join(',\n') + '\n  }\n}\n');
-  fs.renameSync(temp, target);
+  try {
+    const fd = fs.openSync(temp, 'w');
+    try {
+      fs.writeFileSync(fd, JSON.stringify(base, null, 2).slice(0, -2));
+      let batch = ',\n  "reading_tokens_by_id": {\n', separator = '';
+      for (const id of Object.keys(readings)) {
+        batch += separator + '    ' + JSON.stringify(id) + ': ' + JSON.stringify(readings[id]);
+        separator = ',\n';
+        if (batch.length >= 65536) {
+          fs.writeFileSync(fd, batch);
+          batch = '';
+        }
+      }
+      fs.writeFileSync(fd, batch + '\n  }\n}\n');
+    } finally {
+      fs.closeSync(fd);
+    }
+    fs.renameSync(temp, target);
+  } finally {
+    if (fs.existsSync(temp)) fs.unlinkSync(temp);
+  }
 }
 
 function kanaFor(token) {
@@ -114,8 +181,7 @@ if (!pending.size) {
   if (pruned) writeAtomic(file, value);
   console.log('lyric readings written: 0');
 } else {
-  kuromoji.builder({ dicPath: dictionary }).build((error, tokenizer) => {
-    if (error) throw error;
+  tokenizerFor(pending.keys()).then(tokenizer => {
     let changed = 0;
     for (const [text, entries] of pending) {
       const tokenized = tokenizer.tokenize(text);

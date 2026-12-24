@@ -18,6 +18,32 @@ import pipelines.synchronization.sync_pedigree_sources as pedigree
 
 
 class KnowledgeTests(unittest.TestCase):
+    def test_failed_readings_wait_without_blocking_gallery_updates(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            state = root / 'runner.json'
+            state.write_text(json.dumps({'pending_dependencies': ['music-readings'], 'steps': {}}))
+            steps = [('music-readings', ['build-lyric-readings.js']),
+                     ('character-assets', ['media/sync_character_assets.py'])]
+            calls = []
+            def run(command, **kwargs):
+                calls.append(Path(command[-1]).name)
+                if len(calls) == 1:
+                    self.assertLessEqual(kwargs['timeout'], 300)
+                    raise subprocess.TimeoutExpired(command, kwargs['timeout'])
+                return subprocess.CompletedProcess(command, 0, 'ok', '')
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', state), \
+                 patch.object(runner, 'STEPS', steps), patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}):
+                t = 1800000000
+                self.assertEqual(runner.run_updates(run=run, clock=lambda: t), 1)
+                self.assertEqual(calls, ['build-lyric-readings.js', 'sync_character_assets.py'])
+                runner.run_updates(run=run, clock=lambda: t + 60)
+                self.assertEqual(calls.count('build-lyric-readings.js'), 1)
+                self.assertIn('music-readings', json.loads(state.read_text())['pending_dependencies'])
+                runner.run_updates(run=run, clock=lambda: t + runner.RETRY)
+                self.assertEqual(calls.count('build-lyric-readings.js'), 2)
+                self.assertNotIn('music-readings', json.loads(state.read_text())['pending_dependencies'])
+
     def test_dispatch_credential_is_optional_and_not_exported_to_collectors(self):
         with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {}, clear=True):
             self.assertIsNone(runner.dispatch_token())

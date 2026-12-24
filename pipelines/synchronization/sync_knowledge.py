@@ -60,7 +60,8 @@ def next_daily_run(finished, github_owner):
 
 STEP_TIMEOUTS = {'events': 300, 'programs': 1200, 'catalogs': 120,
                  'event-localization': 300, 'event-images': 300, 'entity-localization': 300,
-                 'character-assets': 1800, 'music-metadata': 1800}
+                 'character-assets': 1800, 'music-metadata': 1800,
+                 'music-readings': 300}
 # Source order makes new identities available before resolving their relations.
 STEPS = [
     ('characters', ['sync_character_sources.py']),
@@ -160,6 +161,11 @@ def output_contents(name, cache=None):
         for path in (ROOT / 'data').glob(pattern):
             stat = path.stat()
             signature = (stat.st_ino, stat.st_size, stat.st_mtime_ns)
+            if name == 'music-readings':
+                # This builder publishes only by atomic rename while holding
+                # the source lock. Avoid retaining a second parsed lyric tree.
+                contents[str(path)] = signature
+                continue
             previous = cache.get(path)
             if previous and previous[0] == signature:
                 contents[str(path)] = previous[1]
@@ -275,7 +281,8 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 script_path = ROOT / 'pipelines' / 'collectors' / script
             else:
                 script_path = ROOT / 'pipelines' / 'synchronization' / script
-            completed = run([executable, str(script_path), *step_arguments[1:]],
+            runtime_args = ['--optimize-for-size', '--max-semi-space-size=2'] if name == 'music-readings' else []
+            completed = run([executable, *runtime_args, str(script_path), *step_arguments[1:]],
                             cwd=ROOT, capture_output=True, text=True, encoding='utf-8',
                             errors='replace', timeout=180 if probe else STEP_TIMEOUTS.get(name, 20 * 60),
                             env={**os.environ, 'PYTHON_BIN': sys.executable})
@@ -373,7 +380,10 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 continue
             started, finished, ok, message, changed = batch.pop(name).result()
         else:
-            if not force and not dependency_changed and deadline(previous, probe) > clock():
+            # A pending readings job survives failure. Respect its retry time so
+            # other updates and releases get a turn even if the dictionary is bad.
+            retry_waiting = name == 'music-readings' and previous.get('status') == 'failed'
+            if not force and (not dependency_changed or retry_waiting) and deadline(previous, probe) > clock():
                 skipped.append(name)
                 continue
             if automatic and available_memory_mib() < (SOURCE_HEADROOM_MIB if probe else BUILD_HEADROOM_MIB):
