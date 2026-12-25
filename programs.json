@@ -101,7 +101,7 @@
       "publication_source_url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
       "time_precision": "minute",
       "source_time_text": "2026-12-24T18:00:32+09:00",
-      "metadata_checked_at": 1798181595.5072153,
+      "metadata_checked_at": 1798186246.3380122,
       "video_id": "6nr5EFy8B9c",
       "url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
       "thumbnail": "https://i.ytimg.com/vi_webp/6nr5EFy8B9c/maxresdefault.webp",
@@ -306,7 +306,7 @@
       "broadcast_time_kind": "announced",
       "time_precision": "minute",
       "broadcast_date": "2026-12-26",
-      "metadata_checked_at": 1798184566.434799,
+      "metadata_checked_at": 1798186246.3358064,
       "video_id": "HMX1wzOPUlI",
       "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
       "thumbnail": "https://i.ytimg.com/vi/HMX1wzOPUlI/maxresdefault.jpg",
@@ -435,6 +435,44 @@
           "kind": "official_youtube",
           "label": "官方 YouTube",
           "url": "https://www.youtube.com/watch?v=93uysY6hnww"
+        }
+      ]
+    },
+    {
+      "id": "pakatube-20261225-8",
+      "series_id": "pakatube-character-program",
+      "title": "【めっちゃカメレオン】ブラスト、キセキ、ララ、ラヴズ、マルシュ、クロノ、キタサン、ダイヤの8人がゲーム実況だ！",
+      "date": "2026-12-25",
+      "video_id": "B9UxSb9af9c",
+      "url": "https://www.youtube.com/watch?v=B9UxSb9af9c",
+      "metadata_checked_at": 1798186246.3351593,
+      "thumbnail": "https://i3.ytimg.com/vi/B9UxSb9af9c/hqdefault.jpg",
+      "duration": null,
+      "cast_status": "character_only",
+      "cast": [],
+      "characters": [],
+      "published_time": "10:58",
+      "published_date": "2026-12-25",
+      "publication_source_url": "https://www.youtube.com/watch?v=B9UxSb9af9c",
+      "time_precision": "minute",
+      "source_time_text": "2026-12-25T10:58:08+09:00",
+      "summary": "オマエら！ ブラスト、キセキ、ララ、ラヴズ、マルシュ、クロノ、キタサン、ダイヤの8人が「めっちゃカメレオン」をやっちゃうぞ！ --+-----+-----+-----+-----+-----+-----+-----+-- ▼「めっちゃカメレオン」ストアページ https://store.steampowered.com/app/4704690/%E3%82%81%E3%81%A3%E3%81%A1%E3%82%83%E3%82%AB%E3%83%A1%E3%83%AC%E3%82%AA%E3%83%B3/?l=japanese ---+-----+-----+-----+-----+-----+-----+-----+--- チャンネル登録してないやつみーっけ！ https://www.youtube.com/@UMAMUSUME_official?sub_confirmation=1 【ウマ娘 プリティーダービー 公式ポータルサイト】 https://umamusume.jp 【ウマ娘 プリティーダービー 公式X（Twitter）】 https://x.com/uma_musu 【C",
+      "source_kind": "official_youtube",
+      "source_url": "https://www.youtube.com/watch?v=B9UxSb9af9c",
+      "media": [
+        {
+          "url": "https://www.youtube.com/watch?v=B9UxSb9af9c",
+          "label": "官方视频",
+          "video_id": "B9UxSb9af9c",
+          "duration": null,
+          "image": "https://i3.ytimg.com/vi/B9UxSb9af9c/hqdefault.jpg"
+        }
+      ],
+      "sources": [
+        {
+          "kind": "official_youtube",
+          "label": "官方 YouTube",
+          "url": "https://www.youtube.com/watch?v=B9UxSb9af9c"
         }
       ]
     },
