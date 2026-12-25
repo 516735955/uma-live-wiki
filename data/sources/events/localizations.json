@@ -2,6 +2,14 @@
   "schema_version": 1,
   "source": "data/generated/events-catalog.json",
   "records": {
+    "pakatube-20261225-8": {
+      "title_ja": "【めっちゃカメレオン】ブラスト、キセキ、ララ、ラヴズ、マルシュ、クロノ、キタサン、ダイヤの8人がゲーム実況だ！",
+      "title_zh": "【MECCHA CHAMELEON】防爆装束、神业、旺紫丁、唯独爱你、洛林军歌、创世驹、北部玄驹、里见光钻的八人游戏实况",
+      "title_translator": "assistant",
+      "summary_ja": "オマエら！ ブラスト、キセキ、ララ、ラヴズ、マルシュ、クロノ、キタサン、ダイヤの8人が「めっちゃカメレオン」をやっちゃうぞ！",
+      "summary_zh": "各位！这次防爆装束、神业、旺紫丁、唯独爱你、洛林军歌、创世驹、北部玄驹和里见光钻八人要一起玩《MECCHA CHAMELEON》啦！",
+      "summary_translator": "assistant"
+    },
     "official-special-20261224-title-d8e3267a826b": {
       "title_ja": "【ウマ娘の日常】「聖夜のキセキ」編",
       "title_zh": "【赛马娘的日常】「圣夜的奇迹」篇",

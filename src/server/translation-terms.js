@@ -8,6 +8,11 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 }
 
+function loadCharacters(root) {
+  const index = fs.readFileSync(path.join(root, 'data/sources/characters/character-index-data.js'), 'utf8');
+  return JSON.parse(index.slice(index.indexOf('['), index.lastIndexOf(']') + 1));
+}
+
 function loadTerms(root, options = {}) {
   const names = new Map([
     ['ウマ娘 プリティーダービー', '赛马娘 Pretty Derby'],
@@ -34,8 +39,7 @@ function loadTerms(root, options = {}) {
     if (ja && zh && ja !== zh && ja.length >= 2) names.set(ja, zh);
   };
   readJson(path.join(root, 'src/shared/tool-data/translation-glossary.json')).terms.forEach(item => add(item.ja, item.zh));
-  const index = fs.readFileSync(path.join(root, 'data/sources/characters/character-index-data.js'), 'utf8');
-  JSON.parse(index.slice(index.indexOf('['), index.lastIndexOf(']') + 1)).forEach((item) => {
+  (options.characters || loadCharacters(root)).forEach((item) => {
     add(item.ja, item.zh);
     if (item.ja && item.zh) add(item.ja + '役', '饰演' + item.zh);
     if (options.english) add(item.en, item.zh);
@@ -173,7 +177,7 @@ function createTerms(terms) {
   };
 }
 
-module.exports = { loadTerms, createTerms, readJson };
+module.exports = { loadTerms, loadCharacters, createTerms, readJson };
 
 if (require.main === module) {
   const terms = createTerms(loadTerms(path.resolve(__dirname, '..', '..')));

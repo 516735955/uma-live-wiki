@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const https = require('https');
 const { TranslationCache } = require('../../src/server/translation-cache.js');
 const { NewsContent } = require('../../src/server/news-content.js');
-const { createTerms, loadTerms } = require('../../src/server/translation-terms.js');
+const { createTerms, loadCharacters, loadTerms } = require('../../src/server/translation-terms.js');
 const { translationFactsMatch, untranslatedJapanese } = require('../../src/server/translation-facts.js');
 const { execFileSync } = require('child_process');
 
@@ -21,7 +21,21 @@ async function run(root = path.resolve(__dirname, '../..'), options = {}) {
   const saved = read('auto_update/event_localizations.json', {}).records || {};
   const records = { ...saved };
   const events = read('generated/events-catalog.json', {}).events || [];
-  const terms = createTerms(loadTerms(root));
+  const characters = loadCharacters(root);
+  const terms = createTerms(loadTerms(root, { characters }));
+  const names = new Map(characters.map(row => [row.id, row.ja]));
+  const aliases = read('sources/events/overrides.json', {}).character_aliases || {};
+  function expandRoster(text, event) {
+    if (event.cast_status !== 'character_only' || !event.character_ids?.length) return text;
+    // Only expand confirmed names in a Japanese list. Short nicknames can
+    // also be ordinary words in a game title or a news article.
+    return text.replace(/(^|[、】「！\s])([ァ-ヺー]{2,})(?=[、」とのがはをで！\s]|$)/gu,
+      (match, before, name, offset) => {
+        if (before !== '、' && text[offset + match.length] !== '、') return match;
+        const id = aliases[name];
+        return names.has(id) && event.character_ids.includes(id) ? before + names.get(id) : match;
+      });
+  }
   let service;
   const translate = async text => {
     const normalized = terms.normalize(text);
@@ -68,7 +82,7 @@ async function run(root = path.resolve(__dirname, '../..'), options = {}) {
         continue;
       }
       if (previous[field + '_ja'] === source && previous[field + '_zh']) continue;
-      const result = await translate(source);
+      const result = await translate(expandRoster(source, event));
       const translated = result && result.text;
       if (translated && !untranslatedJapanese(source, translated) && translationFactsMatch(source, translated)) {
         next[field + '_zh'] = translated;

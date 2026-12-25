@@ -345,6 +345,9 @@
     "/zh-Hans/live/other/64": "live-other-2025-05-25-6th-event-the-new-frontier-day2"
   },
   "event_patches": {
+    "pakatube-20261225-8": {
+      "character_ids": ["blastonepiece", "kiseki", "luckylilac", "lovesonlyyou", "marchelorraine", "chronogenesis", "kitasanblack", "satonodiamond"]
+    },
     "official-special-20261224-title-d8e3267a826b": {
       "character_ids": ["kiseki", "fujikiseki", "ksmiracle", "hishimiracle"]
     },
@@ -4473,6 +4476,9 @@
     "ブーケ": "currenbouquetdor",
     "ラヴズ": "lovesonlyyou",
     "マルシュ": "marchelorraine",
+    "クロノ": "chronogenesis",
+    "キタサン": "kitasanblack",
+    "ダイヤ": "satonodiamond",
     "パーマー": "mejiropalmer",
     "ライアン": "mejiroryan",
     "アルダン": "mejiroardan",
