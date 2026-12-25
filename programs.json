@@ -106,7 +106,7 @@
       "url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
       "thumbnail": "https://i.ytimg.com/vi_webp/6nr5EFy8B9c/maxresdefault.webp",
       "duration": 624,
-      "cast_status": "pending",
+      "cast_status": "character_only",
       "cast": [],
       "characters": [],
       "sessions": [],
@@ -306,7 +306,7 @@
       "broadcast_time_kind": "announced",
       "time_precision": "minute",
       "broadcast_date": "2026-12-26",
-      "metadata_checked_at": 1798181595.5084,
+      "metadata_checked_at": 1798182074.1555943,
       "video_id": "HMX1wzOPUlI",
       "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
       "thumbnail": "https://i.ytimg.com/vi/HMX1wzOPUlI/maxresdefault.jpg",
@@ -513,5 +513,5 @@
       "publication_source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
     }
   ],
-  "errors": 2
+  "errors": 0
 }
