@@ -72,9 +72,7 @@ export const playerPanels = `
           <img v-if="player.openCard.level" :src="rankIconFor(player.openCard.level)" :alt="player.openCard.level">
           <h2><img v-if="player.avatar(player.openCard)" class="career-avatar" :src="player.avatar(player.openCard)" alt="头像"><span>{{gameText(player.openCard.nickname)}}</span></h2>
           <strong>{{player.openCard.ability?.level?'综合 '+player.openCard.ability.points:'未定级'}}</strong>
-          <a v-if="screen==='lobby' && player.own && charInfo(player.openCard.oshi)" class="career-oshi"
-            :href="'/zh-Hans/games/poster?left='+encodeURIComponent(player.openCard.oshi)">本命海报 · {{gameText(charName(player.openCard.oshi))}}</a>
-          <span v-else-if="charInfo(player.openCard.oshi)" class="career-oshi">本命马娘 {{gameText(charName(player.openCard.oshi))}}</span>
+          <span v-if="charInfo(player.openCard.oshi)" class="career-oshi">本命马娘 {{gameText(charName(player.openCard.oshi))}}</span>
         </div>
         <ability-chart :ability="player.openCard.ability" @train="player.close();trainMode($event)"/>
         <div class="career-best" v-if="player.openCard.result">

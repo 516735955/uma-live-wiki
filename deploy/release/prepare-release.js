@@ -109,9 +109,6 @@ function prepareRelease(root, commit, ancestors = [], compiler, modules = path.j
       '<meta name="uma-release" content="' + commit + '">\n</head>'));
   }
   const hall = path.join(root, 'src/battle/client/hall.html');
-  const club = path.join(root, 'src/battle/client/club.html');
-  if (fs.existsSync(club)) fs.writeFileSync(club, rewrite(fs.readFileSync(club, 'utf8')).replace('</head>',
-    '<meta name="uma-release" content="' + commit + '">\n</head>'));
   const identify = path.join(root, 'src/battle/client/identify.html');
   if (fs.existsSync(identify)) fs.writeFileSync(identify, rewrite(fs.readFileSync(identify, 'utf8')).replace('</head>',
     '<meta name="uma-release" content="' + commit + '">\n</head>'));
