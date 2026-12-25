@@ -21,6 +21,10 @@ async function main() {
   assert(translationFactsMatch('2026年12月6日', '2026/12/06'));
   assert(translationFactsMatch('10円以上', '至少10日元'));
   assert(translationFactsMatch('1時間30分', '1小时30分钟'));
+  assert(translationFactsMatch('3つの特典', '3个特典'));
+  assert(!translationFactsMatch('3つの特典', '3次特典'));
+  assert(translationFactsMatch('12/23 12:00頃', '12/23 12:00左右'));
+  assert(!translationFactsMatch('12/23 12:00頃', '12/23 12:00'));
   const { untranslatedJapanese } = require('../../src/server/translation-facts.js');
   assert(untranslatedJapanese('東京で勝利した。', '东京で胜利した。'));
   assert(!untranslatedJapanese('「夢のため」を発表しました。', '发布了《夢のため》。'));
@@ -114,6 +118,15 @@ async function main() {
     assert.strictEqual(namedFacts.queries.length, 0, 'known names and dates need no provider request');
     assert.strictEqual(namedFacts.data.message_zh, '<p>・名称 2026/11/16 12:00</p>');
     const numbers = '<p>架空名は3月に12回登場します。</p>';
+    const window = await article('<p>12/23 12:00頃 ～ 1/12 4:59</p>', null);
+    assert.equal(window.data.message_zh, '<p>12/23 12:00 左右 ～ 1/12 4:59</p>');
+    const pass = await article('<p>2. プレミアムパスは、トレーニングパスの集計期間開始時から、集計期間終了の7時間前までの間に、1回まで購入できます。</p>', null);
+    assert.match(pass.data.message_zh, /前7小时，每期限购1次/);
+    assert.equal(window.queries.length + pass.queries.length, 0);
+    const quantity = await article('<p>架空名の3つの特典</p>', text => text.includes('3') ?
+      'ZXQNAMEAZAQXZ的三个特典' : 'ZXQNAMEAQXZ的ZXQNAMEBQXZ个特典');
+    assert.equal(quantity.data.message_zh, '<p>名称的3个特典</p>');
+    assert.equal(quantity.queries.length, 2);
     const retry = await article(numbers, text => text.startsWith('名称') ? '名称在3月登场12次。' : '某人在3月登场12次。');
     assert.strictEqual(retry.data.message_zh, '<p>名称在3月登场12次。</p>');
     assert.strictEqual(retry.data.translation_state, 'complete');

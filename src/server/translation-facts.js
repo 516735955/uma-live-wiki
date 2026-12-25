@@ -34,7 +34,7 @@ function restoreDateBoundaries(source, translated) {
 const quantitativeTerms = [
   [/最大|上限|最多|不超过|以下/g, 'maximum'],
   [/最小|最低|至少|不低于|以上/g, 'minimum'],
-  [/回限り|回限定|次为限|次限定|限(?:抽|购|用)?\s*(?=\d)|(?<=\d)次为止/g, 'limit'],
+  [/回限り|回限定|回まで(?=購入)|次为限|次限定|限(?:抽|购|用)?\s*(?=\d)|(?<=\d)次为止/g, 'limit'],
   [/不限(?:次数)?|無制限|制限なし/g, 'unlimited'],
   [/円|日[元圆]|JPY/gi, 'JPY'],
   [/ドル|美元|USD/gi, 'USD'],
@@ -51,7 +51,7 @@ const units = [
   ['ポンド|英镑|GBP', 'GBP'], ['頭|头|匹', 'horse'], ['人|名|位', 'person'],
   ['時間|小时|小時', 'hour'], ['分間|分钟|分鐘|分(?!之)', 'minute'], ['秒間|秒', 'second'],
   ['キロメートル|公里|千米|km\\b', 'km'], ['メートル|米|m\\b', 'm'],
-  ['着|名次', 'placing'], ['回|次', 'times'], ['個|个', 'item'],
+  ['着|名次', 'placing'], ['回|次', 'times'], ['個|个|つ(?=の|を|に|から|[、。]|$)', 'item'],
 ];
 const unitsPattern = units.map(([pattern]) => '(' + pattern + ')').join('|');
 const quantityPattern = new RegExp('(\\d+(?:[.,]\\d+)*)\\s*([千万萬億亿]?)\\s*(?:' + unitsPattern + ')', 'gi');
@@ -75,7 +75,7 @@ function bounds(value) {
     const after = text.slice(match.index + match[0].length).replace(/^\s*(?:万円|万日元|日元|円|元|個|个|頭|匹|人|名|回|次|歳|岁|%|件|枚|张)?\s*/, '');
     if (/(?:最多|最大|上限(?:为)?|不超过)\s*$/.test(before) || /^以下/.test(after)) facts.push('max:' + match[0]);
     if (/(?:至少|最少|最低|不低于)\s*$/.test(before) || /^以上/.test(after)) facts.push('min:' + match[0]);
-    if (/(?:约|約|大约|大概)\s*$/.test(before) || /^(?:程度|左右)/.test(after)) facts.push('approx:' + match[0]);
+    if (/(?:约|約|大约|大概)\s*$/.test(before) || /^(?:程度|左右|頃)/.test(after)) facts.push('approx:' + match[0]);
   }
   return facts.join('|');
 }

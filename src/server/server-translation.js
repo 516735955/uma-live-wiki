@@ -259,12 +259,15 @@ exports.createService = function (deps) {
 
   // Retry only the rejected line. Use literal glossary names when tokens were
   // lost, or protect the numbers when the provider rewrote numeric prose.
-  async function recoverLine(source, query, terms, signal, lang) {
+  async function recoverLine(source, query, terms, signal, lang, namesRestored) {
     if (signal?.aborted || /ZXQINLINE|https?:\/\//i.test(source)) return '';
     const literal = terms.normalize(source);
-    const alternate = literal !== source
+    // A name and a quantity can occur on the same line. If the first
+    // request exposed digits, retry with the quantities protected too.
+    const protectedLine = terms.protect(source);
+    const alternate = literal !== source && !(namesRestored && /\d/.test(query) && !/\d/.test(protectedLine.text))
       ? { text: literal, restore: value => value }
-      : terms.protect(source);
+      : protectedLine;
     if (alternate.text === query || alternate.text.length > 950 ||
         alternate.text.replace(/ZXQNAME[A-Z]+QXZ/g, '#') === query.replace(/ZXQNAME[A-Z]+QXZ/g, '#')) return '';
     const reply = await fetchTranslation(alternate.text, signal, lang);
@@ -313,7 +316,7 @@ exports.createService = function (deps) {
                   translationFactsMatch(protectedText.text, t) &&
                   starFactsMatch(text, candidate) &&
                   !untranslatedJapanese(protectedText.text, t);
-              const value = accepted ? candidate : await recoverLine(text, protectedText.text, terms, signal, lang);
+              const value = accepted ? candidate : await recoverLine(text, protectedText.text, terms, signal, lang, !!restored);
               if (!value) {
                 failure.reason = 'validation';
                 await retainRejection(rejectedKey, { source: text, candidate: restored || t });
@@ -437,11 +440,13 @@ exports.createService = function (deps) {
             let dirty = false;
             for (let i = 0; i < lines.length; i++) {
               let value = "";
+              let namesRestored = false;
               if (j.trans_result[i].src === protectedLines[i].text) {
                   const restored = protectedLines[i].restore(
                     require('./translation-facts.js').restoreDateBoundaries(protectedLines[i].text, j.trans_result[i].dst),
                 );
                 if (restored && !/ZXQNAME|QXZ/i.test(restored.replace(/ZXQINLINE[A-Z]QXZ/g, ''))) {
+                  namesRestored = true;
                   // Ratings are facts. Baidu sometimes adds a star to a leading ★★★.
                   const rating = lines[i].match(/^★+/);
                   const candidate = rating
@@ -466,7 +471,7 @@ exports.createService = function (deps) {
                     value = candidate;
                 }
               }
-              if (!value) value = await recoverLine(lines[i], protectedLines[i].text, terms, signal, lang);
+              if (!value) value = await recoverLine(lines[i], protectedLines[i].text, terms, signal, lang, namesRestored);
               if (!value) {
                 await retainRejection('rejected:' + translationKeyWithTerms(lines[i], terms, lang), { source: lines[i], candidate: j.trans_result[i].dst });
                 value = lines[i];

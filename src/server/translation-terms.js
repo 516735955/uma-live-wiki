@@ -99,6 +99,12 @@ function createTerms(terms) {
   return {
     revision,
     localJapanese(source) {
+      const period = source.match(/^((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})頃\s*[～~]\s*((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})$/u);
+      if (period) return period[1] + ' 左右 ～ ' + period[2];
+      const purchase = source.match(/^(\d+)\. プレミアムパスは、トレーニングパスの集計期間開始時から、集計期間終了の(\d+)時間前までの間に、(\d+)回まで購入できます。$/u);
+      if (purchase) return purchase[1] + '. 高级通行证的购买时间为本期训练通行证统计开始后至统计结束前' +
+        purchase[2] + '小时，每期限购' + purchase[3] + '次。';
+      if (/^[・●■]?\s*女神像$/u.test(source)) return source;
       const stay = source.match(/^(\d+)泊(\d+)日(からご都合にあわせて自由に設定可能)?$/u);
       if (stay) return stay[2] + ' 天 ' + stay[1] + ' 晚' + (stay[3] ? '起，可按个人安排自由选择行程时长' : '');
       if (/^[・●■]?\s*交流会$/u.test(source)) return source;
