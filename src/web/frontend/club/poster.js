@@ -13,6 +13,10 @@ const paths = {
   solo:'M5 3h14v18H5zM8 6h8M8 17h8M8 10h4',
   duo:'M2 4h9v16H2zM13 4h9v16h-9zM5 15h3M16 15h3',
   seats:'M3 4h18v16H3zM3 9h18M3 15h18M9 4v16',
+  folder:'M3 6h7l2 2h9v12H3zM3 6V4h7l2 2',
+  person:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 8 0 0 1 16 0',
+  design:'M3 3h7v10H3zM14 3h7v5h-7zM3 17h7v4H3zM14 12h7v9h-7z',
+  copy:'M4 7V4h16v3M12 4v16M8 20h8',
   send:'M21 3 3 10l8 3 3 8 7-18zm0 0L11 13',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   expand:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',
@@ -42,7 +46,7 @@ export default function mount(ctx) {
   const count = {solo:1,seats:3,duo:2}[mode];
   const key = 'paper-'+mode;
   const controls = {person:'主角',design:'版式',copy:'文字'};
-  let selected=0, panel='person', pending=false, ready=false;
+  let selected=0, panel=mode==='solo'?'design':'person', pending=false, ready=false;
   let reply = letter?.response || letter?.reply, comparison=false;
   const undo=[];
   const editing = ()=>!letter || (!letter.owner && !reply && mode!=='solo');
@@ -108,17 +112,16 @@ export default function mount(ctx) {
   const byId=id=>people.get(id);
   const filled=()=>s.slots.filter(a=>a.id);
   const q=selector=>root.querySelector(selector);
+  const utility=(action,title,art,extra='')=>`<button data-do="${action}" ${extra} title="${title}" aria-label="${title}">${icon(art)}<span>${title}</span></button>`;
   root.innerHTML=`<section class="poster-studio">
-    ${letter ? `<div class="ps-letter"><strong>${esc(letter.title)}</strong><button data-do="new">自己做一张 ${icon('arrow')}</button></div>`:
+    ${letter ? `<div class="ps-letter"><strong>${esc(letter.title)}</strong>${editing()?`<button data-do="new">自己做一张 ${icon('arrow')}</button>`:''}</div>`:
     `<nav class="ps-nav" aria-label="海报类型">${Object.entries(modes).map(([id,name])=>`<a href="?mode=${id}" ${id===mode?'aria-current="page"':''}>${icon(id)}${name}</a>`).join('')}</nav>`}
-    <div class="ps-work">
-      <figure class="ps-proof">
-        <div class="ps-stage"><canvas aria-label="海报预览" role="img" width="1440" height="1800"></canvas><div class="ps-drying" role="status">正在排印…</div></div>
-        <figcaption><button data-do="undo">${icon('undo')}撤销</button><span class="ps-hint"></span>${letter?'':'<button data-do="archive">作品夹</button>'}
-        <button data-do="preview" data-output>${icon('expand')}大图</button></figcaption>
-      </figure>
-      <div class="ps-tools"></div>
-    </div>
+
+    <figure class="ps-proof">
+      <div class="ps-stage"><canvas aria-label="海报预览" role="img" width="1440" height="1800"></canvas><div class="ps-drying" role="status">正在排印…</div></div>
+      <figcaption>${utility('undo','撤销','undo')}${letter?'':utility('archive','作品夹','folder')}${utility('preview','大图','expand','data-output')}</figcaption>
+    </figure>
+    <div class="ps-tools"></div>
   </section>`;
   const canvas=q('canvas'), stage=q('.ps-stage'), tools=q('.ps-tools');
   let revision=0, currentArt=null, frame;
@@ -127,12 +130,20 @@ export default function mount(ctx) {
     const song=singles(data.slots[0].id).find(x=>x.id===data.songId);
     return {...data,mode,song,slots:data.slots.map((a,i)=>({...a,image:art[i],character:byId(a.id),crop:a.crops[data.format]}))};
   }
+  function templateColor(template) {
+    return template==='birthday' && s.template!=='birthday' && s.color==='moon' ? 'sun' : s.color;
+  }
   function draw() {
     if (!currentArt) return;
     const sheet=pack(s,currentArt);
     paint(canvas,sheet);
     tools.querySelectorAll('[data-style-preview]').forEach(preview=>{
-      paint(preview,{...sheet,format:'portrait',template:preview.dataset.stylePreview},.25);
+      const template=preview.dataset.stylePreview;
+      const a=sheet.slots[0];
+      const autoLine=Object.values(soloLines).includes(a.line);
+      paint(preview,{...sheet,format:'portrait',template,
+        color:templateColor(template),song:sheet.song||singles(a.id)[0],
+        slots:[{...a,line:autoLine?soloLines[template]:a.line,crop:a.crops.portrait}]},.4);
     });
     canvas.setAttribute('aria-label',modes[mode]+' · '+(filled().length?filled().map(a=>byId(a.id).name+' '+a.line).join('，'):'请选择下方的一席'));
   }
@@ -147,17 +158,15 @@ export default function mount(ctx) {
     const bar=q('figcaption');
     bar.querySelector('[data-do=undo]').hidden=!editing();
     bar.querySelector('[data-do=undo]').disabled=!undo.length;
-    bar.querySelector('.ps-hint').textContent=ready ? (editing() ? (filled().length?'拖动取景，轻点换人':'选一位就可以回信') : '1440 × '+heights[s.format]*2) : '';
   }
   async function refresh() {
     const token=++revision;
     ready=false;
     currentArt=null;
     stage.style.setProperty('--ps-ratio',720/heights[s.format]);
-    stage.classList.add('is-drying');
+    if (!stage.classList.contains('has-art')) stage.classList.add('is-drying');
     canvas.classList.toggle('is-fixed',!editing());
-    const busy=q('.ps-drying');
-    busy.textContent='正在排印…';
+    stage.setAttribute('aria-busy','true');
     syncButtons();
     const pics=await Promise.all(s.slots.map(a=>artwork(byId(a.id),a.uniform)));
     await font;
@@ -165,10 +174,12 @@ export default function mount(ctx) {
     currentArt=pics;
     draw();
     stage.classList.remove('is-drying');
+    stage.classList.add('has-art');
+    stage.setAttribute('aria-busy','false');
     ready=true;
     syncButtons();
     if (pics.some((img,i)=>!img && s.slots[i].id)) toast('角色图片暂未加载，已切换为字标版。');
-    else if (pics.some((img,i)=>img?.school && !s.slots[i].uniform && byId(s.slots[i].id)?.costume)) q('.ps-hint').textContent='胜负服加载失败，已换校园装';
+    else if (pics.some((img,i)=>img?.school && !s.slots[i].uniform && byId(s.slots[i].id)?.costume)) toast('胜负服加载失败，已换校园装');
   }
 
   function avatars() {
@@ -183,31 +194,34 @@ export default function mount(ctx) {
   function range() {
     return `<div class="ps-zoom"><label for="ps-zoom">${icon('crop')}取景</label><input id="ps-zoom" type="range" min="54" max="230" value="${Math.round(crop().zoom*100)}"><button data-do="reset">${icon('reset')}复位</button></div>`;
   }
+  function picker() {
+    const a=active(), c=byId(a.id);
+    return `<button class="ps-person" data-do="pick">${c ? `<img src="${esc(c.avatar)}" alt=""><strong>${esc(c.name)}</strong>更换`:`${icon('plus')} 选择${mode==='duo'?'接唱的人':esc(a.label)}`}${icon('arrow')}</button>`;
+  }
   function person() {
     const a=active(), c=byId(a.id);
     const alternate=mode==='seats' || (mode==='duo' && !letter);
-    return `<button class="ps-person" data-do="pick">${c ? `<img src="${esc(c.avatar)}" alt=""><span><strong>${esc(c.name)}</strong><small>${esc(c.jp)}</small></span>更换`:`${icon('plus')} 选择${mode==='duo'?'接唱的人':esc(a.label)}`}${icon('arrow')}</button>
+    return `${mode==='solo'?'':picker()}
       ${c ? `<div class="ps-look"><span>服装</span>${['胜负服','校园装'].map((name,i)=>`<button data-uniform="${i}" aria-pressed="${(a.uniform||!c.costume)===!!i}" ${!i&&!c.costume?'disabled':''}>${name}</button>`).join('')}</div>
       ${range()}`:''}
       ${alternate ? `<div class="ps-move">${mode==='seats'?`<button data-do="swap">${icon('swap')} 调换席位</button>`:`<button data-do="swap">${icon('swap')} 交换领唱</button>`}
         ${(mode==='seats'||selected===1)&&c?`<button data-do="clear">清空此位</button>`:''}</div>`:''}
-      ${mode==='duo' && letter && c?textInput():''}
-      ${mode==='solo' ? `<div class="ps-shortcut"><button data-panel="copy"><span>${esc(a.line || '写一行寄语')}</span>${icon('arrow')}</button></div>` : ''}`;
+      ${mode==='duo' && letter && c?textInput():''}`;
   }
 
   function design() {
     const tracks=singles(active().id);
-    const switcher=(name,set,value)=>`<div class="ps-switch">${Object.entries(set).map(([id,label])=>`<button data-${name}="${id}" aria-pressed="${value===id}">${name==='color'?`<i style="background:${colors[id][1]}"></i>`:''}${label}</button>`).join('')}</div>`;
+    const switcher=(name,set,value)=>`<div class="ps-switch ps-${name}">${Object.entries(set).map(([id,label])=>`<button data-${name}="${id}" aria-pressed="${value===id}">${name==='color'?`<i style="--tone:${colors[id][1]}"></i>`:name==='format'?'<i></i>':''}${label}</button>`).join('')}</div>`;
     return `${mode==='solo' ? `<div class="ps-templates">${Object.entries(layouts).map(([id,title])=>`<button data-template="${id}" aria-pressed="${s.template===id}"><canvas data-style-preview="${id}" aria-hidden="true"></canvas>${title}</button>`).join('')}</div>`:''}
-      <label>配色</label>${switcher('color',palettes,s.color)}
-      <label>画幅</label>${switcher('format',formats,s.format)}
-      ${mode==='seats'&&!letter?`<label>一键换席签</label>${switcher('theme',{0:'入坑',1:'安可',2:'现场'},String(themes.findIndex(set=>set.every((v,i)=>s.slots[i].label===v))))}`:''}
-      ${mode==='solo' && s.template==='vinyl' ? `<button class="ps-track" data-do="track" ${tracks.length?'':'disabled'}>${esc(tracks.length ? songs.find(x=>x.id===s.songId)?.name || '选一首她唱过的歌' : '将附上她的角色档案')}${icon('arrow')}</button>`:''}`;
+      ${mode==='solo' && s.template==='vinyl' ? `<button class="ps-track" data-do="track" ${tracks.length?'':'disabled'}>${esc(tracks.length ? songs.find(x=>x.id===s.songId)?.name || '选一首她唱过的歌' : '将附上她的角色档案')}${icon('arrow')}</button>`:''}
+      ${switcher('color',palettes,s.color)}
+      ${switcher('format',formats,s.format)}
+      ${mode==='seats'&&!letter?switcher('theme',{0:'入坑',1:'安可',2:'现场'},String(themes.findIndex(set=>set.every((v,i)=>s.slots[i].label===v)))):''}`;
   }
   function textInput() {
     const a=active();
     const limit=mode==='solo'?64:36;
-    return `<label class="ps-counter" for="ps-line">${mode==='duo' ? selected===1?'你来接下一句':'第一句' : '想写在海报上的话'}<output>${a.line.length} / ${limit}</output></label>
+    return `<label class="ps-counter" for="ps-line">${mode==='duo' ? selected===1?'你来接下一句':'第一句' : '寄语'}<output>${a.line.length} / ${limit}</output></label>
        <textarea id="ps-line" data-field="line" maxlength="${limit}" rows="2" placeholder="这一刻，你想说什么？">${esc(a.line)}</textarea>`;
   }
   function lettering() {
@@ -244,21 +258,22 @@ export default function mount(ctx) {
     }
     const locked=mode==='duo' && letter;
     const available=Object.entries(controls).filter(([id])=>!(locked && id==='design'));
-    return `${avatars()}<nav class="ps-tabs" aria-label="编辑海报">${available.map(([id,label])=>`<button data-panel="${id}" aria-pressed="${panel===id}">${label}</button>`).join('')}</nav>
+    return `${mode==='solo'?picker():avatars()}<nav class="ps-tabs" aria-label="编辑海报">${available.map(([id,label])=>`<button data-panel="${id}" aria-pressed="${panel===id}">${icon(id)}${label}</button>`).join('')}</nav>
       <section class="ps-fields">${panel==='person'?person():panel==='design'?design():lettering()}</section>`;
   }
   function footer() {
-    const main=mode==='solo'?'分享作品':mode==='seats'?'邀请朋友填席':'给朋友留一半';
+    const main=mode==='solo'?'分享':mode==='seats'?'邀好友填席':'邀请接唱';
     let action;
-    if (!editing()) action=`<button data-do="new">用这套版式</button>`;
+    if (!editing()) action=`<button data-do="new">用同款</button>`;
     else if (letter) action=`<button data-do="respond">${icon('send')}${mode==='duo'?'送回合图':'交给朋友'}</button>`;
     else action=`<button data-do="share" data-output>${icon('send')}${main}</button>`;
-    const prompt=letter ? (editing() ? '只交一次，回应只对你们两人可见。' : '这张作品在「回信」中保留 30 天。') :
-      {solo:'生成链接后，收到的人可查看成图和署名。',duo:'只发出左联，右联留给朋友来接。',seats:'先发出席签，朋友作答后再交换推单。'}[mode];
-    return `<div class="ps-publish"><p>${prompt}</p><div><button data-do="export" data-output>${icon('download')}保存图片</button>${action}</div></div>`;
+    const prompt=letter ? (editing() ? '仅可提交一次，只有你们两人可见。' : '') :
+      {solo:'',duo:'只分享左联，右联留给朋友。',seats:'先分享席签，朋友填好后再交换推单。'}[mode];
+    return `<div class="ps-publish"><div><button data-do="export" data-output>${icon('download')}保存</button>${action}</div>${prompt?`<p>${prompt}</p>`:''}</div>`;
   }
   function render(reload=true) {
-    tools.innerHTML=panelHTML()+footer();
+    tools.dataset.active=panel;
+    tools.innerHTML='<div class="ps-editor">'+panelHTML()+'</div>'+footer();
     if (reload) refresh();
     else { syncButtons(); if (panel==='design') redraw(); }
   }
@@ -324,6 +339,7 @@ export default function mount(ctx) {
       letter.secret=result.secret;
       save(localKey,null);
       s=start();
+      q('.ps-letter [data-do=new]')?.remove();
       toast('送到了，在「回信」里能再次打开。');
       render();
       window.scrollTo({top:0,behavior:'instant'});
@@ -376,6 +392,7 @@ export default function mount(ctx) {
       const d=dialog('海报大图',`<img src="${link}" alt="海报成图">
         <p>PNG · ${source.width} × ${source.height} 像素</p>
         <div class="ps-pair"><button data-save>保存 PNG</button>${shareable?'<button data-share>分享图片</button>':''}</div>`);
+      d.classList.add('ps-lightbox');
       d.querySelector('[data-save]').onclick=download;
       const share=d.querySelector('[data-share]');
       if (share) share.onclick=async()=>{
@@ -478,7 +495,12 @@ export default function mount(ctx) {
       if (!active().id) { render(false); return selectPerson(); }
       return render(false);
     }
-    if (data.panel) { panel=data.panel; return render(false); }
+    if (data.panel) {
+      panel=data.panel;
+      render(false);
+      q('.ps-tabs [aria-pressed=true]').focus({preventScroll:true});
+      return;
+    }
     if (action==='pick') return selectPerson();
     if (action==='swap') return swap();
     if (action==='track') {
@@ -507,7 +529,7 @@ export default function mount(ctx) {
       record();
       if (data.template) {
         if (Object.values(soloLines).includes(active().line)) active().line=soloLines[data.template];
-        if (data.template==='birthday' && s.template!=='birthday' && s.color==='moon') s.color='sun';
+        s.color=templateColor(data.template);
         s.template=data.template;
         if (s.template==='vinyl' && !s.songId) s.songId=singles(active().id)[0]?.id || '';
       }
@@ -558,12 +580,16 @@ export default function mount(ctx) {
       if (!canChange(i)) return;
       selectedBefore=selected;
       selected=i;
-      record();
-      drag={x,y,rect:r,crop:copy(crop()),changed:false,lettering:active().id && (mode==='seats'&&filled().length>1?x>.47:y>1-210/heights[s.format])};
+      const rows=mode==='seats' && filled().length>1;
+      const onText=rows ? (filled().indexOf(active())===1 ? x<.5 : x>.5) : y>1-210/heights[s.format];
+      drag={x,y,rect:r,crop:copy(crop()),changed:false,lettering:active().id && onText};
     }
     fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     canvas.setPointerCapture(e.pointerId);
-    if (fingers.size===2) { drag.distance=distance(); drag.zoom=crop().zoom; drag.changed=true; }
+    if (fingers.size===2) {
+      if (!drag.changed) record();
+      drag.distance=distance(); drag.zoom=crop().zoom; drag.changed=true;
+    }
   };
   canvas.onpointermove=e=>{
     if (!fingers.has(e.pointerId)) return;
@@ -573,9 +599,10 @@ export default function mount(ctx) {
       const dx=(e.clientX-drag.rect.left)/drag.rect.width-drag.x;
       const dy=(e.clientY-drag.rect.top)/drag.rect.height-drag.y;
       if (!drag.changed && Math.abs(dx)+Math.abs(dy)<.015) return;
+      if (!drag.changed) record();
       drag.changed=true;
       const vertical=mode==='seats'?filled().length:1;
-      Object.assign(crop(),fit({...drag.crop,x:drag.crop.x+dx*(mode==='solo'?1:2.2),y:drag.crop.y+dy*vertical}));
+      Object.assign(crop(),fit({...drag.crop,x:drag.crop.x+dx*(mode==='duo'?2:vertical>1?720/404:1),y:drag.crop.y+dy*vertical}));
     }
     redraw();
   };

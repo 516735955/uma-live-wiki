@@ -1,3 +1,5 @@
+import { standee, warmCast } from './stage-art.js';
+
 const modes = {guess:'猜我本命',roles:'角色杯',songs:'歌曲杯',match:'默契赛'};
 const prompts = [
   '最后一首安可，交给谁？','谁来唱响今晚的第一首歌？','雨停以后，想和谁并肩走回去？',
@@ -121,18 +123,20 @@ export default function mount(ctx) {
   }
   const active=()=>elimination?bracket(state.draw,state.votes).match:state.questions[state.index];
   const cursor=()=>elimination?state.votes.length:state.index;
+  const swap='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4" stroke-linecap="round"/></svg>';
+  const write='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1L21 7l-4-4L5 15Zm10-14 4 4"/></svg>';
   function card(id,i,allowEdit) {
     const c=byID.get(id),track=song(id);
-    const cast=track?c.cast.map(k=>byID.get(k)?.name).filter(Boolean):[];
-    const desc=track?(cast.slice(0,3).join('、')+(cast.length>3?' 等 '+cast.length+' 人':'') || c.album):c.jp;
     const selected=!elimination && state.votes[state.index]===i;
-    return `<article class="cp-entry ${track?'track':''} ${selected?'voted':''}" style="--tint:${/^#[\da-f]{6}$/i.test(c.color)?c.color:'#cc7260'}">
-      <button class="cp-vote" data-do="vote" data-i="${i}" aria-label="选${name(id)}" aria-pressed="${selected}">
-        <span class="cp-pic"><img src="${e(c.art)}" alt="" class="${c.art?.includes('/illustrations/')?'full':''}"></span>
-        <span class="cp-name"><b>${name(id)}</b><small>${e(desc)}</small></span>
-        <span class="cp-vote-text">${heart}${selected?'已选':letter && mode==='guess'?'我猜你选'+(track?'这首':'她'):track?'投给这首':'投给她'}</span>
+    const image=track?`<img src="${e(c.avatar || c.art)}" alt="" decoding="async">`:`<span class="cp-figure" data-actor="${e(id)}"></span>`;
+    const title=track?c.cast.map(k=>byID.get(k)?.name).filter(Boolean).join('、') || c.album:c.jp;
+    return `<article class="cp-entry ${track?'track':''} ${selected?'voted':''}">
+      <button class="cp-vote" data-do="vote" data-i="${i}" aria-label="选${name(id)}" aria-pressed="${selected}" title="${e(title)}">
+        <span class="cp-pic">${image}</span>
+        <span class="cp-name"><b>${name(id)}</b></span>
+        <span class="cp-vote-text">${heart}${selected?'已投票':letter && mode==='guess'?'猜这票':track?'投给这首':'投给她'}</span>
       </button>
-      ${allowEdit?action('replace','换'+(track?'歌':'人'),'cp-replace',`data-i="${i}"`):''}
+      ${allowEdit?action('replace',swap,'cp-replace',`data-i="${i}" aria-label="换${track?'歌':'人'}，当前${name(id)}"`):''}
       ${track?action('listen',play+'试听','cp-listen',`data-id="${e(id)}"`):''}
     </article>`;
   }
@@ -147,25 +151,29 @@ export default function mount(ctx) {
     const tag=elimination?'留一张返场票':letter && mode==='guess'?'这票我最有把握':'最难选的一票';
     const title=elimination?topicSet[state.topic]:q.text;
     const context=elimination?(q.size===2?'决赛':q.size+' 进 '+q.size/2):
-      mode==='match'?'各投一票，看看你们有多合拍':letter?'猜猜朋友把票给了谁':'选好三票，发给朋友猜';
+      mode==='match'?'测测你们的默契':letter?'猜猜朋友把票给了谁':'投三票，给朋友猜';
+    const note=!(letter&&mode==='guess');
     return `<div class="cp-stage">
-      <div class="cp-meter"><strong>${context}</strong><span>${i+1} / ${n}</span></div>
-      <progress value="${i+1}" max="${n}"></progress>
+      <div class="cp-meter">
+        <strong>${context}</strong>
+        <div class="cp-runs">${Array.from({length:Math.min(8,n)},(_,j)=>`<i class="${j<Math.floor((i+1)*Math.min(n,8)/n)?'lit':''}"></i>`).join('')}</div>
+        <span>${i+1} / ${n}</span>
+      </div>
       <h2>${e(title)}</h2>
-      <div class="cp-choices">${q.pair.map((id,k)=>card(id,k,!letter && (!elimination||!i))).join('')}<i aria-hidden="true">VS</i></div>
-      <div class="cp-detail">
-        ${action('pin',stamp+(state.pin===i?(elimination?'已留返场票':'已盖章'):tag),'cp-pin',`aria-pressed="${state.pin===i}"`)}
-        ${mode==='match'?action('skip','不熟，跳过','cp-link'):''}
-        ${letter && mode==='guess'?'':`<input data-note maxlength="60" aria-label="这一票的理由" placeholder="写下这一票的理由（选填）" value="${e(state.notes[i])}">`}
-      </div>
-      ${letter&&mode==='match'?'<small>写下的理由会随这次投票一起寄给邀请人。</small>':''}
+      <div class="cp-choices">${q.pair.map((id,k)=>card(id,k,!letter && (!elimination||!i))).join('')}
+        <i aria-hidden="true">VS</i></div>
       <div class="cp-controls">
-        ${i?action('back','上一步','cp-link'):!letter?action('edit',elimination?'调整签表':'更换题目','cp-link'):'<span></span>'}
-        ${elimination?`<span>点选晋级 · 剩余 ${n-i} 票</span>`:
-          action('next',i+1===n?(letter?'交卷，揭晓答案':'预览邀请'):'下一票','cp-primary',picked?'':'disabled')}
-        ${i && !letter?action('reset','重新开局','cp-link'):'<span></span>'}
+        <div>${i?action('back','上一票','cp-link'):!letter?action('edit',elimination?'调整签表':'改题','cp-link'):''}
+        ${i && !letter?action('reset','重开','cp-link'):''}
+        ${!letter && !i && latest().length?action('history','票根','cp-link'):''}</div>
+        <div>${mode==='match'?action('skip','跳过','cp-link'):''}
+        ${action('pin',stamp,'cp-pin',`aria-label="${tag}" title="${tag}" aria-pressed="${state.pin===i}"`)}
+        ${note?action('note',write,'cp-note',`aria-label="写投票理由" title="写投票理由" aria-expanded="${!!state.notes[i]}"`):''}</div>
+        ${elimination?'':action('next',i+1===n?(letter?'揭晓答案':'预览邀请'):'下一票','cp-primary',picked?'':'hidden')}
       </div>
-      ${!letter && !i && latest().length?action('history','回看以前的选择','cp-link'):''}
+      ${note?`<div class="cp-detail" ${state.notes[i]?'':'hidden'}>
+        <input data-note maxlength="60" aria-label="这一票的理由" placeholder="${letter?'理由会随回信寄出':'写下这一票的理由'}" value="${e(state.notes[i])}">
+      </div>`:''}
     </div>`;
   }
   function setup() {
@@ -174,7 +182,7 @@ export default function mount(ctx) {
       ${elimination?`<div class="cp-sizes">${[8,16,32].map(n=>action('size',n+' 强','',`data-i="${n}" aria-pressed="${n===ids.length}"`)).join('')}</div>
         <div class="cp-themes">${topicSet.map((t,i)=>action('topic',t,'',`data-i="${i}" aria-pressed="${state.topic===i}"`)).join('')}</div>`:
         state.questions.map((q,i)=>`<label class="cp-custom">第 ${i+1} 票<input maxlength="42" data-question="${i}" value="${e(q.text)}"></label>`).join('')}
-      <p>点头像替换候选，同一张签表不重复出场。</p>
+      <p>点图片即可换${isMusic?'歌':'人'}。</p>
       <div class="cp-draw">${ids.map((id,i)=>action('change',avatar(id)+name(id),'',`data-i="${i}"`)).join('')}</div>
       <footer>${action('random','换一批')+action('ready','开始投票','cp-primary')}</footer></section>`;
   }
@@ -189,15 +197,15 @@ export default function mount(ctx) {
     const qs=questionList();
     return `<section class="cp-panel">
       <h2>${elimination?'挑三票给朋友猜':'发出这张邀请'}</h2>
-      <p>${elimination?'只选首轮，后面的晋级结果会泄题。':'交卷前，朋友看不到你的答案。'}</p>
+      <p>${elimination?'只选首轮，后面的晋级结果会泄题。':'拿到链接的人交卷后才能看到答案。'}</p>
       ${qs.map((q,i)=>`<div class="cp-row">
         ${elimination?`<input type="checkbox" aria-label="选择第 ${i+1} 票" value="${i}" data-vote ${state.chosen.includes(i)?'checked':''}>`:''}
         <div><b>${e(q.text)}</b><span>${q.pair.map((id,k)=>`<span class="${state.votes[i]===k?'cp-my':''}">${avatar(id)}${name(id)}</span>`).join(' / ')}</span>
         ${state.notes[i]?`<label><input type="checkbox" data-publish value="${i}"> 揭晓时附上「${e(state.notes[i])}」</label>`:''}</div>
       </div>`).join('')}
-      ${mode!=='match'&&!qs.some(q=>song(q.pair[0]))?'<label class="cp-relay"><input type="checkbox" data-relay checked> 用首张选票，给朋友留半张返场海报</label>':''}
+      ${mode!=='match'&&!qs.some(q=>song(q.pair[0]))?'<label class="cp-relay"><input type="checkbox" data-relay checked> 用第一票邀请朋友合做海报</label>':''}
       <footer>${action('return','再想想')+action('send','生成邀请','cp-primary')}</footer>
-      <p>任何拿到邀请链接的人都可以作答，交卷后能看到你勾选的理由。</p></section>`;
+      </section>`;
   }
   function results() {
     const {rounds,winner}=bracket(state.draw,state.votes);
@@ -208,11 +216,14 @@ export default function mount(ctx) {
     const previous=other?bracket(other.draw,other.votes).rounds:[];
     const changed=rounds.filter((r,i)=>previous[i]?.pair.join()===r.pair.join() && r.vote!==previous[i].vote);
     return `<section class="cp-panel cp-final">
-      <img class="cp-cup" src="/media/battle/cup.svg" alt=""><p>${topicSet[state.topic]}</p><h2>${name(winner)}</h2>
+      <div class="cp-crowned">
+        ${isMusic?`<img class="cp-cover" alt="" src="${e(byID.get(winner).art)}">`:`<div class="cp-figure" data-actor="${e(winner)}"></div>`}
+        <div><img class="cp-cup" src="/media/battle/cup.svg" alt="冠军"><h2>${name(winner)}</h2><p>${topicSet[state.topic]}</p></div>
+      </div>
       ${other?`<p>同一签表，换了问题。有 ${changed.length} 场对决，你改了票。</p>`:''}
-      <div class="cp-winners">${[winner,plus].map((id,i)=>`<div>${avatar(id)}<span>${i?(isMusic?'散场曲':'返场搭档'):'本届冠军'}</span><b>${name(id)}</b></div>`).join('')}</div>
+      <div class="cp-partner">${avatar(plus)}<span>${isMusic?'散场曲':'返场搭档'}</span><b>${name(plus)}</b></div>
       <footer>${state.draw.length>=8?action('preview','选三票给朋友猜','cp-primary'):''}${action(isMusic?'playlist':'duo',isMusic?'收藏我的曲单':'做双人返场海报')}</footer>
-      <footer>${action('theme','原班人马换个主题')+action('reset','重抽签表')+action('history','我的票根')}</footer>
+      <footer>${action('theme','换个主题')+action('reset','重抽签表')+action('history','我的票根')}</footer>
       ${isMusic?action('four','让朋友改写四强','cp-link'):action('solo','为冠军做单推封面','cp-link')}
       <details><summary>回看全部 ${rounds.length} 票 · 换${isMusic?'散场曲':'返场搭档'}</summary>${rounds.map((r,i)=>`<div class="cp-row">
         <div><b>${r.size===2?'决赛':r.size+' 强'} · ${name(r.pair[r.vote])}</b><span>另一边是 ${name(losers[i])}</span>${e(state.notes[i])}</div>
@@ -263,6 +274,12 @@ export default function mount(ctx) {
     if(!letter?.owner && !reveal) save(session,state);
     const page=historyOpen?archive:editing?setup:selecting?preview:letter?.owner||reveal?revealPage:state.done?results:ballot;
     root.innerHTML=frame(page());
+    root.querySelectorAll('[data-actor]').forEach(el=>standee(el,byID.get(el.dataset.actor)));
+    if(page===ballot && !isMusic){
+      const next=elimination ? bracket(state.draw,state.votes.concat(0)).match : state.questions[state.index+1];
+      if(next) warmCast(next.pair.map(id=>byID.get(id)));
+    }
+    window.scrollTo(0,0);
   }
   function remember(label) {
     save('seen',true);
@@ -302,16 +319,43 @@ export default function mount(ctx) {
     const i=Number(btn.dataset.i);
     if(op==='listen') return listen(id,btn);
     const at=cursor();
-    if(op==='pin') state.pin=state.pin===at?-1:at;
+    if(op==='note') {
+      const detail=root.querySelector('.cp-detail');
+      detail.hidden=!detail.hidden;
+      btn.setAttribute('aria-expanded',String(!detail.hidden));
+      if(!detail.hidden) detail.querySelector('input').focus();
+      return;
+    }
+    if(op==='pin') {
+      state.pin=state.pin===at?-1:at;
+      btn.setAttribute('aria-pressed',String(state.pin===at));
+      save(session,state);
+      return toast(state.pin!==at?'已取消标记':elimination?'这一票落选的搭档将返场':letter && mode==='guess'?'这是你最有把握的一票':'记下了最难选的一票');
+    }
     if(op==='vote' || op==='skip') {
       state.votes[at]=op==='skip'?-1:i;
-      if(elimination) {
-        if(state.votes.length===state.draw.length-1) {
-          state.done=true;
-          const win=bracket(state.draw,state.votes).winner;
-          remember(topicSet[state.topic]+' '+byID.get(win).name);
-        }
+      const cards=root.querySelectorAll('.cp-entry');
+      cards.forEach((card,index)=>{
+        const selected=index===state.votes[at];
+        card.classList.toggle('voted',selected);
+        card.querySelector('.cp-vote').setAttribute('aria-pressed',String(selected));
+        card.querySelector('.cp-vote-text').innerHTML=heart+(selected?'已投票':letter&&mode==='guess'?'猜这票':card.classList.contains('track')?'投给这首':'投给她');
+      });
+      if(!elimination) {
+        const next=root.querySelector('[data-do=next]');
+        next.hidden=false;
+        if(next.getBoundingClientRect().bottom>innerHeight) next.scrollIntoView({block:'nearest'});
+        save(session,state);
+        return;
       }
+      stop();
+      if(state.votes.length===state.draw.length-1) {
+        state.done=true;
+        const win=bracket(state.draw,state.votes).winner;
+        remember(topicSet[state.topic]+' '+byID.get(win).name);
+      }
+      save(session,state);
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches) await new Promise(resolve=>setTimeout(resolve,310));
     }
     if(op==='edit') editing=true;
     if(op==='size'||op==='random') {
@@ -342,6 +386,7 @@ export default function mount(ctx) {
       else state.index--;
     }
     if(op==='next') {
+      if(!Number.isInteger(state.votes[at]))return;
       if(state.index<state.questions.length-1) state.index++;
       else if(letter) {
         const result=await invite.reply({votes:state.votes,pin:state.pin,notes:mode==='match'?state.notes:[]});
@@ -389,7 +434,7 @@ export default function mount(ctx) {
       const {rounds,winner}=bracket(state.draw,state.votes);
       const losers=rounds.map(r=>r.pair[1-r.vote]);
       if(op==='playlist') {
-        save('playlist',[winner,...losers.reverse()]);toast('已收藏，在歌曲杯的「回看以前的选择」里重听');
+        save('playlist',[winner,...losers.reverse()]);toast('已收藏，在歌曲杯的「票根」里重听');
       } else if(op==='four') {
         const last=rounds.filter(r=>r.size===4).flatMap(r=>r.pair);
         return share({title:'我选出的四强，换你来排',text:'打开后可以换入自己的歌。',url:location.origin+location.pathname+'?mode=songs&four='+encodeURIComponent(last.join(','))});
@@ -397,6 +442,14 @@ export default function mount(ctx) {
     }
     render();
   }
+  document.addEventListener('keydown',event=>{
+    if(event.repeat||event.metaKey||event.ctrlKey||event.altKey||document.querySelector('dialog[open]')||
+      event.target.closest('input,textarea,button,a')||!root.querySelector('.cp-stage'))return;
+    const index=['ArrowLeft','ArrowRight'].indexOf(event.key);
+    const button=index>=0?root.querySelectorAll('.cp-vote')[index]:
+      event.key==='Enter'?root.querySelector('[data-do=next]:not([hidden])'):null;
+    if(button){event.preventDefault();button.click();}
+  });
   root.oninput=ev=>{
     if(ev.target.hasAttribute('data-note')) state.notes[cursor()]=ev.target.value;
     if(ev.target.hasAttribute('data-question')) state.questions[ev.target.dataset.question].text=ev.target.value;

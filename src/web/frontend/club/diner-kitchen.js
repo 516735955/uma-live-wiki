@@ -79,22 +79,22 @@ export function kitchen(ctx, {area,stage,art,avatar,publish}) {
     const companion = letter && (letter.owner ? letter.response?.meal : source);
     if (served) {
       return `<section class="dn-pad dn-after">
-        <h2>${valid(companion) ? '同一份心意，两种搭配' : '慢慢吃，今天不赶时间'}</h2>
-        <div class="dn-pair">${tray(meal,'我的托盘')}${valid(companion)?tray(companion,'朋友的托盘'):''}</div>
+        <h2>${valid(companion) ? '两份套餐' : '上菜啦！'}</h2>
+        ${valid(companion) ? `<div class="dn-pair">${tray(meal,'我的托盘')}${tray(companion,'朋友的托盘')}</div>` : ''}
         <p>${valid(companion) ? (companion.side === meal.side ? '你们都选了' + recipes[meal.side].full + '。' : '配餐换了，今天的味道也变了。')
-          : letter?.owner ? '菜单已送出，朋友完成后可以在回信里查看。' : '这份搭配记下了，下次来店还能再做。'}</p>
-        <div class="dn-actions">${!letter ? `<button class="dn-primary" data-act="share">把菜单递给朋友 ${icon('forward')}</button>` : ''}
+          : letter?.owner ? '菜单已送出，在回信里查看朋友的搭配。' : '已记住这份搭配，下次可以照旧。'}</p>
+        <div class="dn-actions">${!letter ? `<button class="dn-primary" data-act="share">${icon('share')} 分享菜单</button>` : ''}
           <button data-act="another">再做一份</button></div>
       </section>`;
     }
     return `<section class="dn-pad dn-build">
-      <h2>${letter ? '给朋友的菜单换一道配餐' : '今天给她做点什么？'}</h2>
+      ${letter ? '<h2>换一道配餐</h2>' : ''}
       ${letter ? '' : choose(mains,'main','主食')}
       ${choose(sides,'side','配餐')}
       <fieldset><legend>上菜顺序</legend><div class="dn-options">
         ${Object.entries(styles).map(([id,text]) => `<button data-item="order" data-id="${id}" aria-pressed="${meal.order===id}">${text}</button>`).join('')}
       </div></fieldset>
-      <label>菜名<input name="title" value="${esc(clean(meal.title))}" placeholder="给这份套餐取个名字" maxlength="20" autocomplete="off"></label>
+      <label>菜名<input name="title" value="${esc(clean(meal.title))}" placeholder="给套餐取名（选填）" maxlength="20" autocomplete="off"></label>
       <div class="dn-commit"><button data-act="flag" aria-pressed="${!!meal.garnish}"><span class="dn-flag"></span>${meal.garnish?'收起小旗':'插上小旗'}</button>
         <button class="dn-primary" data-act="serve">${letter ? '回赠托盘' : '上菜'} ${icon('forward')}</button></div>
     </section>`;
@@ -108,7 +108,7 @@ export function kitchen(ctx, {area,stage,art,avatar,publish}) {
           <div class="dn-speech"><b>${guests[i].name}</b><p>${speech()}</p></div>
           ${!letter ? `<div class="dn-cast">${guests.map((g,j) => `<button data-guest="${j}" aria-label="为${g.name}做饭" aria-pressed="${i===j}"><img src="${avatar(j)}" alt=""></button>`).join('')}</div>` : ''}
         </div>
-        <div class="dn-pass">${tray(meal)}</div>
+        <div class="dn-pass" data-order="${served ? meal.order : ''}">${tray(meal)}</div>
       </section>${arrange()}</div>`;
     if (!letter && !served) save('tray.draft',meal);
   }
@@ -117,6 +117,9 @@ export function kitchen(ctx, {area,stage,art,avatar,publish}) {
     if (served || (letter && key === 'main')) return;
     meal[key] = id;
     draw();
+    if (key === 'main' || key === 'side') {
+      area.querySelectorAll('.dn-pass .dn-dish')[key === 'main' ? 0 : 1].classList.add('dn-picked');
+    }
   }
 
   area.addEventListener('input', e => {

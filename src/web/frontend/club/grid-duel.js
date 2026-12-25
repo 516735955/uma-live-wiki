@@ -1,4 +1,4 @@
-import { icon, cellLabel, mix } from './grid-common.js';
+import { icon, cellLabel, mix, rules } from './grid-common.js';
 import { start, move, canSwap, colors, timeFor } from './grid-rules.js';
 
 export async function duel(ctx) {
@@ -9,13 +9,13 @@ export async function duel(ctx) {
   const canPlay = () => state && state.winner === null && (!room || room.view === state.turn);
   const nameOf = id => people.get(id)?.name || '';
   function explain(last) {
-    if (!last) return '先选格，再选人。一人一格。';
+    if (!last) return '';
     const color = colors[last.turn];
     if (last.kind === 'swap') return color+' 接手了第一枚棋。';
     if (last.kind === 'pass') return color+' 让过一手。';
     if (last.kind === 'time') return color+' 超时，换边。';
     if (!last.id) return color+' 没有答对，换边。';
-    return color+'派 '+nameOf(last.id)+' 占下 '+cellLabel(last.index)+'。';
+    return color+'派 '+nameOf(last.id)+(state.winner===null?' 登场。':' 占下 '+cellLabel(last.index)+'。');
   }
   function menu(message='') {
     clearTimeout(pollTimer);
@@ -25,9 +25,8 @@ export async function duel(ctx) {
       <img alt="" src="${esc(people.get('vodka').art)}">
       <h2>抢先连成一线！</h2>
     </div><section class="g-join">
-      <h3>两个人，一张节目单</h3>
-      <p>轮流填入现场唱过这首歌的马娘。每位只能用一次，先横、竖或斜连三格就赢。</p>
-      <p>首回合 45 秒，之后每手 25 秒。答错或超时换人。连续两手落空，或全盘无处可落时，格多者胜。</p>
+      <header><h3>双人抢格</h3>${duelRules()}</header>
+      <p>轮流选出演唱过指定曲目的马娘，先连三格就赢。</p>
       <button class="g-main" data-act="local">同屏开局 ${icon('next')}</button>
       <button class="g-soft" data-act="create">开房邀朋友</button>
       <div class="g-code"><input inputmode="numeric" maxlength="6" placeholder="输入 6 位房间号" aria-label="六位房间号" value="${/^\d{6}$/.test(roomLink)?roomLink:''}">
@@ -36,6 +35,9 @@ export async function duel(ctx) {
     </section></div>`;
     const input=desk.querySelector('input');
     input.onkeydown = e => { if (e.key==='Enter') desk.querySelector('[data-act=join]').click(); };
+  }
+  function duelRules() {
+    return rules(['点空格，选出在左侧场次唱过上方曲目的马娘，确认落子。每人只能用一次。先横、竖或斜连三格就赢。','首手 45 秒，之后每手 25 秒。第二手可接管首枚棋，交回回合。','答错或超时换人。连续两手落空或无处落子时，格多者胜。']);
   }
   function wait() {
     desk.innerHTML = `<div class="g-intro"><div class="g-rivals">
@@ -67,17 +69,16 @@ export async function duel(ctx) {
     const mine = canPlay();
     const name = selected && people.get(selected)?.name;
     const last = state.history.at(-1);
-    const turn = room ? (mine?'轮到你了':'等待对方选人') : colors[state.turn]+'选手，请落子';
+    const turn = room ? (mine?'轮到你了':'等待对方选人') : colors[state.turn]+'落子';
     return `<aside class="g-side">
-      ${callout(turn,explain(last),state.turn===0?'daiwascarlet':'vodka')}
+      ${callout(turn,'',state.turn===0?'daiwascarlet':'vodka',evidence(board,active))}
       <div class="g-task">
-      ${canSwap(state) && mine?`<button class="g-switch" data-act="swap">${icon('swap')}接手首枚棋，把回合交给对方</button>`:''}
-      ${evidence(board,active)}
       ${mine?`${candidates(choices[active] || [],selected)}
         <div class="g-actions"><button class="g-soft" data-act="pick">${icon('find')}全员搜索</button>
         <button class="g-main" data-act="confirm" ${name?'':'disabled'}>${name?esc(name)+' 落子':'确认落子'}</button></div>
-        <p class="g-hint">${name?'确认后将交给对方。':'选中头像后再确认，答错会失去一手。'}</p>`:
-        `<p class="g-hint">可以先看其他空格。轮到你时会亮起选人区。</p>`}
+        ${canSwap(state)?`<button class="g-switch" data-act="swap">${icon('swap')}接手首枚棋，交回回合</button>`:''}`:
+        `<p class="g-hint">可以先查看其他空格。</p>`}
+      <p class="g-hint">${esc(explain(last))}</p>
       <p class="g-notice" role="status"></p></div></aside>`;
   }
   function render() {
@@ -95,10 +96,10 @@ export async function duel(ctx) {
     const sides = i => `<b class="g-team g-team-${i} ${state.turn===i&&!over?'playing':''}">${colors[i]}${room?.view===i?' · 你':''} <strong>${marks.filter(m=>m===i).length}</strong></b>`;
     desk.innerHTML = `<section class="g-poster">
       <div class="g-toolbar score">${sides(0)}<strong id="g-clock">${over?'终局':''}</strong>${sides(1)}</div>
-      ${boardView(board,slots,over?-1:active,{marks,line:replay>=0&&replay<state.history.length?[]:state.line})}
+      ${boardView(board,slots,over?-1:active,{marks,labels:over,line:replay>=0&&replay<state.history.length?[]:state.line})}
       <div class="g-toolbar low">
-        <span>${room?'房间 '+room.code:'同屏对局'}</span>
-        ${!over ? `<button data-act="pass" ${canPlay()?'':'disabled'}>让过一手</button><button data-act="leave">离开</button>` : '<span>点选步数回看</span>'}
+        ${duelRules()}${room?`<span>房间 ${room.code}</span>`:''}
+        ${!over ? `<button data-act="pass" ${canPlay()?'':'disabled'}>让过一手</button><button data-act="leave">离开</button>` : ''}
       </div>
     </section>${over?summary():actionPanel()}`;
     tick();
@@ -116,6 +117,8 @@ export async function duel(ctx) {
       });
     }
     render();
+    const last = state.history.at(-1);
+    if (last?.id) desk.querySelector(`.g-cell[data-arg="${last.index}"]`)?.classList.add('land');
   }
   function tick() {
     if (!state || state.winner !== null) return;

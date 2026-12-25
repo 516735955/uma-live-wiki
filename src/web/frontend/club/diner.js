@@ -1,11 +1,11 @@
 import { levels, recipes, guests, menuFor, todayId, empty, itemsFor, offer, replay, advance, grade, points, optimum, rewind } from './diner-rules.js';
-import { dish, icon, pan } from './diner-icons.js';
+import { dish, icon, paints, cafe, pan, utensils, pantry } from './diner-icons.js';
 import { kitchen } from './diner-kitchen.js';
 
 const modes = { lunch: '午市挑战', kitchen: '放学后小厨房', friend: '好友开店' };
 const name = id => recipes[id].name;
 const benefit = order => order.early ? `第 ${order.early} 拍送到` :
-  ({ same: '两样同时上桌', apart: '分两拍上桌', first: '先吃饭团' })[order.pair];
+  ({ same: '一起上桌', apart: '分开上桌', first: '先吃饭团' })[order.pair];
 
 function stars(n) {
   return `<span class="dn-stars" aria-label="${n} 颗星">${[1,2].map(i =>
@@ -48,7 +48,7 @@ export default function mount(ctx) {
   const chosen = Number(ctx.params.get('menu') ?? (menuFor(last)?.stamp ? todayId() : last));
   if (challenged && !menuFor(pub?.level)) throw new Error('这张菜单已失效');
   let menu = menuFor(challenged ? pub.level : chosen) || levels[0];
-  let run, record, selected, announcement = '', newDishes = [], dialog, sending = false;
+  let run, record, selected, newDishes = [], dialog, sending = false;
   const dayMode = mode === 'lunch' || challenged;
   const art = i => esc(ctx.characters.find(c => c.id === guests[i].id)?.art ||
     '/media/characters/illustrations/' + guests[i].id + '.png');
@@ -60,10 +60,9 @@ export default function mount(ctx) {
   const other = () => ready(menu, (letter?.owner ? letter.response : letter?.reply)?.log);
   const shareable = () => ready(menu, record.last);
   const setup = () => mode === 'friend' && !challenged;
-  const stage = () => `<div class="dn-cafe" aria-hidden="true">
-    <i></i><i></i><i></i><span></span></div>`;
+  const stage = () => cafe;
 
-  root.innerHTML = `<div class="dn-wrap">
+  root.innerHTML = `<div class="dn-wrap">${paints}
     <nav class="dn-nav" aria-label="食堂模式">${Object.entries(modes).map(([id,label]) =>
       `<a href="/zh-Hans/games/diner?mode=${id}" ${mode === id ? 'aria-current="page"' : ''}>${label}</a>`
     ).join('')}</nav>
@@ -110,7 +109,7 @@ export default function mount(ctx) {
     }
     selected = null;
     newDishes = [];
-    announcement = '';
+    live.textContent = '';
     render();
   }
 
@@ -132,23 +131,44 @@ export default function mount(ctx) {
   function submit(id) {
     const next = advance(menu,run,id);
     if (!next) return;
+    const origins = new Map(run.pots.map((pot,i) => [pot?.id, i]));
+    origins.set(id, run.pots.findIndex(p => !p || p.end <= run.log.length));
+    const stoves = [...area.querySelectorAll('.dn-stove')].map(el => el.getBoundingClientRect());
     newDishes = menu.dishes.filter(key => next.served[key] > run.log.length && next.served[key] <= next.log.length);
     const skip = next.log.length - run.log.length - 1;
     const food = newDishes.map(name).join('、');
     const together = newDishes.length > 1 && new Set(newDishes.map(k => next.served[k])).size === 1;
-    announcement = [
+    const announcement = [
       skip ? `自动推进 ${skip} 拍` : '',
       food ? `${food}${together ? '同时' : ''}上桌了` : id === 'wait' ? '等了一拍，看看下一步吧' : name(id) + '已下锅',
     ].filter(Boolean).join('，');
     remember(next);
     live.textContent = announcement;
     render();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (skip) {
+      [...area.querySelectorAll('.dn-beats .dn-past')].slice(-skip).forEach((beat,i) => {
+        beat.animate([{background:'#ffdc78'},{background:'#dbeade'}], {duration:580,delay:i*100});
+      });
+    }
+    area.querySelectorAll('.dn-delivered').forEach(el => {
+      const from = stoves[origins.get(el.dataset.dish)];
+      if (!from) return;
+      const to = el.getBoundingClientRect();
+      const x = from.x - to.x + (from.width - to.width) / 2;
+      const y = from.y - to.y + (from.height - to.height) / 2;
+      el.animate([
+        { transform:`translate(${x}px,${y}px) scale(.72)`, opacity:.2 },
+        { transform:`translate(${x*.32}px,-20px) scale(1.28)`, offset:.6 },
+        { transform:'none' }
+      ], {duration:480,easing:'cubic-bezier(.2,.6,.4,1)'});
+    });
   }
 
   function back(index) {
     const past = replay(menu, run.log.slice(0,index));
     if (!past || offer(menu,past)[0] === 'busy') return;
-    announcement = '已回到第 ' + (index + 1) + ' 拍';
+    live.textContent = '已回到第 ' + (index + 1) + ' 拍';
     newDishes = [];
     remember(past);
     render();
@@ -162,38 +182,42 @@ export default function mount(ctx) {
     const fresh = items.some(id => newDishes.includes(id));
     const late = order.due <= run.log.length && !served;
     const score = grade(order,run);
-    const status = score === 2 ? '正合心意' : score === 1 ? '按时送齐' : '送晚了';
-    const hint = ended ? replyText(order,run,i) : served ? status : benefit(order);
+    const hint = ended ? replyText(order,run,i) : served ? (score ? '已上桌' : '送晚了')
+      : late ? '下次早点来' : benefit(order);
     const badges = items.map(id => {
-      const end = run.served[id];
-      if (!end || end > run.log.length) return '';
-      return dish(id);
+      const delivered = run.served[id] <= run.log.length;
+      return `<span data-dish="${id}" class="${newDishes.includes(id) ? 'dn-delivered' : ''}">
+        ${dish(id)}${delivered ? icon('check') : ''}</span>`;
     }).join('');
     return `<button class="dn-order ${focus?'dn-focus':''} ${fresh?'dn-new':''} ${late?'dn-late':''}"
       data-do="request" data-id="${i}" aria-label="${guests[i].name}，${wants}，最迟第 ${order.due} 拍，${hint}，查看点单">
-      <div class="dn-guest"><img src="${art(i)}" alt="">
+      <span class="dn-guest"><img src="${art(i)}" alt=""></span>
+      <span class="dn-slip">
         <span class="dn-plate">${badges}</span>
-      </div>
-      <div class="dn-slip">
-        <span class="dn-tag">${guests[i].name}</span>
-        <strong>${wants}</strong>
-        <span class="dn-due">${ended || served ? stars(score) : late ? '已超时' : `最迟第 <b>${order.due}</b> 拍`}</span>
-        <span class="dn-favor">${ended || served ? '' : icon('star')}${hint}</span>
-      </div></button>`;
+        <span class="dn-due">${ended || served ? stars(score) : late ? '已超时' : `最迟第 ${order.due} 拍`}</span>
+        <span class="dn-favor">${ended || served || late ? '' : icon('star')}${hint}</span>
+      </span></button>`;
   }
 
   function pots() {
-    return `<div class="dn-pots">${run.pots.map((pot,i) => {
+    const free = run.pots.findIndex(p => !p || p.end <= run.log.length);
+    return `<div class="dn-pots">${utensils}${run.pots.map((pot,i) => {
       const busy = pot && pot.end > run.log.length;
-      return `<div class="dn-hob ${busy?'dn-active':''}"><span class="dn-stove">${pan}
-        ${busy ? '<i></i><i></i><i></i>' : ''}</span>
-        <div><b>${busy ? recipes[pot.id].full : (i+1)+' 号锅'}</b>
-        <small>${busy ? '第 ' + pot.end + ' 拍出锅' : '空闲'}</small></div></div>`;
-    }).join('')}</div>`;
+      const preview = free === i && selected && selected !== 'wait';
+      const id = busy ? pot.id : preview && selected;
+      const label = busy ? `${name(id)}，第 ${pot.end} 拍出锅` : preview ? '开锅做' + name(id) : '空锅';
+      return `<button class="dn-hob ${busy?'dn-active':preview?'dn-preview':''}" data-do="pot" ${preview?'':'disabled'} aria-label="${label}">
+        <span class="dn-stove">${pan(i)}
+          ${id ? `<span class="dn-brew">${dish(id)}</span>` : ''}
+          ${busy ? `<i></i><i></i><i></i><strong>第 ${pot.end} 拍出锅</strong>` :
+            preview ? `<strong>第 ${run.log.length + recipes[id].time} 拍上桌</strong>` : ''}
+        </span></button>`;
+    }).join('')}${pantry}</div>`;
   }
 
   function scene(ended) {
-    return `<div class="dn-scene ${ended?'dn-closed':''}">
+    const dusk = menu.wave && run.log.length >= menu.wave - 1;
+    return `<div class="dn-scene ${ended?'dn-closed':''} ${dusk?'dn-night':''}">
       <div class="dn-tables">${stage()}${menu.orders.map((o,i) => orderTicket(o,i,ended)).join('')}</div>
       ${ended ? '' : pots()}
     </div>`;
@@ -205,32 +229,29 @@ export default function mount(ctx) {
     const finish = selected && selected !== 'wait' ? turn + recipes[selected].time - 1 : 0;
     const order = menu.orders.find(o => itemsFor(o,run,selected).includes(selected));
     const late = finish && finish > order.due;
-    const after = selected && advance(menu,run,selected);
-    const skip = after && after.log.length > turn && after.log.length < menu.beats;
-    const hint = selected ? (finish
-      ? (late ? '会迟到 · ' : '') + '第 ' + finish + ' 拍上桌' : '让两口锅再煮一拍') : (announcement || '选一道菜，或等一拍');
-    return `<section class="dn-pad" aria-label="今日菜单">
+    const action = !selected ? '选一道菜' : selected === 'wait' ? '确认等待' : late ? '会迟到，仍开锅' : '开锅';
+    return `<section class="dn-pad dn-play" aria-label="今日菜单">
       <div class="dn-tick"><h2>第 <em>${turn}</em> / ${menu.beats} 拍</h2>
-      <button class="dn-undo" data-do="undo" ${run.log.length ? '' : 'disabled'}>${icon('back')}撤回</button></div>
+      <button class="dn-undo" data-do="undo" aria-label="撤回" ${run.log.length ? '' : 'disabled'}>${icon('back')}<span>撤回</span></button></div>
       <div class="dn-beats" style="--steps:${menu.beats}">${Array.from({length:menu.beats}, (_,i) => {
         const id = run.log[i];
         return `<span class="${turn===i+1?'dn-here':id?'dn-past':''} ${i+1===finish?'dn-target':''}" aria-label="第 ${i+1} 拍">
-          ${id ? name(id) : i+1===finish ? '出锅' : i+1===menu.wave ? '夜场' : i+1}
+          ${id ? dish(id) : i+1}
         </span>`;
       }).join('')}</div>
       <div class="dn-food" data-count="${menu.dishes.length}">
         ${menu.dishes.map(id => {
           const done = run.served[id] <= run.log.length;
           const lock = menu.unlock?.[id] > turn;
-          const tip = done ? '已送达' : run.served[id] ? '烹饪中' : lock ? '第 ' + menu.unlock[id] + ' 拍可选'
+          const tip = done ? '已送达' : run.served[id] ? '烹饪中' : lock ? '第 ' + menu.unlock[id] + ' 拍'
             : !list.includes(id) ? '已替换' : recipes[id].time + ' 拍';
           return `<button class="dn-choice" data-do="choose" data-id="${id}" aria-pressed="${selected === id}" ${list.includes(id)?'':'disabled'}>
             ${dish(id)}<span>${name(id)}</span><small>${tip}</small></button>`;
         }).join('')}
-        <button class="dn-choice" data-do="choose" data-id="wait" aria-pressed="${selected === 'wait'}">${icon('wait')}<span>等一拍</span></button>
       </div>
-      <div class="dn-commit"><p class="${late ? 'dn-warn' : ''}" aria-live="polite">${hint}${skip ? '<small>双锅忙时自动推进</small>' : ''}</p>
-        <button class="dn-primary" data-do="start" ${selected ? '' : 'disabled'}>${selected === 'wait' ? '确认等待' : '开锅'}${icon('forward')}</button>
+      <div class="dn-commit">
+        <button class="dn-waiting" data-do="choose" data-id="wait" aria-pressed="${selected === 'wait'}">${icon('wait')}等一拍</button>
+        <button class="dn-primary" data-do="start" ${selected ? '' : 'disabled'}>${action}${selected && !late ? icon('forward') : ''}</button>
       </div></section>`;
   }
 
@@ -249,8 +270,7 @@ export default function mount(ctx) {
         `第 ${diff+1} 拍，你选了${name(run.log[diff])}，${otherName}选了${name(compared.log[diff])}。`;
     return `<section class="dn-pad dn-receipt">
       <div class="dn-tick"><h2>${win?'满星收摊':'午市小票'}</h2><strong>${icon('star')} ${score} / ${best.stars}</strong></div>
-      <p>${esc(announcement || '三桌都记在这张小票上。')}</p>
-      <div class="dn-scores"><b>我的出餐 · ${score} 星</b>${track(menu,run,diff)}
+      <div class="dn-scores">${compared ? `<b>我的出餐 · ${score} 星</b>` : ''}${track(menu,run,diff)}
         ${compared ? `<b>${otherName}的出餐 · ${points(menu,compared)} 星</b>${track(menu,compared,diff)}` : ''}
         <p>${feedback}</p>
       </div>
@@ -274,8 +294,7 @@ export default function mount(ctx) {
     const choices = [['last','最近一局',last],['best','最高分',best],['first','第一次',first]]
       .filter(([, ,r],i,all) => r && all.findIndex(([, ,p]) => p && p.log.join() === r.log.join()) === i);
     return `<section class="dn-pad dn-invite">
-      <h2>这三桌，你会怎么排？</h2>
-      <p>朋友交卷后才能看到你的小票，在回信里对照两人的出餐顺序。</p>
+      <h2>邀朋友挑战这张菜单</h2>
       <button class="dn-alt" data-do="variant">${icon('book')}
         <span>换一条偏好<small>${esc(menuFor(menu.level ^ 1).change)}</small></span>${icon('forward')}</button>
       ${last ? `<label>送出哪张小票<select name="run">${choices.map(([id,label,r]) =>
@@ -284,7 +303,7 @@ export default function mount(ctx) {
         <label>菜单名称<input name="title" maxlength="16" placeholder="${menu.title}"></label>
         <label>给朋友留言<input name="note" maxlength="50" placeholder="我在第三拍犹豫了好久……"></label>
         <button class="dn-primary" data-do="send">送出菜单 ${icon('forward')}</button>` :
-        `<div class="dn-guide">${menu.beats} 拍 · 最高 ${optimum(menu).stars} 星<br>先留下你的出餐顺序，就能发给朋友。</div>
+        `<div class="dn-guide">先完成一局，用小票给朋友出题。</div>
           <button class="dn-primary" data-do="practice">先试这张菜单 ${icon('forward')}</button>`}
     </section>`;
   }
@@ -293,17 +312,14 @@ export default function mount(ctx) {
     const ended = run.log.length === menu.beats && dayMode;
     const active = document.activeElement;
     const keyboard = area.contains(active) && active.matches(':focus-visible');
-    const specialty = menu.orders.some(o => o.alternative) ? '第 4 拍起，炒饭和咖喱可二选一。'
-      : menu.wave ? '第 5 拍进入夜场，红茶和饭团开始供应。' : '';
     const title = challenged && typeof pub?.title === 'string' ? pub.title.slice(0,16) : '';
     const note = challenged && typeof pub?.note === 'string' ? pub.note.slice(0,50) : '';
     const table = `<header class="dn-top">
       <button class="dn-switch" data-do="menu" ${challenged?'disabled':''}>${icon('book')}${menu.title}${challenged?'':icon('expand')}</button>
-      <span>${challenged ? (letter.owner?'我发出的挑战':'好友的挑战') : specialty ? '' : menu.note}</span>
+      ${challenged ? `<span>${letter.owner?'我的挑战':'好友挑战'}</span>` : ''}
       ${!challenged && !menu.stamp ? `<button class="dn-special" data-do="special">日替定食</button>` : ''}
       <button class="dn-rules" data-do="rules">${icon('info')}玩法</button></header>`;
     area.innerHTML = `${table}
-      ${specialty && !ended ? `<p class="dn-note">${specialty}</p>` : ''}
       ${title || note ? `<p class="dn-note">${title ? '<b>《' + esc(title) + '》</b> ' : ''}${esc(note)}</p>` : ''}
       <div class="dn-board ${ended ? 'dn-results' : ''} ${setup() ? 'dn-making' : ''}">
         ${scene(ended)}${setup() ? friend() : ended ? receipt() : controls()}
@@ -318,7 +334,9 @@ export default function mount(ctx) {
 
   function rules() {
     pop('午市挑战', `<ol>
-      <li>每拍能开一道菜，或等一拍。选好后确认才走时，开锅当拍就算第 1 拍。</li>
+      <li>选菜后点锅或「开锅」，当拍就算第 1 拍。也可以等一拍。</li>
+      ${menu.orders.some(o => o.alternative) ? '<li>第 4 拍起，炒饭和咖喱可二选一。</li>' : ''}
+      ${menu.wave ? '<li>第 5 拍进入夜场，红茶和饭团开始供应。</li>' : ''}
       <li>两口锅一起煮，拍末自动上桌。双锅都忙或所有菜已开锅时自动推进。</li>
       <li>在客人要求的拍数内送齐得一星，满足偏好再加一星。超时不计分。</li>
       <li>这张菜单最高能拿 <b>${optimum(menu).stars} 星</b>。点客人的订单，可以查看她的偏好。${challenged ? '提交第一张小票后才揭晓朋友的安排。' : '点菜单名可以换关。'}</li>
@@ -375,6 +393,7 @@ export default function mount(ctx) {
       case 'special': selectMenu(todayId()); break;
       case 'level': dialog.close(); selectMenu(+id); break;
       case 'choose': selected = id; newDishes = []; render(); break;
+      case 'pot':
       case 'start': submit(selected); break;
       case 'undo': back(run.log.findLastIndex(x => x !== 'busy')); break;
       case 'again': back(0); break;
@@ -394,7 +413,7 @@ export default function mount(ctx) {
         await invite.reply({log:run.log});
         letter = invite.current;
         run = other() || run;
-        announcement = '小票已经送达。';
+        toast('小票已送达');
         render();
         break;
     }

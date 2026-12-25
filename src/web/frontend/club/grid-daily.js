@@ -1,4 +1,4 @@
-import { icon, dateText, cellLabel, mix } from './grid-common.js';
+import { icon, dateText, cellLabel, mix, rules } from './grid-common.js';
 import { alternate, solve } from './grid-rules.js';
 
 const empty = () => Array(9).fill('');
@@ -65,7 +65,7 @@ export async function daily(ctx) {
     placed = '';
     candidatesFor = [];
   }
-  function change(next,index) {
+  function change(next,index,guest='') {
     if (!valid(cells,next)) return;
     past.push({slots,active});
     sharedUrl = null;
@@ -75,6 +75,7 @@ export async function daily(ctx) {
       save('completed',[...history,board.day]);
     }
     resetFocus(index);
+    placed = guest;
     persist();
     render();
   }
@@ -132,23 +133,21 @@ export async function daily(ctx) {
     const old = people.get(slots[destination]);
     const forced = !player && !options().length;
     const previous = challenge && people.get(challenge.original[active]);
-    const line = previous ? '这格不能再用'+previous.name+'。' : '同一位马娘只能登场一次。';
-    const title = letter && !letter.owner ? '朋友的排演邀请' : challenge ? '换一条线' : '谁来唱这一首？';
+    const title = moving!==-1 ? '调换位置' : player ? player.name : letter && !letter.owner ? '朋友的排演邀请' : challenge ? '换一条线' : '谁唱过这首歌？';
     return `<aside class="g-side">
-      ${callout(title,line)}
+      ${callout(title,'',player?.id || placed || undefined,evidence(board,active))}
       <div class="g-task">
-      ${evidence(board,active)}
       ${moving!==-1 ? `<p class="g-advice">${destination===-1 ? (available.length?'点亮的格子都可以去，选一格试试。':'没有空位可以调换，试试撤下后重新安排。')
         : esc(people.get(slots[moving]).name)+(old?' 与 '+esc(old.name)+' 交换位置。':` 将移到 ${cellLabel(destination)}，原位空出。`)}</p>
         <div class="g-actions"><button data-act="cancel">取消</button>
         <button class="g-main" data-act="confirm" ${destination===-1?'disabled':''}>确定调位</button></div>`
-        : player ? `<div class="g-verified"><img src="${esc(player.avatar)}" alt=""><div><b>${esc(player.name)}</b><p>${icon('check')}场次与曲目都符合</p></div></div>
+        : player ? `<div class="g-verified">${icon('check')}已登场</div>
           <div class="g-actions"><button data-act="remove">撤下</button><button class="g-main" data-act="move">${icon('move')}调个位置</button></div>`
         : `${forced?'<p class="g-advice">人选都在其他位置了。点提示看看要先挪动哪一格。</p>':
-          blind?'<p class="g-advice">已隐藏候选席。从全员名单里挑出你的答案。</p>':candidates(options())}
-          <div class="g-actions"><button class="g-soft" data-act="pick">${icon('find')}全员搜索</button>
-          <button class="g-main" data-act="hint">${icon('help')}给点提示</button></div>`}
-      <p class="g-hint" role="status">${esc(hint || placed || (player || blind?'点场次或曲名，回看原始节目单。':'点头像入场，选错可以再试。'))}</p>
+          blind?'':candidates(options())}
+          <div class="g-actions"><button class="${blind?'g-main':'g-soft'}" data-act="pick">${icon('find')}全员搜索</button>
+          <button data-act="hint">${icon('help')}提示</button></div>`}
+      <p class="g-hint" role="status">${esc(hint || (previous?'这格不能再用'+previous.name+'。':''))}</p>
       </div>
     </aside>`;
   }
@@ -162,18 +161,18 @@ export async function daily(ctx) {
         ${perDate ? `<button data-act="prev" aria-label="上一天" ${board.day<=recentDay?'disabled':''}>${icon('next')}</button>`:''}
         <b>${icon('day')}${date}</b>
         ${perDate ? `<button data-act="next" aria-label="下一天" ${board.day>=board.today?'disabled':''}>${icon('next')}</button>`:''}
-        ${!done ? `<button class="g-blind" data-act="blind" aria-pressed="${blind}">${blind?'显示候选':'隐藏候选'}</button>`:''}
         <span class="g-total">${slots.filter(Boolean).length}<small> / 9</small></span>
+        ${rules(['点一个空格，找出在左侧场次唱过上方曲目的马娘。每人只能登场一次，填满九格就过关。','点曲名或场次可查节目单。点已登场的马娘可调位，也可以撤下重选。','想自己猜？隐藏候选后，用全员搜索选人。'])}
       </div>
-      ${boardView(board,slots,done?-1:active,{locked,selected:moving,available:targets()})}
+      ${boardView(board,slots,done?-1:destination>=0?destination:active,{locked,selected:moving,available:targets(),labels:/[ABC][123]/.test(hint)})}
       <div class="g-toolbar low">
         <button data-act="undo" ${!past.length?'disabled':''}>${icon('undo')}撤回</button>
-        ${board.day && !letter ? `<button data-act="share">${icon('share')}分享题盘</button>` :
+        ${!done ? `<button data-act="blind" aria-pressed="${blind}">${icon('eye')}${blind?'显示候选':'隐藏候选'}</button>`:''}
+        ${board.day && !letter ? done?'':`<button data-act="share">${icon('share')}分享题盘</button>` :
           '<button data-act="today">回到今日盘</button>'}
-        <button data-act="rules">玩法说明</button>
       </div>
-      <p class="g-guide" hidden>把 3 场演出和 3 首歌交叉配对，找出 9 位不同的演唱角色。每格有至少一位候选人符合，角色对应现场出演者。点按已填的头像可调位。需要查证时，点左边日期或上方歌曲打开资料。</p>
     </section>${done?result():panel()}`;
+    if (hint) desk.querySelector('.g-hint')?.scrollIntoView({block:'nearest'});
   }
 
   function answer(id,fromSearch=false) {
@@ -186,21 +185,18 @@ export async function daily(ctx) {
     if (fromSearch) manual++;
     if (!cells[active].includes(id)) {
       hint = challenge?.original[active] === id ? '换线时，原来的位置要留给另一位。'
-        : '没查到她在这场唱过这首，再选一次吧。';
+        : `${people.get(id).name} 没在这场唱过这首歌，再试试。`;
       persist();
       render();
+      [...desk.querySelectorAll('.g-candidates button')].find(button=>button.dataset.arg===id)?.classList.add('miss');
       return;
     }
     save('recent',[...new Set([id,...recent()])].slice(0,9));
     const next = slots.slice();
     next[active] = id;
     const index = active;
-    change(next,firstFree(next,active+1));
+    change(next,firstFree(next,active+1),id);
     desk.querySelector(`[data-act="cell"][data-arg="${index}"]`)?.classList.add('land');
-    if (!next.every(Boolean)) {
-      placed = `${people.get(id).name} 登场！点击已填头像可以调位。`;
-      desk.querySelector('.g-hint').textContent = placed;
-    }
   }
   function giveHint() {
     const plan = repair(cells,slots,locked);
@@ -210,24 +206,18 @@ export async function daily(ctx) {
       hint = `${cellLabel(from)} 的 ${people.get(slots[from]).name}${target < 0 || slots[target]?' 可以先撤下。':` 可以调到 ${cellLabel(target)}。`}`;
     } else if (plan) {
       const id = plan.plan[active];
-      hint = `让 ${people.get(id).name} 来试试，这样剩下的格子都还有人选。`;
+      hint = `试试 ${people.get(id).name}，剩下的格子都还有人选。`;
       candidatesFor = mix([id,...options().filter(x=>x!==id).slice(0,3)]);
     }
     persist();
     render();
   }
   let sharing = false;
-  ctx.onAction(async (act,arg,button)=>{
+  ctx.onAction(async (act,arg)=>{
     if (act === 'blind') {
       blind = !blind;
       save('blind',blind);
       return render();
-    }
-    if (act === 'rules') {
-      const guide = desk.querySelector('.g-guide');
-      guide.hidden = !guide.hidden;
-      button.textContent = guide.hidden?'玩法说明':'收起说明';
-      return;
     }
     if (act === 'today') return ctx.go('grid','daily');
     if (act === 'date') return ctx.go('grid','daily',{day:arg});

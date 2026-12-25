@@ -65,10 +65,27 @@ export function profile(ids,answers) {
     const balance=refs.reduce((sum,x)=>sum+(x.v===0?-1:1),0);
     return {refs,side:refs.length>1 && balance ? Number(balance>0) : null};
   });
-  const strong=values.flatMap(({side},axis)=>side===null?[]:[axis]);
-  const lead=[['守约','临场'],['倾听','领航'],['一对一','全队'],['过程','目标']];
-  const trait=[[],['等她开口','先递一步'],['看见个体','照看全队'],['收藏瞬间','记住目标']];
-  const [a,b]=strong;
-  const title=b===undefined?'今天的带队手记':trait[b][values[b].side]+'的'+lead[a][values[a].side]+'派';
-  return {values,title};
+  // A split decision stays open. Name the profile after a pair of consistent choices.
+  const pairs=[
+    [0,1,['守时的倾听者','领跑的钟摆','随行的风','临场指挥家']],
+    [2,3,['瞬间收藏家','终点观察员','全队的摄影师','接力领航员']],
+    [0,2,['专属陪跑员','节拍守门员','即兴陪跑员','变速领队']],
+    [1,3,['回声记录员','安静的标尺','故事讲述人','目标领航员']],
+    [0,3,['赛季编年者','分段计时员','灵感捕手','弯道战术家']],
+    [1,2,['场边知己','队里的耳朵','第一位观众','热场队长']]
+  ];
+  const phrases=[
+    ['你把约定看得很重，哪怕明天得早起。','安排可以改，刚刚鼓起的勇气却等不了。'],
+    ['你会留出一点安静，听她自己说出答案。','你常常先说出一句话，让她有勇气接下去。'],
+    ['哪怕人群已经散去，你还记得谁的脚步慢了半拍。','你习惯回头数一数，确认每个人都跟上了。'],
+    ['你记住的是她迈出那一步时的表情。','你会把差距标出来，让下一步变得具体。']
+  ];
+  const decided=values.flatMap(({side},i)=>side===null?[]:[i]);
+  const pair=pairs.find(([a,b])=>decided.includes(a)&&decided.includes(b));
+  const title=pair?pair[2][2*values[pair[0]].side+values[pair[1]].side]:
+    decided.length?[['守约派','即兴派'],['倾听派','领航派'],['陪跑派','团队派'],['记录派','目标派']][decided[0]][values[decided[0]].side]:
+    values.every(v=>!v.refs.length)?'留白的手记':'看风向的领队';
+  const portrait=decided.slice(0,2).map(i=>phrases[i][values[i].side]).join('')||
+    (title==='留白的手记'?'今天的跑道很安静。想好了，随时回来补写。':'两次看似相同的选择，你给了不同的回答。你在意的是当时站在面前的她。');
+  return {values,title,portrait};
 }

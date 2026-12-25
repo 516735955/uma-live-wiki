@@ -15,10 +15,17 @@ const root = document.querySelector('#app');
 const home = document.querySelector('.club-bar a');
 const inbox = document.querySelector('.club-bar button');
 document.body.dataset.game = game;
-document.querySelector('h1').textContent = title;
+const insignia = {
+  cup: '<path fill="#ffe6a2" d="M8 6H3q1 13 9 12m12-12h5q-1 13-9 12"/><path fill="#eaa352" d="M8 4h16q0 13-8 16-8-3-8-16ZM16 20v6m-6 1h12"/><path fill="#fff7ba" d="m16 6 1.5 3.8 4 .3-3.1 2.7 1 4-3.4-2.2-3.4 2.2 1-4-3.1-2.7 4-.3Z" stroke="none"/>',
+  grid:'<rect x="4" y="4" width="24" height="24" rx="5" fill="#d8f1dd"/><path d="M12 4v24m8-24v24M4 12h24M4 20h24"/><circle cx="20" cy="12" r="6" fill="#fbd779"/><path d="m17 12 2 2 4-4"/>',
+  diner:'<path fill="#f3ab50" d="M3 21h26l-4 5H7Z"/><path fill="#fff1bc" d="M5 21a11 11 0 1 1 22 0Z"/><path d="M14 6a2 2 0 1 1 4 0l-1 4h-2Z" fill="#e86339"/><path d="M9 19q1-4 5-5" stroke="white"/>',
+  coach:'<path d="M6 4h19v24H6q-2 0-2-3V7q0-3 2-3Z" fill="#fff0cc"/><path d="M9 4v24M14 10h7"/><path fill="#ef9986" d="m14 20 12-12 3 3-12 12-5 2Z"/>',
+  poster:'<rect x="4" y="5" width="21" height="24" rx="2" fill="#ffcf85" transform="rotate(-8 14 17)"/><path fill="#fff9eb" d="M8 4h20v24H8z"/><path fill="#ab9ad2" d="m18 7 2 6 5 2-5 2-2 5-2-5-5-2 5-2Z"/><path d="M13 25h10"/>'
+};
+document.querySelector('h1').innerHTML = `<svg aria-hidden="true" class="club-emblem" viewBox="0 0 32 32">${insignia[game]}</svg>${title}`;
 document.title = title+' · 特雷森内测';
 device.connect(type=>{
-  if(type==='connected') device.post('edge','#fffefa');
+  if(type==='connected') device.post('edge',getComputedStyle(document.body).getPropertyValue('--hall-paper').trim());
   if(type==='back') {
     const last = [...document.querySelectorAll('dialog[open]')].pop();
     if (last) last.close();
@@ -100,7 +107,7 @@ function share({title,text='',url=location.href,withTitle=false}) {
   const copyText=withTitle ? title+' '+link : link;
   const dlg = sheet(title,`<p>${esc(text)}</p><input readonly aria-label="分享链接" value="${esc(copyText)}">
     <div class="club-actions"><button class="copy">${withTitle?'复制成绩和链接':'复制邀请链接'}</button>${navigator.share?'<button class="native">分享</button>':''}</div>
-    ${link.includes('invite=')?'<small>持链接的人都可以参与，30 天有效。在「回信」中可查看回应或撤回。</small>':''}`);
+    ${link.includes('invite=')?'<small>邀请 30 天有效，可在「回信」中撤回。</small>':''}`);
   const field = dlg.querySelector('input');
   field.onclick=()=>field.select();
   const copy = dlg.querySelector('.copy');
@@ -125,8 +132,8 @@ async function showInbox() {
     host.innerHTML = `<nav>${Object.entries(tabs).map(([id,label])=>`<button aria-pressed="${id===tab}" data-tab="${id}">${label} ${data[id].length}</button>`).join('')}</nav>
       <section>${rows.length?rows.map((row,i)=>`<div><a href="${esc(invitationURL(row))}"><b>${esc(row.title)}</b>
         <small>${pages[row.game][0]} · ${new Date(row.created).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}${tab==='sent'?' · '+row.total+' 封回信':''}</small></a>
-        ${tab==='sent'?`<button data-send="${i}">再发</button><button data-revoke="${i}">撤回</button>`:''}</div>`).join(''):'<p>这里还没有信件。完成一次邀请后，再回来看看吧。</p>'}</section>
-      <small>邀请与回应保留 30 天。访客请在原浏览器查看，登录后请使用同一账号。</small>`;
+        ${tab==='sent'?`<button data-send="${i}">再发</button><button data-revoke="${i}">撤回</button>`:''}</div>`).join(''):'<p>还没有信件。</p>'}</section>
+      <small>信件保留 30 天。未登录时请用原浏览器查看。</small>`;
     host.onclick=async e=>{
       const btn=e.target.closest('button');
       if(!btn) return;

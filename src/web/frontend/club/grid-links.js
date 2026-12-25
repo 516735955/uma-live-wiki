@@ -1,7 +1,7 @@
-import { icon, mix, dateText, eventHref, songHref } from './grid-common.js';
+import { icon, mix, dateText, eventHref, songHref, rules, jacket } from './grid-common.js';
 
 export async function links(ctx) {
-  const {api,desk,esc,share,toast,callout} = ctx;
+  const {api,desk,esc,share,callout} = ctx;
   let puzzle = await api('links',{day:ctx.day});
   let savedKey, selected, found, order, seen, advice, inspecting, hints, timeline, chronology, misses, revealed;
   const groupCards = index => puzzle.cards.filter(card=>card.group===index);
@@ -30,7 +30,7 @@ export async function links(ctx) {
   function group(index) {
     const row = puzzle.rows[index];
     return `<div class="g-record">
-      <div class="g-discs">${groupCards(index).map(card=>`<a href="${songHref(card)}" target="_blank" rel="noopener" title="${esc(card.name)}">${card.cover?`<img src="${esc(card.cover)}" alt="${esc(card.name)}">`:icon('note')}</a>`).join('')}</div>
+      <div class="g-discs">${groupCards(index).map(card=>`<a href="${songHref(card)}" target="_blank" rel="noopener" title="${esc(card.name)}">${jacket(card,esc,card.name)}</a>`).join('')}</div>
       <div>${eventTitle(row,index)}${timeline.length===4?`<small>${row.date}</small>`:''}
       <p>${groupCards(index).map(c=>esc(c.name)).join(' / ')}</p></div>
     </div>`;
@@ -45,9 +45,8 @@ export async function links(ctx) {
     </div>`;
     const open = puzzle.rows.flatMap((row,i)=>found.includes(i)?[]:[eventTitle(row,i)]);
     return `<div class="g-programs">
-      <button data-act="toggle" aria-pressed="${revealed}">${revealed?'隐藏场名，挑战推理':'展开四场节目单'} ${icon('next')}</button>
-      ${revealed ? open.join('') : '<p>每首歌都有演出记录。把整盘分完，才能锁定每首歌唯一的归属。</p>'}
-      <p>长按唱片看全名及演出记录，拖动可换位。点场名打开节目单。</p>
+      <button data-act="toggle" aria-label="${revealed?'隐藏':'展开'}节目单" aria-expanded="${revealed}">节目单 ${icon('eye')}</button>
+      ${revealed ? open.join('') : '<p>场名已隐藏，点上方可展开。</p>'}
     </div>`;
   }
   function bonus() {
@@ -68,24 +67,25 @@ export async function links(ctx) {
     const remaining = order.filter(i=>!found.includes(puzzle.cards[i].group));
     desk.innerHTML = `<section class="g-poster">
       <div class="g-toolbar"><b>${icon('links')}${puzzle.day?dateText(puzzle.day)+' 周题':'自由练习'}</b>
-      <span class="g-total">${found.length}<small> / 4 组</small></span></div>
+      <span class="g-total">${found.length}<small> / 4 组</small></span>
+      ${rules(['找出同场演唱过的四首歌，分成四组。每首歌只能使用一次，有些歌在多场演出中都出现过。','长按唱片或选中后点放大镜查演出记录，拖动唱片可换位。点场名打开原始节目单。'])}</div>
       <div class="g-stack">${found.map(group).join('')}</div>
       ${remaining.length ? `<div class="g-vinyl">${remaining.map(i=>{
         const card=puzzle.cards[i];
-        return `<button data-act="select" data-arg="${i}" draggable="true" aria-label="${esc(card.name)}" title="${esc(card.name)}" aria-pressed="${selected.includes(i)}">
-          ${card.cover?`<img draggable="false" alt="" src="${esc(card.cover)}">`:icon('note')}<b>${esc(card.name)}</b>
-          <span class="g-info" data-act="view" data-arg="${i}">${icon('find')}</span>
-        </button>`;
+        return `<div><button data-act="select" data-arg="${i}" draggable="true" aria-label="${esc(card.name)}" title="${esc(card.name)}" aria-pressed="${selected.includes(i)}">
+          ${jacket(card,esc)}<b>${esc(card.name)}</b>
+        </button>
+        <button class="g-info" data-act="view" data-arg="${i}" aria-label="查阅${esc(card.name)}">${icon('find')}</button></div>`;
       }).join('')}</div>
       <div class="g-toolbar low"><button data-act="shuffle">${icon('swap')}洗牌</button>
       <button data-act="clear" ${selected.length?'':'disabled'}>取消选择</button>
       <button class="g-main" data-act="submit" ${selected.length===4?'':'disabled'}>收成一组 · ${selected.length}/4</button></div>
-      <p class="g-reaction" role="status">${esc(advice || '每首歌只用一次。有的歌在不止一场演出中出现过。')}</p>`:''}
+      <p class="g-reaction" role="status">${esc(advice)}</p>`:''}
     </section>
     <aside class="g-side">
-      ${callout(remaining.length?'哪四首同台过？':'全场安可！',remaining.length?'四首一组，找回四场节目单。':`试错 ${misses} 次 · 提示与查阅 ${hints} 次`,'satonodiamond')}
+      ${callout(remaining.length?'哪四首同台过？':'全场安可！',remaining.length?'':`试错 ${misses} 次 · 提示与查阅 ${hints} 次`,'satonodiamond')}
       ${remaining.length ? prompt() : bonus()}
-      ${remaining.length ? `<div class="g-actions"><button data-act="hint">${icon('help')}指条路</button>
+      ${remaining.length ? `<div class="g-actions"><button data-act="hint">${icon('help')}提示</button>
         ${puzzle.day ? `<button data-act="share">${icon('share')}邀朋友</button>` : '<button data-act="week">回到周题</button>'}</div>` : ''}
     </aside>`;
     persist();
@@ -109,13 +109,12 @@ export async function links(ctx) {
       advice = local ? '确实同台过，但剩下的歌就分不完了。看看跨场曲。' :
         near?'有三首走在一起，再换一张试试。':'这四首还不能归在一场，换组看看。';
     }
-    toast(advice);
   }
   function inspect(i) {
     inspecting = i;
     hints++;
     render();
-    if (innerWidth<=780) desk.querySelector('.g-inspect')?.scrollIntoView({block:'nearest'});
+    if (innerWidth<=800) desk.querySelector('.g-inspect')?.scrollIntoView({block:'nearest'});
   }
   ctx.onAction((act,arg)=>{
     const i=Number(arg);
@@ -148,6 +147,8 @@ export async function links(ctx) {
       }
     }
     render();
+    if (act==='back' || act==='hint') desk.querySelector('.g-poster').scrollIntoView({block:'nearest'});
+    else if (advice) desk.querySelector('.g-reaction')?.scrollIntoView({block:'nearest'});
   });
   let drag,press;
   desk.ondragstart = e=>{ clearTimeout(press); drag=Number(e.target.closest('[data-act=select]')?.dataset.arg); };

@@ -1,13 +1,13 @@
 const editorial = '"Encore Display", Georgia, serif';
 const face = '"PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 const book = '"Songti SC","Noto Serif CJK SC","STSong",serif';
-const ink = '#1b2741', paper = '#fff9ed', gold = '#f4d792', red = '#b43546';
+const paper = '#fff9ed', gold = '#f4d792';
 const cache = new Map();
 export const heights = { portrait: 900, square: 720, phone: 1280 };
 export const colors = {
-  moon: ['#192849', '#394e7c', '#fbe4ac'],
-  sun: ['#792f40', '#b9475b', '#ffe4ab'],
-  mint: ['#12443e', '#23816f', '#edebb1'],
+  moon: ['#0c1433', '#475ea4', '#ffe4a3'],
+  sun: ['#540f30', '#cc4765', '#ffdda4'],
+  mint: ['#042f38', '#1c887e', '#fff4b0'],
 };
 
 // School and performance standees have different transparent margins.
@@ -90,13 +90,49 @@ function tools(g) {
       g.lineWidth=line; g.strokeStyle=paint; g.stroke();
     } else { g.fillStyle=paint; g.fill(); }
   }
-  function disc(x,y,r,draw) {
+  function dial(x,y,r,color) {
     g.save();
-    g.beginPath();
-    g.arc(x,y,r,0,Math.PI*2);
-    g.clip();
-    draw();
+    g.translate(x,y);
+    circle(0,0,r,color,1.8);
+    circle(0,0,r-25,color,1);
+    for (let i=0;i<120;i++) {
+      g.rotate(Math.PI/60);
+      const length=i%10===0?22:i%5===0?14:6;
+      fill(-.85,5-r,1.7,length,color);
+    }
     g.restore();
+  }
+  function seal(x,y,r,color) {
+    g.save();
+    g.translate(x,y);
+    circle(0,0,r*.8,color,1.4);
+    for(let i=0;i<8;i++) {
+      g.rotate(Math.PI/4);
+      fill(-1.1,-r,2.2,r*.6,color);
+      if(i%2) circle(0,-r*.65,3.5,color);
+    }
+    star(0,0,r*.64,color);
+    g.restore();
+  }
+  function night(H,base,wash,accent) {
+    fill(0,0,720,H,gradient(0,0,250,H,[base,wash,base,base]));
+    for(let i=0;i<65;i++) {
+      const x=(i*163)%720, y=(i*137)%(H-90);
+      star(x,y,i%9===0?9:2+i%4,accent+'ae');
+    }
+  }
+  function arc(x,y,w,h,angle,color) {
+    g.beginPath();
+    g.ellipse(x,y,w,h,angle,0,Math.PI*2);
+    g.lineWidth=1.7;
+    g.strokeStyle=color;
+    g.stroke();
+  }
+  function rim(H,color) {
+    g.strokeStyle=color;
+    g.lineWidth=1.4;
+    g.strokeRect(19,19,682,H-38);
+    for(const x of [19,701]) for(const y of [19,H-19]) star(x,y,12,color);
   }
   function star(x,y,r,paint) {
     g.fillStyle=paint;
@@ -142,7 +178,7 @@ function tools(g) {
     g.rect(x,y,w,h);
     g.clip(); draw(); g.restore();
   }
-  function stand(slot,bounds,x,y,extent) {
+  function stand(slot,bounds,x,y,extent,bleed=0) {
     const {image, crop} = slot;
     if (!image) {
       star(x,y+extent*.12,86,gold);
@@ -152,171 +188,182 @@ function tools(g) {
     frame(...bounds,()=>{
       const [,,width,height]=bounds;
       const {img,top,axis,bust}=image;
-      const h=(bust ? bounds[1]+height-y+5 : extent)*crop.zoom / image.extent;
+      const h=(bust ? bounds[1]+height-y+5+bleed : extent)*crop.zoom / image.extent;
       const w=h*img.naturalWidth/img.naturalHeight;
       const dx=crop.x*width, dy=crop.y*height;
       g.drawImage(img,x+dx-axis*w,y+dy-top*h,w,h);
     });
   }
-  return {fill,gradient,circle,disc,star,text,lines,frame,stand};
+  return {fill,gradient,circle,dial,seal,rim,arc,night,star,text,lines,frame,stand};
 }
 
-function header(t, label, sign, color, y=46) {
-  t.text('TRACEN    /    LIVE   WIKI',40,y,17,color,267,'left',800,editorial);
-  t.star(360,y-6,10,color);
-  t.text(sign || label,680,y,17,color,270,'right',650);
-  t.fill(40,y+16,640,1.3,color+'9c');
+function masthead(t,word,sign,tone,offset) {
+  t.text(word,360,offset+(sign?173:156),sign?143:164,tone,640,'center',800,editorial);
+  if (sign) t.text(sign,360,offset+57,22,tone,390,'center',600);
 }
 
 function midnight(t,s,H) {
   const a=s.slots[0], c=a.character;
-  const [base, wash, accent]=colors[s.color];
-  const foot=H-197, margin=H===1280 ? 160 : 0;
-  t.fill(0,0,720,H,t.gradient(0,0,550,H,[base,wash,base]));
-  t.frame(0,0,720,foot,()=>{
-    // A rising moon, two engraved orbits and a mat of paper stars.
-    const cy=Math.max(350,foot*.53+margin*.42);
-    t.circle(440,cy,258,accent);
-    t.circle(440,cy,282,accent+'ae',1);
-    t.circle(440,cy,300,accent+'73',1);
-    for (let i=1;i<45;i++) {
-      const x=(i*163)%720, y=margin+85+(i*79)%(foot-margin-94);
-      if (Math.hypot(x-440,y-cy)>264) t.star(x,y,i%5===0?14:4,accent);
-    }
-    t.text('Encore',360,margin+194,153,paper,672,'center',800,editorial);
-    t.disc(440,cy,258,()=>t.text('Encore',360,margin+194,153,base,672,'center',800,editorial));
-    t.stand(a,[0,0,720,foot],429,margin+111,(foot-margin)*2.06);
-    t.fill(0,foot-178,720,178,t.gradient(0,foot-178,0,foot,[base+'00',base+'d9']));
-    t.text(c.name,37,foot-47,95,paper,644,'left',900,book);
-    t.fill(0,foot-5,720,5,accent);
-  });
-  header(t,s.caption || '本命特刊',s.sign,paper,margin+44);
-  t.fill(0,foot,720,197,paper);
-  t.text((c.en || c.jp || '').toUpperCase(),39,foot+43,22,base,402,'left',800,editorial);
-  t.text(c.jp,681,foot+43,20,base,213,'right',600);
-  t.fill(40,foot+60,640,1,base+'77');
-  t.lines(a.line,40,foot+123,562,107,34,base,'left',book);
-  t.star(647,foot+127,32,base);
-  t.star(672,foot+100,11,base);
+  const [base,wash,accent]=colors[s.color];
+  const top=H===1280?187:0, end=H-(a.line ? 138 : 56);
+  const cy=top+(end-top)*.54;
+  const r=Math.min(302,(end-top)*.415);
+  t.night(H,base,wash,accent);
+  t.dial(360,cy,r,accent);
+  t.circle(360,cy,r-37,t.gradient(140,cy-r,475,cy+r,[paper,accent,'#cb985b']));
+  t.arc(365,cy,488,r*.68,-.56,accent+'c5');
+  t.arc(365,cy,499,r*.7,-.56,accent+'77');
+  t.star(98,cy-159,30,accent);
+  t.star(70,cy-188,10,accent);
+  t.star(648,cy+136,25,paper);
+  t.stand(a,[0,0,720,H],396,top+98,(end-top)*2.09,-(H-end)+40);
+  t.fill(0,0,720,top+184,t.gradient(0,top+57,0,top+184,[base,base+'c6',base+'00']));
+  masthead(t,'Encore',s.sign,paper,top);
+  t.fill(0,end-248,720,H-end+248,t.gradient(0,end-248,0,end+12,[base+'00',base+'bb',base]));
+  t.text(c.name,45,end-74,112,paper,618,'left',900,book);
+  t.text((c.en||c.jp||'').toUpperCase(),48,end-27,31,accent,400,'left',800,editorial);
+  t.text(c.jp,671,end-28,22,paper,204,'right',600);
+  if (a.line) {
+    t.fill(48,end,624,1.6,accent);
+    t.lines(a.line,48,end+58,545,100,32,paper,'left',book);
+    t.seal(635,end+57,41,accent);
+  }
+  t.rim(H,accent);
 }
 
 function birthday(t,s,H) {
   const a=s.slots[0], c=a.character;
   const [base,wash]=colors[s.color];
-  const tone=s.color==='sun'?red:base;
+  const tone=s.color==='sun'?'#ad173e':base;
   const birth=c.birth?.match(/(\d+)\D+(\d+)/);
   const date=birth ? birth.slice(1).map(n=>n.padStart(2,'0')).join('.') : 'HBD';
-  const offset=H===1280?160:0, bottom=H-179;
-  t.fill(0,0,720,H,paper);
-  header(t,'生日应援',s.sign,tone,offset+43);
-  t.frame(0,offset+64,720,bottom-offset-64,()=>{
-    t.circle(484,(bottom+offset)*.61,312,s.color==='sun'?'#ffd4cb':wash+'38');
-    for (const [x,y,r] of [[86,236,18],[656,228,31],[202,294,10],[634,437,15],[278,431,14]]) {
-      t.star(x,y+offset,r,tone);
-    }
-    t.text('Happy Birthday',360,offset+164,89,tone,645,'center',800,editorial);
-    t.stand(a,[0,offset+73,720,bottom-offset-73],460,offset+119,(bottom-offset)*2);
-    t.fill(0,offset+195,317,bottom-offset-195,t.gradient(0,0,317,0,[paper,paper+'de',paper+'00']));
-    t.text(date,35,bottom-137,101,tone,275,'left',800,editorial);
-    t.fill(37,bottom-112,234,3,tone);
-    t.text(c.name,36,bottom-45,62,tone,318,'left',900,book);
-  });
-  t.fill(0,bottom,720,179,tone);
-  t.lines(a.line,360,bottom+86,605,136,35,paper,'center',book);
+  const top=H===1280?184:0, bottom=H-(a.line?143:0);
+  const pink={sun:'#ffbdc0',mint:'#a9e8d1',moon:'#bacafd'}[s.color];
+  t.fill(0,0,720,H,t.gradient(0,top,540,bottom,[paper,pink,paper]));
+  const cy=top+(bottom-top)*.65;
+  t.circle(447,cy,304,paper);
+  for(let i=0;i<96;i++) {
+    const x=447+Math.cos(Math.PI*i/48)*316,y=cy+Math.sin(Math.PI*i/48)*316;
+    t.circle(x,y,i%4===0?6:3,paper);
+  }
+  t.arc(416,cy,485,121,-.44,tone+'66');
+  t.arc(415,cy,477,115,-.44,tone+'66');
+  t.stand(a,[0,0,720,bottom],449,top+129,(bottom-top)*2.04,55);
+  t.fill(0,0,720,top+195,t.gradient(0,top+120,0,top+195,[paper,paper+'00']));
+  t.text('Happy',44,top+90,76,tone,285,'left',800,editorial);
+  t.text('Birthday',360,top+184,132,tone,640,'center',800,editorial);
+  if(s.sign) t.text(s.sign,668,top+78,24,tone,304,'right',600);
+  for(const [x,y,r] of [[78,251,27],[99,219,10],[648,249,27],[644,463,16],[169,337,16]]) t.star(x,top+y,r,tone);
+  t.fill(0,bottom-202,720,202,t.gradient(0,bottom-202,0,bottom,[paper+'00',paper+'d2',paper]));
+  t.text(date,42,bottom-140,80,tone,245,'left',800,editorial);
+  t.text(c.name,42,bottom-43,90,tone,625,'left',900,book);
+  if (a.line) {
+    t.fill(0,bottom,720,H-bottom,tone);
+    t.lines(a.line,360,bottom+62,608,105,34,paper,'center',book);
+  }
+  t.rim(H,t.gradient(0,bottom-1,0,bottom,[wash,paper]));
 }
 
 function vinyl(t,s,H) {
   const a=s.slots[0], c=a.character;
   const [base,wash,accent]=colors[s.color];
-  const offset=H===1280?158:0, bottom=H-242;
-  t.fill(0,0,720,H,accent);
-  header(t,'安利唱片',s.sign,base,offset+42);
-  t.frame(0,offset+79,720,bottom-offset-79,()=>{
-    t.circle(515,bottom*.66,351,base);
-    for(let r=150;r<350;r+=6) t.circle(515,bottom*.66,r,wash,1);
-    t.circle(515,bottom*.66,140,accent);
-    t.text('SIDE A',40,offset+128,40,base,185,'left',850,editorial);
-    t.text('My Pick',40,offset+185,49,base,183,'left',800,editorial);
-    t.stand(a,[0,offset+83,720,bottom-offset-83],424,offset+84,(bottom-offset)*1.98);
+  const top=H===1280?175:0, bottom=H-(a.line?201:112);
+  const cy=top+(bottom-top)*.61;
+  t.fill(0,0,720,H,t.gradient(0,0,350,H,[accent,paper,accent]));
+  t.frame(0,0,720,bottom,()=>{
+    t.circle(487,cy,367,t.gradient(190,cy-190,688,cy+220,[base,wash,base,base,wash,base]));
+    for(let r=149;r<360;r+=5) t.circle(487,cy,r,paper+(r%4===0?'65':'28'),1.45);
+    t.circle(487,cy,138,accent);
+    t.circle(487,cy,114,base,2);
+    t.stand(a,[0,0,720,bottom],457,top+104,(bottom-top)*2.22,52);
+    t.fill(0,0,720,top+164,t.gradient(0,top+92,0,top+164,[accent,accent+'00']));
+    t.text('On Air',36,top+128,136,base,516,'left',850,editorial);
+    t.seal(630,top+84,58,base);
+    t.text('Side',36,top+199,37,base,89,'left',800,editorial);
+    t.text('A',35,top+299,124,base,89,'left',800,editorial);
+    t.fill(0,bottom-168,720,168,t.gradient(0,bottom-168,0,bottom,[base+'00',base+'cb',base]));
+    t.text(c.name,37,bottom-36,90,paper,638,'left',900,book);
   });
-  t.fill(0,bottom,720,242,base);
-  t.text(c.name,40,bottom+68,57,paper,640,'left',850);
-  t.text(s.song ? s.song.name : c.jp,40,bottom+113,26,accent,635,'left',700);
-  t.fill(40,bottom+132,640,1,paper+'ab');
-  t.lines(a.line,40,bottom+186,636,91,30,paper);
+  t.fill(0,bottom,720,H-bottom,base);
+  t.fill(40,bottom,640,2,accent);
+  const track=s.song?.name || c.jp;
+  t.text(track,40,bottom+61,42,accent,s.sign?403:640);
+  t.text(s.sign,680,bottom+58,23,paper,214,'right',600);
+  t.lines(a.line,40,bottom+135,637,97,30,paper,'left',book);
 }
 
 function triptych(t,s,H) {
   const chosen=s.slots.filter(a=>a.character), cover=H===1280?174:0;
   if (chosen.length===1) {
     const a=chosen[0];
-    return midnight(t,{...s,caption:a.label,slots:[{...a,line:a.line?a.label+' · '+a.line:a.label}]},H);
+    return midnight(t,{...s,slots:[{...a,line:a.line?a.label+' · '+a.line:a.label}]},H);
   }
   const visible=chosen.length ? chosen : s.slots;
   const R=(H-cover-155)/visible.length, repeated=visible.length>1 && visible.every(a=>a.id===visible[0].id);
   const [base,wash,accent]=colors[s.color];
   t.fill(0,0,720,H,paper);
-  t.text(!chosen.length ? '这三席，留给你' : repeated ? '遇见她的瞬间' : '我的本命推单',35,cover+77,47,base,411,'left',900,book);
-  t.text(s.sign || 'Favourites',684,cover+74,26,base,231,'right',700,editorial);
+  t.text(!chosen.length?'这三席，留给你':repeated?'遇见她的瞬间':'我的本命推单',30,cover+77,53,base,423,'left',900,book);
+  t.text(s.sign||'Favourites',688,cover+75,30,base,225,'right',700,editorial);
   visible.forEach((a,i)=>{
-    const y=cover+110+i*R;
-    const c=a.character;
-    const bg=[base,wash,base][i];
+    const y=cover+110+i*R, flipped=i===1;
+    const x=flipped?546:174, edge=flipped?36:365;
+    const bg=flipped?accent:base, fg=flipped?base:paper;
     t.frame(0,y,720,R-6,()=>{
       t.fill(0,y,720,R,bg);
-      t.circle(139,y+R*.63,Math.min(182,R*.74),accent);
-      if (!c) {
-        t.star(138,y+R*.5,61,bg);
-        t.star(191,y+R*.3,23,bg);
-        t.text(a.label,334,y+R*.5,44,paper,348,'left',900,book);
-        t.text('点此选人',339,y+R*.72,22,accent,264);
+      const r=Math.max(144,Math.min(176,R*.84));
+      t.dial(x,y+R*.62,r,flipped?wash:accent);
+      t.circle(x,y+R*.62,r-34,flipped?wash:accent);
+      if (!a.character) {
+        t.seal(x,y+R*.52,65,bg);
+        t.text(a.label,edge,y+R*.5,44,fg,304,'left',900,book);
+        t.text('点此选人',edge,y+R*.74,25,fg,264);
         return;
       }
-      t.stand(a,[0,y,325,R],135,y+6,Math.max(640,R*2.3));
-      t.fill(226,y,110,R,t.gradient(226,0,336,0,[bg+'00',bg]));
-      t.star(670,y+38,15,accent);
-      t.text(a.label,340,y+R*.21,22,accent,307);
-      t.text(c.name,337,y+R*.51,52,paper,342,'left',900,book);
-      t.lines(a.line,340,y+R*.75,332,R*.36,24,paper);
+      t.stand(a,[x-202,y,404,R],x,y-R*.11,Math.max(729,R*2.88),Math.max(60,R*.25));
+      t.fill(flipped?340:316,y,64,R,t.gradient(flipped?404:316,0,flipped?340:380,0,[bg+'00',bg]));
+      t.star(edge+297,y+R*.18,16,flipped?base:accent);
+      t.text(a.label,edge,y+R*.225,25,flipped?base:accent,270);
+      t.text(a.character.name,edge-2,y+R*.53,58,fg,322,'left',900,book);
+      t.lines(a.line,edge,y+R*.755,322,R*.345,25,fg,'left',book);
     });
   });
-  t.text('TRACEN    /    LIVE   WIKI',36,H-16,16,base,522,'left',700,editorial);
-  t.text('私藏选集',684,H-17,17,base,129,'right');
+  t.fill(34,H-24,267,1.2,base);
+  t.star(360,H-24,13,base);
+  t.fill(419,H-24,267,1.2,base);
 }
 
 function duet(t,s,H) {
   const [left,right]=s.slots;
   const same=left.id===right.id;
   const [base,wash,accent]=colors[s.color];
-  const offset=H===1280?152:0, foot=H-237;
-  t.fill(0,0,720,H,base);
+  const offset=H===1280?177:0, foot=H-151;
+  t.night(H,base,wash,accent);
+  const cy=offset+(foot-offset)*.59;
+  t.dial(360,cy,329,accent);
+  t.circle(360,cy,299,t.gradient(0,cy-260,0,cy+236,[paper,accent,'#c09a67']));
   for (let i=0;i<2;i++) {
     const x=i*360, a=s.slots[i];
-    t.frame(x,0,360,foot,()=>{
-      t.fill(x,0,360,foot,i ? wash:base);
-      t.fill(x,0,360,foot,t.gradient(x,0,x+360,foot,[accent+'33',base+'00']));
-      const radius=foot-offset-157;
-      t.circle(360,foot,radius,accent);
-      t.circle(360,foot,radius+20,accent,1.5);
-      t.circle(360,foot,radius+35,accent+'8f',1.5);
-      if (a.character) {
-        t.stand(a,[x,0,360,foot],x+178,offset+135,(foot-offset)*2.2);
-      } else {
-        t.star(500,foot-radius*.52,45,base);
-        t.text('给你留了半个舞台',516,foot-radius*.23,27,base,256,'center',800,book);
-      }
-    });
+    if (a.character) {
+      t.stand(a,[x,0,360,foot],x+178,offset+92,(foot-offset)*2.06,24);
+    } else {
+      t.seal(511,cy-46,45,base);
+      t.text('给你留了半个舞台',505,cy+52,27,base,245,'center',800,book);
+    }
   }
-  header(t,same?'两次遇见':'双人返场',s.sign,paper,offset+42);
-  t.text(same?'Then & Now':'One More Song',360,offset+138,74,paper,625,'center',800,editorial);
-  t.fill(0,foot-5,720,242,paper);
-  t.fill(359.5,foot+19,1,192,base+'72');
+  t.fill(0,0,720,offset+166,t.gradient(0,offset+78,0,offset+166,[base,base+'00']));
+  t.text(same?'Then & Now':'One More Song',360,offset+131,85,paper,632,'center',800,editorial);
+  t.text(s.sign,360,offset+54,22,paper,414,'center',600);
+  t.fill(0,foot-185,720,H-foot+185,t.gradient(0,foot-185,0,foot,[base+'00',base,base]));
+  t.fill(45,foot,630,1.5,accent);
+  t.fill(359,foot+21,1.5,86,accent+'99');
+  t.star(360,foot,16,accent);
   for (let i=0;i<2;i++) {
-    const a=s.slots[i], x=i*360+180;
-    t.text(a.character?.name || '等你接唱',x,foot+63,45,base,304,'center',900,book);
-    t.text(same ? a.date : a.character?.jp || '猜猜会是谁？',x,foot+99,20,base,290,'center',600);
-    t.lines(a.line || (!a.id ? '你想让谁接下一句？' : ''),x,foot+161,295,100,26,base,'center',book);
+    const a=s.slots[i], x=i*348+186;
+    t.text(a.character?.name || '等你接唱',x,foot-58,52,paper,303,'center',900,book);
+    t.text(same ? a.date : a.character?.jp,x,foot-20,21,accent,290,'center',600);
+    t.lines(a.line || (!a.id ? '你想让谁接下一句？' : ''),x,foot+65,286,102,26,paper,'center',book);
   }
+  t.rim(H,accent);
 }
 
 export function paint(canvas,s,scale=2) {
