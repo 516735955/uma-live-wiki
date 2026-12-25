@@ -101,7 +101,7 @@
       "publication_source_url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
       "time_precision": "minute",
       "source_time_text": "2026-12-24T18:00:32+09:00",
-      "metadata_checked_at": 1798165295.236099,
+      "metadata_checked_at": 1798175107.0985851,
       "video_id": "6nr5EFy8B9c",
       "url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
       "thumbnail": "https://i.ytimg.com/vi_webp/6nr5EFy8B9c/maxresdefault.webp",
@@ -306,7 +306,7 @@
       "broadcast_time_kind": "announced",
       "time_precision": "minute",
       "broadcast_date": "2026-12-26",
-      "metadata_checked_at": 1798173652.987412,
+      "metadata_checked_at": 1798175107.104148,
       "video_id": "HMX1wzOPUlI",
       "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
       "thumbnail": "https://i.ytimg.com/vi/HMX1wzOPUlI/maxresdefault.jpg",
@@ -450,11 +450,11 @@
       "broadcast_time_kind": "metadata",
       "time_precision": "minute",
       "time_source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
-      "metadata_checked_at": 1797130838.4921992,
+      "metadata_checked_at": 1798175107.0950415,
       "video_id": "VRz6ccj8Rlk",
       "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk",
       "thumbnail": "https://i.ytimg.com/vi/VRz6ccj8Rlk/maxresdefault.jpg",
-      "duration": null,
+      "duration": 2546,
       "cast_status": "verified",
       "cast": [
         {
@@ -507,7 +507,10 @@
           "label": "官方 YouTube",
           "url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
         }
-      ]
+      ],
+      "published_time": "19:00",
+      "published_date": "2026-12-14",
+      "publication_source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
     }
   ],
   "errors": 0
