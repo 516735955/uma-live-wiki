@@ -29,13 +29,13 @@
       "updated_at": 1798104946
     },
     "programs": {
-      "bytes": 26067,
-      "checked_at": 1798165250,
-      "error": "partial source response",
+      "bytes": 26075,
+      "checked_at": 1798165296,
+      "error": "",
       "file": "programs.json",
-      "sha256": "5964120595de52bbc30d41fd8ac3354f9be31aefe82277d20e7046a59446eaba",
-      "success_at": 1798164462,
-      "updated_at": 1798165250
+      "sha256": "636d48b9909d31e02363602cc49f48a429ba4ba02813be688614333f755334fd",
+      "success_at": 1798165296,
+      "updated_at": 1798165296
     },
     "setlists": {
       "bytes": 175527,
