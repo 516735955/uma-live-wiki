@@ -451,6 +451,13 @@ def apply_overrides(events: list[dict[str, pipeline_common.Any]], overrides: dic
             event.update({key: value for key, value in patch.items() if key not in ("cast_add", "sources_add", "id_aliases")})
             if "character_ids" in patch:
                 allowed_characters = set(patch.get("character_ids") or [])
+                # A synthetic single episode shares the show's role list.
+                # Preserve separate lineups for named or multiple sessions.
+                sessions = event.get('sessions') or []
+                if (event.get('kind') == 'official_program' and len(sessions) == 1
+                        and sessions[0].get('label') == '本期节目' and 'sessions' not in patch
+                        and not sessions[0].get('cast')):
+                    sessions[0]['character_ids'] = list(patch.get('character_ids') or [])
                 event["cast"] = [
                     item for item in event.get("cast") or []
                     if not item.get("character_id") or item.get("character_id") in allowed_characters

@@ -26,6 +26,29 @@ class EventLocalizationTests(unittest.TestCase):
         self.assertEqual(program_discovery.video_cast_status('生放送', []), 'pending')
         self.assertEqual(program_discovery.video_cast_status(title, [{'name': 'MC'}]), 'verified')
 
+    def test_previously_checked_short_survives_a_watch_page_outage(self):
+        from pipelines.events_pipeline.events import apply_overrides
+        video, title = 'abcdefghijk', '【ウマ娘の日常】「例」編'
+        row = dict(id='short', series_id='official-special', title=title, date='2020-11-02',
+                   source_kind='official_youtube', source_url='https://www.youtube.com/watch?v=' + video,
+                   video_id=video, metadata_checked_at=100, cast_status='pending', cast=[])
+        observed = dict(programs=[], channel_available=True, portal_titles={video: title}, feed_errors=0,
+                        channel_titles={video: title}, errors=['metadata'], missing_metadata={video}, new_candidates={video})
+        with tempfile.TemporaryDirectory() as folder, patch.object(program_discovery, 'refresh_programs', return_value=observed), \
+                patch.object(program_discovery, 'official_news_programs', return_value=[]):
+            path = Path(folder) / 'programs.json'
+            for checked in (0, 100):
+                path.write_text(json.dumps({'programs': [dict(row, metadata_checked_at=checked)]}))
+                export_programs(path)
+                result = json.loads(path.read_bytes())
+                self.assertEqual(result['errors'], 0 if checked else 1)
+                self.assertEqual(result['programs'][0]['metadata_checked_at'], checked)
+            self.assertEqual(result['programs'][0]['cast_status'], 'character_only')
+        event = dict(id='short', kind='official_program', sessions=[{'label': '本期节目', 'character_ids': []}])
+        apply_overrides([event], {'event_patches': {'short': {'character_ids': ['sample']}}}, None)
+        self.assertEqual(event['sessions'][0]['character_ids'], ['sample'])
+        self.assertFalse(event['cast'])
+
     def test_publication_ignores_clocks_and_source_formatting_but_keeps_real_changes(self):
         before = {"refreshed_at": "old", "coverage": {"pending": 1},
                   "events": [{"date_zh": "2027-01-19 (火)", "times": "開演 19:00 終演 22:00",

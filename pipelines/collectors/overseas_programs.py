@@ -33,7 +33,9 @@ def trusted_video(row):
 
 
 def portal_matches(titles, previous):
-    from pipelines.events_pipeline.program_discovery import METADATA_TTL_UPCOMING, _inventory_title, official_news_programs
+    from pipelines.events_pipeline.program_discovery import (
+        METADATA_TTL_UPCOMING, _inventory_title, official_news_programs, video_cast_status,
+    )
     archived = read_json(ROOT / 'data/sources/events/official-programs.json')['programs']
     # A PakaTube listing confirms the video ID, never its air time. Require a
     # matching dated announcement or an already verified archive entry.
@@ -63,6 +65,14 @@ def portal_matches(titles, previous):
         recent = 0 <= time.time() - (row.get('metadata_checked_at') or 0) < METADATA_TTL_UPCOMING
         if date >= datetime.date.today() and not recent and not any(item in announced for item in evidence):
             continue
+        # Older exports marked character shorts as awaiting a presenter.
+        # Reclassify only previously checked, already aired official videos
+        # with matching portal evidence. Preserve the original check time.
+        if (date < datetime.date.today() and row.get('source_kind') == 'official_youtube'
+                and row.get('series_id') == 'official-special' and row.get('metadata_checked_at')
+                and row.get('cast_status') == 'pending' and not row.get('cast')
+                and not row.get('manual_fields') and row.get('metadata_status') in (None, 'complete')):
+            row = {**row, 'cast_status': video_cast_status(plain, [])}
         if row.get('metadata_status') != 'pending' and row.get('cast_status') not in ('pending', 'partial'):
             matches.append(row)
     return matches
