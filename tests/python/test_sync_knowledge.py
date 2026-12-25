@@ -19,6 +19,37 @@ import pipelines.synchronization.sync_pedigree_sources as pedigree
 
 
 class KnowledgeTests(unittest.TestCase):
+    def test_scheduled_localization_releases_node_before_rebuilding(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'release.json').write_text('{}')
+            runtime = root / 'data/auto_update'
+            runtime.mkdir(parents=True)
+            state = runtime / 'runner.json'
+            state.write_text(json.dumps({'steps': {}, 'pending_dependencies': ['event-localization']}))
+            calls = []
+
+            def run(command, **kwargs):
+                calls.append(Path(command[1]).name)
+                if calls[-1] == 'localize-events.js':
+                    self.assertIn('--no-rebuild', command)
+                    self.assertEqual(json.loads(state.read_text())['collecting'], 'event-localization')
+                    (runtime / 'event_localizations.json').write_text('{"records":{"one":{}}}')
+                return subprocess.CompletedProcess(command, 0, 'done', '')
+
+            steps = [row for row in runner.STEPS if row[0] in ('catalogs', 'event-localization')]
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', state), \
+                 patch.object(runner, 'STEPS', steps), patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}), \
+                 patch.object(runner, 'available_memory_mib', return_value=900) as memory:
+                runner.run_updates(recent=True, run=run, clock=lambda: 100)
+                memory.return_value = 400
+                runner.run_updates(recent=True, run=run, clock=lambda: 160)
+                self.assertIn('catalogs', json.loads(state.read_text())['pending_dependencies'])
+                memory.return_value = 900
+                runner.run_updates(recent=True, run=run, clock=lambda: 220)
+                self.assertEqual(calls, ['localize-events.js', 'update_events.py'])
+                self.assertNotIn('catalogs', json.loads(state.read_text())['pending_dependencies'])
+
     def test_receive_while_metadata_is_running_keeps_new_programs_pending(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

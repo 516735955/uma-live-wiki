@@ -107,7 +107,7 @@ async function run(root = path.resolve(__dirname, '../..'), options = {}) {
 
 module.exports = { run };
 if (require.main === module) {
-  run(undefined, { noApi: process.argv.includes('--no-api') })
+  run(undefined, { noApi: process.argv.includes('--no-api'), rebuild: !process.argv.includes('--no-rebuild') })
     .then(result => { if (result.pending > result.deferredQuota + result.deferredOwner) process.exitCode = 1; })
     .catch(error => { console.error(error.message); process.exitCode = 1; });
 }

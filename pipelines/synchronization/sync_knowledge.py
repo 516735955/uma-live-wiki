@@ -266,6 +266,9 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             # owns the translation queue and its quota pause.
             read_archive_only = name in ('event-localization', 'entity-localization') and (recent or github_owner)
             step_arguments = [*arguments, *(['--no-api'] if read_archive_only else [])]
+            if automatic and name == 'event-localization':
+                # Release the Node heap before the catalog builder starts.
+                step_arguments.append('--no-rebuild')
             if probe:
                 step_arguments.append('--recent')
             elif recent and name == 'event-images':
@@ -409,7 +412,8 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 if recent and batch:
                     continue
                 break
-            if probe or name in BACKFILLS:
+            collecting = probe or name in BACKFILLS or (automatic and name == 'event-localization')
+            if collecting:
                 state['collecting'] = name
                 write_json(STATE, state)
             # Never switch a collector's input while it is being applied.
@@ -422,7 +426,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                     started, finished, ok, message, changed = job.result()
             else:
                 started, finished, ok, message, changed = execute(name, arguments, probe)
-            if name in BACKFILLS:
+            if collecting:
                 state.pop('collecting', None)
         ran.append(name)
         entry = {'status': 'ok' if ok else 'failed', 'started_at': started,
@@ -465,6 +469,10 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         elif name in {'catalogs', 'song-pool'} or (changed and not probe):
             pending_dependencies.add(name)
         if changed:
+            if automatic and name == 'event-localization':
+                # The next live pass picks this up under the normal memory
+                # check and retains the pending build through interruptions.
+                pending_dependencies.add('catalogs')
             pending_dependencies.update(
                 dependent for dependent, required in dependencies.items() if name in required
             )
