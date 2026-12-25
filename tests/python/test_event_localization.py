@@ -78,6 +78,17 @@ class EventLocalizationTests(unittest.TestCase):
         incoming["events"][0]["times"] = "開演 19:30 終演 22:00"
         self.assertNotEqual(source_content(before), source_content(incoming))
 
+    def test_listing_keeps_holiday_detail_without_hiding_schedule_or_lineup_changes(self):
+        from pipelines.collectors.crawl_events import merge_listing
+        detail = dict(date='2027-02-23', date_zh='2027-02-23\u00a0(火・祝日)', times='開演 18:00')
+        listing = dict(date='2027-02-23', date_zh='2027-02-23 (火)')
+        self.assertEqual(merge_listing(detail, listing), detail)
+        changed = merge_listing(detail, dict(listing, times='開演 19:00', actors=[{'name': 'A'}]))
+        self.assertEqual(changed['times'], '開演 19:00')
+        self.assertEqual(changed['actors'], [{'name': 'A'}])
+        moved = dict(date='2027-02-24', date_zh='2027-02-24 (水)')
+        self.assertEqual(merge_listing(detail, moved)['date_zh'], moved['date_zh'])
+
     def test_actor_rename_reuses_the_accepted_identity_and_historical_name(self):
         from pipelines.collectors.crawl_events import merge_listing, preserve_actor_names
         accepted = [{"name": "城木玲亜", "url": "https://www.eventernote.com/actors/城木玲亜/32808"}]

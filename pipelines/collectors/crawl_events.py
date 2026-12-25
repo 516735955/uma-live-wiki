@@ -78,6 +78,10 @@ def parse_event_detail(markup, previous):
 def merge_listing(previous, incoming):
     """A listing may truncate its cast; only detail pages replace a full roster."""
     merged = {**previous, **{key:value for key,value in incoming.items() if value not in ('', None, [], {}) and key != 'live'}}
+    # Eventernote lists only the weekday. Keep the detail page's holiday
+    # annotation until the date changes or a new detail page supersedes it.
+    if incoming.get('date') == previous.get('date') and '・祝日' in (previous.get('date_zh') or ''):
+        merged['date_zh'] = previous['date_zh']
     if merged.get('venue') != previous.get('venue') and not incoming.get('venue_link'):
         merged['venue_link'] = ''
     actors = {}
