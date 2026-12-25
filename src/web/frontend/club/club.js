@@ -204,7 +204,7 @@ async function start() {
     params.set('mode',letter.mode);
   }
   root.replaceChildren();
-  await mod.default({root,mode:params.get('mode') || first,params,...data,api,save,load,esc,share,toast,invite,go,
+  await mod.default({root,mode:params.get('mode') || first,params,...data,api,save,load,esc,share,sheet,toast,invite,go,
     pick:picker(data.characters),pickSong:picker(data.songs,true)});
 }
 start().catch(err=>{

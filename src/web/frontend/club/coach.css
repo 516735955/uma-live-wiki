@@ -83,11 +83,41 @@ body[data-game=coach]{
 .co-report .co-axes button{color:#943338;padding:4px}
 .co-pair{border-top:1px solid #ccc7bb;padding:16px 0}
 .co-pair button{white-space:nowrap}
-.co-report.co-complete header{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(105deg,#12293df5 18%,#18425fbd 57%,transparent),url(/media/interface/backgrounds/battle-stage.webp) center/cover;border-radius:12px;color:#fffcf4;min-height:250px}
-.co-complete header>div:last-child{padding:clamp(18px,3vw,40px);width:67%;z-index:1}
-.co-complete header h2{color:#ffe0a8}
-.co-complete header .co-actor img{left:80%;height:calc(var(--size)*172%);width:auto;border-radius:0}
-.co-complete header .co-actor.is-bust img{height:calc(var(--size)*117%)}
+.co-object{position:absolute;z-index:3;left:6%;top:max(107px,31%)}
+.co-object summary{display:flex;align-items:center;gap:6px;cursor:pointer;color:#672c23;list-style:none;background:#fff6d7;min-height:42px;border-radius:3px;padding:8px 12px;box-shadow:0 5px 10px #151b343b;transform:rotate(-4deg);font-size:15px;font-weight:800}
+.co-object summary::-webkit-details-marker{display:none}
+.co-object svg{fill:none;stroke:currentColor;stroke-width:1.7;width:21px;height:21px}
+.co-object[open]{inset:0;display:grid;place-items:center;background:#17213494}
+.co-object[open] summary{display:none}
+.co-object .co-paper{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff9e5;color:#213b4d;width:min(86%,390px);max-height:96%;overflow:auto;box-shadow:0 12px 32px #1c1d2e4f;text-align:left;line-height:1.7;padding:20px;font-size:17px;border-radius:4px;animation:co-note .25s ease-out}
+.co-paper b{display:block;color:#a23a32;border-bottom:1px dashed #c68d69;padding-bottom:6px;margin-bottom:6px}
+.co-paper button[data-co=fold]{display:block;margin-left:auto;color:#375060;font-size:16px}
+.co-paper input{display:block;width:100%;accent-color:#923035;font-size:16px;color:#213b4d;min-height:40px}
+.co-paper input[data-letter]{margin-top:6px;border:none;border-bottom:2px solid #935e4e;background:transparent;border-radius:0}
+.co-ticket{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.co-ticket button{border:2px dashed #963324;color:#963324;border-radius:50%;width:72px;height:72px;padding:0}
+.co-ticket button[aria-pressed=true]{transform:rotate(-15deg);border:4px double currentColor;animation:co-stamp .24s ease-out}
+@keyframes co-stamp{from{transform:rotate(-26deg) scale(1.45);opacity:.3}}
+@keyframes co-note{from{opacity:.5;transform:translate(-50%,calc(-50% + 16px)) rotate(-3deg)}}
+.co-report.co-complete{max-width:1040px;padding:clamp(18px,3vw,38px)}
+.co-summary{display:grid;align-items:center;grid-template-columns:46% 1fr;gap:clamp(16px,3vw,42px)}
+.co-summary .co-card{position:relative;border:0;background:#1c2d4a;padding:0;border-radius:5px;width:100%;overflow:hidden;box-shadow:0 9px 21px #14243224;cursor:zoom-in}
+.co-card canvas{width:100%;aspect-ratio:4/5;display:block}
+.co-card .printed{animation:co-open .4s}
+.co-card .printed+span{display:none}
+.co-card span{position:absolute;inset:10%;display:grid;align-content:center;gap:20px;font:800 30px var(--co-serif);color:#ffdd9b}
+.co-card small{font:600 17px/1.7 var(--co-serif);color:white}
+.co-ending h3{margin:18px 0 4px;color:#8d3431;font-size:18px}
+.co-ending p{font-size:17px;margin:6px 0}
+.co-ending .co-buttons{margin:12px 0 0}
+.co-ending button{flex:auto}
+.co-votes{display:flex;justify-content:space-between;color:#43586a;font-size:15px;margin-bottom:12px}
+.co-complete>details,.co-complete .co-last{margin-top:22px}
+.co-last{padding:16px 0;border-block:1px solid #c4bbaa;color:#235868;font-weight:700}
+.co-print{display:block;max-width:100%;max-height:62svh;margin:0 auto 16px}
+@media(min-width:761px) and (max-width:940px){
+  .co-ending .co-buttons button{padding-inline:8px}
+}
 @media(min-width:761px) and (max-height:640px){
   .co-leaf{padding-block:18px}.co-leaf h2{margin:14px 0;min-height:0;font-size:22px}
   .co-scene{min-height:398px}.co-acts button{padding-block:12px}
@@ -104,7 +134,7 @@ body[data-game=coach]{
   .co-time time{font-size:34px}
   .co-scene .co-actor img{left:65%;top:6%;height:calc(var(--size)*166%)}
   .co-scene .co-actor.is-bust img{height:calc(var(--size)*116%)}
-  .co-scene .co-swap{right:3%;top:6%;font-size:14px;min-height:38px;padding:7px 11px}
+  .co-scene .co-swap{right:3%;top:3%;font-size:14px;min-height:38px;padding:7px 11px}
   .co-speech{left:5%;bottom:6%;width:91%}
   .co-speech b{font-size:15px}
   .co-speech p{font-size:clamp(22px,6vw,28px);margin-top:6px}
@@ -112,7 +142,7 @@ body[data-game=coach]{
   .co-index span{font-size:18px}
   .co-leaf h2{font-size:clamp(18px,4.8vw,23px);margin:12px 0 16px;min-height:4.74em;line-height:1.58}
   .co-acts{gap:10px}
-  .co-wrap .co-choice{font-size:16px;padding:12px;gap:6px;min-height:54px}
+  .co-wrap .co-choice{font-size:16px;padding:12px;gap:6px;min-height:54px;text-wrap:balance}
   .co-tools{padding-top:10px;min-height:60px;gap:7px}
   .co-report{padding:20px 16px}
   .co-report header{gap:13px}
@@ -120,14 +150,41 @@ body[data-game=coach]{
   .co-report header h2{font-size:24px}
   .co-report p{font-size:15px}
   .co-buttons button{flex:auto}
-  .co-complete header>div:last-child{width:71%;padding:16px}
-  .co-complete header .co-actor.is-bust img{height:calc(var(--size)*86%);top:15%}
+  .co-report.co-complete{padding:11px 11px 16px}
+  .co-summary{grid-template-columns:1fr;gap:0}
+  .co-summary .co-card{max-width:430px;margin:auto}
+  .co-ending{display:flex;flex-direction:column;padding:2px 5px 0}
+  .co-ending h2{display:none}
+  .co-ending .co-buttons{order:-1;gap:6px}
+  .co-ending .co-buttons button{padding-inline:8px}
+  .co-ending p:first-of-type{margin-top:20px;font-family:var(--co-serif);font-size:18px;font-weight:700}
+  .co-object:not([open]){left:5%;top:max(80px,33%)}
+  .co-object summary{font-size:14px;padding:6px 10px}
+  .co-object .co-paper{padding:12px 16px}
 }
 @media(max-height:715px) and (max-width:760px){
-  .co-scene{min-height:180px}
+  .co-scene{min-height:210px}
+  .co-object summary{min-height:34px}
+  .co-wrap .co-choice span{text-wrap:balance}
+  .co-object .co-paper{font-size:15px;line-height:1.5}
+  .co-speech p{font-size:19px}
+  .co-speech{bottom:4%}
   .co-leaf{padding-block:8px}
   .co-leaf h2{margin:6px 0 12px;font-size:17px}
   .co-wrap .co-choice{padding:9px 12px;min-height:46px}
   .co-acts{gap:8px}
   .co-tools{padding-top:6px;min-height:52px}
+}
+@media(max-width:760px) and (max-height:600px){
+  .co-playing .co-tabs{height:42px}
+  .co-book{min-height:calc(100svh - var(--club-header) - 42px)}
+  .co-scene{min-height:184px}
+  .co-time time{font-size:28px}
+  .co-object:not([open]){top:38%}
+  .co-leaf{padding-block:5px}
+  .co-leaf h2{margin:4px 0 9px;line-height:1.46}
+  .co-tools{padding-top:4px;min-height:46px}
+  .co-speech p{font-size:18px;margin-top:3px}
+  .co-speech b{font-size:14px}
+  .co-tools .co-primary{padding-block:8px}
 }

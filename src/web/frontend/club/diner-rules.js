@@ -49,14 +49,29 @@ function menuPair(menu, index, firstId) {
 }
 
 export const levels = menus.flatMap((menu,i) => menuPair(menu,[2,0,1,0,2,1][i],2*i));
+// Keep existing numbers stable for saved games and invitations.
+export const breakfast = levels.length;
+for (const variant of [0,1]) {
+  const change = variant ? '小栗帽想早点吃到饭团。' : '小栗帽想留到最后吃饭团。';
+  levels.push({
+    title:variant ? '晨练早餐·换单' : '晨练早餐', level:breakfast+variant, beats:3,
+    dishes:['pudding','toast','rice'], change, note:variant ? change : '三道菜，三拍开饭。',
+    orders:[pudding, { items:['toast'], due:3, early:3 },
+      { items:['rice'], due:3, on:variant ? 2 : 3 }],
+  });
+}
 export const todayId = () => 2 * Math.floor((Date.now() + 8*3600000) / 86400000);
+const nightOffset = 100000;
+export const dailyIds = day => [day,day+1,day+nightOffset];
 
 // The day travels with the invitation. The same order can still be played after midnight.
 export function menuFor(id) {
   if (!Number.isInteger(id)) return null;
   if (levels[id]) return levels[id];
-  if (id < 40000 || id > 100000) return null;
-  const day = Math.floor(id / 2);
+  const night = id >= nightOffset + 40000;
+  const daily = (night ? id - nightOffset : id) & ~1;
+  if (id < 40000 || id > (night ? 200001 : 100001)) return null;
+  const day = daily / 2;
   const ticket = day * 19 % 48;
   const orderA = ticket & 1 ? { ...tea, pair:ticket & 8 ? 'apart' : 'same' }
     : { ...pudding, due:4, early:ticket & 8 ? 3 : 2 };
@@ -68,7 +83,14 @@ export function menuFor(id) {
   const date = new Date(day * 86400000);
   const stamp = (date.getUTCMonth()+1) + ' 月 ' + date.getUTCDate() + ' 日';
   const note = stamp + (unlock.rice ? ' · 饭团限时供应' : ' · 三桌新点单');
-  return menuPair({title:'日替定食', note, beats, unlock, stamp, orders:[orderA,orderB,orderC]},2,day*2)[id%2];
+  if (night) {
+    const lateTea = { ...tea, due:5, pair:ticket & 1 ? 'apart' : 'same' };
+    const lateSoup = { ...extra, due:6, pair:ticket & 2 ? 'apart' : 'same' };
+    const supper = { ...set, items:[ticket & 4 ? 'curry' : 'fried','rice'], due:7 };
+    return menuPair({title:'深夜加餐', note:stamp + ' · 第 5 拍才有饭团', beats:7,
+      unlock:{rice:5}, stamp, daily, night, orders:[lateTea,lateSoup,supper]},2,daily + nightOffset)[id%2];
+  }
+  return menuPair({title:'日替定食', note, beats, unlock, stamp, daily, orders:[orderA,orderB,orderC]},2,daily)[id%2];
 }
 
 export const empty = () => ({ log: [], pots: [null, null], served: {} });
@@ -124,6 +146,7 @@ export function grade(order, state) {
   const ends = itemsFor(order,state).map(id => state.served[id] || Infinity);
   const latest = Math.max(...ends);
   if (latest > order.due) return 0;
+  if (order.on) return latest === order.on ? 2 : 1;
   if (order.early) return latest <= order.early ? 2 : 1;
   if (order.pair === 'first') return ends[0] < ends[1] ? 2 : 1;
   return ((order.pair === 'same') === (ends[0] === ends[1])) ? 2 : 1;
@@ -162,4 +185,12 @@ export function rewind(menu, state) {
     if (diff > index) index = diff;
   }
   return index;
+}
+
+// A changed order can reuse any opening that still leaves a best finish possible.
+export function carry(menu, log) {
+  let last = rewind(menu,{ log });
+  if (last === -1) last = log.findLastIndex(id => id !== 'busy' && id !== 'rest');
+  if (last < 1) return empty();
+  return replay(menu,log.slice(0,last)) || empty();
 }

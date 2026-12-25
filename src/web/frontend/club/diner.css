@@ -98,7 +98,13 @@ body[data-game=diner] #app {
 }
 .dn-order[data-id="0"] img { height:260%; top:-26%; left:49% }
 .dn-order[data-id="1"] img { height:264%; top:-30%; left:47% }
+.dn-order .dn-guest img.dn-hd { height:94%; top:auto; bottom:0; left:50% }
 .dn-focus .dn-guest img { translate:0 -2% }
+.dn-happy.dn-new .dn-guest img { animation:dn-nod .63s .25s cubic-bezier(.16,.7,.17,1) }
+@keyframes dn-nod {
+  35% { translate:0 -9px; rotate:1deg }
+  68% { translate:0 3px }
+}
 .dn-order:has(.dn-delivered) { z-index:1 }
 .dn-slip {
   position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -193,11 +199,14 @@ body[data-game=diner] #app {
 }
 .dn-tick h2 em { font-style:normal; color:var(--cherry); font-size:1.42em; font-weight:900 }
 .dn-beats,.dn-track { display:grid; grid-template-columns:repeat(var(--steps),minmax(0,1fr)); gap:4px }
-.dn-beats span {
+.dn-beats :is(span,button) {
   color:#76543e; display:grid; place-items:center; background:#f3e8cf;
   min-height:34px; border-radius:7px; font-weight:750; font-size:14px; white-space:nowrap;
 }
 .dn-beats .dn-past { background:#dbeade; color:var(--leaf) }
+.dn-beats button:hover { background:#ffe298 }
+.dn-beats button { min-width:0 }
+.dn-beats :is(span,button) .dn-icon { max-width:100% }
 .dn-beats .dn-here { background:var(--leaf); color:white }
 .dn-beats .dn-target { background:#ffdb72; color:var(--walnut) }
 .dn-play { position:relative; justify-content:center }
@@ -207,6 +216,8 @@ body[data-game=diner] #app {
 }
 .dn-food[data-count="5"],.dn-food[data-count="6"] { grid-template-columns:repeat(3,minmax(0,1fr)) }
 .dn-food[data-count="5"] button:last-child { grid-column:2/-1 }
+.dn-food[data-count="3"] .dn-choice:first-child { grid-row:span 2 }
+.dn-food[data-count="3"] .dn-choice:first-child .dn-dish { width:min(95%,146px) }
 .dn-beats .dn-dish { width:32px; height:32px }
 .dn-play .dn-commit { justify-content:stretch; gap:12px }
 .dn-wrap .dn-play .dn-primary { flex:1; min-height:52px; padding-inline:8px }
@@ -230,7 +241,14 @@ body[data-game=diner] #app {
 .dn-food .dn-choice {
   background:linear-gradient(160deg,#fbecd0,#fff8e6); font-size:20px;
   border-radius:15px; box-shadow:inset 0 -3px #edcf9c;
+  touch-action:none; user-select:none; -webkit-user-select:none;
 }
+.dn-food .dn-choice:disabled { touch-action:pan-y }
+.dn-wrap .dn-drag { position:fixed; z-index:10; top:0; left:0; width:72px; height:72px; pointer-events:none; filter:drop-shadow(0 9px 6px #55200c70) }
+.dn-dragging { cursor:grabbing }
+.dn-dragging .dn-hob:not(.dn-active) .dn-lid { display:none }
+.dn-dragging .dn-drop .dn-fire { display:block }
+.dn-dragging .dn-drop { filter:drop-shadow(0 5px 5px #fff4ac); translate:0 -4px }
 .dn-food .dn-choice[aria-pressed=true] .dn-dish { transform:translateY(-4px) scale(1.08) }
 .dn-choice small,.dn-alt small,.dn-list small { font-weight:600; font-size:clamp(14px,1.1vw,16px); color:var(--mahogany) }
 .dn-play .dn-choice:disabled { opacity:1; background:#f1ece1; box-shadow:none; color:#735746 }
@@ -263,6 +281,18 @@ body[data-game=diner] #app {
 .dn-tick strong { display:inline-flex; gap:6px; align-items:center; color:var(--cherry); font-size:21px }
 .dn-scores { padding-top:14px; border-top:2px dashed var(--caramel) }
 .dn-scores b { color:var(--leaf); font-size:14px }
+.dn-scores summary { color:var(--leaf); font-weight:700; cursor:pointer; margin-bottom:6px }
+.dn-stamps { display:flex; justify-content:space-around; gap:6px }
+.dn-stamps button {
+  display:flex; align-items:center; justify-content:center; gap:6px; flex:1; min-height:46px;
+  color:var(--mahogany); border:2px dashed #d5b680; border-radius:10px;
+}
+.dn-stamps .dn-dish,.dn-stamps .dn-icon { width:26px; height:26px }
+.dn-stamps .dn-full { background:#fff2ce; border:3px double var(--cherry); color:var(--cherry) }
+.dn-stamps .dn-full .dn-star { fill:#ffc648; stroke:#9e4a11 }
+.dn-stamps button:disabled { opacity:1; transform:rotate(-3deg); background:#ffeab6 }
+.dn-stamps .dn-full:disabled { animation:dn-stamp .38s .23s cubic-bezier(.2,.82,.28,1.28) backwards }
+.dn-stamps button:not(:disabled):hover { background:#ffe4a8 }
 .dn-track { padding-block:5px 10px }
 .dn-track span { display:flex; flex-direction:column; align-items:center; justify-content:end; gap:2px; padding:4px 0; border-radius:7px }
 .dn-track .dn-at { background:#ffe2a6 }
@@ -305,6 +335,7 @@ body[data-game=diner] #app {
   position:absolute; height:226%; left:64%; transform:translateX(-50%); top:-18%;
   filter:drop-shadow(4px 5px 3px rgba(67,29,6,.22));
 }
+.dn-portrait > img.dn-hd { height:94%; top:auto; bottom:2%; left:73% }
 .dn-cast { display:flex; gap:10px; position:absolute; bottom:8%; left:6% }
 .dn-cast button { display:block; border-radius:50%; overflow:hidden; border:3px solid var(--flour); background:var(--flour); width:clamp(44px,5vw,58px) }
 .dn-cast button[aria-pressed=true] { outline:3px solid var(--cherry) }
@@ -386,28 +417,35 @@ body[data-game=diner] #app {
   .dn-play .dn-tick { display:contents }
   .dn-play .dn-undo { grid-column:3; grid-row:1; min-height:34px }
   .dn-play .dn-beats { grid-column:2; grid-row:1 }
-  .dn-play .dn-beats span { font-size:13px; min-height:26px }
+  .dn-play .dn-beats :is(span,button) { font-size:13px; min-height:28px }
   .dn-tick h2 em { font-size:1.25em }
   .dn-beats .dn-dish { width:100%; max-width:28px; height:auto }
   .dn-food,.dn-commit { grid-column:1/-1 }
   .dn-food[data-count="4"] { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto }
+  .dn-food[data-count="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:auto }
+  .dn-food[data-count="3"] .dn-choice:first-child { grid-row:auto }
+  .dn-food[data-count="3"] .dn-choice:first-child .dn-dish { width:52px }
   .dn-food { gap:6px }
   .dn-food .dn-choice { min-height:88px; font-size:16px; border-radius:11px; padding:0 0 4px }
   .dn-choice .dn-dish { width:52px }
   .dn-choice small { font-size:14px }
-  .dn-food:not([data-count="4"]) .dn-choice { display:grid; grid-template-columns:auto auto; grid-template-rows:auto auto; gap:0 5px; min-height:56px }
-  .dn-food:not([data-count="4"]) .dn-choice svg { grid-row:1/3; max-width:40px }
-  .dn-food:not([data-count="4"]) .dn-choice span { align-self:end }
-  .dn-food:not([data-count="4"]) .dn-choice small { align-self:start }
+  .dn-food:is([data-count="5"],[data-count="6"]) .dn-choice { display:grid; grid-template-columns:auto auto; grid-template-rows:auto auto; gap:0 5px; min-height:56px }
+  .dn-food:is([data-count="5"],[data-count="6"]) .dn-choice svg { grid-row:1/3; max-width:40px }
+  .dn-food:is([data-count="5"],[data-count="6"]) .dn-choice span { align-self:end }
+  .dn-food:is([data-count="5"],[data-count="6"]) .dn-choice small { align-self:start }
   .dn-waiting { min-height:44px }
   .dn-commit { padding-top:10px }
-  .dn-commit .dn-primary { min-height:44px; padding:8px 13px }
+  .dn-wrap .dn-play .dn-primary { padding-inline:4px; gap:4px; font-size:clamp(14px,4vw,16px) }
   .dn-wrap h2 { font-size:19px }
   .dn-scores { padding-top:10px }
   .dn-track { padding-block:4px }
   .dn-track .dn-dish,.dn-track .dn-icon { height:28px }
   .dn-track small { font-size:12px }
   .dn-receipt .dn-more { min-height:36px }
+  .dn-closed .dn-tables { --order:128px }
+  .dn-closed .dn-slip { padding:4px }
+  .dn-closed .dn-favor { min-height:4em }
+  .dn-receipt .dn-actions { gap:6px }
   .dn-kitchen { padding-top:6px }
   .dn-portrait { height:clamp(211px,48vw,256px); flex:auto; min-height:0 }
   .dn-speech { padding:8px 10px; font-size:14px; top:15%; width:51%; left:4% }
@@ -432,9 +470,9 @@ body[data-game=diner] #app {
   .dn-wrap { --space:10px }
   .dn-play { column-gap:6px }
   .dn-play .dn-beats { gap:2px }
-  .dn-play .dn-beats span { font-size:12px }
-  .dn-food:not([data-count="4"]) .dn-choice { gap:1px; font-size:13px }
-  .dn-food:not([data-count="4"]) .dn-choice svg { width:28px }
+  .dn-play .dn-beats :is(span,button) { font-size:12px }
+  .dn-food:is([data-count="5"],[data-count="6"]) .dn-choice { gap:1px; font-size:13px }
+  .dn-food:is([data-count="5"],[data-count="6"]) .dn-choice svg { width:28px }
   .dn-cast button { width:35px }
   .dn-portrait { height:220px }
   .dn-choice small { font-size:13px }
@@ -455,6 +493,25 @@ body[data-game=diner] #app {
   .dn-play { padding:8px; gap:5px 6px }
   .dn-play .dn-commit { padding-top:5px }
   .dn-play .dn-choice .dn-dish { max-width:43px }
+  .dn-food .dn-choice { min-height:78px }
+  .dn-closed .dn-guest { min-height:32cqw }
+  .dn-receipt { padding:9px 10px; gap:6px }
+  .dn-receipt .dn-scores { padding-top:4px }
+  .dn-stamps button { min-height:38px }
+  .dn-receipt .dn-actions button { min-height:40px }
+}
+@media(max-width:760px) and (max-height:680px) {
+  .dn-nav a { min-height:36px }
+  .dn-play .dn-beats :is(span,button) { min-height:26px }
+  .dn-play .dn-undo { min-height:28px }
+  .dn-food:is([data-count="5"],[data-count="6"]) .dn-choice { min-height:50px }
+  .dn-guest { min-height:30cqw }
+  .dn-hob { width:23% }
+  .dn-tables { --order:84px }
+  .dn-board:not(.dn-making,.dn-results) .dn-plate .dn-dish { width:34px }
+  .dn-closed .dn-tables { --order:115px }
+  .dn-closed .dn-favor { font-size:12px }
+  .dn-top { padding-bottom:2px }
 }
 @media(max-height:790px) and (min-width:761px) {
   .dn-nav a { min-height:45px }

@@ -1,8 +1,8 @@
 // Paint one still per location. The character and the dialogue stay in the DOM.
 export function backdrop(canvas, id) {
-  const night = id >= 6 && id < 12;
-  const dusk = id >= 3 && id < 6;
-  const inside = [1,2,4,5,6,7,13,15].includes(id);
+  const night = (id >= 6 && id < 12) || (id >= 18 && id < 20);
+  const dusk = (id >= 3 && id < 6) || id===16 || id===17 || id>=29;
+  const inside = [1,2,4,5,6,7,13,15,17,18].includes(id);
   const ctx = canvas.getContext('2d');
   const w=1200, h=900;
   canvas.width=w;
@@ -66,6 +66,42 @@ export function backdrop(canvas, id) {
       path('M-9 -2 Q-4 -3 0 2 Q3 -4 10 -4','#47566baf',1.8);
       ctx.restore();
     }
+  }
+  if(id>=20){
+    const morning=id<=23, cliff=dusk?'#805566':'#507892';
+    const sea=dusk?'#f8b093':morning?'#cae8e1':'#79ddeb';
+    rect(0,488,w,412,fade(488,920,sea,dusk?'#b16b78':'#2189ae',dusk?'#463f67':'#14557d'));
+    for(let j=0;j<390;j++){
+      const x=rand()*w,y=rand()*400;
+      rect(x,490+y,rand()*(25+y*.11),1+rand()*3,Math.abs(x-335)<54+y*.34?'#fff7c6bb':'#ebffff4d');
+    }
+    path('M0 373 Q105 388 163 430 L253 448 Q302 480 426 497 L0 514 Z',cliff);
+    path('M0 428 Q100 419 193 483 L278 510 L0 552Z','#214965');
+    rect(199,344,4,86,cliff);
+    path('M181 455 L191 365 H207 L216 455Z','#ffefd4');
+    rect(184,363,30,8,'#97444a');
+    rect(189,342,21,21,'#fff1a5');
+    path('M182 343 L199 330 L216 343Z','#9b4947');
+    for(let j=0;j<3;j++)rect(188-j*2,379+j*26,22+j*4,11,'#c26455');
+    rect(170,445,60,12,cliff);
+    if(dusk)shine(198,349,57,'#ffdf8ed9');
+    path('M385 577 H470 L453 588 H396 Z',cliff);
+    path('M426 572 V500 L381 572ZM434 573 V524 L460 573Z','#fff7d5');
+    if(id===24||id===25){
+      path('M0 50 L1200 381 M0 72 L1200 403',cliff,3);
+      rect(375,155,6,54,cliff);
+      rect(326,204,104,89,'#ad4741');rect(331,214,94,49,'#f9d896');
+      rect(376,214,5,49,cliff);
+    }
+    if(id%3===0||id===31){
+      for(let i=0;i<7;i++)rect(i*217,652,11,248,cliff);
+      rect(0,639,w,17,cliff);rect(0,639,w,3,'#ffedd7');rect(0,718,w,6,cliff);
+    }else{
+      path('M0 608 Q146 744 697 739 T1200 697 V900 H0Z',fade(640,887,'#ffe5be','#d69784'));
+      path('M0 580 Q145 718 683 718 T1200 661','#ffffeecb',5);
+    }
+    if(morning)rect(0,0,w,h,fade(210,750,'#f9f4cc00','#ffede550','#ffede500'));
+    return;
   }
   for(let i=0;i<3;i++){
     let d='M0 550';

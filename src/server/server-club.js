@@ -59,7 +59,7 @@ function letters(db, user, action, data) {
         votes.length === size && votes.every(v=>v===0 || v===1 || (v===-1 && data.mode==='match')));
       if (data.game === 'cup') check(questions.every(q=>typeof q?.text==='string' &&
         q.text.length<=80 && Array.isArray(q.pair) && q.pair.length===2 && q.pair.every(x=>typeof x==='string')));
-      else check(questions.every(n=>Number.isInteger(n) && n>=0 && n<16));
+      else check(questions.every(n=>Number.isInteger(n) && n>=0 && n<32));
     }
     db.prepare('DELETE FROM club_letters WHERE created < ?').run(cutoff);
     const id = ticket();
@@ -112,7 +112,7 @@ function letters(db, user, action, data) {
     response:response ? JSON.parse(response.answer) : null};
 }
 
-function createClub({ store, catalogStore, DATA_DIR, json, readBody, clubFile }) {
+function createClub({ store, catalogStore, standPortraits, DATA_DIR, json, readBody, clubFile }) {
   const rules = battleRoster(DATA_DIR);
   const file = clubFile ?? (process.env.NEWS_RUNTIME_DIR
     ? path.join(process.env.NEWS_RUNTIME_DIR, 'battle', 'club.sqlite') : ':memory:');
@@ -128,15 +128,19 @@ function createClub({ store, catalogStore, DATA_DIR, json, readBody, clubFile })
     check(++bursts.get(key).total <= count,'操作太频繁了，请稍后再试',429);
   }
   const rosters = new WeakMap();
-  function characterList(catalog) {
-    if (rosters.has(catalog)) return rosters.get(catalog);
+  async function characterList(catalog) {
+    const portraits = await standPortraits?.().catch(() => null);
+    const cached = rosters.get(catalog);
+    if (cached && cached.portraits === portraits) return cached.rows;
     const files = new Set(fs.readdirSync(path.join(DATA_DIR,'../media/characters/illustrations')));
     const rows = [...catalog.charactersById.values()].filter(rules.canPick).map(c => ({
       costume:!!store.portrait(c.id),
+      schoolHD:portraits?.get(c.id)?.schoolHD || null,
+      costumeHD:portraits?.get(c.id)?.costumeHD || null,
       id:c.id,name:c.zh || c.ja,jp:c.ja,en:c.en,aliases:characterAliases(c),color:c.main,birth:c.birth,avatar:c.av || c.img,
       art:files.has(c.id+'.png') ? '/media/characters/illustrations/'+c.id+'.png' : c.img || c.av
     }));
-    rosters.set(catalog,rows);
+    rosters.set(catalog,{portraits,rows});
     return rows;
   }
   async function handle(req,res,action,owner,user) {
@@ -162,7 +166,7 @@ function createClub({ store, catalogStore, DATA_DIR, json, readBody, clubFile })
           avatar:row.coverPreview || row.detail.cover, album:row.detail.album_name,
           cast:row.detail.character_ids || [], year:row.detail.year
         })) : [];
-        return json(res,200,{characters:characterList(catalog),songs,favorite:owner.account?.favoriteCharacterId});
+        return json(res,200,{characters:await characterList(catalog),songs,favorite:owner.account?.favoriteCharacterId});
       }
       db ??= open(file);
       if (action.startsWith('grid/')) {

@@ -27,7 +27,7 @@ function framing(img) {
       n++;
       xc+=x;
     }
-    if (n > 3) {
+    if (n > 0) {
       top = Math.min(top,y);
       bottom = y;
       rows[y]=[n,xc];
@@ -63,17 +63,22 @@ function load(url) {
   return task;
 }
 
-export async function artwork(character, uniform) {
+export async function artwork(character, uniform, full=false) {
   if (!character) return null;
+  const portrait = uniform ? !full && character.schoolHD : character.costumeHD;
+  const bust = portrait && await load(portrait);
+  if (bust) return {...bust,bust:true,school:uniform};
   const image = !uniform && character.costume && await load('/api/battle/portrait?id='+encodeURIComponent(character.id));
   if (image) return {...image,bust:true};
-  const school = await load(character.art);
+  const school = character.art && await load(character.art);
   if (school) return {...school,school:true, bust:!character.art.includes('/illustrations/')};
+  const alternate = (!uniform || full) && character.schoolHD && await load(character.schoolHD);
+  if (alternate) return {...alternate,school:true,bust:true};
   const avatar = await load(character.avatar);
   return avatar && {...avatar,school:true,bust:true};
 }
 
-function tools(g) {
+export function tools(g) {
   function fill(x,y,w,h,paint) {
     g.fillStyle=paint;
     g.fillRect(x,y,w,h);
@@ -366,6 +371,33 @@ function duet(t,s,H) {
   t.rim(H,accent);
 }
 
+function afterSchool(t,s,H) {
+  const a=s.slots[0], c=a.character;
+  const [base,wash,accent]=colors[s.color];
+  const start=H===1280?200:0, end=H-156;
+  const height=end-start;
+  const photoH=Math.round(height*.47), photoW=226;
+  t.fill(0,0,720,H,paper);
+  t.fill(0,0,720,start+height,t.gradient(0,start,530,end,[paper,accent,wash,base]));
+  for(let i=0;i<12;i++)t.arc(135,end-56,430+i*17,height*.43+i*10,-.56,paper+'6e');
+  t.stand(a,[0,start,720,height],478,start+55,height*1.9,15);
+  t.fill(0,0,530,start+375,t.gradient(58,start+40,215,start+285,[paper,paper+'aa',paper+'00']));
+  t.text('Day',41,start+113,118,base,245,'left',800,editorial);
+  t.text('to Night',42,start+178,72,base,223,'left',800,editorial);
+  t.fill(0,end-181,720,181,t.gradient(0,end-181,0,end,[base+'00',base]));
+  const x=53,y=end-photoH-40;
+  t.fill(x-8,y-8,photoW+16,photoH+16,paper);
+  t.fill(x,y,photoW,photoH,t.gradient(0,y,280,y+photoH,[wash,paper]));
+  t.stand({...a,image:a.other||a.image,crop:{x:0,y:0,zoom:1}},[x,y,photoW,photoH],x+photoW*.5,y+10,photoH*2.14,22);
+  t.seal(x+photoW,y+8,38,gold);
+  t.text(c.name,669,end-84,78,paper,351,'right',900,book);
+  t.text(c.en||c.jp,669,end-41,28,accent,356,'right',800,editorial);
+  t.lines(a.line,48,end+58,619,88,30,base,'left',book);
+  t.fill(48,H-52,625,1.3,wash);
+  t.text(s.sign||a.date,672,H-21,22,base,398,'right',700);
+  t.text('ENCORE',47,H-21,23,base,183,'left',800,editorial);
+}
+
 export function paint(canvas,s,scale=2) {
   const H=heights[s.format];
   if (canvas.width!==720*scale) canvas.width=720*scale;
@@ -377,6 +409,7 @@ export function paint(canvas,s,scale=2) {
   if(s.mode==='seats') triptych(t,s,H);
   else if(s.mode==='duo') duet(t,s,H);
   else if(s.template==='birthday') birthday(t,s,H);
+  else if(s.template==='double') afterSchool(t,s,H);
   else if(s.template==='vinyl') vinyl(t,s,H);
   else midnight(t,s,H);
 }

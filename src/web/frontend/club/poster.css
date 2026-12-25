@@ -375,9 +375,9 @@ body[data-game="poster"] {
   .ps-roles svg { padding:6px }
   .ps-roles span { width:auto }
   .ps-roles:has(button:nth-child(3)) button { flex-direction:column;gap:3px }
-  .ps-templates { gap:14px;padding:3px 0 }
+  .ps-templates { gap:clamp(7px,2.6vw,14px);padding:3px 0 }
   .ps-templates button { font-size:14px;gap:7px }
-  .ps-templates canvas { width:clamp(54px,9svh,90px) }
+  .ps-templates canvas { width:min(95%,clamp(52px,9svh,90px)) }
   .ps-person img { width:46px;height:46px }
   .ps-person strong { font-size:17px }
   .ps-fields { gap:8px }

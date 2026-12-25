@@ -53,6 +53,9 @@ export default function mount(ctx) {
   const marks = new Map();
   const name = id=>e(byID.get(id)?.name || '未知');
   const latest=()=>load('archive-'+mode,[]);
+  const defender=()=>state.lineage?.at(-1);
+  const stageName=size=>size===2?'决赛':size+' 强';
+  const dateLabel=date=>new Date(date).toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'});
   const session='progress-'+(letter?.id || mode);
   const song=id=>Array.isArray(byID.get(id)?.cast);
   const validQuestion=q=>q && typeof q.text==='string' && Array.isArray(q.pair) && q.pair.length===2 &&
@@ -67,7 +70,7 @@ export default function mount(ctx) {
     const fresh={...empty(),topic,draw:custom|| (isMusic?tracks:ids).slice(0,n)};
     if(!elimination) {
       const start=load('seen',false)||topic?ids:['riceshower','tokaiteio','oguricap','mejiromcqueen','silencesuzuka','specialweek'];
-      const pairIDs=mode==='match'?ids:start;
+      const pairIDs=mode==='match'||!start.every(id=>byID.has(id))?ids:start;
       fresh.questions=Array.from({length:mode==='match'?5:3},(_,i)=>{
         const track=mode==='match' && i>=3 && tracks.length>=4;
         return {text:track?music[(i-3+topic)%music.length]:prompts[(i+topic)%prompts.length],
@@ -136,7 +139,7 @@ export default function mount(ctx) {
         <span class="cp-name"><b>${name(id)}</b></span>
         <span class="cp-vote-text">${heart}${selected?'已投票':letter && mode==='guess'?'猜这票':track?'投给这首':'投给她'}</span>
       </button>
-      ${allowEdit?action('replace',swap,'cp-replace',`data-i="${i}" aria-label="换${track?'歌':'人'}，当前${name(id)}"`):''}
+      ${defender()?.id===id?'<span class="cp-holder">卫冕冠军</span>':allowEdit?action('replace',swap,'cp-replace',`data-i="${i}" aria-label="换${track?'歌':'人'}，当前${name(id)}"`):''}
       ${track?action('listen',play+'试听','cp-listen',`data-id="${e(id)}"`):''}
     </article>`;
   }
@@ -151,25 +154,25 @@ export default function mount(ctx) {
     const tag=elimination?'留一张返场票':letter && mode==='guess'?'这票我最有把握':'最难选的一票';
     const title=elimination?topicSet[state.topic]:q.text;
     const context=elimination?(q.size===2?'决赛':q.size+' 进 '+q.size/2):
-      mode==='match'?'测测你们的默契':letter?'猜猜朋友把票给了谁':'投三票，给朋友猜';
+      letter?(mode==='match'?'测测你们的默契':'猜猜朋友把票给了谁'):'选出我的返场阵容';
     const note=!(letter&&mode==='guess');
     return `<div class="cp-stage">
       <div class="cp-meter">
-        <strong>${context}</strong>
+        <strong>${defender()?`第 ${defender().edition+1} 届 · `:''}${context}</strong>
         <div class="cp-runs">${Array.from({length:Math.min(8,n)},(_,j)=>`<i class="${j<Math.floor((i+1)*Math.min(n,8)/n)?'lit':''}"></i>`).join('')}</div>
         <span>${i+1} / ${n}</span>
       </div>
-      <h2>${e(title)}</h2>
+      <h2 class="${title.length<=13?'cp-short':''}">${e(title)}</h2>
       <div class="cp-choices">${q.pair.map((id,k)=>card(id,k,!letter && (!elimination||!i))).join('')}
         <i aria-hidden="true">VS</i></div>
       <div class="cp-controls">
-        <div>${i?action('back','上一票','cp-link'):!letter?action('edit',elimination?'调整签表':'改题','cp-link'):''}
+        <div>${i?action('back','上一票','cp-link'):defender()?action('reset','重新抽签','cp-link'):!letter?action('edit',elimination?'调整签表':'改题','cp-link'):''}
         ${i && !letter?action('reset','重开','cp-link'):''}
         ${!letter && !i && latest().length?action('history','票根','cp-link'):''}</div>
         <div>${mode==='match'?action('skip','跳过','cp-link'):''}
         ${action('pin',stamp,'cp-pin',`aria-label="${tag}" title="${tag}" aria-pressed="${state.pin===i}"`)}
         ${note?action('note',write,'cp-note',`aria-label="写投票理由" title="写投票理由" aria-expanded="${!!state.notes[i]}"`):''}</div>
-        ${elimination?'':action('next',i+1===n?(letter?'揭晓答案':'预览邀请'):'下一票','cp-primary',picked?'':'hidden')}
+        ${elimination?'':action('next',i+1===n?(letter?'揭晓答案':'看我的返场阵容'):'下一票','cp-primary',picked?'':'hidden')}
       </div>
       ${note?`<div class="cp-detail" ${state.notes[i]?'':'hidden'}>
         <input data-note maxlength="60" aria-label="这一票的理由" placeholder="${letter?'理由会随回信寄出':'写下这一票的理由'}" value="${e(state.notes[i])}">
@@ -207,28 +210,79 @@ export default function mount(ctx) {
       <footer>${action('return','再想想')+action('send','生成邀请','cp-primary')}</footer>
       </section>`;
   }
+  function selections(row) {
+    return row.questions.map((q,i)=>({id:q.pair[row.votes[i]],i,text:q.text})).filter(p=>byID.has(p.id));
+  }
+  const castIDs=row=>selections(row).filter(p=>!song(p.id)).map(p=>p.id);
+  function ticket(row) {
+    const cast=selections(row);
+    const people=cast.filter(p=>!song(p.id));
+    const tracks=cast.filter(p=>song(p.id));
+    const pinned=cast.find(p=>p.i===row.pin);
+    const line=pinned || cast.find(p=>row.notes?.[p.i]);
+    return `<div class="cp-ticket">
+      <header><span>${dateLabel(row.date)}</span><span>${cast.length} / ${row.questions.length} 票</span></header>
+      <h2>${cast.length?'我的返场阵容':'这次，把票留到下一场'}</h2>
+      ${people.length?`<div class="cp-lineup">${people.map(({id})=>`<div>
+        <span class="cp-figure" data-actor="${e(id)}"></span><b>${name(id)}</b></div>`).join('')}</div>`:''}
+      ${tracks.map(({id})=>`<div class="cp-track">${avatar(id)}<b>${name(id)}</b>${action('listen',play+'试听','cp-listen',`data-id="${e(id)}"`)}</div>`).join('')}
+      ${line?`<div class="cp-quote">${pinned?stamp+'最难选的一票 · ':''}${name(line.id)}<br>${e(row.notes?.[line.i] || line.text)}</div>`:''}
+    </div>`;
+  }
+  function personal() {
+    const trio=castIDs(state).length===3;
+    return `<section class="cp-panel cp-final cp-personal">
+      ${ticket(state)}
+      <footer class="cp-actions">${(trio?action('trio','做三人合照','cp-primary'):action('reset','再抽一组','cp-primary'))+action('preview',mode==='match'?'邀请朋友测默契':'邀请朋友猜')}</footer>
+      <div class="cp-links">${action('history','我的票根','cp-link')+action(trio?'reset':'revote',trio?'再抽一组':'原题再选','cp-link')}</div>
+      <details><summary>回看每一票</summary>${state.questions.map((q,i)=>`<div class="cp-row">
+        <div><b>${e(q.text)}</b><span>${e(state.notes[i])}</span></div>
+        ${state.votes[i]<0?'跳过':`<b>${name(q.pair[state.votes[i]])}</b>`}</div>`).join('')}</details>
+    </section>`;
+  }
+  function titleRecord(rounds,winner) {
+    const last=defender();
+    return {id:winner,runner:rounds.at(-1).pair[1-rounds.at(-1).vote],
+      edition:(last?.edition || 0)+1, wins:last?.id===winner?last.wins+1:1};
+  }
+  function titleHistory(champion,rounds) {
+    const holder=defender();
+    if (!holder) return '';
+    const lost=rounds.find(r=>r.pair[1-r.vote]===holder.id);
+    return `<p class="cp-defense">${lost?`${name(holder.id)} 在 ${stageName(lost.size)} 负于 ${name(lost.pair[lost.vote])}，${holder.wins>1?holder.wins+' 连冠就此终结':'未能卫冕'}。`:
+      `决赛战胜 ${name(champion.runner)}，连续 ${champion.wins} 届夺冠。`}</p>
+      <details><summary>守擂回顾 · 第 ${champion.edition} 届</summary>
+      ${[...state.lineage,champion].reverse().map(r=>`<div class="cp-row">
+        <span>第 ${r.edition} 届</span>${avatar(r.id)}<div><b>${name(r.id)}</b><span>亚军 · ${name(r.runner)}</span></div>
+        <b>${r.wins>1?r.wins+' 连冠':r.edition===1?'首冠':'新王'}</b></div>`).join('')}</details>`;
+  }
   function results() {
+    if (!elimination) return personal();
     const {rounds,winner}=bracket(state.draw,state.votes);
+    const champion=titleRecord(rounds,winner);
     const losers=rounds.map(r=>r.pair[1-r.vote]);
     const runner=losers.at(-1);
     const plus=losers[state.tag] || losers[state.pin] || runner;
     const other=latest().find((x,i)=>i>0 && x.draw?.join()===state.draw.join());
     const previous=other?bracket(other.draw,other.votes).rounds:[];
     const changed=rounds.filter((r,i)=>previous[i]?.pair.join()===r.pair.join() && r.vote!==previous[i].vote);
-    return `<section class="cp-panel cp-final">
+    return `<section class="cp-panel cp-final cp-results">
       <div class="cp-crowned">
         ${isMusic?`<img class="cp-cover" alt="" src="${e(byID.get(winner).art)}">`:`<div class="cp-figure" data-actor="${e(winner)}"></div>`}
-        <div><img class="cp-cup" src="/media/battle/cup.svg" alt="冠军"><h2>${name(winner)}</h2><p>${topicSet[state.topic]}</p></div>
+        <div><div class="cp-title"><img class="cp-cup" src="/media/battle/cup.svg" alt="">${champion.wins>1?champion.wins+' 连冠':defender()?'新冠军':modes[mode]+'冠军'}</div>
+          <h2>${name(winner)}</h2><p>${topicSet[state.topic]}</p></div>
       </div>
-      ${other?`<p>同一签表，换了问题。有 ${changed.length} 场对决，你改了票。</p>`:''}
+      ${other?`<p>同一签表，有 ${changed.length} 场对决你改了票。</p>`:''}
       <div class="cp-partner">${avatar(plus)}<span>${isMusic?'散场曲':'返场搭档'}</span><b>${name(plus)}</b></div>
-      <footer>${state.draw.length>=8?action('preview','选三票给朋友猜','cp-primary'):''}${action(isMusic?'playlist':'duo',isMusic?'收藏我的曲单':'做双人返场海报')}</footer>
-      <footer>${action('theme','换个主题')+action('reset','重抽签表')+action('history','我的票根')}</footer>
-      ${isMusic?action('four','让朋友改写四强','cp-link'):action('solo','为冠军做单推封面','cp-link')}
+      <footer class="cp-actions">${action('defend','迎战新阵容','cp-primary')+action(isMusic?'playlist':'duo',isMusic?'收藏我的曲单':'做双人海报')}</footer>
+      <div class="cp-links">${state.draw.length>=8?action('preview','选三票给朋友猜','cp-link'):action('four','让朋友改写四强','cp-link')}${action('history','我的票根','cp-link')}</div>
+      ${titleHistory(champion,rounds)}
+      <details><summary>更多玩法</summary><div class="cp-more">${action('theme','换个主题')+action('reset','重抽签表')}
+        ${isMusic?(state.draw.length>=8?action('four','让朋友改写四强'):''):action('solo','做单推封面')}</div></details>
       <details><summary>回看全部 ${rounds.length} 票 · 换${isMusic?'散场曲':'返场搭档'}</summary>${rounds.map((r,i)=>`<div class="cp-row">
         <div><b>${r.size===2?'决赛':r.size+' 强'} · ${name(r.pair[r.vote])}</b><span>另一边是 ${name(losers[i])}</span>${e(state.notes[i])}</div>
         ${action('tag',plus===losers[i]?'已选':'邀请返场','',`data-i="${i}" aria-pressed="${plus===losers[i]}"`)}</div>`).join('')}</details>
-      ${isMusic?`<div class="cp-records">${[winner,...losers.reverse()].map(id=>`<div>${avatar(id)}<a href="/zh-Hans/music/songs/${encodeURIComponent(id)}">${name(id)}</a>${action('listen',play+'试听','cp-listen',`data-id="${e(id)}"`)}</div>`).join('')}</div>`:''}
+      ${isMusic?`<details><summary>重听这 ${state.draw.length} 首歌</summary><div class="cp-records">${[winner,...losers.reverse()].map(id=>`<div>${avatar(id)}<a href="/zh-Hans/music/songs/${encodeURIComponent(id)}">${name(id)}</a>${action('listen',play+'试听','cp-listen',`data-id="${e(id)}"`)}</div>`).join('')}</div></details>`:''}
     </section>`;
   }
   function revealPage() {
@@ -260,10 +314,23 @@ export default function mount(ctx) {
       ${compare?action('score','分享成绩，不公开答案','cp-link'):''}</section>`;
   }
   function archive() {
-    return `<section class="cp-panel"><h2>我的票根</h2>
-      ${latest().map((row,i)=>`<div class="cp-row"><div><b>${e(row.label)}</b><span>${new Date(row.date).toLocaleDateString()} · ${row.votes.length} 票</span></div>${action('redo','原题再选','',`data-i="${i}"`)}</div>`).join('')}
-      ${isMusic?load('playlist',[]).filter(id=>byID.has(id)).map(id=>`<div class="cp-row">${avatar(id)}${name(id)}${action('listen',play+'试听','cp-listen',`data-id="${id}"`)}</div>`).join(''):''}
-      ${action('return','继续这局','cp-primary')}</section>`;
+    return `<section class="cp-panel cp-archive"><h2>我的票根</h2>
+      ${action('return','回到本场','cp-link')}
+      ${latest().map((row,i)=>{
+        const usable=elimination?row.draw?.every(id=>byID.has(id)):row.questions?.every(validQuestion);
+        const crown=row.champion;
+        const label=crown?name(crown.id)+' · '+(crown.wins>1?crown.wins+' 连冠':topicSet[row.topic]):e(row.label);
+        return `<div class="cp-row">${crown&&byID.has(crown.id)?avatar(crown.id):''}<div><b>${label}</b>
+          <span>${dateLabel(row.date)} · ${row.votes.length} 票${crown?' · 第 '+crown.edition+' 届':''}</span>
+          ${crown?`<span>亚军 · ${name(crown.runner)}</span>`:''}</div>${usable?action('redo','原题再选','',`data-i="${i}"`):'已下架'}</div>
+          ${usable&&!elimination?`<details><summary>回看返场阵容</summary>${ticket(row)}
+            ${castIDs(row).length===3?action('trio','做三人合照','cp-link',`data-i="${i}"`):''}</details>`:''}`;
+      }).join('')}
+      ${isMusic?load('playlist',[]).filter(id=>byID.has(id)).map(id=>`<div class="cp-row">${avatar(id)}${name(id)}${action('listen',play+'试听','cp-listen',`data-id="${e(id)}"`)}</div>`).join(''):''}
+    </section>`;
+  }
+  function castFigures(host) {
+    host.querySelectorAll('[data-actor]').forEach(el=>standee(el,byID.get(el.dataset.actor)));
   }
   function render() {
     stop();
@@ -274,16 +341,21 @@ export default function mount(ctx) {
     if(!letter?.owner && !reveal) save(session,state);
     const page=historyOpen?archive:editing?setup:selecting?preview:letter?.owner||reveal?revealPage:state.done?results:ballot;
     root.innerHTML=frame(page());
-    root.querySelectorAll('[data-actor]').forEach(el=>standee(el,byID.get(el.dataset.actor)));
+    if(page===archive) root.querySelectorAll('details').forEach(section=>{
+      section.ontoggle=()=>{if(section.open && section.querySelector('[data-actor]:empty')) castFigures(section);};
+    });
+    else castFigures(root);
     if(page===ballot && !isMusic){
       const next=elimination ? bracket(state.draw,state.votes.concat(0)).match : state.questions[state.index+1];
       if(next) warmCast(next.pair.map(id=>byID.get(id)));
     }
     window.scrollTo(0,0);
   }
-  function remember(label) {
+  function remember(label,champion) {
     save('seen',true);
-    save('archive-'+mode,[{date:Date.now(),votes:state.votes,draw:state.draw,questions:state.questions,topic:state.topic,label},...latest()].slice(0,12));
+    state.date=Date.now();
+    const {date,votes,draw,questions,topic,pin,notes}=state;
+    save('archive-'+mode,[{date,votes,draw,questions,topic,pin,notes,label,champion},...latest()].slice(0,12));
   }
   function reset(next) {
     if(letter) {save('progress-'+mode,next);return go('cup',mode);}
@@ -307,10 +379,7 @@ export default function mount(ctx) {
       poster=new URL(url).searchParams.get('invite');
     }
     const url=await invite.create({mode:target,title,publicData:{questions,relay},secret:{votes,notes,poster}});
-    if(!elimination) remember(questions[0].text);
-    save(session,null);
     await share({title,text:'交卷后再翻开我的选择。',url});
-    if(!elimination) {location.assign(url);return;}
     selecting=false;
   }
   async function click(btn) {
@@ -351,8 +420,8 @@ export default function mount(ctx) {
       stop();
       if(state.votes.length===state.draw.length-1) {
         state.done=true;
-        const win=bracket(state.draw,state.votes).winner;
-        remember(topicSet[state.topic]+' '+byID.get(win).name);
+        const {rounds,winner}=bracket(state.draw,state.votes);
+        remember(topicSet[state.topic]+' '+byID.get(winner).name,titleRecord(rounds,winner));
       }
       save(session,state);
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches) await new Promise(resolve=>setTimeout(resolve,310));
@@ -391,7 +460,10 @@ export default function mount(ctx) {
       else if(letter) {
         const result=await invite.reply({votes:state.votes,pin:state.pin,notes:mode==='match'?state.notes:[]});
         reveal=result.reply;save(session,null);
-      } else selecting=true;
+      } else {
+        state.done=true;
+        remember(selections(state).map(p=>byID.get(p.id).name).join('、') || '本场全部跳过');
+      }
     }
     if(op==='preview') {
       selecting=true;
@@ -401,6 +473,19 @@ export default function mount(ctx) {
     if(op==='return') selecting=historyOpen=false;
     if(op==='send') await send();
     if(op==='tag') state.tag=i;
+    if(op==='trio') {
+      const [left,middle,right]=castIDs(historyOpen?latest()[i]:state);
+      return go('poster','seats',{left,middle,right,theme:'cup'});
+    }
+    if(op==='revote') reset({...newDraw(8,state.topic),questions:state.questions});
+    if(op==='defend') {
+      const {rounds,winner}=bracket(state.draw,state.votes);
+      const lineage=[...(state.lineage||[]),titleRecord(rounds,winner)].slice(-7);
+      const pool=shuffle((isMusic?songs:characters).map(c=>c.id).filter(id=>id!==winner));
+      // Exhaust fresh challengers before allowing a rematch in a small catalog.
+      pool.sort((a,b)=>Number(state.draw.includes(a))-Number(state.draw.includes(b)));
+      reset({...newDraw(state.draw.length,state.topic,[winner,...pool.slice(0,state.draw.length-1)]),lineage});
+    }
     if(op==='reset') {
       if(!state.done && !confirm('结束当前投票，重新抽签？')) return;
       reset(newDraw(state.draw?.length||8,(state.topic+1)%topicSet.length));

@@ -86,6 +86,26 @@ exports.createService = function createCharacterGalleryService(options = {}) {
     return '/api/character-gallery/image?path=' + encodeURIComponent(entry.path)
       + (entry.sha256 ? '&v=' + entry.sha256.slice(0, 12) : '') + (width ? '&w=' + width : '');
   }
+  async function standPortraits() {
+    const gallery = await manifest();
+    if (gallery.portraits) return gallery.portraits;
+    const portraits = new Map();
+    for (const [id, entries] of gallery.byCharacter) {
+      const looks = {};
+      for (const entry of entries) {
+        if (entry.category !== 'stand' || entry.char_ids.length !== 1 || entry.approved === false) continue;
+        const match = /^chara_stand_(\d{4})_(\d{6})$/.exec(entry.asset_stem);
+        if (!match) continue;
+        const [, character, outfit] = match;
+        // Use the summer uniform when both seasons are present.
+        if (outfit === '000002' || (outfit === '000005' && !looks.schoolHD)) looks.schoolHD = imageUrl(entry);
+        if (outfit === character + '01') looks.costumeHD = imageUrl(entry);
+      }
+      portraits.set(id, looks);
+    }
+    gallery.portraits = portraits;
+    return portraits;
+  }
   function galleryView(entry, gallery) {
     let label = gallery.labels.get(entry);
     if (!label) {
@@ -150,5 +170,5 @@ exports.createService = function createCharacterGalleryService(options = {}) {
       return sendJson(res, 503, { error: 'character gallery unavailable' });
     }
   }
-  return { handle };
+  return { handle, standPortraits };
 };

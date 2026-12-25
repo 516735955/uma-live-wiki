@@ -1,5 +1,5 @@
 import { icon, cellLabel, mix, rules } from './grid-common.js';
-import { start, move, canSwap, colors, timeFor } from './grid-rules.js';
+import { start, move, canSwap, colors, timeFor, lines } from './grid-rules.js';
 
 export async function duel(ctx) {
   const {desk,api,esc,boardView,people,callout,toast,pick,candidates,evidence,share} = ctx;
@@ -8,13 +8,23 @@ export async function duel(ctx) {
   const roomLink = ctx.params.get('room');
   const canPlay = () => state && state.winner === null && (!room || room.view === state.turn);
   const nameOf = id => people.get(id)?.name || '';
+  const free = i => !state.slots[i] && (room || board.cells[i].some(id=>!state.slots.includes(id)));
+  function openings(side) {
+    return lines.flatMap(line=>{
+      const open=line.find(free);
+      return open!==undefined && line.filter(i=>state.marks[i]===side).length===2 ? [open] : [];
+    });
+  }
   function explain(last) {
     if (!last) return '';
     const color = colors[last.turn];
     if (last.kind === 'swap') return color+' 接手了第一枚棋。';
     if (last.kind === 'pass') return color+' 让过一手。';
     if (last.kind === 'time') return color+' 超时，换边。';
-    if (!last.id) return color+' 没有答对，换边。';
+    if (!last.id) {
+      const miss = last.miss ? color+'选的'+nameOf(last.miss)+'没在这场唱这首歌' : color+'没有答对';
+      return miss + (state.winner!==null && last.example ? '，可以选'+nameOf(last.example)+'。' : '，换边。');
+    }
     return color+'派 '+nameOf(last.id)+(state.winner===null?' 登场。':' 占下 '+cellLabel(last.index)+'。');
   }
   function menu(message='') {
@@ -54,14 +64,16 @@ export async function duel(ctx) {
     const last = replay >= 0 ? state.history[replay-1] : state.history.at(-1);
     const theirTurn = room && rematch?.includes(1-room.view);
     const myTurn = room && rematch?.includes(room.view);
-    const next = room ? '再战一盘' : '换先手再战';
+    const next = room ? '再战一盘' : '换题再战';
     return `<aside class="g-side">
       ${callout(title,state.departed!==undefined ? '对手离开了房间。' : state.line.length ? state.line.map(cellLabel).join('  →  ') : '本轮按占格数结算。',state.winner===0?'daiwascarlet':'vodka')}
-      <div class="g-finish"><h3>逐手回看</h3>
-      <p>${replay===0?'开局，'+colors[state.first]+'先手。':esc(explain(last))}</p>
-      <div class="g-scrub">${Array.from({length:state.history.length+1},(_,i)=>`<button data-act="replay" data-arg="${i}" aria-pressed="${i===(replay<0?state.history.length:replay)}">${i||'始'}</button>`).join('')}</div>
+      <div class="g-finish">
       ${theirTurn?'<p>对方邀请你再来一盘。</p>':''}
-      ${state.departed===undefined ? `<button class="g-main" data-act="again" ${myTurn?'disabled':''}>${myTurn?'等待朋友同意':next}</button>` : ''}
+      ${state.departed===undefined ? `<div class="g-actions">
+        ${room?'':'<button data-act="repeat">原盘再战</button>'}
+        <button class="g-main" data-act="again" ${myTurn?'disabled':''}>${myTurn?'等待朋友同意':next}</button></div>` : ''}
+      <p>${replay===0?'开局，'+colors[state.first]+'先手。':esc(explain(last))}</p>
+      <div class="g-scrub" role="group" aria-label="逐手回看">${Array.from({length:state.history.length+1},(_,i)=>`<button data-act="replay" data-arg="${i}" aria-pressed="${i===(replay<0?state.history.length:replay)}">${i||'始'}</button>`).join('')}</div>
       <button class="g-quiet" data-act="exit">回到双人抢格</button>
       <p class="g-notice" role="status"></p></div></aside>`;
   }
@@ -69,16 +81,16 @@ export async function duel(ctx) {
     const mine = canPlay();
     const name = selected && people.get(selected)?.name;
     const last = state.history.at(-1);
-    const turn = room ? (mine?'轮到你了':'等待对方选人') : colors[state.turn]+'落子';
+    const turn = !mine ? '等待对方选人' : openings(state.turn).includes(active) ? '拿下这格就赢！' :
+      openings(1-state.turn).includes(active) ? '拦住对方！' : room ? '轮到你了' : colors[state.turn]+'落子';
     return `<aside class="g-side">
-      ${callout(turn,'',state.turn===0?'daiwascarlet':'vodka',evidence(board,active))}
+      ${callout(turn,'',selected || (state.turn===0?'daiwascarlet':'vodka'),evidence(board,active))}
       <div class="g-task">
       ${mine?`${candidates(choices[active] || [],selected)}
         <div class="g-actions"><button class="g-soft" data-act="pick">${icon('find')}全员搜索</button>
-        <button class="g-main" data-act="confirm" ${name?'':'disabled'}>${name?esc(name)+' 落子':'确认落子'}</button></div>
-        ${canSwap(state)?`<button class="g-switch" data-act="swap">${icon('swap')}接手首枚棋，交回回合</button>`:''}`:
+        <button class="g-main" data-act="confirm" ${name?'':'disabled'}>${name?esc(name)+' 落子':'确认落子'}</button></div>`:
         `<p class="g-hint">可以先查看其他空格。</p>`}
-      <p class="g-hint">${esc(explain(last))}</p>
+      ${last && !last.id ? `<p class="g-hint">${esc(explain(last))}</p>` : ''}
       <p class="g-notice" role="status"></p></div></aside>`;
   }
   function render() {
@@ -94,28 +106,35 @@ export async function duel(ctx) {
       }
     }
     const sides = i => `<b class="g-team g-team-${i} ${state.turn===i&&!over?'playing':''}">${colors[i]}${room?.view===i?' · 你':''} <strong>${marks.filter(m=>m===i).length}</strong></b>`;
+    const line = replay>=0 && replay<state.history.length ? [] : state.line;
+    const locked = over || room ? [] : slots.flatMap((id,i)=>!id && !free(i)?[i]:[]);
     desk.innerHTML = `<section class="g-poster">
       <div class="g-toolbar score">${sides(0)}<strong id="g-clock">${over?'终局':''}</strong>${sides(1)}</div>
-      ${boardView(board,slots,over?-1:active,{marks,labels:over,line:replay>=0&&replay<state.history.length?[]:state.line})}
+      ${boardView(board,slots,over?-1:active,{marks,labels:over,line,locked})}
       <div class="g-toolbar low">
-        ${duelRules()}${room?`<span>房间 ${room.code}</span>`:''}
+        ${duelRules()}${!over && canPlay() && canSwap(state)?`<button class="g-switch" data-act="swap">${icon('swap')}接手首枚棋</button>`:room?`<span>房间 ${room.code}</span>`:''}
         ${!over ? `<button data-act="pass" ${canPlay()?'':'disabled'}>让过一手</button><button data-act="leave">离开</button>` : ''}
       </div>
     </section>${over?summary():actionPanel()}`;
+    if (!over) {
+      const cells = desk.querySelectorAll('.g-cell');
+      for (const side of [1-state.turn,state.turn]) {
+        for (const i of openings(side)) cells[i].dataset.threat=side;
+      }
+    }
     tick();
   }
   function prepare() {
-    active = state.slots[4] ? state.slots.findIndex(id=>!id) : 4;
+    active = openings(state.turn)[0] ?? openings(1-state.turn)[0] ?? (free(4) ? 4 : state.slots.findIndex((_,i)=>free(i)));
     selected = '';
     replay = -1;
-    if (board.options) choices = board.options;
-    else if (board.cells) {
-      const pool = [...new Set(board.cells.flat())].filter(id=>!state.slots.includes(id));
-      choices = board.cells.map(ids=>{
-        const match = mix(pool.filter(id=>ids.includes(id)));
-        return mix([...match.slice(0,2), ...mix(pool.filter(id=>!ids.includes(id))), ...match.slice(2)].slice(0,4));
-      });
-    }
+    choices = room ? board.options : board.options.map((order,i)=>{
+      const pool = order.filter(id=>!state.slots.includes(id));
+      const match = pool.filter(id=>board.cells[i].includes(id));
+      const decoys = pool.filter(id=>!board.cells[i].includes(id));
+      const picks = [...match.slice(0,2), ...decoys, ...match.slice(2)].slice(0,4);
+      return pool.filter(id=>picks.includes(id));
+    });
     render();
     const last = state.history.at(-1);
     if (last?.id) desk.querySelector(`.g-cell[data-arg="${last.index}"]`)?.classList.add('land');
@@ -138,8 +157,12 @@ export async function duel(ctx) {
   }
   const timer = setInterval(tick,300);
   window.addEventListener('pagehide',e=>{ if (!e.persisted) {clearTimeout(pollTimer); clearInterval(timer);} });
-  async function local(first) {
-    board = await api('practice',{duel:true});
+  async function local(first,repeat=false) {
+    if (!repeat) {
+      board = await api('practice',{duel:true});
+      const roster = new Set(board.cells.flat());
+      board.options = board.cells.map(()=>mix(roster));
+    }
     room = null;
     state = start(first);
     deadline = Date.now()+timeFor(state)*1000;
@@ -192,6 +215,10 @@ export async function duel(ctx) {
     const args={kind,index:active,id:selected};
     if (room) return sync('play',args);
     if (!move(board,state,args)) return;
+    if (kind==='play' && !state.history.at(-1).id) {
+      state.history.at(-1).miss=selected;
+      state.history.at(-1).example=choices[active].find(id=>board.cells[active].includes(id));
+    }
     deadline = Date.now()+timeFor(state)*1000;
     prepare();
   }
@@ -216,9 +243,11 @@ export async function duel(ctx) {
         if (room) await sync('rematch');
         else await local(1-state.first);
       }
+      if (action==='repeat' && !room) await local(1-state.first,true);
       if (action==='replay') { replay=Number(arg); render(); }
       if (action==='cell' && state.winner===null) {
         if (state.slots[Number(arg)]) return toast('这里已经有人了，请换一个空格');
+        if (active===Number(arg)) return;
         active=Number(arg);
         selected='';
         render();
@@ -231,7 +260,7 @@ export async function duel(ctx) {
         render();
       }
       if (action==='answer' && canPlay()) {
-        selected=arg;
+        selected=selected===arg ? '' : arg;
         render();
       }
       if (action==='confirm' && selected) await act('play');

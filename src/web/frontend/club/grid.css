@@ -106,7 +106,10 @@ body[data-game=grid] #app {
 .g-cell:is([aria-pressed=true],.target) svg {width:31%;color:#684511;stroke-width:1.9;transform:translateY(-6%)}
 .g-cell:is([aria-pressed=true],.target) small {color:inherit}
 .g-cell.filled {background:linear-gradient(160deg,#fffef4,#94e4c3)}
-.g-cell.filled img {position:absolute;height:92%;width:auto;aspect-ratio:1;top:3%;border-radius:50%;pointer-events:none;transition:transform .22s ease-out}
+.g-cell.filled img {position:absolute;height:102%;width:auto;aspect-ratio:1;top:0;pointer-events:none;transition:transform .22s ease-out}
+.g-cell.filled img[data-original] {height:128%;top:-4%}
+.g-cell.filled.target {background:#ffe989}
+.g-cell.filled.target b {background:var(--g-yellow)}
 .g-cell.filled b {position:absolute;bottom:0;left:0;right:0;color:#133d38; padding:.27em .1em;line-height:1.15;background:#ecfcf2; font-size:clamp(12px,2.5cqw,16px)}
 .g-cell.filled small {background:#ffffffed;color:#204a48;line-height:1.35;padding:1px 3px;border-radius:4px;top:5px;left:5px}
 .g-cell.locked {opacity:.7;filter:saturate(.56)}
@@ -118,17 +121,20 @@ body[data-game=grid] #app {
 .g-cell em {position:absolute;right:4px;top:4px;font-size:13px;padding:1px 5px;border-radius:4px;color:white;font-style:normal}
 .g-cell.red em,.g-cell.red b {background:var(--g-red);color:white}
 .g-cell.blue em,.g-cell.blue b {background:var(--g-blue);color:white}
+.g-cell[data-threat="0"] {--threat:#ff7593}
+.g-cell[data-threat="1"] {--threat:#7fb6ff}
+.g-cell[data-threat]::before {content:"";position:absolute;inset:3px;border:3px dashed var(--threat);border-radius:inherit}
+.g-cell.win {outline-color:#ffe668;box-shadow:inset 0 0 0 4px #ffe668}
+.g-board:has(.win) .g-cell.filled:not(.win) {opacity:.68}
 @keyframes g-land {
   from {transform:scale(.64) translateY(14px);filter:brightness(1.8)}
   55% {transform:scale(1.08)}
   to {transform:none;filter:none}
 }
 @keyframes g-flash {from {transform:translateX(-110%)} to {transform:translateX(110%)}}
-@keyframes g-miss {25% {transform:translateX(-5px)} 65% {transform:translateX(4px)}}
 @media (prefers-reduced-motion:no-preference) {
   .g-cell.land img {animation:g-land .42s cubic-bezier(.2,.85,.3,1)}
   .g-cell.land::after {content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffffe0 47%,transparent 65%);animation:g-flash .54s ease-out both}
-  .g-candidates .miss {animation:g-miss .26s ease-out}
 }
 .g-side {background:#fffef8;overflow:hidden;border-radius:18px;box-shadow:0 14px 36px -18px #24594c66;align-self:center;container-type:inline-size}
 .g-marquee {
@@ -146,6 +152,15 @@ body[data-game=grid] #app {
 .g-marquee p {margin-top:.55em;font-size:16px;font-weight:650;line-height:1.45}
 .g-marquee img {position:absolute;pointer-events:none;z-index:-1;height:144cqw;width:auto;top:50%;left:81%;transform:translate(-50%,-32%);filter:drop-shadow(0 4px 5px #9c5b132b);mask-image:linear-gradient(90deg,transparent 14%,black 37%)}
 .g-marquee::after {content:"";position:absolute;inset:auto 0 0;height:10px;background:radial-gradient(circle at 50% 100%,#fffef8 5px,transparent 5.6px) 0 0/16px 10px}
+.g-marquee .g-bust {height:130%;top:-2%;left:82%;transform:translateX(-50%);mask-image:none}
+.g-roster {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:14px}
+.g-roster button {position:relative;display:flex;align-items:center;justify-content:flex-start;border-radius:11px;background:#e3f4e9;color:var(--g-deep);padding:5px;gap:4px}
+.g-roster img {width:min(12cqw,56px);aspect-ratio:1;flex:none}
+.g-roster b {font-size:clamp(13px,3.35cqw,16px);line-height:1.22;text-wrap:balance;flex:1;overflow-wrap:anywhere}
+.g-roster button:disabled {opacity:.62;background:#edf1eb}
+.g-roster button:disabled img {opacity:.45}
+.g-roster button:disabled svg {position:absolute;left:7%;color:var(--g-teal);width:24%;height:auto;stroke-width:3}
+.g-roster button.match,.g-roster button[aria-pressed=true] {background:var(--g-yellow);color:#563c0d;box-shadow:inset 0 0 0 2px #e79f20}
 .g-task,.g-finish,.g-programs,.g-inspect {padding:clamp(18px,5cqw,28px)}
 .g-evidence {display:grid;gap:.55em;margin-top:1.15em}
 .g-evidence a {display:flex;align-items:center;gap:6px;font-size:clamp(14px,3.4cqw,17px);line-height:1.35;overflow-wrap:anywhere;color:#3c513b}
@@ -157,7 +172,6 @@ body[data-game=grid] #app {
 .g-candidates img {display:block;width:100%;height:100%;transition:transform .24s ease-out}
 .g-candidates b {font-size:clamp(13px,3.5cqw,17px);text-wrap:balance;overflow-wrap:anywhere}
 .g-candidates button[aria-pressed=true] span {outline:4px solid #ffbe2a;outline-offset:2px}
-.g-candidates .miss img {filter:grayscale(1);opacity:.65}
 .g-actions {display:flex; align-items:stretch;gap:10px}
 .g-stage .g-main,.g-stage .g-soft,.g-stage .g-quiet,.g-actions button,.g-code button,.g-switch {
   font-size:16px;min-height:48px; line-height:1.28; width:100%; border-radius:12px; padding:10px;
@@ -210,13 +224,15 @@ body[data-game=grid] #app {
 .g-team strong {font-size:22px}
 #g-clock {min-width:110px;text-align:center;font-size:21px}
 #g-clock.urgent {color:#ffe36b}
-.g-switch {background:#fff2bd;color:#6f4b08;margin-top:12px}
+.g-toolbar .g-switch {background:#fff2bd;color:#6f4b08;width:auto;padding:5px 10px;min-height:36px;font-size:inherit}
+.g-toolbar .g-switch svg {color:inherit}
 .g-scrub {display:flex; gap:5px;flex-wrap:wrap;margin-block:12px}
 .g-scrub button {min-width:34px;min-height:40px;font-size:14px;background:#e7f4ed;border-radius:8px}
 .g-scrub button[aria-pressed=true] {background:var(--g-teal);color:#fff}
 .g-vinyl {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;container-type:inline-size}
 .g-vinyl>div {position:relative}
 .g-vinyl [data-act=select] {display:flex;width:100%;flex-direction:column;align-items:center;justify-content:center;color:#fffef3;background:#0b3c3bd9;border-radius:10px;padding:8px 4px;gap:6px}
+.g-vinyl .lit[aria-pressed=false] {color:#063d3e;background:#bdeed2}
 .g-vinyl button[aria-pressed=true] {background:#ffeb98;color:#103f3b}
 .g-vinyl button[aria-pressed=true] img {transform:rotate(-5deg) scale(.94)}
 .g-vinyl img {transition:transform .18s ease-out}
@@ -225,30 +241,44 @@ body[data-game=grid] #app {
 .g-info {display:grid;place-items:center;position:absolute;top:0;right:0;width:34px;height:34px;background:#fffef9ed;border-radius:50%;color:var(--g-deep);visibility:hidden}
 .g-vinyl button:is([aria-pressed=true],:focus-visible)+.g-info,.g-info:focus {visibility:visible}
 .g-info svg {width:17px;height:17px}
-.g-programs>a,.g-inspect>a,.g-record>div>a,.g-programs button {
+.g-inspect>a,.g-record>div>a {
   display:flex;align-items:center;gap:10px;color:var(--g-teal);min-height:52px;font-size:15px;line-height:1.35;
 }
-.g-programs>a,.g-inspect>a {border-bottom:1px solid var(--g-line);padding:10px 0}
-.g-programs>a strong,.g-inspect>a strong {display:grid;place-items:center;min-width:30px;min-height:30px;background:var(--g-mist);border-radius:7px}
-.g-programs svg,.g-inspect>a svg {margin-left:auto}
-.g-programs button {width:100%;font-weight:800;font-size:18px;color:var(--g-ink)}
+.g-inspect>a {border-bottom:1px solid var(--g-line);padding:10px 0}
+.g-inspect>a strong {display:grid;place-items:center;min-width:30px;min-height:30px;background:var(--g-mist);border-radius:7px}
+.g-inspect>a svg {margin-left:auto}
+.g-programs {display:grid;gap:8px}
+.g-programs>div {display:flex;border-radius:10px;background:var(--g-mist);color:var(--g-teal)}
+.g-programs>div:has([aria-pressed=true]) {background:#bdeed2;color:#063d3e;box-shadow:inset 0 0 0 2px var(--g-teal)}
+.g-programs button {display:flex;align-items:center;flex:1;gap:10px;font-size:16px;min-height:49px;min-width:0;padding:5px 0 5px 12px;text-align:left}
+.g-programs button span {overflow-wrap:anywhere;line-height:1.25}
+.g-programs a {display:grid;place-items:center;min-width:42px}
+.g-programs a svg {width:1em}
+.g-programs:not(:has(*)) {padding-block:6px}
+.g-stage[data-mode=links] .g-toolbar [data-act=toggle] {font-size:14px;margin-left:12px}
+.g-record>div:nth-child(2) {min-width:0}
+.g-record>div:nth-child(2) a span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-stack:not(:has(.g-record:nth-child(4))) .g-record p {-webkit-line-clamp:1}
 .g-side>.g-actions {padding:0 22px 22px}
 .g-poster .g-toolbar .g-main {background:var(--g-yellow);color:#15443e;width:auto;min-height:40px;font-size:15px;padding:8px 15px}
 .g-reaction {font-size:14px;color:#d5ede2;padding:0 4px 18px}
 .g-record {display:flex;align-items:center;gap:15px;background:#ddf4e9;border-radius:10px;padding:11px;margin-bottom:8px;color:var(--g-ink)}
 .g-record>div>a {min-height:0}
 .g-record p {font-size:13px;margin-top:4px;color:#355851}
-.g-record small {font-size:14px;color:var(--g-teal)}
 .g-discs {display:flex;align-items:center;padding-right:16px}
 .g-discs img {width:clamp(34px,4vw,54px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:5px;margin-right:-16px}
-.g-dates button {display:flex;text-align:left;align-items:center;gap:9px;margin-top:12px;color:var(--g-teal)}
+.g-dates button {display:flex;text-align:left;align-items:center;gap:9px;margin-top:5px;min-height:39px;color:var(--g-teal);width:100%;padding:5px 10px;background:var(--g-mist);border-radius:8px}
+.g-dates button[aria-pressed=true] {background:var(--g-yellow);color:#563c0d}
 .g-dates button:disabled {opacity:1}
 .g-dates strong {min-width:2em;flex:none}
 @media(hover:hover) {
+  .g-roster button:enabled:hover {outline:2px solid #e69a1a}
+  .g-programs>div:hover {box-shadow:inset 0 0 0 2px var(--g-teal)}
   .g-tabs a:not([aria-current]):hover,.g-stage .g-quiet:hover {background:#d6eee2}
   .g-candidates button:hover img {transform:scale(1.12)}
   .g-candidates button:hover span {outline:3px solid var(--g-yellow)}
-  .g-song:hover,.g-show:hover,.g-toolbar>button:not(.g-main):hover {background:#2c6e65}
+  .g-song:hover,.g-show:hover,.g-toolbar>button:not(.g-main,.g-switch):hover {background:#2c6e65}
+  .g-toolbar .g-switch:hover {background:var(--g-yellow)}
   .g-cell:not(.filled,[aria-pressed=true],.target):hover {background:#287468;transform:translateY(-2px)}
   .g-cell.filled:not(:disabled):hover img {transform:scale(1.08)}
   .g-cell:not(.target,[aria-pressed=true]):hover svg {color:#ffdf67}
@@ -273,7 +303,7 @@ body[data-game=grid] #app {
   .g-toolbar {min-height:56px}
   .g-toolbar.low {font-size:14px;min-height:54px}
   .g-song {min-height:80px;font-size:13px}
-  .g-record {flex-direction:column;align-items:flex-start; gap:6px}
+  .g-record {gap:6px}
   .g-vinyl {gap:5px}
   .g-info {width:31px;height:31px}
   .g-info svg {width:14px;height:14px}
@@ -311,6 +341,12 @@ body[data-game=grid] #app {
   .g-marquee h2 {font-size:21px}
   .g-marquee p {font-size:14px;margin-top:3px;line-height:1.3}
   .g-task,.g-finish,.g-programs,.g-inspect {padding:12px 15px}
+  .g-roster {gap:5px;margin-bottom:9px}
+  .g-roster button {padding:3px;min-height:42px;gap:2px}
+  .g-roster img {width:clamp(30px,4.8svh,46px)}
+  .g-roster b {font-size:13px}
+  .g-stage[data-mode=daily] .g-task {padding:10px}
+  .g-stage[data-mode=daily] .g-marquee:not(:has(.g-evidence)) {min-height:76px;padding-block:8px 12px}
   .g-evidence {gap:4px;margin-top:6px}
   .g-evidence a {font-size:13px}
   .g-evidence a:last-child span {line-height:1.25}
@@ -336,8 +372,27 @@ body[data-game=grid] #app {
   .g-record {padding:8px;gap:10px;flex-direction:row;align-items:center}
   .g-record>div>a {font-size:13px}
   .g-record p {font-size:12px}
+  .g-stage .g-finish>button:first-child {margin-top:0}
+  .g-stage .g-finish .g-actions,.g-stage .g-finish .g-quiet {margin-top:8px}
+  .g-switch svg {display:none}
+  .g-stage .g-dates button {font-size:14px}
+  .g-stage[data-mode=links] .g-toolbar [data-act=toggle] {margin-left:4px;font-size:13px}
+  .g-stage[data-mode=links] .g-toolbar>b {font-size:14px}
+  .g-stage[data-mode=links] .g-toolbar .g-total {font-size:20px}
+  .g-stage[data-mode=links] .g-toolbar .g-total small {font-size:13px}
+  .g-stage[data-mode=links] .g-marquee:has(+.g-programs,+.g-inspect) {min-height:53px;padding-block:8px 14px}
+  .g-stage[data-mode=links] .g-marquee h2 {font-size:19px}
+  .g-stage[data-mode=links] .g-programs {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:7px}
+  .g-programs button {font-size:13px;padding:3px 0 3px 7px;gap:5px;min-height:42px}
+  .g-programs button span {overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .g-programs a {min-width:30px}
+  .g-side>.g-actions {padding:0 7px 7px}
+  .g-stage[data-mode=links] .g-vinyl [data-act=select] {padding:5px 2px;gap:4px}
+  .g-stage[data-mode=links] .g-vinyl img,.g-stage[data-mode=links] .g-vinyl [data-act=select]>svg {width:clamp(32px,min(15cqw,calc((100svh - 514px)/4)),64px)}
 }
 @media(max-width:375px) {
+  .g-stage[data-mode=links] .g-toolbar>b svg,.g-stage[data-mode=links] .g-toolbar [data-act=toggle] svg {display:none}
+  .g-roster b {font-size:12px}
   .g-tabs a {font-size:13px}
   .g-tabs svg {width:16px;height:16px}
   .g-cell.filled b {font-size:11px;white-space:normal}
@@ -366,6 +421,32 @@ body[data-game=grid] #app {
   .g-vinyl img,.g-vinyl [data-act=select]>svg {width:clamp(44px,7vh,60px)}
 }
 @media(max-width:800px) and (max-height:760px) {
+  body[data-game=grid] #app {padding-block:5px}
+  #g-desk {gap:6px}
+  .g-stage .g-actions button {min-height:37px;padding-block:6px}
+  .g-stage .g-switch {min-height:30px;padding-block:4px}
+  .g-stage .g-toolbar,.g-stage .g-toolbar.low {min-height:36px}
+  .g-stage .g-evidence {gap:2px}
+  .g-evidence a:last-child span {display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .g-stage .g-song {min-height:55px;padding-block:2px}
+  .g-jacket {--size:26px}
+  .g-stage .g-board {gap:4px}
+  .g-stage .g-roster button {padding-block:1px}
+  .g-stage[data-mode=links] .g-toolbar {min-height:38px}
+  .g-stage[data-mode=links] .g-marquee:has(+.g-programs) {display:none}
+  .g-stage[data-mode=links] .g-vinyl [data-act=select] {padding-block:3px;gap:2px}
+  .g-stage[data-mode=links] .g-vinyl img,.g-stage[data-mode=links] .g-vinyl [data-act=select]>svg {width:clamp(29px,calc((100svh - 488px)/4),50px)}
+  .g-stage .g-programs button {min-height:37px}
+  .g-stage[data-mode=daily] .g-task {padding:6px 8px}
+  .g-stage[data-mode=daily] .g-marquee:not(:has(.g-evidence)) {min-height:62px}
+  .g-roster button {min-height:38px}
+  .g-roster {gap:4px;margin-bottom:6px}
+  .g-stage[data-mode=daily] .g-cell {height:clamp(46px,7.4svh,58px)}
+  .g-stage[data-mode=daily] .g-marquee:has(.g-evidence) {min-height:62px}
+  .g-stage[data-mode=daily] .g-marquee:has(.g-evidence) h2 {display:none}
+  .g-stage[data-mode=daily] .g-marquee:has(.g-evidence) .g-evidence {margin-top:0}
+  .g-stage[data-mode=daily] .g-marquee p {line-height:1.15}
+  .g-stage[data-mode=daily] .g-marquee>div {width:77%}
   .g-tabs {margin-bottom:6px}
   .g-toolbar,.g-toolbar.low {min-height:40px}
   .g-marquee {min-height:78px;padding-block:8px 13px}

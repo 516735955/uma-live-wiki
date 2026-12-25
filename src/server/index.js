@@ -105,6 +105,7 @@ services.audio = require("./server-audio.js").createService({
 });
 services.battle = require("./server-battle.js").createService({
   catalogStore,
+  standPortraits: services.characterGallery.standPortraits,
   DATA_DIR,
   release: releaseInfo.commit,
   resolveAccount: services.account.resolveAccount,

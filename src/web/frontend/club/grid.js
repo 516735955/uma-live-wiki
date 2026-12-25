@@ -29,6 +29,7 @@ export default async function mount(ctx) {
   const desk = root.querySelector('#g-desk');
   desk.addEventListener('error',({target})=>{
     if (!target.dataset.original) return;
+    target.classList.remove('g-bust');
     target.src=target.dataset.original;
     delete target.dataset.original;
   },true);
@@ -49,6 +50,9 @@ export default async function mount(ctx) {
       if (!button || button.disabled || desk.inert) return;
       try { await handler(button.dataset.act,button.dataset.arg,button); }
       catch(error) { toast(error.message); }
+      if (innerWidth<=800 && desk.offsetHeight<=innerHeight && desk.getBoundingClientRect().bottom>innerHeight+2) {
+        desk.scrollIntoView({block:'nearest'});
+      }
       if (!e.detail && !button.isConnected && document.activeElement===document.body) {
         const replacement = [...desk.querySelectorAll('[data-act]')].find(item=>
           item.dataset.act===button.dataset.act && item.dataset.arg===button.dataset.arg && !item.disabled);
@@ -72,7 +76,7 @@ export default async function mount(ctx) {
             i === selected?'moving':'',available.includes(i)?'target':'',locked.includes(i)?'locked':''].join(' ');
           return `<button class="g-cell ${flags}" data-act="cell" data-arg="${i}" aria-label="${cellLabel(i)}，${esc(row.date+' '+board.songs[c].name+'，'+(p?.name || '待选'))}"
             aria-pressed="${i===active}" ${locked.includes(i)?'disabled':''}>
-            ${p ? `<img alt="" src="${esc(p.avatar)}"><b>${esc(p.name)}</b>` : icon(available.includes(i)?'move':i===active?'mic':'plus')}
+            ${p ? `<img alt="" src="${esc(p.costumeHD || p.schoolHD || p.avatar)}" ${p.costumeHD || p.schoolHD?`data-original="${esc(p.avatar)}"`:''}><b>${esc(p.name)}</b>` : icon(available.includes(i)?(selected>=0?'move':'mic'):i===active?'mic':'plus')}
             ${labels||selected>=0?`<small>${cellLabel(i)}</small>`:''}
             ${mark===0||mark===1?`<em>${mark===0?'红':'蓝'}</em>`:''}</button>`;
         }).join('')}`).join('')}
@@ -81,8 +85,9 @@ export default async function mount(ctx) {
 
   function callout(title,line,character='mejiromcqueen',detail='') {
     const guest = people.get(character) || characters[0];
+    const portrait = guest.costumeHD || guest.schoolHD;
     return `<div class="g-marquee" data-cast="${esc(character)}"><div><h2>${esc(title)}</h2>${detail}${line?`<p>${esc(line)}</p>`:''}</div>
-      <img src="${esc(guest.art)}" alt=""></div>`;
+      <img ${portrait?`class="g-bust" data-original="${esc(guest.art)}"`:''} src="${esc(portrait || guest.art)}" alt=""></div>`;
   }
   function evidence(board,i) {
     const row=board.rows[Math.floor(i/3)],song=board.songs[i%3];
@@ -98,5 +103,5 @@ export default async function mount(ctx) {
         <span><img src="${esc(p.avatar)}" alt=""></span><b>${esc(p.name)}</b></button>`;
     }).join('')}</div>`;
   }
-  await modeViews[mode]({...ctx,desk,mode,day,people,api,onAction,boardView,callout,evidence,candidates});
+  await modeViews[mode]({...ctx,desk,mode,day,people,api,onAction,boardView,callout,evidence,candidates,shortStage});
 }

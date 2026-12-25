@@ -5,10 +5,10 @@ const modes = {solo:'单推封面',seats:'三席推单',duo:'双人接力'};
 const labels = ['带我入坑的','让我留下的','最近才懂的'];
 const themes = [labels,['想看她开场','想和她谢幕','想陪她坐末班车'],['第一场的主角','上次的惊喜','下一场的期待']];
 const descriptions = ['那天的第一首歌，我到现在还会唱。','因为她，我有了下次还想去的现场。','慢一点，才看见她藏起来的勇气。'];
-const layouts = {cover:'月刊封面',birthday:'生日应援',vinyl:'安利唱片'};
+const layouts = {cover:'月刊封面',birthday:'生日应援',vinyl:'安利唱片',double:'昼夜双照'};
 const palettes = {moon:'月夜蓝',sun:'山茶红',mint:'松针绿'};
 const formats = {portrait:'竖版',square:'方图',phone:'锁屏'};
-const soloLines = {cover:'想让你看看她冲线以后，先看向哪里。',birthday:'生日快乐。新的一岁，也要为自己奔跑。',vinyl:'如果只听一首，我想把这一首放给你。'};
+const soloLines = {double:'放学铃响到追光灯亮，我一直都在。',cover:'想让你看看她冲线以后，先看向哪里。',birthday:'生日快乐。新的一岁，也要为自己奔跑。',vinyl:'如果只听一首，我想把这一首放给你。'};
 const paths = {
   solo:'M5 3h14v18H5zM8 6h8M8 17h8M8 10h4',
   duo:'M2 4h9v16H2zM13 4h9v16h-9zM5 15h3M16 15h3',
@@ -58,7 +58,7 @@ export default function mount(ctx) {
     const slots=Array.from({length:count},(_,i)=>{
       const a=raw?.slots?.[i];
       return {id:existing(a?.id),line:plain(a?.line,mode==='solo'?64:36),
-        label:plain(a?.label,12)||labels[i],uniform:a?.uniform===true,
+        label:plain(a?.label,12)||labels[i],uniform:a?.uniform===true,full:a?.uniform===true&&a?.full===true,
         date:/^\d{4}-\d{2}-\d{2}$/.test(a?.date)?a.date:date,
         crops:Object.fromEntries(Object.keys(formats).map(k=>[k,fit(a?.crops?.[k])]))};
     });
@@ -69,8 +69,9 @@ export default function mount(ctx) {
   function start() {
     const saved=load(key,null);
     const first=existing(params.get('left'),ctx.favorite,'riceshower',characters[0].id);
-    const defaults=mode==='seats'?['specialweek','silencesuzuka',first]:[first,existing(params.get('right'),'tokaiteio')];
-    const preset=defaults.map((id,i)=>({id,line:mode==='seats'?descriptions[i]:mode==='duo'?(i?'开头归你，最后一句我们一起唱。':'最后一首，想听她先唱。'):soloLines.cover}));
+    const cup=mode==='seats'&&params.get('theme')==='cup';
+    const defaults=cup?[first,existing(params.get('middle'),'silencesuzuka'),existing(params.get('right'),'specialweek')]:mode==='seats'?['specialweek','silencesuzuka',first]:[first,existing(params.get('right'),'tokaiteio')];
+    const preset=defaults.map((id,i)=>({id,label:cup?['第一票','第二票','第三票'][i]:undefined,line:cup?['第一眼就想把这一票给你。','想再看一遍你站上舞台的样子。','安可的时候，请再回来一次吧。'][i]:mode==='seats'?descriptions[i]:mode==='duo'?(i?'开头归你，最后一句我们一起唱。':'最后一首，想听她先唱。'):soloLines.cover}));
     const base=normalize(saved && !params.has('left') ? saved : {slots:preset,template:params.get('template')});
     if (params.has('line')) base.slots[0].line=plain(params.get('line'),mode==='solo'?64:36);
     if (mode==='solo' && !base.slots[0].id) base.slots[0].id=first;
@@ -126,9 +127,17 @@ export default function mount(ctx) {
   const canvas=q('canvas'), stage=q('.ps-stage'), tools=q('.ps-tools');
   let revision=0, currentArt=null, frame;
   const font=document.fonts.load('800 36px "Encore Display"').catch(()=>{});
+  async function portraits(data) {
+    return Promise.all(data.slots.map(async a=>{
+      const person=byId(a.id);
+      if(mode!=='solo')return artwork(person,a.uniform,a.full);
+      const [image,other]=await Promise.all([artwork(person,a.uniform,a.full),artwork(person,!a.uniform)]);
+      return image && {...image,other};
+    }));
+  }
   function pack(data,art) {
     const song=singles(data.slots[0].id).find(x=>x.id===data.songId);
-    return {...data,mode,song,slots:data.slots.map((a,i)=>({...a,image:art[i],character:byId(a.id),crop:a.crops[data.format]}))};
+    return {...data,mode,song,slots:data.slots.map((a,i)=>({...a,image:art[i],other:art[i]?.other,character:byId(a.id),crop:a.crops[data.format]}))};
   }
   function templateColor(template) {
     return template==='birthday' && s.template!=='birthday' && s.color==='moon' ? 'sun' : s.color;
@@ -145,7 +154,7 @@ export default function mount(ctx) {
         color:templateColor(template),song:sheet.song||singles(a.id)[0],
         slots:[{...a,line:autoLine?soloLines[template]:a.line,crop:a.crops.portrait}]},.4);
     });
-    canvas.setAttribute('aria-label',modes[mode]+' · '+(filled().length?filled().map(a=>byId(a.id).name+' '+a.line).join('，'):'请选择下方的一席'));
+    canvas.setAttribute('aria-label',modes[mode]+' · '+(filled().length?filled().map(a=>byId(a.id).name+' '+a.line).join('　'):'请选择下方的一席'));
   }
   function redraw() {
     cancelAnimationFrame(frame);
@@ -168,7 +177,7 @@ export default function mount(ctx) {
     canvas.classList.toggle('is-fixed',!editing());
     stage.setAttribute('aria-busy','true');
     syncButtons();
-    const pics=await Promise.all(s.slots.map(a=>artwork(byId(a.id),a.uniform)));
+    const pics=await portraits(s);
     await font;
     if (revision!==token) return;
     currentArt=pics;
@@ -179,7 +188,7 @@ export default function mount(ctx) {
     ready=true;
     syncButtons();
     if (pics.some((img,i)=>!img && s.slots[i].id)) toast('角色图片暂未加载，已切换为字标版。');
-    else if (pics.some((img,i)=>img?.school && !s.slots[i].uniform && byId(s.slots[i].id)?.costume)) toast('胜负服加载失败，已换校园装');
+    else if (pics.some((img,i)=>img?.school && !s.slots[i].uniform && (byId(s.slots[i].id)?.costume || byId(s.slots[i].id)?.costumeHD))) toast('胜负服加载失败，已换校园装');
   }
 
   function avatars() {
@@ -200,9 +209,13 @@ export default function mount(ctx) {
   }
   function person() {
     const a=active(), c=byId(a.id);
+    const costume=c?.costume||c?.costumeHD;
+    const look=a.full && c?.schoolHD && c.art?.includes('/illustrations/')?2:a.uniform||!costume?1:0;
+    const looks=['胜负服','校服'];
+    if(c?.schoolHD && c.art?.includes('/illustrations/'))looks.push('全身');
     const alternate=mode==='seats' || (mode==='duo' && !letter);
     return `${mode==='solo'?'':picker()}
-      ${c ? `<div class="ps-look"><span>服装</span>${['胜负服','校园装'].map((name,i)=>`<button data-uniform="${i}" aria-pressed="${(a.uniform||!c.costume)===!!i}" ${!i&&!c.costume?'disabled':''}>${name}</button>`).join('')}</div>
+      ${c ? `<div class="ps-look"><span>服装</span>${looks.map((name,i)=>`<button data-uniform="${i}" aria-pressed="${look===i}" ${!i&&!costume?'disabled':''}>${name}</button>`).join('')}</div>
       ${range()}`:''}
       ${alternate ? `<div class="ps-move">${mode==='seats'?`<button data-do="swap">${icon('swap')} 调换席位</button>`:`<button data-do="swap">${icon('swap')} 交换领唱</button>`}
         ${(mode==='seats'||selected===1)&&c?`<button data-do="clear">清空此位</button>`:''}</div>`:''}
@@ -294,7 +307,7 @@ export default function mount(ctx) {
       record();
       if (idsOnly) {
         const a=active(), b=s.slots[to];
-        for (const k of ['id','uniform','crops']) [a[k],b[k]]=[b[k],a[k]];
+        for (const k of ['id','uniform','full','crops']) [a[k],b[k]]=[b[k],a[k]];
       } else {
         [s.slots[selected],s.slots[to]]=[s.slots[to],s.slots[selected]];
       }
@@ -328,6 +341,7 @@ export default function mount(ctx) {
     if (!c) return;
     record();
     a.id=c.id;
+    if(!c.schoolHD || !c.art?.includes('/illustrations/')) a.full=false;
     a.crops=normalize(null).slots[0].crops;
     if (mode==='solo') s.songId=singles(a.id)[0]?.id || '';
     persist(); render();
@@ -449,7 +463,7 @@ export default function mount(ctx) {
         sample.hidden=true;
         if (!a) { quote.textContent='还没有选择主角'; return; }
         quote.textContent='排印中…';
-        const art=await Promise.all(state.slots.map(a=>artwork(byId(a.id),a.uniform)));
+        const art=await portraits(state);
         if (versions[+selector.value]!==item || !d.open) return;
         paint(sample,pack(state,art),1);
         sample.hidden=false;
@@ -520,7 +534,7 @@ export default function mount(ctx) {
       q('#ps-line').focus();
       return;
     } else if (data.uniform) {
-      record(); active().uniform=!!Number(data.uniform);
+      record(); active().uniform=!!Number(data.uniform);active().full=data.uniform==='2';
       active().crops=normalize(null).slots[0].crops;
     } else if (data.theme) {
       record();

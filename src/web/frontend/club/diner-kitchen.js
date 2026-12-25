@@ -30,7 +30,7 @@ function reaction(meal) {
   return voices[meal.guest][meal.order];
 }
 
-export function kitchen(ctx, {area,stage,art,avatar,publish}) {
+export function kitchen(ctx, {area,stage,art,portrait,avatar,publish}) {
   const { load,save,esc,toast,invite,go } = ctx;
   let letter = invite.current;
   const source = letter?.publicData?.meal;
@@ -104,7 +104,7 @@ export function kitchen(ctx, {area,stage,art,avatar,publish}) {
     const i = meal.guest;
     area.innerHTML = `<div class="dn-board dn-kitchen">
       <section class="dn-scene">
-        <div class="dn-portrait">${stage()}<img src="${art(i)}" alt="${guests[i].name}">
+        <div class="dn-portrait">${stage()}<img class="${portrait(i) ? 'dn-hd' : ''}" src="${art(i)}" alt="${guests[i].name}">
           <div class="dn-speech"><b>${guests[i].name}</b><p>${speech()}</p></div>
           ${!letter ? `<div class="dn-cast">${guests.map((g,j) => `<button data-guest="${j}" aria-label="为${g.name}做饭" aria-pressed="${i===j}"><img src="${avatar(j)}" alt=""></button>`).join('')}</div>` : ''}
         </div>
