@@ -13,6 +13,19 @@ from pipelines.collectors.overseas_programs import export_programs
 
 
 class EventLocalizationTests(unittest.TestCase):
+    def test_character_short_resolves_pending_cast_without_adding_presenters(self):
+        from pipelines.events_pipeline.program_merge import apply_additive_program_refresh
+        title = '【ウマ娘の日常】「例」編'
+        old = dict(id='sample', video_id='abcdefghijk', title=title, source_kind='official_youtube',
+                   date='2026-12-24', cast=[], cast_status='pending', metadata_checked_at=100)
+        fresh = dict(old, cast_status=program_discovery.video_cast_status(title, []), metadata_checked_at=200)
+        for current, expected in [(old, 'character_only'), (dict(old, manual_fields=['cast']), 'pending'),
+                                  (dict(old, metadata_checked_at=300), 'pending')]:
+            merged, _ = apply_additive_program_refresh({'programs': [current]}, {'programs': [fresh]})
+            self.assertEqual(merged['programs'][0]['cast_status'], expected)
+        self.assertEqual(program_discovery.video_cast_status('生放送', []), 'pending')
+        self.assertEqual(program_discovery.video_cast_status(title, [{'name': 'MC'}]), 'verified')
+
     def test_publication_ignores_clocks_and_source_formatting_but_keeps_real_changes(self):
         before = {"refreshed_at": "old", "coverage": {"pending": 1},
                   "events": [{"date_zh": "2027-01-19 (火)", "times": "開演 19:00 終演 22:00",

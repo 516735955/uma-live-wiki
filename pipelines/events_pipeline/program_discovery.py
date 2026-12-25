@@ -489,6 +489,12 @@ def is_pakatube_character_program(title: str) -> bool:
     ))
 
 
+def video_cast_status(title, cast):
+    if cast:
+        return 'verified'
+    return 'character_only' if '【ウマ娘の日常】' in title else 'pending'
+
+
 def is_official_special_video(title: str) -> bool:
     value = pipeline_common.unicodedata.normalize("NFKC", title or "")
     return bool(
@@ -974,7 +980,7 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
                 "metadata_checked_at": metadata['_metadata_checked_at'],
                 "video_id": metadata.get("id") or "", "url": metadata.get("webpage_url") or f"https://www.youtube.com/watch?v={metadata.get('id')}",
                 "thumbnail": metadata.get("thumbnail") or "", "duration": metadata.get("duration"),
-                "cast_status": "verified" if cast else "pending", "cast": cast, "characters": [],
+                "cast_status": video_cast_status(source_title, cast), "cast": cast, "characters": [],
                 "sessions": pipeline_program_text.parse_program_sessions(description, broadcast_date),
                 "source_description": description,
                 "summary": pipeline_program_text.program_summary(description),
@@ -1048,7 +1054,7 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
             "url": url,
             "thumbnail": metadata.get("thumbnail") or "",
             "duration": metadata.get("duration"),
-            "cast_status": "verified" if cast else ("character_only" if '【ウマ娘の日常】' in str(metadata.get('title') or '') else "pending"),
+            "cast_status": video_cast_status(metadata.get('title') or '', cast),
             "cast": cast,
             "characters": [],
             "sessions": pipeline_program_text.parse_program_sessions(description, date),
@@ -1117,6 +1123,8 @@ def refresh_programs(*, recent=False, portal_only=False, video_only=False) -> di
         target["sessions"] = list(sessions_by_key.values())
         if target.get("cast"):
             target["cast_status"] = "verified"
+        elif richer and program.get("cast_status") == "character_only" and target.get("cast_status") == "pending":
+            target["cast_status"] = "character_only"
     if recent:
         # Resolve duplicate announcement/video identities before merging into
         # the accepted archive. Historical coverage belongs to full discovery.

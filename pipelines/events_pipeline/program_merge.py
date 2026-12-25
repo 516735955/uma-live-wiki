@@ -132,6 +132,14 @@ def apply_additive_program_refresh(
                 continue
             if field == 'thumbnail' and _thumbnail_downgrade(existing_value, discovered_value):
                 continue
+            # Character shorts have no presenting cast. A dated official
+            # observation can resolve a pending row without adding actors.
+            if (field == 'cast_status' and existing_value == 'pending' and discovered_value == 'character_only'
+                    and reliable_update and not existing.get('cast') and not discovered.get('cast')
+                    and not _field_is_manual(existing, field) and not _field_is_manual(existing, 'cast')):
+                merged[field] = discovered_value
+                filled_fields.append(field)
+                continue
             if field == "summary" and existing_value and discovered_value:
                 old_body, new_body = map(program_summary_body, (existing_value, discovered_value))
                 if old_body and (

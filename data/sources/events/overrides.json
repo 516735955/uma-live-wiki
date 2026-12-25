@@ -345,6 +345,9 @@
     "/zh-Hans/live/other/64": "live-other-2025-05-25-6th-event-the-new-frontier-day2"
   },
   "event_patches": {
+    "official-special-20261224-title-d8e3267a826b": {
+      "character_ids": ["kiseki", "fujikiseki", "ksmiracle", "hishimiracle"]
+    },
     "eventernote-2027-03-13": {
       "kind": "concert",
       "series_id": "numbered-live",

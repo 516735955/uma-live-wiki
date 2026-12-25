@@ -2,6 +2,14 @@
   "schema_version": 1,
   "source": "data/generated/events-catalog.json",
   "records": {
+    "official-special-20261224-title-d8e3267a826b": {
+      "title_ja": "【ウマ娘の日常】「聖夜のキセキ」編",
+      "title_zh": "【赛马娘的日常】「圣夜的奇迹」篇",
+      "title_translator": "assistant",
+      "summary_ja": "オマエら！ キセキ、フジ、ミラクル、ミラ子がクリスマスパーティーをやるみたいだぞ！",
+      "summary_zh": "各位！听说神业、富士奇石、凯斯奇迹和菱钻奇宝要一起开圣诞派对啦！",
+      "summary_translator": "assistant"
+    },
     "pakatube-20261128-super-bunny-man": {
       "title_ja": "【Super Bunny Man】ジャーニーとステゴがゲーム実況だ！",
       "title_zh": "【Super Bunny Man】梦之旅和黄金旅程的游戏实况",
