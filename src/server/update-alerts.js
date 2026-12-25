@@ -8,7 +8,7 @@ const labels = {
   dispatch: '自动补采', dispatch_expiry: '令牌有效期', receiver: '国内接收',
   source_receive: '资料下载', source_collection: '上游采集', source_channel: '节目来源',
   source_schedule: '采集调度', publication: '本地更新', catalog: '目录发布',
-  delivery: '页面同步', translation: '自动翻译',
+  delivery: '页面同步', translation: '自动翻译', music_timeout: '音乐资料补全',
 };
 
 function translationItem(rows, blocked) {
@@ -50,10 +50,12 @@ function createNotifier({ active, send, archiveRequest }) {
     const keys = Object.keys(issues || {}).filter(key => {
       const alert = alerts[key];
       if (alert.sent || now < (alert.retry || 0)) return false;
+      // A brief recovery between two slow runs must not generate hourly mail.
+      if (key === 'receiver' && mail.receiver && now - mail.receiver < 12 * HOUR) return false;
       if (urgent.has(key)) return urgentDue;
-      // Only a corroborated PakaTube fallback gets a longer grace period.
-      // Missing or conflicting records still use source_collection.
-      const grace = key === 'source_channel' ? 24 * HOUR : 600;
+      // A partial collection can recover on the next dispatch (12 minutes
+      // plus collection and receipt). Missing downloads keep the usual grace.
+      const grace = key === 'source_channel' ? 24 * HOUR : key === 'source_collection' ? 1200 : 600;
       return normalDue && now - alert.since >= grace;
     });
 
@@ -82,6 +84,7 @@ function createNotifier({ active, send, archiveRequest }) {
     }
     delete mail.retry;
     if (critical) mail.urgent = now;
+    if (keys.includes('receiver')) mail.receiver = now;
     if (rows.length || keys.some(key => !urgent.has(key))) mail.last = now;
     for (const key of keys) alerts[key].sent = now;
     if (rows.length) {

@@ -116,6 +116,21 @@ def local_today():
 # ---------- Official products ----------
 
 def get_official_goods():
+    # The album and credit jobs in one scheduled pass share a complete
+    # product listing. Failed or interrupted pagination leaves no snapshot.
+    snapshot = os.environ.get('UMA_MUSIC_GOODS_SNAPSHOT')
+    if not snapshot:
+        return fetch_official_goods()
+    from pipelines.shared.knowledge_io import write_json
+    path = Path(snapshot)
+    if path.is_file():
+        return json.loads(path.read_text(encoding='utf-8'))
+    items = fetch_official_goods()
+    write_json(path, items)
+    return items
+
+
+def fetch_official_goods():
     items = []
     offset = 0
     limit = 100

@@ -107,6 +107,19 @@ class AlbumImportTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 auto_albums.get_official_goods()
 
+    def test_album_and_credit_jobs_reuse_only_complete_product_lists(self):
+        with tempfile.TemporaryDirectory() as folder, patch.dict(os.environ, {
+            'UMA_MUSIC_GOODS_SNAPSHOT': str(Path(folder) / 'goods.json')
+        }), patch.object(auto_albums, 'http_json', side_effect=[
+            {'totalCount': 2, 'contents': [{'id': 'first'}]},
+            {'totalCount': 1, 'contents': [{'id': 'complete'}]},
+        ]) as fetch:
+            with self.assertRaises(RuntimeError):
+                auto_albums.get_official_goods()
+            self.assertEqual(auto_albums.get_official_goods(), [{'id': 'complete'}])
+            self.assertEqual(auto_albums.get_official_goods(), [{'id': 'complete'}])
+            self.assertEqual(fetch.call_count, 2)
+
     def test_digital_single_and_existing_audio_recovery(self):
         self.assertEqual(auto_albums.infer_type('デジタルシングル「Test」'), '单曲')
         album = {'name': 'Test', 'cover': 'curated', 'songs': [{'name': 'Track', 'artist': 'manual', 'url': ''}]}

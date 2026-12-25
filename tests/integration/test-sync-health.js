@@ -59,7 +59,9 @@ async function testDigests() {
   await notify(state, {}, start + 1280);
   await notify(state, {receiver:'接收失败'}, start + 1290);
   assert.equal(sent.length, 2);
-  await notify(state, {}, start + 1300);
+  await notify(state, {receiver:'接收失败'}, start + 5600);
+  assert.equal(sent.length, 2, 'the same receiver flapping across checks does not send hourly mail');
+  await notify(state, {}, start + 5700);
   await notify(state, {}, start + 44000);
   assert.equal(sent.length, 2, 'recovered issues are not queued for later');
 
@@ -83,9 +85,16 @@ async function testDigests() {
   assert.equal(sent.length, 4, 'prolonged loss of the primary channel is still reported');
   await notify(fallbackState, fallback, start + 172800);
   assert.equal(sent.length, 4);
+  const collectionState = {};
+  const collection = { source_collection: '部分节目待核实' };
+  await notify(collectionState, collection, start);
+  await notify(collectionState, collection, start + 780);
+  assert.equal(sent.length, 4, 'allow one recovery dispatch before notifying');
+  await notify(collectionState, collection, start + 1200);
+  assert.equal(sent.length, 5);
   active = false;
   await notify(state, {dispatch:'令牌到期'}, start + 47000);
-  assert.equal(sent.length, 4);
+  assert.equal(sent.length, 5);
 }
 
 async function test() {
@@ -149,6 +158,9 @@ async function test() {
     const stalled = { ...waiting, receiver: { status: 'receiver_stale', deadline: 720,
       received_at: time - 721 } };
     assert.match(incidents(stalled, time, '', null).receiver, /接收端/);
+    const partial = { publication: { 'music-metadata': { status: 'partial', partial_since: time } } };
+    assert.equal(incidents(partial, time + 600, '', null).music_timeout, undefined);
+    assert.match(incidents(partial, time + 21600, '', null).music_timeout, /6 小时/);
     state.overseas.received_at = time;
     state.overseas.failures = {setlists:'ValueError'};
     await fs.writeFile(path.join(updates, 'runner.json'), JSON.stringify(state));

@@ -57,6 +57,7 @@ async function status(root, now = Math.floor(Date.now() / 1000)) {
     const pending = !!state.pending_dependencies?.includes(name);
     if (row || pending) publication[name] = {
       status: row?.status || 'waiting', finished_at: row?.finished_at || null,
+      ...(row?.partial_since ? { partial_since: row.partial_since } : {}),
       changed_at: row?.changed_at || null, last_success_at: row?.last_success_at || null, pending,
       pending_since: pending ? state.pending_since?.[name] || null : null,
       deferred: pending && state.deferred?.[name] === 'memory' ? 'memory' : null,

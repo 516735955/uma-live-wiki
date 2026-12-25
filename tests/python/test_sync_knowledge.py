@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -18,6 +19,34 @@ import pipelines.synchronization.sync_pedigree_sources as pedigree
 
 
 class KnowledgeTests(unittest.TestCase):
+    def test_receive_while_metadata_is_running_keeps_new_programs_pending(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'release.json').write_text('{}')
+            state = root / 'runner.json'
+            state.write_text(json.dumps({'steps': {'music-metadata': {'last_success_at': 50}}}))
+            received = threading.Event()
+
+            def receive(current):
+                current['pending_dependencies'] = ['programs']
+                current['pending_since']['programs'] = 99
+                received.set()
+
+            def execute(command, **kwargs):
+                self.assertTrue(received.wait(2))
+                return subprocess.CompletedProcess(command, 0, 'partial: metadata saved', '')
+
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', state), \
+                 patch.object(runner, 'STEPS', [('music-metadata', ['sync_music_metadata.py'])]), \
+                 patch.object(runner, 'available_memory_mib', return_value=900), \
+                 patch.object(runner, 'RECEIVE_INTERVAL', 0.05), patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}):
+                self.assertEqual(runner.run_updates(run=execute, receive=receive, clock=lambda: 100), 0)
+                result = json.loads(state.read_text())
+                self.assertEqual(result['pending_dependencies'], ['programs'])
+                self.assertEqual(result['pending_since'], {'programs': 99})
+                row = result['steps']['music-metadata']
+                self.assertEqual((row['status'], row['last_success_at'], row['partial_since']), ('partial', 50, 100))
+
     def test_failed_readings_wait_without_blocking_gallery_updates(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -107,6 +136,7 @@ class KnowledgeTests(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0, 'complete', '')
             with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', state), \
                  patch.object(runner, 'STEPS', [('event-images', ['sync_event_images.py'])]), \
+                 patch.object(runner, 'available_memory_mib', return_value=900), \
                  patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}):
                 runner.run_updates(recent=True, run=execute, clock=lambda: 100)
                 runner.run_updates(run=execute, clock=lambda: 201)
@@ -167,7 +197,8 @@ class KnowledgeTests(unittest.TestCase):
                 memory.return_value = 900
                 runner.run_scheduled()
                 self.assertEqual(update.call_count, 3)
-                update.assert_called_with()
+                self.assertEqual(update.call_args.kwargs['goods_snapshot'].name, 'goods.json')
+                self.assertFalse(update.call_args.kwargs['goods_snapshot'].parent.exists())
                 self.assertEqual(json.loads(runner.STATE.read_text())['steps'], {})
                 runner.run_scheduled()
                 self.assertEqual(update.call_count, 4)
@@ -207,6 +238,7 @@ class KnowledgeTests(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0, 'partial: archive' if name == 'auto_setlists.py' else 'ok', '')
             steps = [row for row in runner.STEPS if row[0] in runner.RECENT_SOURCES | {'catalogs'}]
             with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', root / 'state.json'), \
+                 patch.object(runner, 'available_memory_mib', return_value=900), \
                  patch.object(runner, 'STEPS', steps), patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}):
                 runner.STATE.write_text(json.dumps({'steps': {'events': {'status':'published', 'next_at':99000}}}))
                 self.assertEqual(runner.run_updates(recent=True, run=execute, clock=lambda:100), 1)

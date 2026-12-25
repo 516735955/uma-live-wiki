@@ -210,9 +210,10 @@ def dispatch_if_stale(state, now, token):
         state['dispatch_due'] = state['dispatch_retry_at'] = now + delay
 
 
-def refresh(runner, token=None, now=None):
+def refresh(runner, token=None, now=None, *, state=None):
     now = int(time.time() if now is None else now)
-    state = read_json(runner, {'schema_version': 1, 'steps': {}})
+    if state is None:
+        state = read_json(runner, {'schema_version': 1, 'steps': {}})
     status = state.setdefault('overseas', {})
     directory = runner.parent / 'overseas'
     pending = set(state.get('pending_dependencies', []))

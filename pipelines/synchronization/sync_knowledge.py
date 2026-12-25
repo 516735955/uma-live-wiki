@@ -7,7 +7,7 @@ if __name__ == "__main__" and not __package__:
 
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import contextmanager
 import datetime as dt
 import re
@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 
 from pipelines.shared.knowledge_io import ROOT, read_json, write_json
@@ -25,6 +26,7 @@ STATE = ROOT / 'data/auto_update/runner.json'
 DAY = 24 * 60 * 60
 RETRY = 60 * 60
 RECENT_INTERVAL = 5 * 60
+RECEIVE_INTERVAL = 3 * 60
 RECENT_SOURCES = {'events', 'programs', 'setlists'}
 BACKFILLS = {'voice-backfill', 'horse-backfill', 'venue-backfill'}
 RECENT_STEPS = RECENT_SOURCES | BACKFILLS | {'catalogs', 'event-localization', 'event-images', 'song-pool', 'pedigree-build'}
@@ -216,7 +218,7 @@ def update_lock(name='.lock'):
             release()
 
 
-def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clock=time.time):
+def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clock=time.time, receive=None, goods_snapshot=None):
     state = read_json(STATE, {'schema_version': 1, 'steps': {}})
     pending_dependencies = set(state.get('pending_dependencies', []))
     waiting = state.setdefault('pending_since', {})
@@ -283,10 +285,13 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             else:
                 script_path = ROOT / 'pipelines' / 'synchronization' / script
             runtime_args = ['--optimize-for-size', '--max-semi-space-size=2'] if name == 'music-readings' else []
+            env = {**os.environ, 'PYTHON_BIN': sys.executable}
+            if goods_snapshot and name in {'albums', 'music-metadata'}:
+                env['UMA_MUSIC_GOODS_SNAPSHOT'] = str(goods_snapshot)
             completed = run([executable, *runtime_args, str(script_path), *step_arguments[1:]],
                             cwd=ROOT, capture_output=True, text=True, encoding='utf-8',
                             errors='replace', timeout=180 if probe else STEP_TIMEOUTS.get(name, 20 * 60),
-                            env={**os.environ, 'PYTHON_BIN': sys.executable})
+                            env=env)
             ok = completed.returncode == 0
             lines = (completed.stdout if ok else completed.stderr or completed.stdout).strip().splitlines()
             message = lines[-1][:500] if lines else ('complete' if ok else 'source update failed')
@@ -299,6 +304,12 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         finished = clock()
         changed = output_contents(name, output_cache) != before
         return started, finished, ok, message, changed
+
+    def receive_pending():
+        # Only the scheduler thread writes runner.json. Keep newly received
+        # work even if its consumer already ran in this pass.
+        receive(state)
+        pending_dependencies.update(state['pending_dependencies'])
 
     # Listing, program and sheet collectors own disjoint source files. All
     # finish under the same release lock before the first catalog is built.
@@ -381,9 +392,9 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 continue
             started, finished, ok, message, changed = batch.pop(name).result()
         else:
-            # A pending readings job survives failure. Respect its retry time so
-            # other updates and releases get a turn even if the dictionary is bad.
-            retry_waiting = name == 'music-readings' and previous.get('status') == 'failed'
+            # Pending music work survives failure. Respect the retry deadline
+            # even if the last attempt managed to write some useful data.
+            retry_waiting = name in {'music-readings', 'music-metadata'} and previous.get('status') == 'failed'
             if not force and (not dependency_changed or retry_waiting) and deadline(previous, probe) > clock():
                 skipped.append(name)
                 continue
@@ -401,7 +412,16 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             if probe or name in BACKFILLS:
                 state['collecting'] = name
                 write_json(STATE, state)
-            started, finished, ok, message, changed = execute(name, arguments, probe)
+            # Never switch a collector's input while it is being applied.
+            # Independent maintenance can outlast the receiver deadline.
+            if receive and not probe and name not in BACKFILLS and STEP_TIMEOUTS.get(name, 1200) > 300:
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    job = pool.submit(execute, name, arguments, probe)
+                    while not wait([job], timeout=RECEIVE_INTERVAL).done:
+                        receive_pending()
+                    started, finished, ok, message, changed = job.result()
+            else:
+                started, finished, ok, message, changed = execute(name, arguments, probe)
             if name in BACKFILLS:
                 state.pop('collecting', None)
         ran.append(name)
@@ -425,6 +445,10 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             entry['next_at'] = finished + (30 * 60 if ok else 10 * 60)
         elif production and name in {'music-radio', 'music-metadata'}:
             entry['next_at'] = finished + (3 * 3600 if ok else RETRY)
+        if name == 'music-metadata' and ok and message.startswith('partial:'):
+            entry['status'] = 'partial'
+            entry['partial_since'] = previous.get('partial_since') or finished
+            entry['last_success_at'] = previous.get('last_success_at')
         if ok and name == 'programs' and not probe:
             coverage = read_json(ROOT/'data/sources/events/official-programs.json', {}).get('coverage', {})
             messages = coverage.get('metadata_recheck_pending', [])
@@ -458,6 +482,8 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         if changed:
             executed.add(name)
         print(f'[knowledge:{name}] {entry["status"]} {int(finished-started)}s | {message}', flush=True)
+        if receive and not batch:
+            receive_pending()
     if recent and not ran:
         return 0
     state['last_run'] = {'executed': ran, 'skipped_until_due': skipped, 'changed': sorted(executed),
@@ -509,15 +535,27 @@ def run_scheduled():
         print('[knowledge] waiting for the other game instance to retire', flush=True)
         return 0
     token = dispatch_token()
-    if available_memory_mib() >= SOURCE_HEADROOM_MIB and (ROOT / 'release.json').is_file():
+    next_receive = 0
+
+    def receive(state=None):
+        nonlocal next_receive
+        if time.monotonic() < next_receive or available_memory_mib() < SOURCE_HEADROOM_MIB:
+            return
+        next_receive = time.monotonic() + RECEIVE_INTERVAL
         try:
-            refresh(STATE, token)
+            refresh(STATE, token, state=state)
         except (OSError, ValueError, TypeError, KeyError) as error:
             print('[knowledge] data-sync unavailable:', type(error).__name__, flush=True)
-    failures = run_updates(recent=True)
+
+    options = {}
+    if (ROOT / 'release.json').is_file():
+        receive()
+        options['receive'] = receive
+    failures = run_updates(recent=True, **options)
     state = read_json(STATE, {'schema_version': 1, 'steps': {}})
     if time.time() >= state.get('maintenance_due', 0) and available_memory_mib() >= BUILD_HEADROOM_MIB:
-        failures += run_updates()
+        with tempfile.TemporaryDirectory(prefix='uma-albums-') as folder:
+            failures += run_updates(goods_snapshot=Path(folder) / 'goods.json', **options)
         state = read_json(STATE, {'schema_version': 1, 'steps': {}})
         state['maintenance_due'] = time.time() + 30 * 60
         write_json(STATE, state)

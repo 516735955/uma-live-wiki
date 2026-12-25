@@ -66,6 +66,9 @@ function incidents(sync, now, blocked, delivery) {
   const catalog = sync.publication?.catalogs;
   const failed = Object.entries(sync.publication || {}).filter(([, step]) => step.status === 'failed');
   if (failed.length) issues.publication = '本地更新步骤失败，请检查' + failed.map(([name]) => sourceName(name)).join('、') + '。';
+  const metadata = sync.publication?.['music-metadata'];
+  if (metadata?.status === 'partial' && metadata.partial_since && now - metadata.partial_since >= 6 * 3600)
+    issues.music_timeout = '音乐资料已写入，部分补充资料因来源超时已等待超过 6 小时。系统将继续重试。';
   // During a cutover, the outgoing game server can hold memory until players finish.
   const waitingForMemory = catalog?.deferred === 'memory' && catalog.status === 'ok';
   if (catalog?.pending && catalog.pending_since && now - catalog.pending_since >= (waitingForMemory ? 1800 : 600))

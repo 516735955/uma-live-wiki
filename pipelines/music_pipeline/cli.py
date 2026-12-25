@@ -380,6 +380,7 @@ def main(argv: list[str] | None = None) -> int:
             target_versions, fetched, refresh, (creators, credits, lyrics, timings)
         )
 
+    deferred = set()
     if args.lyrimuse or args.lyrimuse_only:
         existing_lyrics = lyrics.setdefault("versions", {})
         existing_timings = timings.setdefault("versions", {})
@@ -405,6 +406,9 @@ def main(argv: list[str] | None = None) -> int:
             if has_lyrics and has_timing and not args.recheck_missing and version_id not in refresh:
                 continue
             previous = source_results.get("lyrimuse:" + version_id) or {}
+            # Keep unresolved timeouts visible across cooldowns and batch limits.
+            if previous.get("status") == "timeout":
+                deferred.add(version_id)
             # Rotate failed/unavailable candidates instead of hammering the
             # same first page on every scheduled run. Explicit rechecks and
             # refreshes always bypass the cooldown.
@@ -444,9 +448,16 @@ def main(argv: list[str] | None = None) -> int:
                     **({"error": error} if error else {}),
                 }
                 if not result:
+                    if error == "engine timeout" and not args.lyrimuse_only:
+                        source_results["lyrimuse:" + version_id]["status"] = "timeout"
+                        deferred.add(version_id)
+                        continue
                     if error and not error.startswith("no verified"):
                         errors.append((version_id, error))
+                    else:
+                        deferred.discard(version_id)
                     continue
+                deferred.discard(version_id)
                 if not repair_lyrics(version_id, result, lyrics, timings):
                     source_results["lyrimuse:" + version_id]["status"] = "kept_existing"
                 if index % 25 == 0 or index == len(futures):
@@ -615,4 +626,6 @@ def main(argv: list[str] | None = None) -> int:
         print(f"metadata requests failed: {len(errors)} (rerun retries only unresolved network errors)")
         for identifier, error in errors[:5]:
             print('metadata source unavailable: ' + str(identifier)[:100] + ': ' + str(error).replace('\n', ' ')[:200])
+    elif deferred and not args.lyrimuse_only:
+        print(f"partial: metadata saved, {len(deferred)} optional engine timeouts awaiting retry")
     return 1 if errors else 0

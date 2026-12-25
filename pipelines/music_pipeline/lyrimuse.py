@@ -215,7 +215,9 @@ def search(recording: dict, *, timeout: int = 35, binary: str | None = None,
         args += ["--duration", str(float(duration))]
     try:
         proc = subprocess.run(args, capture_output=True, text=True, timeout=timeout, check=False)
-    except (OSError, subprocess.TimeoutExpired) as error:
+    except subprocess.TimeoutExpired:
+        return None, "engine timeout"
+    except OSError as error:
         return None, str(error)
     if proc.returncode != 0:
         return None, (proc.stderr or f"LyriMuse exited {proc.returncode}").strip()[:400]
