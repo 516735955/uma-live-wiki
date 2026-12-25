@@ -313,7 +313,7 @@ export const component = {
 
   <header class="bg-topbar">
     <div class="bg-top-left">
-      <a v-if="device.installed && screen === 'lobby'" class="bg-ghost-btn hall-return" :href="device.hallPath" aria-label="游戏大厅">
+      <a v-if="(device.installed || device.fromPreview) && screen === 'lobby'" class="bg-ghost-btn hall-return" :href="device.hallPath" aria-label="游戏大厅">
         <i class="hall-symbol" aria-hidden="true"></i><span>大厅</span>
       </a>
       <a v-else-if="screen === 'lobby'" class="bg-ghost-btn" href="/zh-Hans/" aria-label="返回赛马娘演出综合站">

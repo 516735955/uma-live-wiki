@@ -1,7 +1,15 @@
 const android = /\bTracenMobile\/1\b/.test(navigator.userAgent);
 const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 export const installed = android || !!standalone;
-export const hallPath = '/src/battle/client/hall.html';
+// Keep the return path local to this game visit, including after a reload.
+const preview = '/zh-Hans/games/preview';
+const fromPreview = /^\/zh-Hans\/(music\/battle|games\/identify)\/?$/.test(location.pathname) &&
+  (history.state?.fromPreview === true ||
+    [location.origin + preview, location.origin + preview + '/'].includes(document.referrer.split(/[?#]/, 1)[0]));
+if (fromPreview && !history.state?.fromPreview) {
+  history.replaceState({ ...history.state, fromPreview: true }, '');
+}
+export const hallPath = fromPreview ? preview : '/src/battle/client/hall.html';
 let channel;
 let prefs = { orientation:'auto', haptic:true };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem('tracen.device'))); } catch {}
@@ -66,7 +74,7 @@ async function poster(url, action) {
   reader.readAsDataURL(image);
 }
 export const device = {
-  android, prefs, connect, post, set, poster, installed, hallPath,
+  android, prefs, connect, post, set, poster, installed, hallPath, fromPreview,
   pulse: value => { if (prefs.haptic) post('haptic', value); },
 };
 if (installed) {

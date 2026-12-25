@@ -8,7 +8,7 @@ export const games = [
 ];
 
 const multiplayer = ['联机对战','M2 21v-1a7 7 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 2a7 7 0 0 1 4 6v1M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0'];
-const shortcuts = {
+export const shortcuts = {
   multi: multiplayer, room: multiplayer,
   rank: ['排行榜','M3 21V10h6v11m0 0V4h6v17m0 0v-7h6v7M2 21h20'],
   achievements: ['荣誉展台','M19 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0M7 14l-2 8 7-3 7 3-2-8M9 9l2 2 4-4'],
@@ -27,20 +27,21 @@ export function prepareCovers(shelf) {
     else image.onload = image.onerror = ready;
   }
 }
-export const gameShelf = games.map(game => `
+export const renderGames = (entries, labels) => entries.map(game => `
   <article class="arcade-game" data-game="${game.id}">
     <a class="game" href="${game.path}" aria-busy="true" aria-label="进入${game.name}">
       <span class="arcade-print" aria-hidden="true"></span>
       <img class="arcade-art" src="${game.art}" alt="" draggable="false" fetchpriority="high" decoding="async" hidden>
       <div class="arcade-title">
-        <h2>托雷纳<span>${game.name.slice(3)}</span></h2>
+        <h2>${game.name.slice(0,3)}<span>${game.name.slice(3)}</span></h2>
         <p>${game.description}</p>
       </div>
-      <strong class="arcade-play">进入游戏</strong>
+      <strong class="arcade-play">${game.action || '进入游戏'}</strong>
     </a>
-    <nav aria-label="${game.name}快捷入口">${game.tabs.map(tab => {
-      const [label,path] = shortcuts[tab];
-      return `<a href="${game.path}?tab=${tab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}</a>`;
+    <nav aria-label="${game.name}快捷入口">${(game.modes || game.tabs).map(tab => {
+      const [label,path] = labels[tab];
+      return `<a href="${game.path}?${game.modes?'mode':'tab'}=${tab}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${game.labels?.[tab] || label}</a>`;
     }).join('')}</nav>
   </article>
 `).join('');
+export const gameShelf = renderGames(games, shortcuts);

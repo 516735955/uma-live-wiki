@@ -1006,7 +1006,7 @@ function setup() {
     if(replace)history.replaceState(state,'',url);
     else history.pushState(state,'',url);
   }
-  const hall=device.installed?device.hallPath:'/zh-Hans/games';
+  const hall=device.installed||device.fromPreview?device.hallPath:'/zh-Hans/games';
   const initialTab=history.state?.tab||new URLSearchParams(location.search).get('tab');
   if(Object.hasOwn(tabs,initialTab))tab.value=initialTab;
   restoreType(tab.value);

@@ -240,7 +240,7 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
 function createService(options) {
   const now = options.now ?? Date.now;
   const store = createStore(options.DATA_DIR, options);
-  let identify;
+  let identify, club;
   const guard = createGuard({ now, audit: row => store.audit(row) });
   const archive = require('../battle/server/battle-records.js');
   const records = archive.records(store, options);
@@ -809,6 +809,10 @@ function createService(options) {
         });
       }
       const owner = await clientContext(req, res, options.resolveAccount);
+      if (endpoint.startsWith('club/')) {
+        club ??= require('./server-club').createClub({ ...options, store, json, readBody });
+        return await club.handle(req, res, endpoint.slice(5), owner, playerKey(owner));
+      }
       if (endpoint.startsWith('identify/')) {
         identify ??= require('../battle/server/identify-game').createGame({
           ...options, store, guard, now, json, readBody, validateGuest,
@@ -886,7 +890,8 @@ function createService(options) {
       if (res.headersSent) return res.destroy();
       if (!error.status) {
         console.error('[battle] request failed', error.code ?? error.name);
-        const label = urlPath.startsWith('/api/battle/identify/') ? '托雷纳识马挑战暂不可用' : '托雷纳听音挑战暂不可用';
+        const label = urlPath.startsWith('/api/battle/club/') ? '特雷森暂时没有响应，请稍后重试' :
+          urlPath.startsWith('/api/battle/identify/') ? '托雷纳识马挑战暂不可用' : '托雷纳听音挑战暂不可用';
         return json(res, 503, { error: 'service_unavailable', message: label });
       }
       if (error.status === 413) res.setHeader('Connection', 'close');
@@ -938,6 +943,7 @@ function createService(options) {
     close() {
       clearInterval(timer);
       identify?.close();
+      club?.close();
       rooms.close();
       try {
         for (const run of runs.values()) {

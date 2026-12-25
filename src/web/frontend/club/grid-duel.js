@@ -1,0 +1,243 @@
+import { icon, cellLabel, mix } from './grid-common.js';
+import { start, move, canSwap, colors, timeFor } from './grid-rules.js';
+
+export async function duel(ctx) {
+  const {desk,api,esc,boardView,people,callout,toast,pick,candidates,evidence,share} = ctx;
+  let board,state,room,deadline,pollTimer,active=4,selected='',choices=[],replay=-1;
+  let busy=false, reconnections=0;
+  const roomLink = ctx.params.get('room');
+  const canPlay = () => state && state.winner === null && (!room || room.view === state.turn);
+  const nameOf = id => people.get(id)?.name || '';
+  function explain(last) {
+    if (!last) return '先选格，再选人。一人一格。';
+    const color = colors[last.turn];
+    if (last.kind === 'swap') return color+' 接手了第一枚棋。';
+    if (last.kind === 'pass') return color+' 让过一手。';
+    if (last.kind === 'time') return color+' 超时，换边。';
+    if (!last.id) return color+' 没有答对，换边。';
+    return color+'派 '+nameOf(last.id)+' 占下 '+cellLabel(last.index)+'。';
+  }
+  function menu(message='') {
+    clearTimeout(pollTimer);
+    room = state = null;
+    desk.innerHTML = `<div class="g-intro"><div class="g-rivals">
+      <img alt="" src="${esc(people.get('daiwascarlet').art)}">
+      <img alt="" src="${esc(people.get('vodka').art)}">
+      <h2>抢先连成一线！</h2>
+    </div><section class="g-join">
+      <h3>两个人，一张节目单</h3>
+      <p>轮流填入现场唱过这首歌的马娘。每位只能用一次，先横、竖或斜连三格就赢。</p>
+      <p>首回合 45 秒，之后每手 25 秒。答错或超时换人。连续两手落空，或全盘无处可落时，格多者胜。</p>
+      <button class="g-main" data-act="local">同屏开局 ${icon('next')}</button>
+      <button class="g-soft" data-act="create">开房邀朋友</button>
+      <div class="g-code"><input inputmode="numeric" maxlength="6" placeholder="输入 6 位房间号" aria-label="六位房间号" value="${/^\d{6}$/.test(roomLink)?roomLink:''}">
+      <button data-act="join">加入房间</button></div>
+      <p class="g-notice" role="status">${esc(message)}</p>
+    </section></div>`;
+    const input=desk.querySelector('input');
+    input.onkeydown = e => { if (e.key==='Enter') desk.querySelector('[data-act=join]').click(); };
+  }
+  function wait() {
+    desk.innerHTML = `<div class="g-intro"><div class="g-rivals">
+      <img alt="" src="${esc(people.get('daiwascarlet').art)}"><img alt="" src="${esc(people.get('vodka').art)}">
+      <h2>等一位对手</h2></div><section class="g-join">
+      <h3>房间号 <strong>${room.code}</strong></h3><p>把房间号或链接给朋友。对方加入后立即开赛，首手有 45 秒可以读题。</p>
+      <button class="g-main" data-act="invite">${icon('share')}发送邀请</button>
+      <button class="g-quiet" data-act="exit">关闭房间</button>
+      <p class="g-notice" role="status"></p></section></div>`;
+  }
+  function summary() {
+    const rematch = room?.rematch;
+    const title = state.winner === -1 ? '势均力敌！' : colors[state.winner]+(state.line.length?'连成一线！':'获胜！');
+    const last = replay >= 0 ? state.history[replay-1] : state.history.at(-1);
+    const theirTurn = room && rematch?.includes(1-room.view);
+    const myTurn = room && rematch?.includes(room.view);
+    const next = room ? '再战一盘' : '换先手再战';
+    return `<aside class="g-side">
+      ${callout(title,state.departed!==undefined ? '对手离开了房间。' : state.line.length ? state.line.map(cellLabel).join('  →  ') : '本轮按占格数结算。',state.winner===0?'daiwascarlet':'vodka')}
+      <div class="g-finish"><h3>逐手回看</h3>
+      <p>${replay===0?'开局，'+colors[state.first]+'先手。':esc(explain(last))}</p>
+      <div class="g-scrub">${Array.from({length:state.history.length+1},(_,i)=>`<button data-act="replay" data-arg="${i}" aria-pressed="${i===(replay<0?state.history.length:replay)}">${i||'始'}</button>`).join('')}</div>
+      ${theirTurn?'<p>对方邀请你再来一盘。</p>':''}
+      ${state.departed===undefined ? `<button class="g-main" data-act="again" ${myTurn?'disabled':''}>${myTurn?'等待朋友同意':next}</button>` : ''}
+      <button class="g-quiet" data-act="exit">回到双人抢格</button>
+      <p class="g-notice" role="status"></p></div></aside>`;
+  }
+  function actionPanel() {
+    const mine = canPlay();
+    const name = selected && people.get(selected)?.name;
+    const last = state.history.at(-1);
+    const turn = room ? (mine?'轮到你了':'等待对方选人') : colors[state.turn]+'选手，请落子';
+    return `<aside class="g-side">
+      ${callout(turn,explain(last),state.turn===0?'daiwascarlet':'vodka')}
+      <div class="g-task">
+      ${canSwap(state) && mine?`<button class="g-switch" data-act="swap">${icon('swap')}接手首枚棋，把回合交给对方</button>`:''}
+      ${evidence(board,active)}
+      ${mine?`${candidates(choices[active] || [],selected)}
+        <div class="g-actions"><button class="g-soft" data-act="pick">${icon('find')}全员搜索</button>
+        <button class="g-main" data-act="confirm" ${name?'':'disabled'}>${name?esc(name)+' 落子':'确认落子'}</button></div>
+        <p class="g-hint">${name?'确认后将交给对方。':'选中头像后再确认，答错会失去一手。'}</p>`:
+        `<p class="g-hint">可以先看其他空格。轮到你时会亮起选人区。</p>`}
+      <p class="g-notice" role="status"></p></div></aside>`;
+  }
+  function render() {
+    if (!state) return;
+    const over = state.winner !== null;
+    const marks = [...state.marks], slots = [...state.slots];
+    if (replay >= 0 && replay < state.history.length) {
+      marks.fill(-1);
+      slots.fill('');
+      for (const item of state.history.slice(0,replay)) {
+        if (item.kind === 'swap') marks[slots.findIndex(Boolean)] = item.turn;
+        if (item.id) {marks[item.index] = item.turn; slots[item.index] = item.id;}
+      }
+    }
+    const sides = i => `<b class="g-team g-team-${i} ${state.turn===i&&!over?'playing':''}">${colors[i]}${room?.view===i?' · 你':''} <strong>${marks.filter(m=>m===i).length}</strong></b>`;
+    desk.innerHTML = `<section class="g-poster">
+      <div class="g-toolbar score">${sides(0)}<strong id="g-clock">${over?'终局':''}</strong>${sides(1)}</div>
+      ${boardView(board,slots,over?-1:active,{marks,line:replay>=0&&replay<state.history.length?[]:state.line})}
+      <div class="g-toolbar low">
+        <span>${room?'房间 '+room.code:'同屏对局'}</span>
+        ${!over ? `<button data-act="pass" ${canPlay()?'':'disabled'}>让过一手</button><button data-act="leave">离开</button>` : '<span>点选步数回看</span>'}
+      </div>
+    </section>${over?summary():actionPanel()}`;
+    tick();
+  }
+  function prepare() {
+    active = state.slots[4] ? state.slots.findIndex(id=>!id) : 4;
+    selected = '';
+    replay = -1;
+    if (board.options) choices = board.options;
+    else if (board.cells) {
+      const pool = [...new Set(board.cells.flat())].filter(id=>!state.slots.includes(id));
+      choices = board.cells.map(ids=>{
+        const match = mix(pool.filter(id=>ids.includes(id)));
+        return mix([...match.slice(0,2), ...mix(pool.filter(id=>!ids.includes(id))), ...match.slice(2)].slice(0,4));
+      });
+    }
+    render();
+  }
+  function tick() {
+    if (!state || state.winner !== null) return;
+    const seconds = Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    const el = desk.querySelector('#g-clock');
+    if (el) {
+      el.textContent = seconds+' 秒';
+      el.classList.toggle('urgent',seconds<=5);
+    }
+    if (seconds || room) return;
+    document.querySelector('.club-picker')?.closest('dialog')?.close();
+    while (deadline<=Date.now() && state.winner===null) {
+      move(board,state,{kind:'time'});
+      deadline += timeFor(state)*1000;
+    }
+    prepare();
+  }
+  const timer = setInterval(tick,300);
+  window.addEventListener('pagehide',e=>{ if (!e.persisted) {clearTimeout(pollTimer); clearInterval(timer);} });
+  async function local(first) {
+    board = await api('practice',{duel:true});
+    room = null;
+    state = start(first);
+    deadline = Date.now()+timeFor(state)*1000;
+    prepare();
+  }
+  function exit() {
+    history.replaceState(null,'','?mode=duel');
+    menu();
+  }
+  function notice(value) {
+    const el = desk.querySelector('.g-notice');
+    if (el) el.textContent = value;
+  }
+  async function sync(action,payload={}) {
+    const before = room;
+    clearTimeout(pollTimer);
+    const stamp = Date.now();
+    try {
+      const snapshot = await api(action,{code:before?.code,version:before?.version,...payload});
+      if (before !== room) return;
+      if (snapshot.closed || action==='leave') return exit();
+      notice('');
+      reconnections = 0;
+      if (snapshot.left !== undefined) deadline = Math.round((Date.now()+stamp)/2)+snapshot.left;
+      if (snapshot.version === before?.version) return;
+      room = snapshot;
+      if (!before) history.replaceState(null,'','?mode=duel&room='+room.code);
+      if (room.ready) {
+        board = room.board;
+        state = room.state;
+        if (before && !before.ready) document.querySelector('.club-sheet input[readonly]')?.closest('dialog')?.close();
+        document.querySelector('.club-picker')?.closest('dialog')?.close();
+        prepare();
+      } else wait();
+    } catch(e) {
+      if (before !== room) return;
+      if (!room || [403,404].includes(e.status)) return menu(e.message);
+      if (!e.status) reconnections++;
+      notice(e.status ? e.message : '网络不稳定，正在重连…');
+    } finally {
+      clearTimeout(pollTimer);
+      if (room && state?.departed===undefined) {
+        const slow = !room.ready || state?.winner!==null || document.hidden;
+        pollTimer = setTimeout(()=>sync('status'), reconnections ? Math.min(7000,1500*reconnections) : slow ? 2200 : 1050);
+      }
+    }
+  }
+  async function act(kind) {
+    if (!canPlay()) return;
+    const args={kind,index:active,id:selected};
+    if (room) return sync('play',args);
+    if (!move(board,state,args)) return;
+    deadline = Date.now()+timeFor(state)*1000;
+    prepare();
+  }
+  ctx.onAction(async (action,arg,button)=>{
+    if (busy) return;
+    busy = true;
+    try {
+      if (action==='local' || action==='create' || action==='join') {
+        button.disabled = true;
+        notice('正在准备题盘…');
+        if (action==='local') await local(Math.round(Math.random()));
+        if (action==='create') await sync('create');
+        if (action==='join') await sync('join',{code:desk.querySelector('input').value.trim()});
+      }
+      if (action==='invite') return share({title:'双人抢格 · '+room.code,text:'我在房间里等你。每人一手，先连成三格就赢。',url:location.href});
+      if (action==='exit' || action==='leave') {
+        if (action==='leave' && !confirm('离开后本局将判对方获胜。确认离开？')) return;
+        if (room && state?.winner==null) await sync('leave');
+        else exit();
+      }
+      if (action==='again') {
+        if (room) await sync('rematch');
+        else await local(1-state.first);
+      }
+      if (action==='replay') { replay=Number(arg); render(); }
+      if (action==='cell' && state.winner===null) {
+        if (state.slots[Number(arg)]) return toast('这里已经有人了，请换一个空格');
+        active=Number(arg);
+        selected='';
+        render();
+      }
+      if (action==='pick' && canPlay()) {
+        const prev = state, count=state.history.length;
+        const choice = await pick(selected,{filter:c=>!state.slots.includes(c.id),title:'本回合派谁上场？'});
+        if (!choice || prev!==state || count!==state.history.length || !canPlay()) return;
+        selected = choice.id;
+        render();
+      }
+      if (action==='answer' && canPlay()) {
+        selected=arg;
+        render();
+      }
+      if (action==='confirm' && selected) await act('play');
+      if (action==='swap' || action==='pass') await act(action);
+    } finally {
+      button.disabled = false;
+      busy = false;
+    }
+  });
+  menu();
+  if (roomLink && /^\d{6}$/.test(roomLink)) await sync('join',{code:roomLink});
+}

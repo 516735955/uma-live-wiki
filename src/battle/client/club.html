@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#fffefa">
+  <meta name="referrer" content="same-origin">
+  <meta name="robots" content="noindex,nofollow">
+  <title>特雷森 · 内测体验</title>
+  <link rel="icon" href="/media/battle/hall.svg">
+  <link rel="stylesheet" href="/src/web/frontend/club/club.css">
+  <script src="/src/battle/client/connect.js"></script>
+  <script defer src="/src/shared/search-text.js"></script>
+  <script type="module" src="/src/web/frontend/club/club.js"></script>
+</head>
+<body>
+  <header class="club-bar">
+    <a href="/zh-Hans/games/preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7m-7-7h18"/></svg>大厅</a>
+    <h1>特雷森</h1>
+    <button type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>回信</button>
+  </header>
+  <main id="app"><div class="club-splash" role="status"><i></i>正在准备出场名单…</div></main>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>
