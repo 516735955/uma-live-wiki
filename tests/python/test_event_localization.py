@@ -44,6 +44,21 @@ class EventLocalizationTests(unittest.TestCase):
                 self.assertEqual(result['errors'], 0 if checked else 1)
                 self.assertEqual(result['programs'][0]['metadata_checked_at'], checked)
             self.assertEqual(result['programs'][0]['cast_status'], 'character_only')
+            from pipelines.collectors import crawl_official_programs as receiver
+            root = Path(folder)
+            snapshot = root / 'data/auto_update/overseas/programs.json'
+            snapshot.parent.mkdir(parents=True)
+            path.rename(snapshot)
+            domestic = root / 'official-programs.json'
+            domestic.write_text(json.dumps({'programs': [row]}))
+            with patch.object(receiver, 'ROOT', root), patch.object(receiver, 'EVENTS_DIR', root), \
+                    patch.object(receiver, 'refresh_programs', side_effect=lambda **kw: dict(
+                        programs=[], channel_available=False, errors=[])):
+                self.assertEqual(receiver.refresh_recent(), 0)
+                self.assertEqual(json.loads(domestic.read_bytes())['programs'][0]['cast_status'], 'character_only')
+                with patch.object(receiver, 'atomic_json') as write:
+                    receiver.refresh_recent()
+                    write.assert_not_called()
         event = dict(id='short', kind='official_program', sessions=[{'label': '本期节目', 'character_ids': []}])
         apply_overrides([event], {'event_patches': {'short': {'character_ids': ['sample']}}}, None)
         self.assertEqual(event['sessions'][0]['character_ids'], ['sample'])

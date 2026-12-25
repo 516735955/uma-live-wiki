@@ -38,10 +38,12 @@ def refresh_recent():
         try:
             archive = read_json(snapshot) if snapshot.is_file() else json.loads(event_archive('official-programs.json'))
             known = {row['id']: row for row in current['programs']}
+            # A verified snapshot can correct classification without a new
+            # watch-page observation. Let the additive merge protect edits.
             videos = [row for row in archive['programs'] if trusted_video(row)
                       and (row['id'] not in known or row.get('source_kind') == 'official_announcement'
-                           or (row.get('metadata_checked_at') or 0)
-                           > (known[row['id']].get('metadata_checked_at') or 0))]
+                           or (row.get('metadata_checked_at') and row != known[row['id']]
+                               and row['metadata_checked_at'] >= (known[row['id']].get('metadata_checked_at') or 0)))]
             observed['programs'][:0] = videos
             if archive.get('errors'):
                 errors.append('incomplete metadata in data-sync')
