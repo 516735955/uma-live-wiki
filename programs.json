@@ -101,7 +101,7 @@
       "publication_source_url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
       "time_precision": "minute",
       "source_time_text": "2026-12-24T18:00:32+09:00",
-      "metadata_checked_at": 1798179347.6873844,
+      "metadata_checked_at": 1798181595.5072153,
       "video_id": "6nr5EFy8B9c",
       "url": "https://www.youtube.com/watch?v=6nr5EFy8B9c",
       "thumbnail": "https://i.ytimg.com/vi_webp/6nr5EFy8B9c/maxresdefault.webp",
@@ -291,7 +291,7 @@
         }
       ],
       "media": [],
-      "metadata_checked_at": 1798179347.6903396,
+      "metadata_checked_at": 1798181595.5100725,
       "source_time_text": "1795948200",
       "source_description": "公式生配信番組「ぱかライブTV' #9」を放送します！\n\n次回のガチャ更新情報やストーリーイベントなど、ゲーム最新情報を発表！\n\nさらに、「ぱか'トーク！」では、競馬関係者をお招きし、『ウマ娘』のモチーフとなっている競走⾺のビリーヴ号、カルストンライトオ号、デュランダル号を特集します。\n\nぜひお楽しみに！\n\n放送日時：2026年11月29日（日）20:00 ～ 予定\n\n出走者：\n根本優奈（エアメサイア役）【MC】\n福嶋晴菜（ダンツフレーム役）\n藤本侑里（ジャングルポケット役）\n秋山実咲（ビリーヴ役）\n望月ゆみこ（カルストンライトオ役）\n野木奏（デュランダル役）\n小田杏樹（カレンブーケドール役）\n\n※番組内容・出走者は予告なく変更になる可能性がございます。\n\n「ウマ娘 プリティーダービー」公式X（Twitter）：\nhttps://x.com/uma_musu\n「ウマ娘 プリティーダービー」公式サイト：\nhttps://umamusume.jp/\nCyStore：\nhttps://cystore.com/\n『7th EVENT WORLD TOUR “THE STAGE”』特設サイト：\nhttps://ts7th.umamusume.jp/\nアニメ『うまゆる ふるげ～と！』：\nhttps://umamusume.jp/contents/anime/umayuru-fullgate/\n\n\n© Cygames, Inc."
     },
@@ -306,7 +306,7 @@
       "broadcast_time_kind": "announced",
       "time_precision": "minute",
       "broadcast_date": "2026-12-26",
-      "metadata_checked_at": 1798179347.6885903,
+      "metadata_checked_at": 1798181595.5084,
       "video_id": "HMX1wzOPUlI",
       "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
       "thumbnail": "https://i.ytimg.com/vi/HMX1wzOPUlI/maxresdefault.jpg",
@@ -513,5 +513,5 @@
       "publication_source_url": "https://www.youtube.com/watch?v=VRz6ccj8Rlk"
     }
   ],
-  "errors": 2
+  "errors": 0
 }
