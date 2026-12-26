@@ -16,9 +16,19 @@ function deriveSeed(type, dateIso, secret) {
   return createHmac('sha256', String(secret)).update(base).digest('hex');
 }
 
+// A draw is immutable for a Beijing date. Share it across players and rooms.
+const issuedQuestions = new Map();
 function dailyQuestion(type, date, options = {}) {
+  const secret=options.secret??process.env.UMA_IDENTIFY_DAILY_SECRET??'';
+  const key=deriveSeed(type,date,secret);
+  if(!issuedQuestions.has(key)){
+    if(issuedQuestions.size>=64)issuedQuestions.delete(issuedQuestions.keys().next().value);
+    issuedQuestions.set(key,drawDaily(type,date,secret));
+  }
+  return issuedQuestions.get(key);
+}
+function drawDaily(type, date, secret) {
   const build = TYPES.includes(type) ? buildVisual : buildQuestions;
-  const secret = options.secret ?? process.env.UMA_IDENTIFY_DAILY_SECRET ?? '';
   const at = Date.parse(date);
   // Keep the issued uniform puzzles and their streak exclusions across the cutover.
   const wardrobe = Date.parse('2026-12-25');

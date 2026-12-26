@@ -16,13 +16,18 @@ function characterMap() {
   return characters;
 }
 const { rng,shuffle }=require('./identify-random');
-function distinct(pool, excluded, count, random) {
-  return shuffle(pool.filter(id => !excluded.includes(id)), random).slice(0, count);
-}
 function profile(character) {
   const height = String(character?.height || '').match(/\d{2,3}/)?.[0] || '';
   const birth = clean(character?.birth || character?.birthdate || '').replace(/^\d{4}年/, '');
   return { height, birth, weight: clean(character?.weight || '') };
+}
+function profileDistance(a, b) {
+  const height=Math.abs(Number(a.height)-Number(b.height));
+  const date=s=>{const [m,d]=s.match(/\d+/g)||[];return (m-1)*31+Number(d);};
+  const days=Math.abs(date(a.birth)-date(b.birth));
+  // Reward identical fields first, then nearby heights and calendar dates.
+  return (height===0?5:3/(height+1))+(days===0?5:2/(1+Math.min(days,372-days)/10))+
+    (a.weight===b.weight?4:0);
 }
 // The offline builder filters, anonymizes and de-duplicates the bilingual pool.
 const bank = require('../../../data/sources/battle/identify-voice-lines.json');
@@ -34,7 +39,32 @@ for (const [characterId, rows] of Object.entries(bank)) {
   }));
 }
 function chooseLine(lines, random) { return lines[Math.floor(random() * lines.length)]; }
-function buildQuestions({ type = 'history', count = 10, seed = 1 } = {}) {
+const tokenCache = new WeakMap();
+function lineTokens(line) {
+  if(!tokenCache.has(line))tokenCache.set(line,new Set(clean(`${line.ja} ${line.zh}`).replace(/[^\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}a-zA-Z]/gu, '').split('')));
+  return tokenCache.get(line);
+}
+function lineSimilarity(a, b) {
+  const left = lineTokens(a), right = lineTokens(b);
+  let common = 0; for (const token of left) if (right.has(token)) common++;
+  return common / Math.max(1, left.size + right.size - common);
+}
+function fourChoices(target, eligible, random, score) {
+  const candidates = shuffle(eligible.filter(id => id !== target),random);
+  const ranked = candidates.map(id => ({ id, score: score(id) }))
+    .sort((a, b) => b.score - a.score);
+  // Shuffle only the plausible head so equal-score choices do not become a
+  // stable roster bias, while preserving deterministic output for a seed.
+  const head = shuffle(ranked.slice(0, 7), random);
+  return shuffle([target, ...head.slice(0, 3).map(row => row.id)], random);
+}
+function compactLine(pool, random) {
+  // Retain whole sentences. The bilingual banks deliberately include long lines.
+  const length=line=>line.zh.length+line.ja.length;
+  const shortest=Math.min(...pool.map(length));
+  return chooseLine(pool.filter(line=>length(line)<=Math.max(shortest,78)),random);
+}
+function buildQuestions({ type = 'history', count = 10, seed = 1, feedback } = {}) {
   if (!TYPES.has(type)) throw new Error(`Unknown identify question type: ${type}`);
   if (type === 'history') return historyDeck({ count, seed });
   const chars = characterMap();
@@ -42,26 +72,50 @@ function buildQuestions({ type = 'history', count = 10, seed = 1 } = {}) {
   const eligible = type === 'profile' ? all : all.filter(id => lines.has(id));
   const random = rng(seed);
   const ids = shuffle(eligible, random).slice(0, Math.max(0, Math.min(eligible.length, Number(count) || 0)));
-  // A three-question feature has nine distinct speakers. Otherwise the
-  // previous reveal can identify a subsequent answer by elimination.
-  const guests = ['match','reverse'].includes(type)?distinct(eligible,ids,ids.length*2,random):[];
-  return ids.map((target, n) => {
+  // Match keeps one stable four-name roster for the whole solo. This avoids
+  // eliminating a name from a later letter by looking at an earlier answer.
+  const profiles=type==='profile'?new Map(all.map(id=>[id,profile(chars.get(id))])):null;
+  const matchRoster = type === 'match' ? shuffle(eligible, random).slice(0, 4) : [];
+  const matchTargets = [];
+  if(type==='match'){
+    for(let n=0;n<ids.length;n+=4)matchTargets.push(...shuffle(matchRoster,random));
+  }
+  const questionIds = type === 'match' ? matchTargets.slice(0, ids.length) : ids;
+  return questionIds.map((target, n) => {
     const character = chars.get(target);
     const common = { id: `identify-${type}-${String(seed)}-${n + 1}`, type, answer: target, clues: [], choices: [], lines: [], target: null, correctIndex: null, reveal: {} };
-    if (type === 'profile') return { ...common, profile: profile(character), reveal: { characterId: target, nameJa: character.ja, nameZh: character.zh } };
+    if (type === 'profile') {
+      const choices = fourChoices(target,eligible,random,id=>
+        profileDistance(profiles.get(target),profiles.get(id))+(feedback?.(type,target,id)||0)*.35);
+      return { ...common, profile: profile(character), choices,
+        correctIndex: choices.indexOf(target), reveal: {
+          characterId: target, nameJa: character.ja, nameZh: character.zh,
+          profiles: Object.fromEntries(choices.map(id => [id, profile(chars.get(id))])),
+        } };
+    }
     if (type === 'quote') {
       const line = chooseLine(lines.get(target), random);
-      return { ...common, lines: [line] };
+      const representatives = new Map(eligible.map(id => [id, chooseLine(lines.get(id), random)]));
+      const choices = fourChoices(target, eligible, random, id => {
+        const other = representatives.get(id);
+        let value = lineSimilarity(line, other);
+        if (typeof feedback === 'function') value += Math.max(0, Math.min(1, Number(feedback(type, target, id)) || 0)) * .25;
+        return value;
+      });
+      return { ...common, choices, lines: [line], correctIndex: choices.indexOf(target) };
     }
     if (type === 'match') {
-      const lineIds = [target, ...(guests.length>=2?guests.splice(0,2):distinct(eligible,[target],2,random))];
-      const lineSet = lineIds.map(id => chooseLine(lines.get(id), random));
-      return { ...common, answer: lineIds, choices: shuffle(lineIds, random), lines: lineSet, reveal: { pair: lineIds } };
+      const line = chooseLine(lines.get(target), random);
+      return { ...common, answer: target, choices: matchRoster.slice(), lines: [line],
+        reveal: { pair: [target] } };
     }
-    const targetLine = chooseLine(lines.get(target), random);
-    const decoyIds = guests.length>=2?guests.splice(0,2):distinct(eligible,[target],2,random);
-    const options = shuffle([{ id: target, line: targetLine }, ...decoyIds.map(id => ({ id, line: chooseLine(lines.get(id), random) }))], random);
-    return { ...common, choices: [], target, lines: options.map(option => option.line), correctIndex: options.findIndex(option => option.id === target), reveal: { target, answer: targetLine } };
+    const targetLine = compactLine(lines.get(target), random);
+    const representatives = new Map(eligible.map(id => [id, compactLine(lines.get(id), random)]));
+    const choices = fourChoices(target, eligible, random, id => lineSimilarity(targetLine, representatives.get(id)));
+    const options = choices.map(id => ({ id, line: id === target ? targetLine : representatives.get(id) }));
+    return { ...common, choices: [0, 1, 2, 3], choiceIds: choices, target,
+      lines: options.map(option => option.line), correctIndex: choices.indexOf(target),
+      reveal: { target, answer: targetLine, choiceIds: choices } };
   });
 }
 function getVoice(id) { return audio.get(id); }

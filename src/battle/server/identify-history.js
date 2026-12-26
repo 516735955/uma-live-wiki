@@ -27,10 +27,14 @@ const gradeName = value => ({
   JpnI:'日本地方一级赛', JpnII:'日本地方二级赛', JpnIII:'日本地方三级赛',
 }[String(value || '').replaceAll('Ⅰ','I').replaceAll('Ⅱ','II').replaceAll('Ⅲ','III')] || '分级赛');
 const result = r => r.date.slice(0,4)+' 年《'+raceName(r.name)+'》'+gradeName(r.grade)+' 第 '+r.place+' 名';
-const landmark = {
-  haruurara:[born(horses.haruurara)+'，在高知出道','从未尝过胜利的滋味','在高知出赛 113 次，因连败而走红'],
-  maruzensky:[born(horses.maruzensky)+'，在中山出道','在朝日杯三岁锦标大差冲线','生涯八战全胜，八场合计领先约 61 个马身'],
-};
+function evidenceFor(id,text) {
+  const h=horses[id];
+  if(index.has(text))return index.get(text).has(id);
+  if(text===record(h))return true;
+  if(text.includes('年获得'))return !!h.award && text===h.award.year+' 年获得「'+awardName(h.award.title)+'」';
+  if(text.startsWith('赢过'))return h.races.some(r=>r.place===1&&text==='赢过《'+raceName(r.name)+'》，生涯共 '+h.wins+' 胜');
+  return text==='生涯共出赛 '+h.runs+' 次，曾战分级赛 '+h.races.length+' 场';
+}
 for (const [id,h] of Object.entries(horses)) {
   const hints = new Set([h.year+' 年出生','毛色为'+coatName(h.coat),'出生于'+h.country+'的'+h.sex,h.month+' 月出生']);
   for(const race of h.races) {
@@ -51,21 +55,31 @@ for(const [id,facts] of clues) {
   const pairs=[];
   for (const a of facts) for (const b of facts) {
     if (a===b || (a.includes('出生')&&b.includes('出生') && !a.includes('出生于')&&!b.includes('出生于'))) continue;
-    const candidates=[...index.get(a)].filter(k=>index.get(b).has(k));
-    if(candidates.length>=2 && candidates.length<index.get(a).size)pairs.push({a,b,candidates});
+    const group=index.get(a), shared=index.get(b);
+    if(group.size<4)continue;
+    let same=0,different=0;
+    for(const k of group){
+      if(k===id)continue;
+      if(shared.has(k))same++;else different++;
+      if(same>=2&&different>=2)break;
+    }
+    if(same && different)pairs.push({a,b});
   }
-  const preferred=pairs.filter(pair=>pair.candidates.length<=12&&/出生|毛色/.test(pair.a));
+  const preferred=pairs.filter(pair=>/出生|毛色/.test(pair.a));
   openings.set(id,preferred.length?preferred:pairs);
 }
 const tier={G1:1,'JpnⅠ':1,G2:2,'JpnⅡ':2,G3:3,'JpnⅢ':3};
 function question(id,rnd) {
   const h=horses[id];
   const starts=openings.get(id);
-  const fallbackFacts=clues.get(id)||[h.year+' 年出生','毛色为'+coatName(h.coat)];
-  const opening=starts?.length ? starts[Math.floor(rnd()*starts.length)]
-    : {a:fallbackFacts[0],b:fallbackFacts[1]||born(h),candidates:ids};
-  const {a,b,candidates}=opening;
-  const unique=text=>candidates.filter(k=>index.get(text)?.has(k)).length===1;
+  if(!starts.length)throw new Error('Missing history intersection: '+id);
+  const {a,b}=starts[Math.floor(rnd()*starts.length)];
+  const others=shuffle([...index.get(a)].filter(k=>k!==id),rnd);
+  const same=others.filter(k=>index.get(b).has(k));
+  const different=others.filter(k=>!index.get(b).has(k));
+  const n=different.length<2?2:same.length<2?1:rnd()<.5?1:2;
+  const choices=shuffle([id,...same.slice(0,n),...different.slice(0,3-n)],rnd);
+  const unique=text=>choices.filter(k=>index.get(text)?.has(k)).length===1;
   const races=shuffle(h.races,rnd);
   // Save a signature win for the easier fourth clue. Break ties by race
   // grade, with the seeded shuffle choosing among equally strong results.
@@ -76,6 +90,7 @@ function question(id,rnd) {
   // Prefer a G1/JpnI victory with a distinct race name not already revealed in clues #3 or #4.
   const freshBest=g1Wins.filter(r=>r!==third && r!==fourth && r.name!==third?.name && r.name!==fourth?.name);
   const thirdText=third ? result(third) : born(h);
+  if(!unique(thirdText))throw new Error('Ambiguous third clue: '+id);
   const fourthText=fourth ? result(fourth) : record(h);
   const fifthCandidates=[
     h.award && awardName(h.award.title) ? h.award.year+' 年获得「'+awardName(h.award.title)+'」' : null,
@@ -86,14 +101,10 @@ function question(id,rnd) {
     '生涯共出赛 '+h.runs+' 次，曾战分级赛 '+h.races.length+' 场',
   ].filter(Boolean);
   const fifthText=fifthCandidates.find(text=>text!==thirdText && text!==fourthText && text!==a && text!==b) || fifthCandidates[0];
-  const hints=landmark[id] || [thirdText, fourthText, fifthText];
-  const plausible=shuffle(candidates.filter(k=>k!==id),rnd);
-  const others=shuffle([...index.get(a)].filter(k=>!candidates.includes(k)),rnd);
-  const pool=[...plausible,...others];
-  if(pool.length<3)pool.push(...shuffle(ids.filter(k=>!index.get(a).has(k)),rnd));
-  const choices=shuffle([id,...pool.slice(0,3)],rnd);
-  return {type:'history',answer:id,choices,clues:[a,b,...hints],
-    reveal:{horseId:id,raceId:third?.id||fourth?.id}};
+  const clueList=[a,b,thirdText,fourthText,fifthText];
+  return {type:'history',answer:id,choices,clues:clueList,
+    reveal:{horseId:id,raceId:third?.id,
+      evidence:Object.fromEntries(choices.map(choice=>[choice,clueList.map(text=>evidenceFor(choice,text))]))}};
 }
 
 function historyDeck({count=10,seed}){

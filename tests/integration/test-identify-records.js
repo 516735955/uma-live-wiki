@@ -27,7 +27,7 @@ try {
   assert.equal(recordsA.finish({ accountId: '9001', runId: 'identify-1', startedAt: at, finishedAt: at + 1000,
     type: 'quote', score: 1000, daily: true, completed: true,
     rounds: [{ answer: 'specialweek', correct: true, score: 1000 }] }).scores.quote, 571);
-  assert.deepEqual(storeB.identifyAccounts(), ['9001']);
+  assert.deepEqual(storeB.identifyAccounts('identifyV2'), ['9001']);
   assert.equal(recordsB.ranking({ board: 'type', type: 'quote' })[0].accountId, '9001');
   assert.deepEqual(recordsB.profile('9001').collection, ['specialweek']);
   const discovery = {accountId:'9011',runId:'first-look',startedAt:at,finishedAt:at+1000,type:'eyes',completed:true,
@@ -135,6 +135,38 @@ try {
   assert.equal(storeA.identifyRevision(), revAfterFeature, 'unchanged feature() must not bump identifyRevision');
   storeA.syncProfile('9001', p => ({ ...p, stats: { ...p.stats, highestRating: 777 } }));
   assert.equal(storeA.identifyRevision(), revAfterFeature, 'listening-game syncProfile must not invalidate identify standings');
+
+  // v2 is an isolated competitive ledger. The old ledger remains available
+  // for the wardrobe/history shelf, but contributes no score, badge, feature,
+  // streak, or ranking state to the new ledger.
+  storeA.syncProfile('9030', p => ({ ...p, stats: { ...p.stats, identify: {
+    version: 1, history: [{ runId: 'legacy-run', at, type: 'eyes', score: 9999, completed: true, correct: 10, played: 10 }],
+    collection: { specialweek: { seen: at, correct: true, parts: ['eyes'], outfits: ['legacy-costume'], lastByPart: { eyes: 'legacy-costume' } } },
+    badges: ['identify-master'], featured: ['identify-master'], bestStreak: 88, currentStreak: 88,
+    types: { eyes: { best: 9999, attempts: 10 } }, daily: {}, reservations: {}, bestSevenDayByType: {}
+  } } }));
+  const isolated = recordsA.profile('9030');
+  assert.deepEqual(isolated.collection, ['specialweek']);
+  assert.equal(isolated.history.some(row => row.runId === 'legacy-run'), true);
+  assert.equal(isolated.badges.includes('identify-master'), false);
+  assert.equal(isolated.featured.includes('identify-master'), false);
+  assert.equal(isolated.winStreak, 0);
+  assert.equal(isolated.typeScores.eyes, 0);
+  const v2 = recordsA.finish({ accountId: '9030', runId: 'new-run', type: 'eyes', score: 8000,
+    completed: true, rounds: [{ answer: 'specialweek', correct: true, costumeId: 'new-costume' }] });
+  assert.equal(v2.earned.includes('identify-master'), false, 'legacy score cannot re-award a v2 badge');
+  assert.equal(recordsA.profile('9030').discoveries.specialweek.outfits.includes('legacy-costume'), true);
+  assert.equal(recordsA.profile('9030').discoveries.specialweek.outfits.includes('new-costume'), true);
+
+  // P2 feedback is anonymous and aggregate-only. The game may send pick and
+  // timeout aliases; neither call stores a player, run, or round identity.
+  assert.equal(recordsA.observe({ type: 'eyes', question: { answer: 'right', choices: ['right', 'wrong-a'] }, rows: [
+    { pick: 'wrong-a', correct: false, elapsedMs: 1200 },
+    { pick: 'right', correct: true, elapsedMs: 500 },
+    { pick: 'wrong-b', correct: false, timeout: true, stage: 2 },
+  ] }), true);
+  for (let i = 0; i < 24; i++) recordsA.observe({ type: 'eyes', question: { answer: 'right', choices:['right','wrong-a'] }, rows: [{ pick: 'wrong-a', correct: false }] });
+  assert.equal(recordsA.feedback('eyes', 'right', 'wrong-a'), 25/26);
 
   console.log('identify records integration ok');
 } finally {

@@ -47,6 +47,32 @@ for (const type of TYPES) {
   if(type!=='colors')assert.equal(fs.readdirSync(path.join(layers,type)).filter(f=>f.endsWith('.webp')).length,playableUma.filter(id=>layerIndex[id]?.[type]).length);
 }
 
+// Four-choice candidate regression: every normal ten-round deck carries a
+// costume-specific comparison look for each option, and a previous answer is
+// not reused as a distractor later in the deck.
+for (const type of TYPES) {
+  const rows = buildVisual({ type, count: 10, seed: `four-choice-${type}` });
+  const answers = new Set();
+  for (const row of rows) {
+    assert.equal(row.choices.length, 4, `${type} must have four choices`);
+    assert.equal(new Set(row.choices).size, 4, `${type} choices must be unique`);
+    assert.ok(row.choices.includes(row.answer));
+    assert.deepEqual(Object.keys(row.choiceLooks).sort(), row.choices.slice().sort());
+    for (const prior of answers) assert.ok(!row.choices.includes(prior), `${type} reused prior answer ${prior}`);
+    answers.add(row.answer);
+  }
+  assert.ok(new Set(rows.map(row=>row.choices.indexOf(row.answer))).size>1);
+}
+
+let feedbackCalls = 0;
+buildVisual({ type: 'colors', count: 1, seed: 'feedback', feedback(type, answer, distractor) {
+  feedbackCalls++;
+  assert.equal(type, 'colors');
+  assert.ok(answer && distractor);
+  return 1;
+} });
+assert.ok(feedbackCalls >= 3, 'feedback should be consulted for distractors');
+
 assert.equal(Object.keys(outfitIndex).length,Object.values(alternates).flat().length);
 for (const [costume, row] of Object.entries(outfitIndex)) {
   const look=alternates[row.owner].find(o=>o.id===costume);

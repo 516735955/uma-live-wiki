@@ -9,6 +9,7 @@ const ALL_TYPES = new Set([...FORMAL_TYPES, ...CASUAL_TYPES]);
 const MAX_HISTORY = 100;
 const MAX_DAYS = 120;
 const MAX_STREAK = 100000;
+const SCORE_VERSION = 2;
 
 const { careerLevels: levels, careerValue: value } = require('../../web/frontend/battle/rating-and-achievements.js');
 
@@ -32,7 +33,7 @@ function dateAt(at) {
 }
 
 function blank() {
-  return { version: 1, types: {}, daily: {}, reservations: {}, history: [], collection: {}, badges: [], featured: [], bestStreak: 0, currentStreak: 0, roomWinStreak: 0, bestRoomWinStreak: 0, bestSevenDayByType: {} };
+  return { version: SCORE_VERSION, types: {}, daily: {}, reservations: {}, history: [], collection: {}, badges: [], featured: [], bestStreak: 0, currentStreak: 0, roomWinStreak: 0, bestRoomWinStreak: 0, bestSevenDayByType: {} };
 }
 
 function normalized(raw) {
@@ -72,6 +73,28 @@ function normalized(raw) {
   result.bestRoomWinStreak = integer(value.bestRoomWinStreak, 0, MAX_STREAK);
   for (const type of FORMAL_TYPES) result.bestSevenDayByType[type] = integer(value.bestSevenDayByType?.[type], 0, 7000);
   return result;
+}
+
+// The v2 profile is deliberately a new scoring ledger.  Only the read-only
+// history and wardrobe views are merged with v1; competitive state is never
+// migrated, so an old badge or streak cannot be re-awarded by a new finish.
+function mergedView(current, legacy) {
+  const data = normalized(current);
+  const old = normalized(legacy);
+  const seen = new Set(data.history.map(row => row.runId));
+  data.history = [...old.history.filter(row => !seen.has(row.runId)), ...data.history].slice(-MAX_HISTORY);
+  for (const [id, row] of Object.entries(old.collection)) {
+    const next = data.collection[id];
+    if (!next) { data.collection[id] = row; continue; }
+    data.collection[id] = {
+      ...row, ...next,
+      parts: [...new Set([...(row.parts || []), ...(next.parts || [])])],
+      outfits: [...new Set([...(row.outfits || []), ...(next.outfits || [])])],
+      lastByPart: { ...(row.lastByPart || {}), ...(next.lastByPart || {}) },
+      seen: Math.max(Number(row.seen) || 0, Number(next.seen) || 0),
+    };
+  }
+  return data;
 }
 
 function trimDays(data, today) {
@@ -150,15 +173,26 @@ function createRecords(options = {}) {
   if (!store || typeof store.syncProfile !== 'function' || typeof store.identificationProfile !== 'function') throw new TypeError('store_required');
   const now = options.now || (() => Date.now());
 
-  function read(id) { return normalized(store.identificationProfile(id)); }
+  // New deployments use the isolated ledger by default.  An old draining
+  // process keeps writing `identify`, while an operator can force either
+  // schema explicitly during a rollback with identifyVersion/recordVersion.
+  const version = integer(options.identifyVersion ?? options.recordVersion ?? SCORE_VERSION, 1, SCORE_VERSION);
+  const profileKey = version === SCORE_VERSION ? 'identifyV2' : 'identify';
+  const feedbackCache = new Map();
+  function read(id) { return store.identificationProfile(id, profileKey); }
+  function readLegacy(id) {
+    if (version !== SCORE_VERSION || typeof store.identificationProfile !== 'function') return blank();
+    return store.identificationProfile(id, 'identify');
+  }
+  function view(id) { return mergedView(read(id), readLegacy(id)); }
   function transaction(id, operation) {
     let output;
     store.syncProfile(id, profile => {
       profile.stats ??= {};
-      const data = normalized(profile.stats.identify);
-      output = operation(data);
+      const data = normalized(profile.stats[profileKey]);
+      output = operation(data,profile.stats.identify);
       if (output?.save === false) return null;
-      profile.stats.identify = data;
+      profile.stats[profileKey] = data;
       return profile;
     });
     return output?.save === false ? output.value : output;
@@ -181,10 +215,13 @@ function createRecords(options = {}) {
     const at = integer(input.finishedAt ?? now()), startedAt = integer(input.startedAt ?? at), day = dateAt(startedAt);
     const formal = FORMAL_TYPES.includes(type), daily = Boolean(input.daily) && formal && !input.practice && !input.room;
     const points = integer(input.score,0,daily?1000:10000), rounds = Array.isArray(input.rounds) ? input.rounds : [];
-    return transaction(id, data => {
+    return transaction(id, (data,legacy) => {
       if (data.history.some(row => row.runId === runId)) return { save: false, value: publicProfile(data, at) };
       const reservation = `${day}:${type}:${runId}`;
       if (daily && !data.reservations[reservation]) return {save:false,value:null};
+      // A player can earn a competitive badge again, but a familiar costume
+      // must never be announced as a first discovery after a rules change.
+      if(version===SCORE_VERSION && legacy)data.collection=mergedView(data,legacy).collection;
       const before = publicProfile(data,at).points;
       const oldCount = Object.keys(data.collection).length;
       const best = !daily && !input.room && points > data.types[type].best;
@@ -250,7 +287,7 @@ function createRecords(options = {}) {
     });
   }
   function profile(id) {
-    const data = read(account(id));
+    const data = view(account(id));
     const result = publicProfile(data, now());
     return { ...result, typeScores: typeScores(data), winStreak: data.currentStreak, roomWinStreak: data.roomWinStreak,
       history: data.history.map(({ runId, at, type, score, daily, room, completed, correct, played, won, bestChain }) => ({ runId, at, type, score, daily, room, completed, correct, played, won, bestChain })),
@@ -269,8 +306,8 @@ function createRecords(options = {}) {
     const viewerId = account(input.viewerId), at = now(), day = input.date || dateAt(at);
     const revision = store.identifyRevision?.() ?? store.revision?.();
     if (revision == null || revision !== standings?.revision || day !== standings.day) {
-      const rows = store.identificationRows?.() ??
-        (store.identifyAccounts?.() || store.careers?.()?.map(row => row[0]) || []).map(id => [id,store.identificationProfile(id)]);
+      const rows = store.identificationRows?.(profileKey) ??
+        (store.identifyAccounts?.(profileKey) || store.careers?.()?.map(row => row[0]) || []).map(id => [id,store.identificationProfile(id, profileKey)]);
       const players = [];
       for (const [id,raw] of rows) {
         const data = normalized(raw);
@@ -314,7 +351,34 @@ function createRecords(options = {}) {
       return data.featured;
     });
   }
-  return { reserveDaily, finish, profile, card, ranking, feature, types: FORMAL_TYPES.slice(), casualTypes: CASUAL_TYPES.slice() };
+  function observe(input = {}) {
+    if (typeof store.observeIdentify !== 'function'||!FORMAL_TYPES.includes(input.type)) return false;
+    const question = input.question && typeof input.question === 'object' ? input.question.answer : input.question;
+    if (typeof question !== 'string' || !question) return false;
+    const rows = (Array.isArray(input.rows) ? input.rows : []).map(row => ({
+      ...row, elapsedMs: row?.elapsedMs ?? row?.elapsed ?? row?.time,
+      timedOut: row?.timedOut ?? row?.timeout,
+      stage: row?.stage ?? (input.type==='history'?Math.min(5,1+Math.floor(row.elapsed/4000)):0),
+      offered: (input.question.choices||[]).filter(id=>typeof id==='string'&&id!==question),
+    }));
+    return store.observeIdentify({ ...input, question, rows });
+  }
+  function feedback(type, correctId, distractorId) {
+    if (typeof store.readIdentifyFeedback !== 'function') return 0;
+    const nowMs = now();
+    let cache = feedbackCache.get(type);
+    if (!cache || nowMs - cache.at >= 120000) {
+      cache = { at: nowMs, rows: new Map((store.readIdentifyFeedback(type)||[]).filter(row=>!row.stage).map(row=>[row.question,row])) };
+      feedbackCache.set(type, cache);
+    }
+    const row = cache.rows.get(String(correctId));
+    const offered = Number(row?.offered?.[distractorId] || 0);
+    const wrong = Number(row?.wrong?.[distractorId] || 0);
+    const attempts = Number(row?.attempts || 0);
+    return attempts >= 25 && offered >= 25 ? Math.max(0, Math.min(1, wrong / offered)) : 0;
+  }
+  return { reserveDaily, finish, profile, card, ranking, feature, observe, feedback,
+    version, types: FORMAL_TYPES.slice(), casualTypes: CASUAL_TYPES.slice() };
 }
 
 function consecutiveDays(daily) {
@@ -323,4 +387,4 @@ function consecutiveDays(daily) {
   return best;
 }
 
-module.exports = { FORMAL_TYPES, CASUAL_TYPES, createRecords };
+module.exports = { FORMAL_TYPES, CASUAL_TYPES, SCORE_VERSION, createRecords };

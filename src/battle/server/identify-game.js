@@ -1,7 +1,7 @@
 'use strict';
 const { randomBytes,randomInt } = require('node:crypto');
 const path = require('node:path');
-const { kinds,visual,casual,duration,stage,points,roomAnswerMs } = require('../../web/frontend/identify/rules.js');
+const { kinds,visual,casual,duration,stage,points } = require('../../web/frontend/identify/rules.js');
 const {readFile} = require('node:fs/promises');
 const { createRecords } = require('./identify-records');
 const { buildVisual, visualOptions, compareVisual } = require('./identify-visual');
@@ -11,10 +11,8 @@ const { dailyQuestion } = require('./identify-daily');
 const uid = () => randomBytes(14).toString('base64url');
 const day = ms => new Date(ms + 28800000).toISOString().slice(0,10);
 const key = owner => owner.accountId ? 'u'+owner.accountId : 'g'+owner.guestId;
-// Only disconnected solo searches expire. A live watch renews presence every 12s.
-const abandonedSearchMs = 15 * 60 * 1000;
 const grace = 350;
-const lockTrustMs = 180;
+const inputAllowanceMs = 350;
 const soloLoadMs = 12000;
 const roomLoadMs = 45000;
 const soloIdleMs = 150000;
@@ -48,11 +46,6 @@ function createGame(options) {
       favorite:allowed.has(favorite) ? favorite : 'daringtact', total:0, rows:[], seen:now(),
       maxExposedStep:0, imageServedAt:null};
   }
-  function comparisonAt(g,p,index) {
-    const row=p.rows[index];
-    return row && !row.correct && !row.timeout && typeof row.pick==='string' && visual.includes(g.type)
-      ? compareVisual(g.type,row.pick) : null;
-  }
   function resultAt(g,p,index) {
     const q=g.deck[index], row=p.rows[index];
     check(q && row,'题目记录不存在');
@@ -60,9 +53,12 @@ function createGame(options) {
     const visual = q.visual?.asset ? {kind:'layer',asset:url} : q.visual;
     const outline=q.reveal?.costumeId && q.reveal.costumeId!=='school'
       ? (g.type==='silhouette'?url:url+'&outline=1') : undefined;
-    const other=comparisonAt(g,p,index);
-    const comparison=other?.asset ? {asset:visual.asset+'&compare=1'} : other?.colors ? {colors:other.colors} : undefined;
-    return {type:g.type,answer:q.answer, comparison, choices:q.choices, correctIndex:q.correctIndex,
+    const alternatives = q.choiceLooks && q.choices.map((id,i)=>{
+      const look=compareVisual(g.type,id,q.choiceLooks[id]);
+      return {id, outfit:look.outfit, colors:look.colors,
+        asset:look.asset ? id===q.answer ? visual.asset : url+'&option='+i : undefined};
+    });
+    return {type:g.type,answer:q.answer, alternatives, choices:q.choices, correctIndex:q.correctIndex,
       clues:q.clues, profile:q.profile, lines:q.lines, target:q.target, visual, outline, reveal:q.reveal,...row};
   }
   function expose(g,p) {
@@ -71,10 +67,10 @@ function createGame(options) {
     const state = { id:g.id, code:g.code, type:g.type, mode:g.mode, phase:g.phase, release,
       version:g.version, index:g.index, count:g.count, start:g.start, until:g.until,
       me:p.id, host:g.people[0]?.id, ready:p.ready, practice:g.practice, date:g.date,
-      lock:p.lock ? {until:p.lock.until} : null, submitted:p.done, saved:p.saved, now:at, players:g.standings || g.people.map(t=>({
-        id:t.id, nickname:t.nickname, favorite:t.favorite, total:t.total, ready:t.ready,
-        status:t.done?'已作答':t.lock?'作答中':'未作答', answerOrder:t.answerOrder || null,
-        ...(revealed && {score:t.rows[g.index]?.score,elapsed:t.lock?.ms})
+      submitted:p.done, saved:p.saved, now:at, players:g.standings || g.people.map(t=>({
+        id:t.id, nickname:t.nickname, favorite:t.favorite, total:g.type==='match'&&!finished?0:t.total, ready:t.ready,
+        status:t.done?(t.rows[g.index]?.timeout?'超时':'已作答'):'思考中', answerOrder:t.answerOrder || null,
+        ...(revealed && {score:t.rows[g.index]?.score,elapsed:t.rows[g.index]?.elapsed})
       })) };
     if (!q) return state;
     if (revealed) {
@@ -87,12 +83,6 @@ function createGame(options) {
     }
     if (p.done) return state;
     const preStart = g.phase==='play' && g.start!=null && at < g.start;
-    const finalHint = !preStart && g.type==='history' && (p.lock ? stage(p.lock.ms) : g.step)===4;
-    if (finalHint) {
-      state.choices=q.choices;
-      p.maxExposedStep=Math.max(p.maxExposedStep||0,4);
-    }
-    if (p.lock) return state;
     // Binary visual layers need preloading in load; swatches have no binary fetch
     // so withhold them until g.start just like text clues.
     if (q.visual) {
@@ -100,13 +90,14 @@ function createGame(options) {
       else if (g.phase==='play' && !preStart) state.visual = q.visual;
     }
     if (g.phase==='load' || preStart) return state;
+    state.choices=q.choices;
     if (q.clues) {
       state.clues=q.clues.slice(0,g.step+1);
       p.maxExposedStep=Math.max(p.maxExposedStep||0,g.step);
     }
     if (q.profile) state.profile=q.profile;
     if (q.lines) state.lines=q.lines.map(({ja,zh})=>({ja,zh}));
-    if (casual.includes(g.type)) Object.assign(state,{choices:q.choices,target:q.target});
+    if (g.type==='reverse') state.target=q.target;
     return state;
   }
   function remove(g) {
@@ -137,7 +128,7 @@ function createGame(options) {
         g.standings = [survivor, p].map(t => ({
           id: t.id, nickname: t.nickname, favorite: t.favorite, total: t.total, ready: t.ready,
           status: t.done ? '已作答' : '已离场', answerOrder: t.answerOrder || null,
-          score: t.rows[g.index]?.score ?? 0, elapsed: t.lock?.ms,
+          score: t.rows[g.index]?.score ?? 0, elapsed: t.rows[g.index]?.elapsed,
         }));
         complete(g);
         return;
@@ -150,7 +141,7 @@ function createGame(options) {
   function prepare(g) {
     g.phase='load'; g.index++; g.step=0; g.start=null; g.started=false; g.ticket=uid();
     g.until=now()+(g.code?roomLoadMs:soloLoadMs); g.answerOrder=0;
-    for (const t of g.people) Object.assign(t,{lock:null,done:false,ready:false,answerOrder:null,maxExposedStep:0,imageServedAt:null});
+    for (const t of g.people) Object.assign(t,{done:false,ready:false,answerOrder:null,maxExposedStep:0,imageServedAt:null});
     touch(g);
   }
   function deal(g) {
@@ -160,8 +151,10 @@ function createGame(options) {
     const dailyDate = g.mode==='daily' && !g.people[0]?.accountId ? day(g.created - 86400000) : g.date;
     g.deck=g.mode==='daily'
       ? [dailyQuestion(g.type, dailyDate, { secret: options.dailySecret })]
-      : build({type:g.type,count:g.count,seed:uid()});
-    check(g.deck?.length===g.count && g.deck.every(Boolean),'题库正在整理，请稍后再试');
+      : build({type:g.type,count:g.count,seed:uid(),feedback:g.mode==='solo'?records.feedback:undefined});
+    check(g.deck?.length===g.count && g.deck.every(q=>q?.choices?.length===4 &&
+      new Set(q.choices).size===4 && (g.type==='reverse' ? q.choices.includes(q.correctIndex)
+        : q.choices.includes(q.answer) && q.choices.every(id=>allowed.has(id)))),'题库正在整理，请稍后再试');
     prepare(g);
   }
   function commit(g,p) {
@@ -182,11 +175,10 @@ function createGame(options) {
     g.phase='end'; g.until=now()+300000;
     finishScores(g); touch(g); flushWatches(g);
   }
-  function submit(g,p,value) {
-    const q=g.deck[g.index], elapsed=p.lock?.ms ?? duration(g.type);
-    const correct=value!=null && (g.type==='reverse' ? value===q.correctIndex :
-      g.type==='match' ? Array.isArray(value) && value.length===q.answer.length && q.answer.every((id,i)=>id===value[i]) :
-      value===q.answer);
+  function submit(g,p,value,elapsed=duration(g.type)) {
+    const q=g.deck[g.index];
+    const correct=value!=null && value===(g.type==='reverse'?q.correctIndex:q.answer);
+    if (value!=null) p.answerOrder=++g.answerOrder;
     const score=correct ? points(g.type,elapsed) : 0;
     const costumeId=q.reveal?.costumeId;
     p.rows.push({score,elapsed,answer:q.answer,correct,pick:value??null,timeout:value==null,
@@ -232,17 +224,23 @@ function createGame(options) {
         g.started=true;
         touch(g);
       }
-      const s=g.type==='history' && g.started && g.people.some(t=>!t.lock&&!t.done) ? stage(at-g.start) : g.step;
+      const s=g.type==='history' && g.started && g.people.some(t=>!t.done) ? stage(at-g.start) : g.step;
       if (s!==g.step) {g.step=s;touch(g);}
-      for (const t of g.people) {
-        if (t.done) continue;
-        const deadline=t.lock ? t.lock.until : g.until;
-        if (deadline==null) {
-          if (at-t.seen>abandonedSearchMs) return remove(g);
-        } else if (at>deadline+grace) submit(g,t,null);
+      if (at>g.until+grace) {
+        for (const t of g.people) if (!t.done) submit(g,t,null);
       }
       if (g.people.every(t=>t.done)) {
         for (const t of g.people) t.total+=t.rows[g.index].score;
+        if (g.type==='match') {
+          if(g.index+1===g.count) complete(g);
+          else prepare(g);
+          flushWatches(g);
+          return;
+        }
+        if (!g.practice && !g.code) {
+          try { records.observe?.({type:g.type,question:g.deck[g.index],rows:g.people.map(t=>t.rows[g.index])}); }
+          catch (error) { console.error('[identify] statistics',error.code||error.name); }
+        }
         g.phase='reveal';g.until=at+(g.code?7500:300000);
         if (g.index===g.count-1) {
           if(g.instantResult)return complete(g);
@@ -273,26 +271,18 @@ function createGame(options) {
       }
     }
   }
-  function lock(g,p,input) {
-    check(g.phase==='play' && !p.done);
-    if (p.lock) return;
+  function answerElapsed(g,p,input) {
     const elapsed=now()-g.start;
-    check(elapsed>=-200,'本题尚未开始');
-    check(elapsed<=duration(g.type)+grace,'观察时间已结束');
-    const safeElapsed = Math.max(0, elapsed);
-    let ms=Math.round(Math.min(duration(g.type), safeElapsed,
-      Math.max(0, safeElapsed - lockTrustMs, Number.isFinite(input.ms) ? input.ms : safeElapsed)));
-    // Prevent history clue-boundary spoofing: a player cannot lock into an
-    // earlier score tier than clues already delivered to them.
-    if (g.type==='history' && p.maxExposedStep > 0) {
-      ms = Math.max(ms, Math.min(duration(g.type), p.maxExposedStep * 4000));
-    }
-    p.answerOrder=++g.answerOrder;
-    p.lock={ms,until:g.code ? now()+roomAnswerMs : null};
-    touch(g);
+    check(elapsed>=0,'本题尚未开始');
+    const submitted=Number.isFinite(input.ms)?input.ms:elapsed;
+    // A press across a clue boundary cannot precede a clue already delivered.
+    const exposed=g.type==='history'?p.maxExposedStep*4000:0;
+    return Math.round(Math.min(duration(g.type),elapsed,
+      Math.max(0,elapsed-inputAllowanceMs,submitted,exposed)));
   }
   function begin(owner,b) {
     check(b && typeof b==='object','参数无效');
+    check(!b.instantResult||b.rules===2,'玩法已更新，请刷新页面后开始');
     if (owner.ip) limit(owner.accountId ? 'identify-begin:'+owner.ip : 'identify-begin-guest:'+owner.ip,
       owner.accountId ? 60 : 30, 60000);
     const old=members.get(key(owner));
@@ -371,7 +361,7 @@ function createGame(options) {
       check(p===g.people[0],'等待房主再战');
       check(!options.isDraining?.(),'服务已更新，请返回首页重新开房');
       const at=now();
-      for (const t of g.people) Object.assign(t,{total:0,rows:[],ready:false,done:false,lock:null,saved:false,progress:null,seen:at,answerOrder:null,maxExposedStep:0,imageServedAt:null});
+      for (const t of g.people) Object.assign(t,{total:0,rows:[],ready:false,done:false,saved:false,progress:null,seen:at,answerOrder:null,maxExposedStep:0,imageServedAt:null});
       games.delete(g.id);g.previousId=g.id;g.id=uid();games.set(g.id,g);
       g.standings=null;g.finished=null;g.created=at;g.date=day(at);g.phase='lobby';g.until=at+900000;
       g.index=-1;g.deck=null;g.start=null;g.started=false;g.step=0;g.answerOrder=0;
@@ -381,29 +371,16 @@ function createGame(options) {
     }
     // The response to "next" may be lost after the server has already moved
     // to the next loading phase. Retrying that exact transition is harmless.
-    if (b.action==='next' && b.id===g.id && b.index===g.index-1 && g.phase==='load' && !g.code)
+    if ((b.action==='next' && g.phase==='load' || b.action==='answer' && g.type==='match') &&
+        b.index===g.index-1 && !g.code)
       return expose(g,p);
     check(b.index===g.index && b.id===g.id);
     if(b.action==='ready' && g.phase==='load' && !p.ready) {p.ready=true;touch(g);}
-    if(b.action==='lock' && !casual.includes(g.type) && !p.done) lock(g,p,b);
     if(b.action==='answer' && g.phase==='play' && !p.done) {
-      const choice=b.value, q=g.deck[g.index];
-      if (casual.includes(g.type)) {
-        // Validate choice before mutating p.lock in casual modes.
-        check(g.type==='reverse'?Number.isInteger(choice)&&choice>=0&&choice<3:
-          Array.isArray(choice)&&choice.length===3&&new Set(choice).size===3&&choice.every(id=>q.choices.includes(id)),'请重新选择');
-        lock(g,p,b);
-      }
-      if (p.lock?.until!=null && now()>p.lock.until+grace) {
-        submit(g,p,null);
-        tick(g);
-        return members.get(p.key)===g ? expose(g,p) : null;
-      }
-      check(p.lock,'请先锁定作答');
-      if (!casual.includes(g.type)) {
-        check(allowed.has(choice) && (g.type!=='history'||stage(p.lock.ms)<4||q.choices.includes(choice)),'请重新选择');
-      }
-      submit(g,p,choice);
+      const q=g.deck[g.index];
+      check(q.choices.includes(b.value),'请从本题的四个选项中选择');
+      if(now()>g.until+grace) submit(g,p,null);
+      else submit(g,p,b.value,answerElapsed(g,p,b));
     }
     if(b.action==='next' && g.phase==='reveal' && !g.code) {
       if(g.index+1===g.count) complete(g);else prepare(g);
@@ -506,7 +483,7 @@ function createGame(options) {
           const id=params.get('account');
           check(/^\d{1,20}$/.test(id));
           const card=records.card(id);
-          check(card.nickname && (id===owner.accountId||card.points || store.hasIdentifyProfile?.(id)));
+          check(card.nickname && (id===owner.accountId||card.points||store.hasIdentifyProfile?.(id,'identifyV2')||store.hasIdentifyProfile?.(id)));
           return out(card);
         }
         if(op==='state') {
@@ -547,12 +524,16 @@ function createGame(options) {
           const question=g.deck?.[reviewIndex];
           const reviewing=params.get('id')===g.id && (g.phase==='end' || (g.phase==='reveal' && reviewIndex===g.index));
           check(Number.isInteger(reviewIndex) && g.ticket===params.get('ticket') && question?.visual &&
-            (reviewing || (!p.lock && !p.done && reviewIndex===g.index)));
+            (reviewing || (!p.done && reviewIndex===g.index)));
           let asset=question.visual.asset;
           if(params.has('outline')) {
             check(reviewing && question.reveal?.costumeId);
             asset=compareVisual('silhouette',question.answer,question.reveal.costumeId)?.asset;
-          } else if(params.has('compare'))asset=reviewing && comparisonAt(g,p,reviewIndex)?.asset;
+          } else if(params.has('option')) {
+            const id=question.choices[params.get('option')];
+            check(reviewing && typeof id==='string' && question.choiceLooks?.[id]);
+            asset=compareVisual(g.type,id,question.choiceLooks[id])?.asset;
+          }
           check(asset);
           const file=path.join(__dirname,'identify-layers',asset);
           let bytes;
@@ -588,7 +569,7 @@ function createGame(options) {
         records.feature(owner.accountId,b.ids);return out(records.profile(owner.accountId));
       }
       check(g && p && op==='act' && members.get(player)===g && g.people.includes(p),'对局已结束');
-      check(['start','ready','lock','answer','next','leave','rematch','save'].includes(b?.action),'未知操作');
+      check(['start','ready','answer','next','leave','rematch','save'].includes(b?.action),'未知操作');
       return out(action(g,p,b,owner));
     }catch(e){
       if(e.status)return json(res,e.status,{error:e.code,message:e.message});

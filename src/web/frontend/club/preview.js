@@ -3,11 +3,6 @@ import { gameShelf, prepareCovers, renderGames, shortcuts } from '/src/shared/ga
 
 const games = [
   {
-    id:'identify', name:'托雷纳识马挑战', path:'/zh-Hans/games/identify',
-    art:'/media/characters/illustrations/daringtact.png',
-    description:'看细节，猜出她', tabs:['daily','room','album'],
-  },
-  {
     id:'cup', name:'托雷纳本命杯', path:'/zh-Hans/games/cup',
     art:'/media/characters/illustrations/tokaiteio.png',
     description:'最后一首安可，交给谁？', action:'猜我本命', modes:['roles','songs','match'],

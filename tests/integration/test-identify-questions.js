@@ -39,7 +39,20 @@ for (const row of first) {
 for (const type of ['match','reverse']) {
   const deck = buildQuestions({type, count:30, seed:`${type}-quality`});
   assert.equal(deck.length, 30);
-  assert.equal(new Set(deck.flatMap(row => row.lines.map(l=>l.characterId))).size, 90, `${type} deck cannot repeat a character`);
+  assert.equal(new Set(deck[0].choices).size, 4, `${type} keeps four distinct choices`);
+  assert.deepEqual(deck.map(row => row.choices), deck.map(row => deck[0].choices), `${type} choices remain stable in a solo`);
+  for (const row of deck) {
+    assert.equal(typeof row.answer, 'string');
+    assert.equal(row.lines.length, type === 'match' ? 1 : 4);
+    if (type === 'match') assert.ok(row.choices.includes(row.answer));
+    else {
+      assert.deepEqual(row.choices, [0, 1, 2, 3]);
+      assert.equal(row.choiceIds.length, 4);
+      assert.equal(row.choiceIds[row.correctIndex], row.answer);
+      assert.ok(row.lines.every(line => line.zh && line.ja && line.zh.length+line.ja.length<=100));
+      assert.deepEqual(row.lines.map(line=>line.characterId),row.choiceIds);
+    }
+  }
 }
 assert.deepEqual(
   buildQuestions({type:'quote', count:30, seed:'same'}),

@@ -1,12 +1,11 @@
 import { account, accountModal, openAccountModal, closeAccountModal, startAccount, refreshSession } from '../account-state.js';
 import { registerAccountControls } from '../account-controls.js';
 import { createSelectionSearch } from '../selection-search.js';
-import { kinds, visual, casual, duration, points, roomAnswerMs, stage as clueStage } from './rules.js';
+import { kinds, visual, casual, duration, points } from './rules.js';
 import { drawPortrait, decodeLayer, sizeLayer } from './portrait.js';
 import { transfer, rememberRelease, savedRelease } from './connection.js';
 import { useAlbum } from './album.js';
 import { Glyph } from './glyph.js';
-import { IdentifySearch } from './search-picker.js';
 import { device, external } from '/src/battle/client/device.js';
 import { prefetchBattleAsset } from '../battle/asset-cache.js';
 
@@ -21,7 +20,7 @@ const swatchLabels = ['发色 1','发色 2','衣装 1','衣装 2','衣装 3','�
 const intros = {
   quote:'读中日双语留言，猜她是谁',
   match:'把三封留言分别交还给写信人',
-  reverse:'三段话里，哪句是她说的？',
+  reverse:'四段话里，哪句是她说的？',
   history:'每 4 秒揭示一条原型马线索，越早认出得分越高',
   profile:'从身高、生日和体重里认出她',
 };
@@ -40,7 +39,7 @@ const api = '/api/battle/identify/';
 const badge = level=>'/media/battle/ranks/'+String(level||'g').toLowerCase()+'.png';
 const link = id=>'/zh-Hans/database/characters/'+encodeURIComponent(id);
 const first = id=>Array.isArray(id)?id[0]:id;
-const abc = i=>'ABC'[i];
+const abc = i=>'ABCD'[i];
 const dateLabel = at=>new Date(at).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai',month:'short',day:'numeric'});
 const session = startAccount();
 const companionAnimation='/api/battle/stage/anm_min_eve_type00_music01_loop.umac';
@@ -64,9 +63,9 @@ function setup() {
   const ranking=ref([]), card=ref(), cardLoading=ref(false), loadingBoard=ref(false), error=ref(''), toastTone=ref('info');
   const confirm=ref(''), busy=ref(false), roomError=ref(''), announcement=ref('');
   const clue=ref(null), revealClue=ref(null), pet=ref(), loadFailed=ref(false), model=ref(false);
-  const canvas=ref(), searchRef=ref(), meterBar=ref();
-  const letter=ref(0), pairs=ref([]), provisional=ref(null), playing=ref(false);
-  const lockedAt=ref(0), portraitRetry=ref(0), compareFailed=ref(false);
+  const canvas=ref(), meterBar=ref();
+  const letter=ref(0), playing=ref(false);
+  const compareId=ref(null), portraitRetry=ref(0), compareFailed=ref(false);
   const mine=computed(()=>home.value?.mine);
   const favorite=computed(()=>home.value?.pet?.companionCharacterId || 'daringtact');
   const collection=computed(()=>mine.value?.collection || []);
@@ -95,17 +94,19 @@ function setup() {
   const reviewing=computed(()=>!!review.value);
   function letterResult(i){
     const row=r.value;
-    if(!row||row.timeout)return '';
-    if(row.type==='match')return row.pick[i]===row.answer[i]?'right':'wrong';
-    return i===row.correctIndex?'right':i===row.pick?'wrong':'';
+    return i===row?.correctIndex?'right':i===row?.pick?'wrong':'';
   }
-  function firstLetter(row){
-    if(row.type==='match'&&row.pick&&!row.correct){
-      const idx=row.answer.findIndex((id,i)=>id!==row.pick[i]);
-      return idx>=0?idx:0;
-    }
-    return Math.max(0,row.correctIndex??0);
+  const firstLetter=row=>row.type==='reverse'?row.correctIndex:0;
+  function selectCompare(id){
+    compareId.value=id;
+    compareFailed.value=false;
   }
+  watch(r,row=>{
+    if(!row)return;
+    selectCompare(row.pick!=null&&!row.correct?row.pick:row.choices?.find(id=>id!==row.answer));
+  },{flush:'sync'});
+  const canCompare=computed(()=>!!(r.value?.alternatives||r.value?.reveal?.profiles||r.value?.reveal?.evidence));
+  const comparison=computed(()=>r.value?.alternatives?.find(a=>a.id===compareId.value));
   const line=computed(()=>(r.value||g.value)?.lines?.[letter.value]);
   const hero=computed(()=>person(line.value?.characterId||first(r.value?.answer)));
   const album=useAlbum({home,g,r,hero,answerIndex,reviewing,request,find:q=>searchFn.value?searchFn.value(q):[],tell});
@@ -212,21 +213,19 @@ function setup() {
   const hasClueData=computed(()=>{
     const state=g.value;
     if(!state)return false;
-    if(state.lock||state.submitted)return true;
+    if(state.submitted)return true;
+    if(state.choices?.length!==4)return false;
     if(visual.includes(state.type))return Boolean(state.visual && painted.value);
     if(state.type==='profile')return Boolean(state.profile);
     if(state.type==='history')return Boolean(state.clues?.length);
     return Boolean(state.lines?.length);
   });
   const started=computed(()=>g.value?.phase==='play'&&clock.value>=g.value.start&&hasClueData.value);
-  const typing=computed(()=>started.value&&!sending.value&&!g.value.submitted&&!!(g.value.lock||provisional.value));
-  const observing=computed(()=>started.value&&!sending.value&&!g.value.submitted&&!typing.value&&clock.value<g.value.until);
-  const currentLock=computed(()=>g.value?.lock||provisional.value);
-  // A null deadline belongs to the search phase. Never fall back to the expired observation timer.
+  const observing=computed(()=>started.value&&!sending.value&&!g.value.submitted&&clock.value<g.value.until);
   const deadline=computed(()=>{
     const state=g.value;
     if(!state)return null;
-    if(state.phase==='play')return state.submitted?null:currentLock.value?currentLock.value.until:state.until;
+    if(state.phase==='play')return state.submitted?null:state.until;
     return state.phase==='reveal'&&state.code ? state.until : null;
   });
   const remaining=computed(()=>deadline.value==null?null:Math.max(0,deadline.value-clock.value));
@@ -235,7 +234,6 @@ function setup() {
     if(!g.value)return '';
     if(g.value.phase==='reveal'&&!g.value.code)return r.value?.correct?'ok':'neutral';
     if(g.value.phase==='play'&&remaining.value!=null&&remaining.value<=2000)return 'urgent';
-    if(g.value.phase==='play'&&currentLock.value&&deadline.value==null)return 'ok';
     return '';
   });
   const seconds=computed(()=>remaining.value==null?'':(Math.ceil(remaining.value/100)/10).toFixed(1));
@@ -249,12 +247,6 @@ function setup() {
     const fill=type==='history'?(points(type,elapsed)-floor)/(1000-floor):1-elapsed/span;
     return Math.min(1,Math.max(0,fill));
   });
-  const finalChoice=computed(()=>Boolean(
-    g.value?.type==='history' && g.value.choices?.length
-  ));
-  const waitingChoices=computed(()=>Boolean(
-    g.value?.type==='history' && typing.value && provisional.value && clueStage(provisional.value.ms)===4 && !g.value.choices?.length
-  ));
   const roundKey=computed(()=>g.value?g.value.id+':'+g.value.index:'');
 
   function syncMeter(now = time()) {
@@ -265,7 +257,7 @@ function setup() {
     if (state.phase === 'reveal' && !state.code) {
       frac = r.value?.timeout ? 0 : Math.max(0, Math.min(1, 1 - (r.value?.elapsed || 0) / duration(state.type)));
     } else if (deadline.value!=null) {
-      const denom = state.phase === 'reveal' ? 7500 : currentLock.value ? roomAnswerMs : duration(state.type);
+      const denom = state.phase === 'reveal' ? 7500 : duration(state.type);
       frac = Math.max(0, Math.min(1, (deadline.value - now) / denom));
     }
     bar.style.transform = 'scaleX(' + frac + ')';
@@ -282,7 +274,7 @@ function setup() {
     if (justStarted || Math.abs(now - clock.value) >= 60 || now >= deadline.value) clock.value=now;
     if(now<deadline.value) animation=requestAnimationFrame(runClock);
   }
-  watch([g, r, typing, started], () => syncMeter(), { flush: 'post' });
+  watch([g, r, started], () => syncMeter(), { flush: 'post' });
   watch(() => g.value?.clues?.length, (len, prev) => {
     if (len && prev && len > prev && g.value?.type === 'history') {
       announce(`第 ${len} 条线索：${g.value.clues[len - 1]}`);
@@ -302,7 +294,7 @@ function setup() {
     const active=['state','watch','act','review'].includes(op);
     const release=active&&(g.value?.release||savedRelease());
     const url=api+op+'?'+new URLSearchParams({...params,...(release?{battle_release:release}:{})});
-    const replayable=op==='act'&&['ready','lock','answer','next','save','leave'].includes(body?.action);
+    const replayable=op==='act'&&['ready','answer','next','save','leave'].includes(body?.action);
     return transfer(url,{body,signal,decode:res=>res.json(),retry:replayable||op==='home'||op==='review',
       limit:op==='watch'?17000:replayable?2400:8000});
   }
@@ -539,12 +531,7 @@ function setup() {
   function ask(action){
     if(!canExit.value||leaving.value)return;
     pressed=null;
-    searchRef.value?.resetPressed();
     confirm.value=action;
-    searchRef.value?.blur();
-  }
-  function focusSearch(){
-    if(typing.value&&!confirm.value&&!leaving.value)searchRef.value?.focus();
   }
   function dismiss(){
     confirm.value='';
@@ -553,7 +540,7 @@ function setup() {
     cardController?.abort();
     cardRequest++;
   }
-  function cancelDialog(){dismiss();nextTick(focusSearch);}
+  function cancelDialog(){dismiss();}
   function stop(){
     if(audio){audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();audio=null;}
     playing.value=false;
@@ -667,7 +654,6 @@ function setup() {
     const changed=!prev||!next||prev.id!==next.id||prev.index!==next.index;
     if(changed){
       pressed=null;sending.value=null;
-      searchRef.value?.resetPressed();
       closeReview(false);painted.value=false;imageError.value=false;
       revokeRevealClue();
       if(clue.value){URL.revokeObjectURL(clue.value);clue.value=null;}
@@ -685,7 +671,7 @@ function setup() {
     if(!prev||prev.release!==next.release)rememberRelease(next.release);
     if(changed){
       type.value=next.type;tab.value=next.mode;
-      pairs.value=[null,null,null];letter.value=0;provisional.value=null;stop();
+      letter.value=0;stop();
       if(prev?.id!==next.id)dismiss();
     }
     if(next.phase==='reveal'&&prev?.phase!=='reveal'){
@@ -707,14 +693,13 @@ function setup() {
     }
     clock.value=time();
     const needPaint = Boolean(
-      (next.phase==='load'||next.phase==='play') && next.visual && !next.lock && !next.submitted &&
+      (next.phase==='load'||next.phase==='play') && next.visual && !next.submitted &&
       (!canvas.value?.firstChild || !painted.value)
     );
     if (needPaint) painted.value = false;
     g.value=next;
     if(!canExit.value)dismiss();
     ready.value=true;
-    provisional.value=null;
     if(!animation)runClock();
     syncMeter();
     const ticket=generation;
@@ -748,7 +733,6 @@ function setup() {
         return;
       }
     }
-    if(next.phase==='play'&&next.lock&&!prev?.lock&&!sending.value){await nextTick();focusSearch();}
     if(ticket===generation)follow();
   }
   async function recover(retryReady=true){
@@ -786,7 +770,7 @@ function setup() {
     let next;
     const sent=performance.now();
     try{
-      next=await request('begin',{}, {type:type.value,mode:tab.value,instantResult:true,code:joinCode,favorite:favorite.value,nickname:guestName});
+      next=await request('begin',{}, {rules:2,type:type.value,mode:tab.value,instantResult:true,code:joinCode,favorite:favorite.value,nickname:guestName});
       code.value='';
     }catch(e){
       if (e.status === 409 || savedRelease()) await recover();
@@ -807,10 +791,10 @@ function setup() {
     if(/^\d{6}$/.test(code.value))return begin(code.value);
     roomError.value='请输入六位数字房间号';
   }
-  let lockRequest,operation,pressed;
-  async function act(action,value){
+  let operation,pressed;
+  async function act(action,value,ms){
     if(!g.value||(pending.value&&action!=='leave'))return;
-    const game=g.value,ms=action==='lock'?(provisional.value?.ms??Math.max(0,Math.round(time()-game.start))):Math.max(0,Math.round(time()-game.start));
+    const game=g.value;
     operation?.abort();
     const current=operation=new AbortController();
     cancelWatch();pending.value=action;
@@ -821,11 +805,6 @@ function setup() {
     }catch(e){
       if(current!==operation)return;
       operation=null;pending.value='';
-      // Never leave provisional lock stranded if lock + recover both fail.
-      if(action==='lock') {
-        provisional.value=null;
-        if(!animation)runClock();
-      }
       await recover(action!=='ready');
       if(g.value?.id!==game.id)return;
       if(action==='leave')tell(e.status?e.message:'退出失败，请重试');
@@ -836,73 +815,38 @@ function setup() {
     operation=null;pending.value='';
     await receive(next,sent);
   }
-  function lock(event){
-    if(!observing.value||pending.value||confirm.value||leaving.value||event?.button>0||
-       event?.type==='pointerdown'&&event.isPrimary===false)return;
-    pressed=null;
-    lockedAt.value=performance.now();
-    const ms=Math.min(duration(g.value.type)-1,Math.max(0,Math.floor(time()-g.value.start)));
-    clock.value=time();
-    provisional.value={ms,until:g.value.code?clock.value+roomAnswerMs:null};
-    announce(g.value.code?'已锁分，请在 10 秒内作答':'已锁分，作答不限时');
-    if(!animation)runClock();
-    syncMeter(clock.value);
-    nextTick(focusSearch);
-    lockRequest=act('lock');
-  }
-  // Touch disambiguation for final-stage 4-choice buttons (history clue #5).
+  // Capture the question and option at press time. Never commit on a synthetic
+  // tap landing on newly mounted controls, a drag, or a cancelled gesture.
   function candidateDown(id,event){
-    pressed=id&&event.isPrimary&&event.button===0&&canSubmit.value&&typing.value
-      ? {id,game:g.value.id,round:g.value.index,pointer:event.pointerId,type:event.pointerType,target:event.currentTarget,
-        x:event.clientX,y:event.clientY,at:event.timeStamp} : null;
+    pressed=event.isPrimary && event.button===0 && observing.value && time()<g.value.until
+      ? {id,round:roundKey.value,pointer:event.pointerId,target:event.currentTarget,
+        x:event.clientX,y:event.clientY,at:time()} : null;
   }
   function candidateMove(event){
-    const down=pressed;
-    if(!down||event.pointerId!==down.pointer)return;
-    if(Math.hypot(event.clientX-down.x,event.clientY-down.y)>9)pressed=null;
+    if(pressed?.pointer===event.pointerId && Math.hypot(event.clientX-pressed.x,event.clientY-pressed.y)>10)pressed=null;
   }
   function candidateCancel(event){
-    if(event?.type==='pointerleave'&&!event.buttons)return;
-    if(!event||!pressed||event.pointerId==null||event.pointerId===pressed.pointer)pressed=null;
+    if(event?.pointerId==null || event.pointerId===pressed?.pointer)pressed=null;
   }
   function chooseCandidate(id,event){
+    if(event.type==='click'){
+      if(!event.detail&&!event.pointerType)answer(id);
+      return;
+    }
     const down=pressed;
     pressed=null;
-    if(!typing.value)return;
-    if(!event.pointerType && (!event.detail || (!down && performance.now()-lockedAt.value>350)))return answer(id);
-    if(down?.id!==id||down.target!==event.currentTarget||down.game!==g.value.id||down.round!==g.value.index||
-       Math.hypot(event.clientX-down.x,event.clientY-down.y)>9||
-       (event.pointerType===down.type&&event.pointerId!==down.pointer))return;
-    answer(id,event.timeStamp-down.at<350);
+    if(down?.id!==id||down.target!==event.currentTarget||down.round!==roundKey.value||
+       event.pointerId!==down.pointer||Math.hypot(event.clientX-down.x,event.clientY-down.y)>10)return;
+    answer(id,Math.max(down.at,time()-350));
   }
-  async function answer(value,pressedInTime=false){
-    if(confirm.value || leaving.value || !started.value || g.value.submitted || sending.value || (!canSubmit.value&&!pressedInTime))return;
-    const id=g.value.id, round=g.value.index;
+  async function answer(value,at=time()){
+    if(confirm.value||leaving.value||!started.value||pending.value||sending.value||g.value.submitted||
+       !g.value.choices?.includes(value)||at>=g.value.until)return;
     const attempt=sending.value=Symbol();
     pressed=null;
-    try {
-      searchRef.value?.blur();
-      if(provisional.value)await lockRequest;
-      if(leaving.value||g.value?.id!==id||g.value.index!==round||g.value.phase!=='play'||g.value.submitted)return;
-      if(!g.value.lock&&!casual.includes(g.value.type)){
-        provisional.value=null;
-        if(!animation)runClock();
-        tell('锁分未成功，请重试');
-        return;
-      }
-      if(g.value.type==='history' && finalChoice.value && !g.value.choices?.includes(value)){
-        tell('选项已更新，请从四个候选中选择');
-        return;
-      }
-      await act('answer',value);
+    try{
+      await act('answer',value,Math.max(0,Math.floor(at-g.value.start)));
     }finally{if(sending.value===attempt)sending.value=null;}
-  }
-  function pair(id){
-    const selected=pairs.value.indexOf(id);
-    if(selected!==-1)pairs.value[selected]=null;
-    pairs.value[letter.value]=id;
-    const next=pairs.value.indexOf(null);
-    if(next>=0)letter.value=next;
   }
   async function leave(restart=false){
     if(leaving.value||!g.value||(!canExit.value&&g.value.phase!=='end'))return;
@@ -988,8 +932,7 @@ function setup() {
       const target = lastFocused;
       lastFocused = null;
       nextTick(() => {
-        if (typing.value && !confirm.value && !leaving.value) focusSearch();
-        else if (target?.isConnected) target.focus({ preventScroll: true });
+        if (target?.isConnected) target.focus({ preventScroll: true });
       });
     }
   });
@@ -1091,20 +1034,15 @@ function setup() {
       return;
     }
     if(e.key==='Enter'){
+      if(e.repeat){e.preventDefault();return;}
       // Never hijack Enter when the user explicitly focused a button or link.
       if(e.target.closest('button,a,[role="button"],summary'))return;
       if(!g.value&&!menu.value)return;
       e.preventDefault();
-      if(e.repeat)return;
       if(!g.value)return tab.value==='room'&&code.value?join():begin();
       if(reviewing.value||g.value.phase==='reveal')return next();
       if(g.value.phase==='end')return g.value.code&&g.value.me!==g.value.host?null:again();
       if(g.value.phase==='lobby'&&g.value.me===g.value.host&&g.value.players.length>1)return act('start');
-      if(observing.value){
-        if(g.value.type==='match')return pairs.value.includes(null)?null:answer(pairs.value);
-        if(g.value.type==='reverse')return answer(letter.value);
-        lock();
-      }
     }
     const choice=Number(e.key)-1;
     const lineCount=r.value?.lines?.length || 0;
@@ -1116,15 +1054,20 @@ function setup() {
       }
       return;
     }
-    if(!started.value||e.repeat)return;
-    if(typing.value&&g.value.choices?.[choice])answer(g.value.choices[choice]);
-    else if(observing.value&&casual.includes(g.value.type)){
-      const count=g.value.lines?.length||3;
-      if(choice>=0&&choice<count)g.value.type==='match'?pair(g.value.choices[choice]):switchLine(choice);
-      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-        e.preventDefault();
-        switchLine((letter.value+(e.key==='ArrowRight'?1:count-1))%count);
-      }
+    if(!observing.value||e.repeat)return;
+    if(Number.isInteger(choice)&&choice>=0&&choice<4){
+      e.preventDefault();
+      return answer(g.value.choices[choice]);
+    }
+    const list=window.matchMedia('(orientation:landscape) and (max-height:650px)').matches
+      ? g.value.type!=='reverse'
+      : g.value.type==='reverse' && innerWidth<=740;
+    const movement={ArrowRight:1,ArrowLeft:-1,ArrowDown:list?1:2,ArrowUp:list?-1:-2}[e.key];
+    if(movement){
+      e.preventDefault();
+      const buttons=Array.from(document.querySelectorAll('.answers button'));
+      const i=buttons.indexOf(document.activeElement);
+      buttons[i<0?0:(i+movement+4)%4]?.focus({preventScroll:true});
     }
   }
   function size(){
@@ -1211,18 +1154,18 @@ function setup() {
     hall,home,g,clue,tab,type,code,board,shelf,ranking,card,cardLoading,loadingBoard,error,toastTone,roomError,announcement,
     confirm,busy,pet,model,album,
     art,fullBodyArt,frame,portraitFailed,retryPortrait,compareFailed,measure,sizeLayer,originalStyle,marker,locate,locatorBox,
-    spot,sample,dailyResult,loadFailed,canvas,searchRef,meterBar,searchFn,lockedAt,
-    letter,pairs,playing,rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,
+    spot,sample,dailyResult,loadFailed,canvas,meterBar,comparison,canCompare,compareId,selectCompare,
+    letter,playing,rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,
     inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
     mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,
-    canExit,started,typing,observing,remaining,meterTone,seconds,sandLevel,canSubmit,finalChoice,waitingChoices,roundKey,letterResult,
-    boot,visit,selectGroup,tabKeydown,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,lock,
-    answer,pair,candidateDown,candidateMove,candidateCancel,chooseCandidate,ask,cancelDialog,leaving,leave,again,
+    canExit,started,observing,remaining,meterTone,seconds,sandLevel,roundKey,letterResult,
+    boot,visit,selectGroup,tabKeydown,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,
+    candidateDown,candidateMove,candidateCancel,chooseCandidate,ask,cancelDialog,leaving,leave,again,
     account,accountModal,openAccountModal,openProfileModal,internalLink,navNavigate,appLink,portraitError,shareDaily,shareFinal,
     kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,swatchLabels,intros,awards,formal,badge,link,first,abc,dateLabel,
   };
 }
-const app=Vue.createApp({setup,components:{Glyph,IdentifySearch}});
+const app=Vue.createApp({setup,components:{Glyph}});
 registerAccountControls(app,window.UmaRoutes);
 app.provide('umaAccount',{account,openAccountModal,session});
 app.mount('#issue');

@@ -283,6 +283,41 @@ function jsonRuntime(file) {
     fail(503, 'storage_busy');
   }
   return {
+    observeIdentify(input = {}) {
+      const type = typeof input.type === 'string' && /^[a-z][a-z0-9_-]{0,31}$/.test(input.type) ? input.type : '';
+      const question = typeof input.question === 'string' && /^[A-Za-z0-9._:-]{1,160}$/.test(input.question) ? input.question : '';
+      const rows = Array.isArray(input.rows) ? input.rows.slice(0, 100) : [];
+      if (!type || !question || !rows.length) return false;
+      update(data => {
+        data.identifyFeedback ??= {};
+        for (const row of rows) {
+          if (!row || typeof row !== 'object') continue;
+          const stage = Math.max(0, Math.min(5, Math.round(Number(row.stage) || 0)));
+          const key = `${type}:${question}:${stage}`;
+          const item = data.identifyFeedback[key] ??= { type, question, stage, attempts: 0, hits: 0, timeouts: 0, hitMs: 0, wrong: {}, offered: {} };
+          item.attempts++;
+          const pick = typeof row.pick === 'string' ? row.pick : row.distractorId;
+          for (const id of row.offered || []) item.offered[id] = (item.offered[id] || 0) + 1;
+          if (row.correct === true) { item.hits++; item.hitMs += Math.max(0, Math.min(120000, Math.round(Number(row.elapsedMs) || 0))); }
+          const timedOut = row.timedOut === true || row.timeout === true;
+          if (timedOut) item.timeouts++;
+          else if (row.correct !== true && typeof pick === 'string' && pick.length <= 160)
+            item.wrong[pick] = (item.wrong[pick] || 0) + 1;
+        }
+      });
+      return true;
+    },
+    readIdentifyFeedback(type) {
+      return Object.values(read().identifyFeedback || {}).filter(row => row.type === type);
+    },
+    identifyAccounts(key = 'identify') {
+      const profiles = read().profiles || {};
+      return Object.keys(profiles).filter(id => profiles[id]?.stats?.[key] && /^\d+$/.test(id));
+    },
+    *identificationRows(key = 'identify') {
+      const profiles = read().profiles || {};
+      for (const [id, profile] of Object.entries(profiles)) if (profile?.stats?.[key] && /^\d+$/.test(id)) yield [id, profile.stats[key]];
+    },
     pauseSolo(player, expires, summary, payload) {
       update(data => {
         data.paused ??= [];
@@ -372,12 +407,6 @@ function jsonRuntime(file) {
       }
       return [...groups].map(([id, matches]) => [id, personalRating(matches)]);
     },
-    // Knowledge-game profiles may exist before a player has a listening score.
-    // Keep this enumeration separate from careers() so the listening leaderboard
-    // and its cached ordering remain unchanged.
-    identifyAccounts() {
-      return Object.keys(read().profiles || {}).filter(id => id && /^\d+$/.test(String(id))).map(String);
-    },
     profile(id) { return mergeProfile(read().profiles?.[id]); },
     syncProfile(id, incoming) {
       let profile;
@@ -418,6 +447,11 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       item TEXT PRIMARY KEY, attempts INTEGER NOT NULL, hits INTEGER NOT NULL,
       timeouts INTEGER NOT NULL, hit_ms INTEGER NOT NULL
     ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS identify_feedback (
+      type TEXT NOT NULL, question TEXT NOT NULL, stage INTEGER NOT NULL,
+      attempts INTEGER NOT NULL, hits INTEGER NOT NULL, timeouts INTEGER NOT NULL,
+      hit_ms INTEGER NOT NULL, wrong TEXT NOT NULL, offered TEXT NOT NULL DEFAULT '{}', PRIMARY KEY(type, question, stage)
+    ) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS battle_profiles (
       account_id TEXT PRIMARY KEY, achievements TEXT NOT NULL, stats TEXT NOT NULL,
       confusion TEXT NOT NULL, collection TEXT NOT NULL, best TEXT NOT NULL
@@ -446,6 +480,53 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
   const writeProfile = db.prepare(`INSERT INTO battle_profiles VALUES (?, ?, ?, ?, ?, ?)
     ON CONFLICT(account_id) DO UPDATE SET achievements = excluded.achievements, stats = excluded.stats,
       confusion = excluded.confusion, collection = excluded.collection, best = excluded.best`);
+  const feedbackUpsert = db.prepare(`INSERT INTO identify_feedback
+    (type,question,stage,attempts,hits,timeouts,hit_ms,wrong,offered) VALUES (?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(type,question,stage) DO UPDATE SET attempts=attempts+excluded.attempts,
+      hits=hits+excluded.hits, timeouts=timeouts+excluded.timeouts, hit_ms=hit_ms+excluded.hit_ms,
+      wrong=excluded.wrong, offered=excluded.offered`);
+  const identifyV2 = db.prepare(`SELECT account_id, json_extract(stats,'$.identifyV2') AS game
+    FROM battle_profiles WHERE account_id <> '' AND json_type(stats,'$.identifyV2')='object'`);
+  const hasV2 = db.prepare("SELECT 1 FROM battle_profiles WHERE account_id=? AND json_type(stats,'$.identifyV2')='object'");
+  function observeIdentify(input = {}) {
+    const type = typeof input.type === 'string' && /^[a-z][a-z0-9_-]{0,31}$/.test(input.type) ? input.type : '';
+    const question = typeof input.question === 'string' && /^[A-Za-z0-9._:-]{1,160}$/.test(input.question) ? input.question : '';
+    const rows = Array.isArray(input.rows) ? input.rows.slice(0, 100) : [];
+    if (!type || !question || !rows.length) return false;
+    const grouped = new Map();
+    for (const row of rows) {
+      if (!row || typeof row !== 'object') continue;
+      const stage = Math.max(0, Math.min(5, Math.round(Number(row.stage) || 0)));
+      const current = grouped.get(stage) || { attempts: 0, hits: 0, timeouts: 0, hitMs: 0, wrong: {}, offered: {} };
+      current.attempts++;
+      const pick = typeof row.pick === 'string' ? row.pick : row.distractorId;
+      for (const id of row.offered || []) current.offered[id] = (current.offered[id] || 0) + 1;
+      if (row.correct === true) { current.hits++; current.hitMs += Math.max(0, Math.min(120000, Math.round(Number(row.elapsedMs) || 0))); }
+      const timedOut = row.timedOut === true || row.timeout === true;
+      if (timedOut) current.timeouts++;
+      else if (row.correct !== true && typeof pick === 'string' && pick.length <= 160)
+        current.wrong[pick] = (current.wrong[pick] || 0) + 1;
+      grouped.set(stage, current);
+    }
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      for (const [stage, row] of grouped) {
+        const old = db.prepare('SELECT wrong,offered FROM identify_feedback WHERE type=? AND question=? AND stage=?').get(type, question, stage);
+        const wrong = old ? JSON.parse(old.wrong) : {};
+        const offered = old ? JSON.parse(old.offered || '{}') : {};
+        for (const [id, count] of Object.entries(row.wrong)) wrong[id] = (wrong[id] || 0) + count;
+        for (const [id, count] of Object.entries(row.offered)) offered[id] = (offered[id] || 0) + count;
+        feedbackUpsert.run(type, question, stage, row.attempts, row.hits, row.timeouts, row.hitMs, JSON.stringify(wrong), JSON.stringify(offered));
+      }
+      db.exec('COMMIT');
+      return true;
+    } catch (error) { db.exec('ROLLBACK'); throw error; }
+  }
+  function readIdentifyFeedback(type) {
+    if (typeof type !== 'string') return [];
+    return db.prepare('SELECT question,stage,attempts,hits,timeouts,hit_ms,wrong,offered FROM identify_feedback WHERE type=?').all(type)
+      .map(row => ({ ...row, wrong: JSON.parse(row.wrong || '{}'), offered: JSON.parse(row.offered || '{}') }));
+  }
   if (legacyFile && fs.existsSync(legacyFile) && db.prepare('PRAGMA user_version').get().user_version < 2) {
     db.exec('BEGIN IMMEDIATE');
     try {
@@ -662,29 +743,33 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       revision();
       return careers ??= accounts.all().map(({account_id:id})=>[id,ratingFor(id)]);
     },
-    identifyAccounts() {
+    identifyAccounts(key = 'identify') {
       revision();
-      return identifyAccounts.all().map(({account_id:id}) => String(id));
+      const rows = key === 'identify' ? identifyAccounts.all() : identifyV2.all();
+      return rows.map(({account_id:id}) => String(id));
     },
-    hasIdentifyProfile(id) {
+    hasIdentifyProfile(id, key = 'identify') {
       revision();
-      return Boolean(hasIdentifyRow.get(String(id)));
+      return key === 'identify' ? Boolean(hasIdentifyRow.get(String(id))) : Boolean(hasV2.get(String(id)));
     },
-    *identificationRows() {
-      for (const row of identifyRows.iterate()) yield [String(row.account_id), JSON.parse(row.game)];
+    observeIdentify,
+    readIdentifyFeedback,
+    *identificationRows(key = 'identify') {
+      const rows = key === 'identify' ? identifyRows : identifyV2;
+      for (const row of rows.iterate()) yield [String(row.account_id), JSON.parse(row.game)];
     },
     profile,
     syncProfile(id, incoming) {
       db.exec('BEGIN IMMEDIATE');
       try {
         const previous = profile(id);
-        const prevIdentify = JSON.stringify(previous.stats?.identify ?? null);
+        const prevIdentify = JSON.stringify([previous.stats?.identify ?? null, previous.stats?.identifyV2 ?? null]);
         const merged = typeof incoming === 'function' ? incoming(previous) : mergeProfile(previous, incoming);
         if (!merged) {
           db.exec('ROLLBACK');
           return previous;
         }
-        const nextIdentify = JSON.stringify(merged.stats?.identify ?? null);
+        const nextIdentify = JSON.stringify([merged.stats?.identify ?? null, merged.stats?.identifyV2 ?? null]);
         writeProfile.run(id, ...Object.values(merged).map(value => JSON.stringify(value)));
         db.exec('COMMIT');
         generation++;
@@ -1222,10 +1307,12 @@ function createStore(dataDir, options = {}) {
       }
       return careerRows;
     },
-    identifyAccounts: () => persist().identifyAccounts(),
-    hasIdentifyProfile: id => persist().hasIdentifyProfile?.(id) ?? persist().identifyAccounts().includes(String(id)),
-    identificationRows: () => persist().identificationRows?.(),
-    identificationProfile: id => persist().profile(id).stats.identify,
+    identifyAccounts: key => persist().identifyAccounts(key),
+    hasIdentifyProfile: (id, key = 'identify') => persist().hasIdentifyProfile?.(id, key) ?? persist().identifyAccounts(key).includes(String(id)),
+    identificationRows: key => persist().identificationRows?.(key),
+    identificationProfile: (id, key = 'identify') => persist().profile(id).stats[key],
+    observeIdentify: input => persist().observeIdentify?.(input) ?? false,
+    readIdentifyFeedback: type => persist().readIdentifyFeedback?.(type) ?? [],
     revision: () => persist().revision?.(),
     identifyRevision: () => persist().identifyRevision?.() ?? persist().revision?.(),
     pauseSolo: (player, expires, summary, payload) => persist().pauseSolo(player, expires, summary, payload),

@@ -32,6 +32,8 @@ for (const row of first) {
   assert.equal(new Set(row.choices).size, 4);
   assert.ok(row.choices.includes(row.answer));
   assert.equal(row.reveal.horseId, row.answer);
+  assert.deepEqual(row.reveal.evidence[row.answer], [true, true, true, true, true]);
+  assert.deepEqual(Object.keys(row.reveal.evidence).sort(), row.choices.slice().sort());
   if (row.reveal.raceId) {
     assert.ok(ranges.races[row.reveal.raceId]);
     const race=horses[row.answer].races.find(r=>r.id===row.reveal.raceId);
@@ -52,10 +54,12 @@ function matches(h, hint) {
   ].includes(hint) || hint.replace(/ /g,'').startsWith(h.year+'年'+h.month+'月'+h.day+'日出生');
 }
 for (const row of first) {
-  const afterTwo=runners.filter(([,h])=>matches(h,row.clues[0])&&matches(h,row.clues[1]));
-  assert.ok(afterTwo.length>=2,row.answer);
-  assert.ok(afterTwo.some(([id])=>id!==row.answer && row.choices.includes(id)));
-  assert.deepEqual(afterTwo.filter(([,h])=>matches(h,row.clues[2])).map(([id])=>id),[row.answer]);
+  const afterOne=row.choices.filter(id=>matches(horses[id],row.clues[0]));
+  const afterTwo=row.choices.filter(id=>matches(horses[id],row.clues[0])&&matches(horses[id],row.clues[1]));
+  assert.equal(afterOne.length,4,row.answer+' clue one');
+  assert.ok(afterTwo.length>=2&&afterTwo.length<=3,row.answer+' clue two');
+  assert.ok(afterTwo.some(id=>id!==row.answer),row.answer+' clue two distractor');
+  assert.deepEqual(afterTwo.filter(id=>matches(horses[id],row.clues[2])),[row.answer]);
 }
 for(const run of [first,historyDeck({count:138,seed:'alternate'})])for(const row of run){
   const h=horses[row.answer];

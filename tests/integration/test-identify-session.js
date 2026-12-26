@@ -9,7 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const {createStore} = require('../../src/battle/server/battle-store');
 const {createGame} = require('../../src/battle/server/identify-game');
-const {points} = require('../../src/web/frontend/identify/rules.js');
+const {points,duration,visual} = require('../../src/web/frontend/identify/rules.js');
 
 const root=path.resolve(__dirname,'../../data');
 const db=path.join(os.tmpdir(),`uma-identify-session-${process.pid}-${Date.now()}.sqlite`);
@@ -44,6 +44,39 @@ const advance=ms=>{clock+=ms;};
 (async()=>{
   try {
     assert.equal(store.identificationRoster().length,138);
+    for (const type of [...visual,'profile','quote']) {
+      assert.ok(10*points(type,duration(type))>9*points(type,0));
+    }
+    for (const type of ['match','reverse']) {
+      const guest={guestId:'casual-'+type};
+      const start=(await request('POST','begin',guest,{}, {type,mode:'solo'})).value;
+      let roster;
+      for(let index=0;index<3;index++){
+        const post=(action,value)=>request('POST','act',guest,{}, {id:start.id,index,action,value});
+        await post('ready');
+        advance(1000);
+        const state=(await request('GET','state',guest)).value;
+        assert.equal(state.choices.length,4);
+        assert.ok(state.lines.every(line=>!line.voiceId&&!line.characterId));
+        assert.equal(state.correctIndex,undefined);
+        if(type==='match'){
+          roster??=state.choices;
+          assert.deepEqual(state.choices,roster);
+          assert.equal(state.players[0].total,0);
+        }
+        const answer=(await post('answer',state.choices[0])).value;
+        if(type==='match'&&index<2) {
+          assert.equal(answer.phase,'load');
+          assert.equal(answer.result,undefined);
+          assert.equal((await post('answer',state.choices[1])).value.index,index+1);
+        } else {
+          assert.equal(answer.result.pick,state.choices[0]);
+          if(type==='reverse')await post('next');
+        }
+      }
+      assert.equal((await request('GET','state',guest)).value.phase,'end');
+      await request('POST','act',guest,{}, {id:start.id,index:2,action:'leave'});
+    }
     let res=await request('POST','begin',owner,{}, {type:'profile',mode:'daily',nickname:'测试'});
     assert.equal(res.status,200); let state=res.value;
     assert.equal(state.phase,'load');
@@ -87,16 +120,12 @@ const advance=ms=>{clock+=ms;};
       const act=(action,value)=>request('POST','act',owner,{}, {id:start.id,index:0,action,value});
       await act('ready');
       advance(1320);
-      assert.deepEqual((await act('lock')).value.lock,{until:null});
-      // An open search survives both observation expiry and the solo idle limit.
-      for(let i=0;i<16;i++){
-        advance(60000);
-        const active=(await request('GET','state')).value;
-        assert.equal(active.phase,'play');
-        assert.equal(active.profile,undefined);
-        assert.deepEqual(active.lock,{until:null});
-      }
-      const answered=(await act('answer','specialweek')).value;
+      const live=(await request('GET','state')).value;
+      assert.equal(new Set(live.choices).size,4);
+      assert.ok(live.profile && !live.result && !live.answer && !live.lock);
+      assert.equal((await act('answer','not-a-choice')).status,409);
+      const answered=(await act('answer',live.choices[0])).value;
+      assert.equal(answered.result.pick,live.choices[0]);
       assert.equal(answered.result.elapsed,1000);
       assert.equal(answered.result.timeout,false);
       if(mode==='daily')await act('next');
@@ -140,30 +169,28 @@ const advance=ms=>{clock+=ms;};
     assert.equal(active.host,active.me);
     assert.equal((await request('GET','state',owner)).value,null);
     advance(1300);
-    const locked=(await act(a,'lock')).value;
-    assert.deepEqual(locked.lock,{until:locked.now+10000});
+    const open=(await request('GET','state',a)).value;
+    assert.equal(open.clues.length,1);
+    assert.equal(open.choices.length,4);
+    const locked=(await act(a,'answer',open.choices[0])).value;
     assert.equal(locked.players.find(player=>player.id===locked.me).answerOrder,1);
     assert.equal(locked.clues,undefined);
+    assert.equal(locked.result,undefined);
     advance(4500);
-    assert.deepEqual((await act(a,'lock')).value.lock,locked.lock);
     const peer=(await act(b,'ready')).value;
+    assert.deepEqual(peer.choices,open.choices);
     assert.equal(peer.clues.length,2);
-    assert.equal(peer.players.find(player=>player.id===locked.me).status,'作答中');
+    assert.equal(peer.players.find(player=>player.id===locked.me).status,'已作答');
     assert.equal(peer.players.find(player=>player.id===locked.me).pick,undefined);
-    const bLocked=(await act(b,'lock')).value;
-    assert.equal(bLocked.players.find(player=>player.id===bLocked.me).answerOrder,2);
-    assert.equal(bLocked.lock.until-locked.lock.until,4500);
-    advance(5499);
-    assert.deepEqual((await request('GET','state',a)).value.lock,locked.lock);
-    assert.equal((await act(a,'answer','specialweek')).status,200);
-    assert.equal((await act(a,'answer','silencesuzuka')).status,200);
-    advance(4852);
-    const lateAnswer=await act(b,'answer','specialweek');
+    assert.equal((await act(a,'answer',open.choices[2])).status,200);
+    const second=(await act(c,'answer',open.choices[1])).value;
+    assert.equal(second.players.find(player=>player.id===second.me).answerOrder,2);
+    advance(16000);
+    const lateAnswer=await act(b,'answer',open.choices[2]);
     assert.equal(lateAnswer.value.submitted,true);
-    advance(6000);
     const result=(await act(a,'ready')).value;
     assert.equal(result.phase,'reveal');
-    assert.equal(result.result.pick,'specialweek');
+    assert.equal(result.result.pick,open.choices[0]);
     assert.equal(result.result.elapsed,locked.now-locked.start);
     assert.equal(result.players.find(player=>player.id===result.me).total,result.result.correct?points('history',result.result.elapsed):0);
     assert.equal(result.players[1].total,0);
@@ -271,11 +298,7 @@ const advance=ms=>{clock+=ms;};
     const hStage4=(await request('GET','state',histOwner)).value;
     assert.ok(hStage4.choices?.length===4);
     // Attempt to spoof ms=15999 (stage 3). Server must clamp ms >= 16000.
-    const hLocked=(await request('POST','act',histOwner,{},{id:hGame.id,index:0,action:'lock',ms:15999})).value;
-    assert.deepEqual(hLocked.lock,{until:null});
-    assert.deepEqual(hLocked.choices,hStage4.choices);
-    advance(60000);
-    const hAnswer=(await request('POST','act',histOwner,{},{id:hGame.id,index:0,action:'answer',value:hLocked.choices[0]})).value;
+    const hAnswer=(await request('POST','act',histOwner,{},{id:hGame.id,index:0,action:'answer',ms:15999,value:hStage4.choices[0]})).value;
     assert.ok(hAnswer.result.elapsed>=16000,'history lock must not cross backward past exposed clue tier');
     await request('POST','act',histOwner,{},{id:hGame.id,index:0,action:'leave'});
 
@@ -295,11 +318,10 @@ const advance=ms=>{clock+=ms;};
       await request('POST','act',rHost,{},{id:rqRoom.id,index:idx,action:'ready'});
       await request('POST','act',rPeer,{},{id:rqRoom.id,index:idx,action:'ready'});
       advance(1200);
-      await request('POST','act',rHost,{},{id:rqRoom.id,index:idx,action:'lock',ms:100});
-      await request('POST','act',rHost,{},{id:rqRoom.id,index:idx,action:'answer',value:'specialweek'});
+      const options=(await request('GET','state',rHost)).value.choices;
+      await request('POST','act',rHost,{},{id:rqRoom.id,index:idx,action:'answer',value:options[0]});
       if (idx < 9) {
-        await request('POST','act',rPeer,{},{id:rqRoom.id,index:idx,action:'lock',ms:500});
-        await request('POST','act',rPeer,{},{id:rqRoom.id,index:idx,action:'answer',value:'silencesuzuka'});
+        await request('POST','act',rPeer,{},{id:rqRoom.id,index:idx,action:'answer',value:options[1]});
         advance(8000);
         // Trigger reveal -> next load transition.
         await request('POST','act',rHost,{},{id:rqRoom.id,index:idx,action:'ready'}).catch(()=>{});
