@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "articles": {
+    "official-3644": {"date":"2026-12-26","title":"PakaLive TV' #10 发布内容汇总","event":["paka-live-tv-prime-010","all-night-nippon-gold-005","eventernote-2027-03-13","eventernote-2027-03-14","eventernote-2027-01-20","eventernote-2027-01-21"],"character":["verxina","winvariation","katsuragiace","mejirobright","tsurumarutsuyoshi","eishinflash","taninogimlet","genuine","naritabrian","symbolirudolf","airgroove"],"voice":["va-0118","va-0155","va-0173"]},
     "update-anime-season-one-20180225-03": {"date":"2018-02-25","event":["eventernote-2018-03-25","eventernote-2018-03-25-2"]},
     "update-anime-season-one-20180225-04": {"date":"2018-02-25","event":["eventernote-2018-03-25-3"]},
     "update-anime-season-one-20180317-01": {"date":"2018-03-17","event":["eventernote-2018-03-25"],"character":["hayakawatazuna"],"voice":["va-0151"]},

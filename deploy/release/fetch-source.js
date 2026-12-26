@@ -43,7 +43,8 @@ async function fetchFile(url, options, target) {
 
 async function downloadBlob(blob, commit, target, diagnostics) {
   const blobUrl = 'https://api.github.com/repos/' + repo + '/git/blobs/' + blob.sha;
-  const rawUrl = 'https://raw.githubusercontent.com/' + repo + '/' + commit + '/' + blob.path.split('/').map(encodeURIComponent).join('/');
+  const encoded = blob.path.split('/').map(encodeURIComponent).join('/');
+  const rawUrl = 'https://raw.githubusercontent.com/' + repo + '/' + commit + '/' + encoded;
   const useBlob = !skipBlobAPI && remainingBlobRequests > 0 && blob.size <= 1024 * 1024;
   if (useBlob) remainingBlobRequests--;
   const blobResult = !useBlob ? { status: skipBlobAPI, elapsed: 0 } :
@@ -59,6 +60,14 @@ async function downloadBlob(blob, commit, target, diagnostics) {
   const reason = blobResult.status === 403 || blobResult.status === 429
     ? 'blob-' + blobResult.status
     : !useBlob ? 'raw-direct' : blobResult.status ? 'blob-' + blobResult.status + '-mismatch' : 'blob-error';
+  // Raw GitHub may be unreachable from the receiver. Pin the public mirror
+  // to the same commit and verify its bytes against the GitHub tree.
+  const mirrorUrl = 'https://cdn.jsdelivr.net/gh/' + repo + '@' + commit + '/' + encoded;
+  const mirror = await fetchFile(mirrorUrl, blobOptions, target);
+  if (mirror.status === 200 && await matches(target, blob)) {
+    diagnostics.push({path: blob.path, source: 'jsdelivr', reason, ...mirror, elapsed: blobResult.elapsed + mirror.elapsed});
+    return;
+  }
   const rawResult = await fetchFile(rawUrl, apiOptions, target);
   diagnostics.push({path: blob.path, source: 'raw', reason, ...rawResult, elapsed: blobResult.elapsed + rawResult.elapsed});
   if (rawResult.status !== 200) throw new Error('Download failed for ' + blob.path + ' (' + reason + ', raw-' + (rawResult.status || 'error') + ')');
@@ -108,7 +117,7 @@ async function fetchSource(commit, previous, dest) {
     counts[row.source] = (counts[row.source] || 0) + 1;
     return counts;
   }, {});
-  const fallbacks = diagnostics.filter(row => row.source === 'raw');
+  const fallbacks = diagnostics.filter(row => row.source !== 'blob');
   console.log('Reconstructed source for', commit, 'downloaded', toDownload.length, 'files,', bytes,
     'bytes via', JSON.stringify(bySource), 'fallbacks', fallbacks.length,
     'total_ms', Date.now() - downloadStarted);

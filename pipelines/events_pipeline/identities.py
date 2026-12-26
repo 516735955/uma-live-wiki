@@ -468,7 +468,8 @@ def make_cast(items: pipeline_common.Iterable[dict[str, pipeline_common.Any]], i
         # Known franchise actors can participate without a catalogued character.
         # Actors with character roles still require an unambiguous casting link.
         if not actor_id:
-            if evidence not in {"official_youtube", "official_external", "official_announcement"} and item.get("source_kind") not in {"official_youtube", "official_external", "official_announcement"}:
+            broadcaster_guest = evidence == "official_broadcaster" and item.get("person_type") == "external_guest"
+            if not broadcaster_guest and evidence not in {"official_youtube", "official_external", "official_announcement"} and item.get("source_kind") not in {"official_youtube", "official_external", "official_announcement"}:
                 continue
             # Preserve an official source's named participant without inventing
             # a voice-actor identity or character relationship.  This is

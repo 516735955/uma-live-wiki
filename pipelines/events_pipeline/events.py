@@ -421,6 +421,7 @@ def add_programs(events: list[dict[str, pipeline_common.Any]], programs_doc: dic
             "media": program_media,
             "sources": program_sources,
             "legacy_url": "", "image": source.get("thumbnail") or "", "summary": pipeline_text.concise_program_summary(source.get("summary")),
+            **({"scheduled_month": source["scheduled_month"]} if source.get("scheduled_month") and not program_date else {}),
             "schedule_status": source.get("schedule_status") or ("scheduled" if source.get("date") else "unknown"),
             "metadata_status": source.get("metadata_status") or "complete",
             **({"source_date": source_date} if source_date else {}),

@@ -420,20 +420,48 @@
       "id": "all-night-nippon-gold-005",
       "series_id": "all-night-nippon-gold",
       "title": "ウマ娘のオールナイトニッポンGOLD 第5回",
-      "date": "",
-      "cast_status": "announced_tba",
-      "cast": [],
+      "date": "2027-01-29",
+      "broadcast_date": "2027-01-29",
+      "broadcast_time": "22:00",
+      "broadcast_time_zone": "Asia/Tokyo",
+      "broadcast_time_kind": "announced",
+      "time_precision": "minute",
+      "time_source_url": "https://news.1242.com/article/558220",
+      "start_time": "22:00",
+      "end_time": "24:00",
+      "cast_status": "verified",
+      "cast": [
+        {"name": "衣川里佳", "role": "ナリタブライアン"},
+        {"name": "田所あずさ", "role": "シンボリルドルフ"},
+        {"name": "青木瑠璃子", "role": "エアグルーヴ"},
+        {"name": "荘口彰久", "role": "助理主持", "person_type": "external_guest"}
+      ],
       "characters": [],
       "sessions": [],
-      "schedule_status": "announced_tba",
-      "metadata_status": "announced_tba",
-      "summary": "全6回的特别广播已由官方宣布；本期日期与出演阵容尚未公布。",
-      "source_kind": "official_youtube",
-      "source_url": "https://www.youtube.com/watch?v=k66w0hd_6Ms",
+      "schedule_status": "announced",
+      "metadata_status": "verified",
+      "summary": "2027年1月29日（周五）22:00至24:00（日本时间）直播。衣川里佳（成田白仁）、田所梓（鲁道夫象征）和青木瑠璃子（气槽）担任主持，庄口彰久担任助理。嘉宾将另行公布。节目由日本放送等日本全国19家电台联播。",
+      "source_kind": "official_broadcaster",
+      "source_url": "https://news.1242.com/article/558220",
       "sources": [
         {
           "kind": "official_broadcaster",
-          "label": "节目官方页（待定期次）",
+          "label": "日本放送第5期公告",
+          "url": "https://news.1242.com/article/558220"
+        },
+        {
+          "kind": "official_announcement",
+          "label": "Cygames 第2至第6期播出计划",
+          "url": "https://prtimes.jp/main/html/rd/p/000001273.000005593.html"
+        },
+        {
+          "kind": "official_announcement",
+          "label": "PakaLive TV' #10 节目公告",
+          "url": "https://umamusume.jp/news/detail?id=3644"
+        },
+        {
+          "kind": "official_broadcaster",
+          "label": "节目官方网站",
           "url": "https://www.allnightnippon.com/umamusume/"
         },
         {
@@ -448,6 +476,7 @@
       "id": "all-night-nippon-gold-006",
       "series_id": "all-night-nippon-gold",
       "title": "ウマ娘のオールナイトニッポンGOLD 第6回",
+      "scheduled_month": "2027-03",
       "date": "",
       "cast_status": "announced_tba",
       "cast": [],
@@ -455,10 +484,15 @@
       "sessions": [],
       "schedule_status": "announced_tba",
       "metadata_status": "announced_tba",
-      "summary": "全6回的特别广播已由官方宣布；本期日期与出演阵容尚未公布。",
+      "summary": "官方已宣布第6期计划于2027年3月播出；具体日期、时刻与出演阵容尚未公布。",
       "source_kind": "official_youtube",
       "source_url": "https://www.youtube.com/watch?v=k66w0hd_6Ms",
       "sources": [
+        {
+          "kind": "official_announcement",
+          "label": "Cygames 第2至第6期播出计划",
+          "url": "https://prtimes.jp/main/html/rd/p/000001273.000005593.html"
+        },
         {
           "kind": "official_broadcaster",
           "label": "节目官方页（待定期次）",

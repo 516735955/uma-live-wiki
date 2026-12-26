@@ -266,7 +266,7 @@ class NewsDatabase:
 
     def put(self, key, data, owner='baidu', track_topics=False, published_topics=None, reviewed=None):
         detail = dict(data['detail'])
-        for name in ('title_zh', 'message_zh', 'translation_state', 'archive_revision', 'translation_owner', 'translator', 'archive_checked_at', 'archive_fragments'):
+        for name in ('title_zh', 'message_zh', 'translation_state', 'archive_revision', 'translation_owner', 'translator', 'archive_checked_at', 'archive_fragments', 'reviewed_fragments'):
             detail.pop(name, None)
         original = dict(data, detail=detail)
         with self.db:
@@ -411,7 +411,34 @@ class NewsDatabase:
             # Read the claimed revision while the write lock is held. A later
             # put() must not change the body paired with this lease.
             payload = [{'key': row['key'], 'data': self.get(row['key'], row['revision'])} for row in rows]
+        if owner == 'baidu' and payload:
+            self.add_reviewed_sentences(payload)
         return payload
+
+    def add_reviewed_sentences(self, jobs):
+        """Reuse exact, consistently reviewed official sentences outside the claim transaction."""
+        requests = {}
+        for job in jobs:
+            if not job['key'].startswith('official-'):
+                continue
+            detail = job['data']['detail']
+            for node in text_nodes(detail.get('message')):
+                source = re.sub(r'\s*\r?\n\s*', ' ', node.strip())
+                if (10 <= len(source) <= 600 and source.endswith(('。', '！', '？'))
+                        and source not in detail.get('archive_fragments', {}) and '://' not in source):
+                    requests.setdefault(source, []).append(detail)
+        sources = list(requests)
+        for start in range(0, len(sources), 500):
+            batch = sources[start:start + 500]
+            params = ','.join('?' for _ in batch)
+            for source, target in self.db.execute(f'''SELECT f.source, MIN(f.target)
+                    FROM fragments f JOIN articles a ON a.key=f.article_key
+                    JOIN versions v ON v.article_key=a.key AND v.revision=a.revision
+                    WHERE f.article_key GLOB 'official-*' AND v.state='complete' AND v.translator='assistant'
+                    AND f.source IN ({params}) GROUP BY f.source
+                    HAVING MAX(f.ambiguous)=0 AND COUNT(DISTINCT f.target)=1''', batch):
+                for detail in requests[source]:
+                    detail.setdefault('reviewed_fragments', {})[source] = target
 
     def dispatch(self, operation, args):
         if operation == 'register_history':

@@ -221,6 +221,23 @@ class NewsArchiveTest(unittest.TestCase):
             self.assertEqual(current['translator'], 'assistant')
             archive.db.close()
 
+    def test_jobs_reuse_only_unambiguous_reviewed_official_sentences(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = NewsDatabase(Path(directory) / 'news.sqlite')
+            sentence = 'イベントは明日から開催されます。'
+            other = '詳しくはお知らせをご覧ください。'
+            source = {'detail': {'title': '通知', 'message': f'<p>{sentence}</p><p>{other}</p>'}}
+            for key, target in [('official-1', '详情见公告。'), ('official-2', '请查看通知。')]:
+                archive.put(key, source)
+                archive.translate(key, 1, dict(source['detail'], title_zh='通知',
+                                  message_zh=f'<p>活动明天开始。</p><p>{target}</p>'), 'assistant')
+            archive.put('official-3', source)
+            archive.put('update-other-4', source)
+            jobs = {j['key']: j['data']['detail'] for j in archive.jobs('baidu', claim=True)}
+            self.assertEqual(jobs['official-3']['reviewed_fragments'], {sentence: '活动明天开始。'})
+            self.assertNotIn('reviewed_fragments', jobs['update-other-4'])
+            self.assertNotIn('reviewed_fragments', archive.get('official-3')['detail'])
+
     def test_background_result_cannot_replace_review_and_ambiguous_fragments_are_not_reused(self):
         with tempfile.TemporaryDirectory() as directory:
             file = Path(directory) / 'news.sqlite'

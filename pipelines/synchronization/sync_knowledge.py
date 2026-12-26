@@ -537,10 +537,7 @@ def run_scheduled():
     if not active or not Path(active).is_file():
         return 0
     release, _, port = Path(active).read_text(encoding='utf-8').strip().rpartition(':')
-    if release != str(ROOT):
-        return 0
-    if not slot_idle(port):
-        print('[knowledge] waiting for the other game instance to retire', flush=True)
+    if release != str(ROOT) or port not in ('8080', '8081'):
         return 0
     token = dispatch_token()
     next_receive = 0
@@ -559,6 +556,11 @@ def run_scheduled():
     if (ROOT / 'release.json').is_file():
         receive()
         options['receive'] = receive
+    # Receipt only stages validated snapshots and queues their consumers
+    # under the release lock. Leave all builders idle while games drain.
+    if not slot_idle(port):
+        print('[knowledge] deferring publication until the other game instance retires', flush=True)
+        return 0
     failures = run_updates(recent=True, **options)
     state = read_json(STATE, {'schema_version': 1, 'steps': {}})
     if time.time() >= state.get('maintenance_due', 0) and available_memory_mib() >= BUILD_HEADROOM_MIB:

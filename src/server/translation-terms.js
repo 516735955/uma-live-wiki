@@ -103,6 +103,8 @@ function createTerms(terms) {
   return {
     revision,
     localJapanese(source) {
+      const winner = source.match(/^(・?)当選は、お一人様(\d+)回限りです。$/u);
+      if (winner) return winner[1] + '每人中奖仅限' + winner[2] + '次。';
       const period = source.match(/^((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})頃\s*[～~]\s*((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})$/u);
       if (period) return period[1] + ' 左右 ～ ' + period[2];
       const purchase = source.match(/^(\d+)\. プレミアムパスは、トレーニングパスの集計期間開始時から、集計期間終了の(\d+)時間前までの間に、(\d+)回まで購入できます。$/u);

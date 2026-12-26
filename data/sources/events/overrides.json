@@ -2555,30 +2555,6 @@
         "reviewed_at": "2026-10-25"
       }
     },
-    "all-night-nippon-gold-005": {
-      "scheduled_month": "2027-01",
-      "summary": "官方已宣布第5期计划于2027年1月播出；具体日期、时刻与出演阵容尚未公布。",
-      "summary_zh": "官方已宣布第5期计划于2027年1月播出；具体日期、时刻与出演阵容尚未公布。",
-      "sources": [
-        {
-          "kind": "official_announcement",
-          "label": "Cygames 第2至第6期播出计划",
-          "url": "https://prtimes.jp/main/html/rd/p/000001273.000005593.html"
-        }
-      ]
-    },
-    "all-night-nippon-gold-006": {
-      "scheduled_month": "2027-03",
-      "summary": "官方已宣布第6期计划于2027年3月播出；具体日期、时刻与出演阵容尚未公布。",
-      "summary_zh": "官方已宣布第6期计划于2027年3月播出；具体日期、时刻与出演阵容尚未公布。",
-      "sources": [
-        {
-          "kind": "official_announcement",
-          "label": "Cygames 第2至第6期播出计划",
-          "url": "https://prtimes.jp/main/html/rd/p/000001273.000005593.html"
-        }
-      ]
-    },
     "eventernote-2024-06-28": {
       "image": "https://www.sonoda-himeji.jp/resources/images/library/2024/1717715880_11b6ed804b699b917541.jpg",
       "image_source": {
@@ -3111,6 +3087,7 @@
     "声優：": "声优："
   },
   "guest_names_zh": {
+    "荘口彰久": "庄口彰久",
     "Reika Okabe": "冈部玲子",
     "オーイシマサヨシ": "大石昌良",
     "白井眞輝": "白井真辉"

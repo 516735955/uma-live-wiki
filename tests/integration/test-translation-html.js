@@ -51,7 +51,7 @@ async function main() {
   const previous = [process.env.BAIDU_APPID, process.env.BAIDU_SECRET];
   process.env.BAIDU_APPID = process.env.BAIDU_SECRET = 'fixture';
   try {
-    async function article(message, destination, { fragments = {}, seed = {}, title = 'ニュース', title_zh = '新闻', language = 'ja', translator = '' } = {}) {
+    async function article(message, destination, { fragments = {}, reviewed = {}, seed = {}, title = 'ニュース', title_zh = '新闻', language = 'ja', translator = '' } = {}) {
       const queries = [];
       const languages = [];
       class Cache {
@@ -86,7 +86,7 @@ async function main() {
       });
       const data = await new Promise((resolve, reject) => {
         const deadline = setTimeout(() => reject(new Error('article callback missing')), 5000);
-        service.translateArticle({ title, title_zh, message, archive_fragments: fragments, original_language: language, translator },
+        service.translateArticle({ title, title_zh, message, archive_fragments: fragments, reviewed_fragments: reviewed, original_language: language, translator },
           new AbortController().signal, (status, result) => { clearTimeout(deadline); resolve(result.detail); });
       });
       return { data, queries, languages };
@@ -96,6 +96,14 @@ async function main() {
     assert.deepStrictEqual(translated.queries, ['お知らせ & <NEW>']);
     assert.strictEqual(translated.data.message_zh, '<p title="補足 > 詳細">通知 &amp; &lt;NEW&gt;</p><script>非表示です</script>');
     assert.strictEqual(translated.data.translation_state, 'complete');
+    const rule = '・当選は、お一人様1回限りです。';
+    const notice = 'イベントは明日から開催されます。';
+    const replay = await article('<p>' + rule + '</p><b>' + notice + '</b>', null, {
+      reviewed: { [rule]: '每人中奖仅限2次。', [notice]: '活动明天开始。' }
+    });
+    assert.deepStrictEqual(replay.queries, []);
+    assert.strictEqual(replay.data.message_zh, '<p>・每人中奖仅限1次。</p><b>活动明天开始。</b>');
+    assert(translationFactsMatch(rule, '・每人中奖仅限1次。'));
     const emoji = await splitHtmlText('<p>🐎 &copy; お知らせ</p>');
     assert.strictEqual(emoji[1].text, '🐎 © お知らせ', 'parser offsets preserve Unicode and decode named entities');
     const reused = await article('<p>&#12362;&#30693;&#12425;&#12379;</p>', null,

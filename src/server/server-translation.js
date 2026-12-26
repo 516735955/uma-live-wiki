@@ -505,7 +505,7 @@ exports.createService = function (deps) {
       .catch(() => fallback());
   }
 
-  function translateHtmlMessage(html, cb, signal, archivedFragments = {}, articleTerms = null, lang = "jp", reviewed = false) {
+  function translateHtmlMessage(html, cb, signal, archivedFragments = {}, articleTerms = null, lang = "jp", reviewed = false, reviewedFragments = {}) {
     const { splitHtmlText, escapeText, decodeEntities } = require('../shared/html-text.js');
     const work = async () => {
     const src = String(html || "");
@@ -534,12 +534,20 @@ exports.createService = function (deps) {
     const tokens = parsed.flatMap(token => {
       // The archive indexes whole text nodes, including multi-line lists.
       // Look up the exact, unambiguous original before splitting or chunking.
-      if (reviewed && token.text?.trim()) {
+      if (token.text?.trim() && (reviewed || lang === 'jp')) {
         const original = token.source.trim().replace(/\s*\r?\n\s*/g, ' ');
-        const saved = Object.hasOwn(archivedFragments, original) && archivedFragments[original];
-        if (saved && !/ZXQNAME|ZXQINLINE|QXZ/i.test(saved) &&
-            require('./translation-facts.js').starFactsMatch(original, saved)) {
-          return [{ markup: escapeText(token.text.match(/^\s*/)[0] + decodeEntities(saved) + token.text.match(/\s*$/)[0]) }];
+        const own = Object.hasOwn(archivedFragments, original);
+        const saved = own ? reviewed && archivedFragments[original] :
+          !reviewed && Object.hasOwn(reviewedFragments, original) && reviewedFragments[original];
+        if (saved && !/ZXQNAME|ZXQINLINE|QXZ/i.test(saved)) {
+          const { starFactsMatch, translationFactsMatch, untranslatedJapanese } = require('./translation-facts.js');
+          const target = own ? decodeEntities(saved) : terms.normalize(decodeEntities(saved));
+          const source = decodeEntities(original);
+          if (target && starFactsMatch(source, target) && (own || (source !== target &&
+              terms.matchesSource(source, target) && translationFactsMatch(source, target) &&
+              !untranslatedJapanese(source, target)))) {
+            return [{ markup: escapeText(token.text.match(/^\s*/)[0] + target + token.text.match(/\s*$/)[0]) }];
+          }
         }
       }
       if (!token.text || !/\n[ \t]*[・▼※★]/u.test(token.text)) return [token];
@@ -765,6 +773,7 @@ exports.createService = function (deps) {
         terms,
         lang,
         detail.translator === 'assistant',
+        detail.reviewed_fragments,
       );
     };
     if (detail.title_zh || !detail.title) { complete(); translateBody(); }

@@ -205,6 +205,28 @@ class KnowledgeTests(unittest.TestCase):
             show.side_effect = subprocess.TimeoutExpired('systemctl', 3)
             self.assertFalse(runner.slot_idle('8080'))
 
+    def test_drain_allows_receipt_but_never_runs_builders(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            active = root / 'active-release'
+            active.write_text(str(root) + ':8081\n')
+            (root / 'release.json').write_text('{}')
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', root / 'runner.json'), \
+                 patch.dict(os.environ, {'UMA_ACTIVE_FILE': str(active)}), \
+                 patch.object(runner, 'slot_idle', return_value=False), \
+                 patch.object(runner, 'available_memory_mib', return_value=400) as memory, \
+                 patch.object(runner, 'dispatch_token', return_value=None), \
+                 patch.object(runner, 'refresh') as refresh, patch.object(runner, 'run_updates') as update:
+                runner.run_scheduled()
+                refresh.assert_called_once_with(runner.STATE, None, state=None)
+                memory.return_value = runner.SOURCE_HEADROOM_MIB - 1
+                runner.run_scheduled()
+                memory.return_value = 900
+                active.write_text(str(root / 'retired') + ':8080\n')
+                runner.run_scheduled()
+                self.assertEqual(refresh.call_count, 1)
+                update.assert_not_called()
+
     def test_scheduler_owns_only_active_release_and_defers_maintenance(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
