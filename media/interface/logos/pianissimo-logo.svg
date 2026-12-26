@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bgAura" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#221e2b"/>
+      <stop offset="55%" stop-color="#14121a"/>
+      <stop offset="100%" stop-color="#0d0c11"/>
+    </radialGradient>
+    <linearGradient id="frameGold" x1="12" y1="10" x2="116" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff4d1"/>
+      <stop offset="48%" stop-color="#ddb667"/>
+      <stop offset="100%" stop-color="#8d6528"/>
+    </linearGradient>
+    <linearGradient id="ribbonGold" x1="22" y1="20" x2="108" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff7dc"/>
+      <stop offset="42%" stop-color="#ebd08e"/>
+      <stop offset="82%" stop-color="#cfa352"/>
+      <stop offset="100%" stop-color="#fff1c4"/>
+    </linearGradient>
+    <linearGradient id="ribbonStellar" x1="34" y1="28" x2="108" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c2f0ff" stop-opacity="0.78"/>
+      <stop offset="56%" stop-color="#5cc2ff" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#e2f7ff" stop-opacity="0.98"/>
+    </linearGradient>
+    <radialGradient id="tipGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff8e0" stop-opacity="0.82"/>
+      <stop offset="50%" stop-color="#6ecbff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#6ecbff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Obsidian squircle housing + precision inner bevel -->
+  <rect x="7" y="7" width="114" height="114" rx="28" fill="url(#bgAura)" stroke="url(#frameGold)" stroke-width="2.4"/>
+  <rect x="11.5" y="11.5" width="105" height="105" rx="24" fill="none" stroke="#fff4d1" stroke-opacity="0.11" stroke-width="0.85"/>
+
+  <!-- Subtle radial aura at the decrescendo convergence point -->
+  <circle cx="106" cy="56" r="14" fill="url(#tipGlow)"/>
+
+  <!-- Echo shadow ribbon (second p + inner track ring in Stellar Comet Blue) monotonically converging into (106, 56) -->
+  <path d="M51.5 96 C55.5 72.5, 60.5 49.5, 65.5 34.5 C74.5 30.2, 89.2 34.2, 87.2 48.2 C85.2 60.2, 70.2 65.2, 56.2 63.8 C40.5 62.2, 33.2 71.2, 39.2 80.2 C47.5 90.2, 77.2 83.2, 106 56"
+        fill="none" stroke="url(#ribbonStellar)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Crisp dark knockout under main calligraphic P for layered interlocking depth -->
+  <path d="M36 98.5 C41.2 72, 47.2 45, 53.2 28 C64.2 22.8, 83.2 27, 81.2 43.2 C79.2 58.2, 62.2 64.2, 45.2 62.2"
+        fill="none" stroke="#110f16" stroke-width="9.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Main champagne-gold ribbon (calligraphic P flowing seamlessly into outer track & converging to '>' tip) -->
+  <path d="M36 98.5 C41.2 72, 47.2 45, 53.2 28 C64.2 22.8, 83.2 27, 81.2 43.2 C79.2 58.2, 62.2 64.2, 45.2 62.2 C26.8 60.2, 18.2 72.2, 26.2 84.2 C36.2 98.5, 72.2 93.2, 106 56"
+        fill="none" stroke="url(#ribbonGold)" stroke-width="4.9" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Delicate calligraphic foot flourish on P stem -->
+  <path d="M30.5 98.5 L41.5 98.5" fill="none" stroke="url(#ribbonGold)" stroke-width="2.1" stroke-linecap="round" stroke-opacity="0.82"/>
+
+  <!-- Fine specular highlight along the upper golden arc -->
+  <path d="M55 27.6 C66 24.4, 80.5 29.2, 79.8 42.5" fill="none" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-opacity="0.58"/>
+
+  <!-- 4-point resonance star crowning the decrescendo convergence point -->
+  <path d="M106 48.2 L107.7 54.3 L113.8 56 L107.7 57.7 L106 63.8 L104.3 57.7 L98.2 56 L104.3 54.3 Z" fill="#fff7dc"/>
+</svg>
