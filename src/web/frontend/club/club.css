@@ -52,7 +52,9 @@ body[data-game=coach]{--hall-ink:#203c52;--hall-paper:#fffdf6;--hall-light:#e3ec
 .club-bar .unread::before{content:"";position:absolute;top:10px;left:14px;background:#d03452;width:9px;height:9px;border-radius:50%;border:2px solid #fff}
 .club-bar svg,.club-sheet svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
 .club-splash{display:grid;justify-items:center;align-content:center;gap:18px;min-height:62vh;padding:20px;text-align:center;color:var(--hall-ink)}
-.club-splash i{width:36px;height:36px;border:4px solid #d8d3eb;border-top-color:#674abb;border-radius:50%;animation:clubSpin .85s linear infinite}
+.club-splash i{width:36px;height:36px;border:4px solid color-mix(in srgb,currentColor 15%,transparent);border-top-color:currentColor;border-radius:50%;animation:clubSpin .85s linear infinite}
+.club-retry{display:grid;place-items:center;min-height:44px;padding:0 16px;color:inherit;text-decoration:underline;visibility:hidden;animation:clubRetry .01s 7s forwards}
+@keyframes clubRetry{to{visibility:visible}}
 @keyframes clubSpin{to{transform:rotate(1turn)}}
 #notice{position:fixed;z-index:999;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));border-radius:12px;background:#27223e;color:white;padding:12px 20px;width:max-content;max-width:92vw;box-shadow:0 6px 24px #1416272b;pointer-events:none}
 body:has(.club-sheet[open]){overflow:hidden}
