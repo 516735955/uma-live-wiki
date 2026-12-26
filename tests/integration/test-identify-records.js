@@ -33,7 +33,17 @@ try {
   const discovery = {accountId:'9011',runId:'first-look',startedAt:at,finishedAt:at+1000,type:'eyes',completed:true,
     rounds:[{answer:'specialweek',correct:true,costumeId:'100102'},{answer:'silencesuzuka',correct:false,costumeId:'100201'}]};
   assert.deepEqual(recordsA.finish(discovery).discoveries,[{id:'specialweek',part:'eyes',outfit:'100102'}]);
-  recordsB.finish(discovery);
+  assert.deepEqual(recordsB.finish(discovery).discoveries,[{id:'specialweek',part:'eyes',outfit:'100102'}]);
+  assert.ok(!('identifyV2' in storeA.profile('9011').stats));
+  const rev=storeA.writeIdentifyState('sample',at,at+2000,{step:1});
+  assert.equal(storeB.writeIdentifyState('sample',at,at+4000,{step:2}),null);
+  const nextRev=storeB.writeIdentifyState('sample',at,at+5000,{step:3},rev);
+  assert.ok(nextRev);
+  assert.equal(storeA.writeIdentifyState('sample',at,at,null,rev),null);
+  assert.equal(storeA.readIdentifyState('sample',at).value.step,3);
+  assert.equal(storeA.readIdentifyState('sample',at+5000),null);
+  storeA.purgeIdentifyState(at+5000);
+  assert.equal(storeB.readIdentifyState('sample',at),null);
   recordsA.finish({...discovery,type:'ears',runId:'new-ear'});
   assert.deepEqual(recordsB.profile('9011').discoveries.specialweek.parts,['eyes','ears']);
   assert.deepEqual(recordsA.profile('9011').discoveries.specialweek.outfits,['100102']);
@@ -123,6 +133,12 @@ try {
       type:'profile',score:5000,room:true,won:true,completed:true,rounds:[{answer:'specialweek',correct:true,score:5000}]});
   }
   assert.equal(recordsB.profile('9021').roomWinStreak, 105);
+  recordsB.finish({accountId:'9021',runId:'long-room-0',type:'profile',score:5000,
+    room:true,won:true,completed:true,rounds:[{answer:'specialweek',correct:true,score:5000}]});
+  assert.equal(recordsB.profile('9021').roomWinStreak,105,'a retried result outlives the 100-entry shelf');
+  recordsB.finish({accountId:'9022',runId:'unknown-look',type:'eyes',completed:true,
+    rounds:[{answer:'specialweek',correct:true}]});
+  assert.deepEqual(recordsA.profile('9022').discoveries.specialweek.outfits,[]);
 
   // Cache isolation: duplicate reserveDaily, no-op feature, and listening-game
   // profile writes must not bump storeA.identifyRevision().
@@ -167,6 +183,11 @@ try {
   ] }), true);
   for (let i = 0; i < 24; i++) recordsA.observe({ type: 'eyes', question: { answer: 'right', choices:['right','wrong-a'] }, rows: [{ pick: 'wrong-a', correct: false }] });
   assert.equal(recordsA.feedback('eyes', 'right', 'wrong-a'), 25/26);
+  for (const source of ['guest','daily']) {
+    recordsA.observe({source,type:'eyes',question:{answer:'other',choices:['other','d']},rows:[{pick:'d'}]});
+    assert.equal(storeB.readIdentifyFeedback(source+'-eyes')[0].offered.d,1);
+  }
+  assert.equal(storeA.readIdentifyFeedback('eyes').some(row=>row.question==='other'),false);
 
   console.log('identify records integration ok');
 } finally {

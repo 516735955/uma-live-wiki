@@ -27,6 +27,22 @@
   --safe-l:env(safe-area-inset-left,0px);
   --safe-r:env(safe-area-inset-right,0px);
 }
+html[data-theme="dark"],html[data-theme="night"]{
+  --page:#142a2d;--paper:#1d3839;--tint:#244545;--well:#203d3e;
+  --ink:#e9f5ef;--ink-soft:#c2d9d2;--ink-muted:#a2c1b8;
+  --turf:#6fd2b6;--turf-deep:#9ae3c9;--turf-soft:#285650;
+  --gold:#f4ca52;--gold-edge:#d5962c;--gold-soft:#554a27;
+  --red:#ff7c83;--ok:#76dfb1;--line:#456864;--line-strong:#70988d;
+}
+@media (prefers-color-scheme:dark){
+  html:not([data-theme="light"]){
+    --page:#142a2d;--paper:#1d3839;--tint:#244545;--well:#203d3e;
+    --ink:#e9f5ef;--ink-soft:#c2d9d2;--ink-muted:#a2c1b8;
+    --turf:#6fd2b6;--turf-deep:#9ae3c9;--turf-soft:#285650;
+    --gold:#f4ca52;--gold-edge:#d5962c;--gold-soft:#554a27;
+    --red:#ff7c83;--ok:#76dfb1;--line:#456864;--line-strong:#70988d;
+  }
+}
 body{
   margin:0;
   overscroll-behavior:none;
@@ -47,6 +63,26 @@ html,body,#issue{overflow:hidden;height:var(--screen);overscroll-behavior:none}
   width:150vw;height:86vh;left:-25vw;top:67vh;transform:rotate(-11deg);border-radius:50% 52% 0 0;
   background:#bcefdc;border-top:2.4vh solid #d9f7e5;
   box-shadow:0 -5px #fff,0 -18px #d9f7e5,0 -22px #fff,0 -34px #d9f7e5;
+}
+.hub:not(.browsing) .cover{position:relative;isolation:isolate}
+.hub:not(.browsing) .cover:before{
+  content:"";position:absolute;z-index:-2;inset:7% 0 3%;
+  background:linear-gradient(180deg,#fff6d17a 0 22%,transparent 54%),
+    linear-gradient(166deg,transparent 0 48%,#9db8c3 48.2% 50%,#6e919b 50.2% 53%,transparent 53.2%),
+    linear-gradient(180deg,transparent 0 57%,#88c99a 57.2% 100%);
+  clip-path:polygon(6% 14%,90% 4%,100% 72%,93% 86%,5% 100%,0 32%);
+  opacity:.86;filter:saturate(.86)
+}
+.hub:not(.browsing) .cover:after{
+  content:"";position:absolute;z-index:-1;left:7%;right:7%;bottom:10%;height:10%;
+  border-top:3px solid #f8fffb;box-shadow:0 -9px 0 #d9efe9,0 -18px 0 #f8fffb;
+  transform:perspective(240px) rotateX(52deg);transform-origin:bottom;opacity:.9
+}
+html[data-theme="dark"] .hub:not(.browsing) .cover:before,
+html[data-theme="night"] .hub:not(.browsing) .cover:before{
+  background:linear-gradient(180deg,#e6ba6a33 0 22%,transparent 54%),
+    linear-gradient(166deg,transparent 0 48%,#546f7a 48.2% 50%,#344e59 50.2% 53%,transparent 53.2%),
+    linear-gradient(180deg,transparent 0 57%,#2b6d62 57.2% 100%);
 }
 [v-cloak]{visibility:hidden}
 .sr-only{
@@ -308,6 +344,7 @@ main .feature{
 .shelf-hint{font-size:.86em;font-weight:500;color:var(--ink-soft);margin:-4px 0 4px}
 .tools{flex:none;justify-content:space-between;flex-wrap:wrap}
 .tools select{margin-left:auto;min-height:42px}
+.rank-note{flex:none;color:var(--ink-soft);font-size:.88em;font-variant-numeric:tabular-nums}
 .album-tools,.album-stats{display:flex;align-items:center;gap:12px}
 .album-tools{flex:none}
 .album-tools input{width:min(38%,280px);min-height:42px}
@@ -325,6 +362,7 @@ main .feature{
 .row b{text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .row em,.hud em{margin-left:auto;font-weight:900;font-size:1.18em;font-variant-numeric:tabular-nums}
 .row span{white-space:nowrap}
+.history-row small{color:var(--ink-muted);font-size:.78em;white-space:nowrap}
 .row.self,.lanes .self{background:#dff5ed}
 .standings .row strong{min-width:3ch;width:auto;margin-right:.5em;font-variant-numeric:tabular-nums}
 .standings .row:nth-child(-n+3) strong{color:#8c4e0a}
@@ -975,6 +1013,7 @@ main.splash{background:var(--page)}
   .seg-tray button,.tools select,.letters button,.choices button,.choices b{min-height:42px;font-size:15px}
   .album{grid-template-columns:repeat(3,minmax(0,1fr));gap:.85em .55em;font-size:14.5px}
   .list .row:not(.recap){padding:.5em .4em;gap:.45em;font-size:15px}
+  .history-row small{font-size:.72em}
   .row strong{width:2em}
   .row img{width:2em;height:2em}
   .hud{gap:.4em;font-size:15px}
@@ -1079,7 +1118,9 @@ main.splash{background:var(--page)}
   .question .answer{min-height:clamp(35px,10.5dvh,50px);padding:.2em .8em;font-size:16px;border-radius:11px}
   .question.reverse .answers{gap:6px}
   .question.reverse .answer{padding:.25em .45em}
-  .question.reverse .answer-text{font-size:14px;line-height:1.26;gap:3px}
+  /* Four long bilingual choices must remain inside their own hit targets on
+     568×320.  Keep both scripts readable and let the grid own the height. */
+  .question.reverse .answer-text{font-size:clamp(11px,1.8vw,14px);line-height:1.08;gap:1px}
   .compare-picks button{min-height:32px}
   .copy:has(.compare){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-content:center}
   .copy:has(.compare) .compare{height:18vh;min-height:44px}
@@ -1138,7 +1179,7 @@ main.splash{background:var(--page)}
   .reverse .timer{font-size:16px;gap:4px}
   .reverse .answers{grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:8px}
   .reverse .answer{min-height:0;border-radius:12px}
-  .reverse .answer-text{font-size:clamp(14px,min(3.9vw,1.95dvh),17px);line-height:1.32;gap:3px}
+  .reverse .answer-text{font-size:clamp(12px,min(3.25vw,1.72dvh),15px);line-height:1.12;gap:1px}
   .profile-compare,.evidence{font-size:16px;gap:.32em}
   .profile-compare>div{padding:.22em 0}
   .question.history .clues.deduction{gap:5px}
@@ -1160,4 +1201,107 @@ main.splash{background:var(--page)}
   #issue :is(button,a,select,.swatch-pin,.glyph,.photo-full,.meter i,.pet-scene){
     transition:none!important;
   }
+}
+
+/* Theme-safe surfaces and borders.  The structural rules above intentionally
+   keep their compact layout, while these tokens make every level readable in
+   the darker evening campus mode. */
+html[data-theme="dark"] .menu,html[data-theme="dark"] .library,
+html[data-theme="dark"] .arena-body>article,html[data-theme="dark"] .dialog,
+html[data-theme="night"] .menu,html[data-theme="night"] .library,
+html[data-theme="night"] .arena-body>article,html[data-theme="night"] .dialog{
+  box-shadow:0 16px 38px #07171980,0 4px 0 #284c4b;border-color:var(--line)
+}
+html[data-theme="dark"] .mast nav,html[data-theme="dark"] .logo,html[data-theme="dark"] .mast .user,
+html[data-theme="night"] .mast nav,html[data-theme="night"] .logo,html[data-theme="night"] .mast .user{
+  box-shadow:0 4px 14px #07171980,0 2px 0 #284c4b
+}
+html[data-theme="dark"] .canvas,html[data-theme="dark"] .demo-detail,
+html[data-theme="night"] .canvas,html[data-theme="night"] .demo-detail{
+  background:radial-gradient(circle,#294748 32%,#1b3437 95%);border-color:var(--line)
+}
+html[data-theme="dark"] .canvas:is(.eyes,.ornament,.ears,.hair),
+html[data-theme="night"] .canvas:is(.eyes,.ornament,.ears,.hair){
+  background:radial-gradient(closest-side,#294748 54%,transparent 100%),var(--tint)
+}
+html[data-theme="dark"] .types button,html[data-theme="dark"] .story button,
+html[data-theme="dark"] .teaser,html[data-theme="night"] .types button,
+html[data-theme="night"] .story button,html[data-theme="night"] .teaser{background:var(--tint);color:var(--ink)}
+html[data-theme="dark"] .types button b,html[data-theme="dark"] .story button b,
+html[data-theme="night"] .types button b,html[data-theme="night"] .story button b{color:var(--ink)}
+html[data-theme="dark"] .types .glyph,html[data-theme="dark"] .story .glyph,
+html[data-theme="night"] .types .glyph,html[data-theme="night"] .story .glyph{color:var(--ink)}
+html[data-theme="dark"] .teaser :is(h2,p),html[data-theme="night"] .teaser :is(h2,p){color:var(--ink)}
+html[data-theme="dark"] .question .facts div,html[data-theme="night"] .question .facts div{filter:saturate(.82) brightness(.82)}
+html[data-theme="dark"] .row.self,html[data-theme="dark"] .lanes .self,
+html[data-theme="night"] .row.self,html[data-theme="night"] .lanes .self{background:#28574e}
+html[data-theme="dark"] .headline-art,html[data-theme="night"] .headline-art{filter:drop-shadow(0 7px 8px #07171980)}
+html[data-theme="dark"] .outfit-thumb,html[data-theme="night"] .outfit-thumb{background:#254848;border-color:#456864}
+html[data-theme="dark"] .compare>div,html[data-theme="night"] .compare>div{background:#254848;border-color:#5b8a80;color:#d8f5ea}
+html[data-theme="dark"] .compare .mistake,html[data-theme="night"] .compare .mistake{background:#51393b;border-color:#a86f70;color:#ffd5d0}
+html[data-theme="dark"] .evidence span,html[data-theme="night"] .evidence span{background:#553b3c;color:#ffb9b9}
+html[data-theme="dark"] .evidence .fits,html[data-theme="night"] .evidence .fits{background:#285b50;color:#c4f5df}
+html[data-theme="dark"] .solution .right,html[data-theme="night"] .solution .right{background:#285b50;color:#c4f5df;border-color:#6cc6a8}
+html[data-theme="dark"] .solution .wrong,html[data-theme="night"] .solution .wrong{background:#553b42;color:#ffd0d5;border-color:#d98a9c}
+
+/* Keep long reverse-choice text inside the actual touch target.  The inline
+   grid may grow per sentence, but never overflows into its neighbour. */
+.reverse .answer{min-width:0;overflow:hidden}
+.reverse .answer-text{min-width:0;max-width:100%;text-wrap:pretty;overflow-wrap:anywhere;word-break:break-word}
+.reverse .answer-text>*{min-width:0;max-width:100%}
+.question.history .fact-line p{min-width:0;overflow-wrap:anywhere}
+.question.history .fact-line{min-height:2.2em}
+.question.preparing :is(.answers,.facts,.clues,.passage,.timer,.canvas){visibility:hidden}
+.question>.splash{position:absolute;inset:0;z-index:3}
+.verdict small{margin-left:.4em;font-size:.66em;color:var(--ink-soft)}
+.profile-compare .matches{background:var(--turf-soft);border-radius:6px}
+.evidence .seen{box-shadow:inset 3px 0 var(--turf)}
+.evidence .seen p{padding-left:6px}
+.copy>.go,.copy>.actions,.copy>.advance{position:sticky;bottom:0;z-index:2}
+.copy>.actions,.copy>.advance{background:var(--paper)}
+@media(max-width:740px) and (orientation:portrait) and (max-height:720px){
+  .arena .copy{max-height:71dvh;padding:7px 10px;gap:5px}
+  .room .copy{max-height:60dvh}
+  .copy .answer-tags.paired{gap:4px}
+  .copy .answer-tags.paired .role-tag{padding:3px 5px;min-height:38px;gap:3px}
+  .copy .role-tag b{font-size:13px;white-space:normal;line-height:1.12}
+  .copy .evidence,.copy .profile-compare{font-size:14px;gap:2px;line-height:1.22}
+  .copy.history .links{position:absolute;top:7px;left:7px;gap:4px}
+  .copy.history .links .pill{background:var(--paper);min-height:34px;font-size:13px;padding:5px 8px}
+  .copy .compare-picks button{min-height:36px;font-size:13px}
+  .arena .copy .go,.arena .copy .actions .go{padding:.48em .52em;font-size:16px;min-height:40px}
+  .copy .growth{gap:4px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:440px){
+  .arena-body .result .copy{max-height:100%;padding:6px 9px;gap:4px;align-content:safe center}
+  .copy .answer-tags.paired .role-tag{min-height:30px;padding:2px 5px}
+  .copy .answer-tags.paired .role-tag img{width:26px;height:26px}
+  .copy .evidence{font-size:13px;line-height:1.12}
+  .arena .copy .go{min-height:32px;padding:4px 12px}
+  .compare.is-palette .palette{height:34px}
+}
+.lanes section span{font-size:.9em}
+@media(max-width:600px),(max-height:420px){
+  .lanes section:has(.zero,.answered),.lanes section.answered{min-width:0}
+  .lanes section span{font-size:11px}
+  .lanes section.answered strong{font-size:12px}
+  .rank-note{font-size:12px;line-height:1.28}
+}
+
+/* Portrait reveals keep the two evidence columns aligned while allowing a
+   failed comparison image to collapse to its textual fallback. */
+.compare>div{min-width:0;overflow:hidden}
+.compare>div>img{max-width:100%;object-fit:contain}
+.compare-fallback{display:grid;place-items:center;min-height:3em;padding:.5em;color:var(--ink-muted);font-size:.86em;text-align:center}
+.answer-tags .role-tag img,.standings .row>img,.lanes img{background:var(--turf-soft)}
+.favorite-label,.card-favorite{display:flex;align-items:center;gap:.5em;font-size:.9em;font-weight:700}
+.favorite-label{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--page);padding:.28em .8em;border-radius:2em;pointer-events:none}
+.favorite-label img,.card-favorite img{width:2em;height:2em;border-radius:50%;object-fit:contain}
+
+@media(max-width:740px) and (orientation:portrait){
+  .question.history .fact-line{min-height:2.55em;align-items:flex-start}
+  .question.history .fact-line>span{margin-top:.2em}
+  .question.history .fact-line p{line-height:1.35}
+  .reverse .answer{align-items:start}
+  .reverse .answer-text{line-height:1.3}
 }

@@ -320,6 +320,37 @@ async function run(browser) {
   await click(host,'确定');
   await wait(host,'.hub');
 
+  // A second page may inspect progress but cannot displace the first seat
+  // before the user explicitly takes it over.
+  const context=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
+  try {
+    const first=await context.newPage();
+    first.on('pageerror', e=>errors.push(e.message));
+    await first.goto(url,{waitUntil:'domcontentloaded'});
+    await wait(first,'.hub');
+    await click(first,'史实');
+    await click(first,'开始挑战');
+    await wait(first,'.answer');
+    const names=await first.locator('.answer strong').allInnerTexts();
+    const second=await context.newPage();
+    second.on('pageerror',e=>errors.push(e.message));
+    await second.goto(url,{waitUntil:'domcontentloaded'});
+    await wait(second,'[aria-label="继续对局"]');
+    assert.equal(await second.locator('.answer').count(),0);
+    await click(second,'在这里继续');
+    await wait(second,'.answer');
+    await wait(first,'.hub');
+    assert.deepEqual(await second.locator('.answer strong').allInnerTexts(),names);
+    await second.locator('.answer').nth(1).click();
+    await wait(second,'.result');
+    assert.ok(await second.locator('.copy>.go').evaluate(button=>{
+      const box=button.getBoundingClientRect();
+      return box.top>=0 && box.bottom<=innerHeight+1;
+    }),'short portrait screens keep the next action visible');
+    await click(second,'退出');
+    await click(second,'确定');
+    await wait(second,'.hub');
+  } finally { await context.close(); }
   assert.deepEqual(errors,[]);
 }
 

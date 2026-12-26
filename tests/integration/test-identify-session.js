@@ -273,6 +273,35 @@ const advance=ms=>{clock+=ms;};
     assert.equal(cLive.visual?.kind,'swatches');
     await request('POST','act',colorOwner,{},{id:cStart.id,index:0,action:'leave'});
 
+    // P0 timing: with the explicit preload contract, a slow image never moves
+    // the common start backwards. The short lead begins after the ready barrier
+    // and the full visual window remains available.
+    const slowOwner={guestId:'slow-preload',accountId:null,account:null};
+    const slow=(await request('POST','begin',slowOwner,{},{type:'eyes',mode:'solo',preload:true})).value;
+    assert.equal(slow.phase,'load');
+    assert.equal(slow.choices,undefined,'loading cannot expose names before the start is scheduled');
+    assert.equal(slow.visual?.kind,'layer');
+    const imageUrl=new URL('http://identify'+slow.visual.asset);
+    await request('GET','image',slowOwner,Object.fromEntries(imageUrl.searchParams));
+    advance(4800);
+    const slowReady=(await request('POST','act',slowOwner,{},{id:slow.id,index:0,action:'ready',client:slow.client})).value;
+    assert.equal(slowReady.phase,'play');
+    assert.equal(slowReady.choices.length,4);
+    assert.equal(slowReady.start,clock+320,'ready time owns the start, without rollback');
+    assert.equal(slowReady.until,slowReady.start+duration('eyes'));
+    await request('POST','act',slowOwner,{},{id:slow.id,index:0,action:'leave'});
+
+    // A different tab receives a summary without question data and must use an
+    // explicit takeover action before it can mutate the seat.
+    const takeoverOwner={guestId:'takeover-session',accountId:null,account:null};
+    const firstTab=(await request('POST','begin',takeoverOwner,{},{type:'profile',mode:'solo',client:'tab-a',preload:true})).value;
+    const secondTab=(await request('GET','state',{...takeoverOwner},{client:'tab-b'})).value;
+    assert.equal(secondTab.takeover,true);
+    assert.equal(secondTab.choices,undefined);
+    const taken=(await request('POST','act',takeoverOwner,{},{action:'takeover',id:firstTab.id,index:firstTab.index,version:firstTab.version,client:'tab-b'})).value;
+    assert.equal(taken.client,'tab-b');
+    await request('POST','act',takeoverOwner,{},{id:taken.id,index:taken.index,action:'leave',client:'tab-b',seat:taken.seat,phase:taken.phase,done:taken.submitted});
+
     // P0-S3: Guest daily receives yesterday's puzzle (cannot spoil today's authed daily).
     const authed={guestId:'g-auth',accountId:'7777',account:{nickname:'正式选手',favoriteCharacterId:'specialweek'}};
     const guestSpy={guestId:'g-spy',accountId:null,account:null};

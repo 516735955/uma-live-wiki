@@ -12,7 +12,6 @@ const uid = () => randomBytes(14).toString('base64url');
 const day = ms => new Date(ms + 28800000).toISOString().slice(0,10);
 const key = owner => owner.accountId ? 'u'+owner.accountId : 'g'+owner.guestId;
 const grace = 350;
-const inputAllowanceMs = 350;
 const soloLoadMs = 12000;
 const roomLoadMs = 45000;
 const soloIdleMs = 150000;
@@ -26,8 +25,91 @@ function createGame(options) {
   const records = createRecords(options);
   const roster = store.identificationRoster();
   const allowed = new Set(roster.map(row=>row.id));
+  const favorites=store.identificationFavorites?.() || roster;
+  const companions=new Set(favorites.map(row=>row.id));
+  const ended=new Map();
   const games = new Map(), members = new Map(), codes = new Map(), exampleCache = new Map();
-  const touch = g => { g.version++; };
+  const statePrefix = 'identify:';
+  const pendingResult=(g,p)=>Boolean(p.accountId && !p.saved && !g.practice && g.finished!=null);
+  let nextCleanup=now()+60000;
+  function stateKey(value) { return statePrefix + (typeof value === 'string' ? value : key(value)); }
+  function stateExpiry(g,p) {
+    if(pendingResult(g,p))return g.finished+86400000;
+    if(g.phase==='end')return g.until;
+    if(g.mode==='daily' && !g.practice && g.phase==='load')return g.created+3600000;
+    if(g.phase==='reveal')return g.until+(g.index===g.count-1?300000:0);
+    return g.until+soloIdleMs;
+  }
+  function statePlayer(p) {
+    return { id:p.id, key:p.key, accountId:p.accountId ?? null, nickname:p.nickname, favorite:p.favorite, avatar:p.avatar,
+      total:p.total, rows:p.rows, seen:p.seen, ready:p.ready, done:p.done, saved:p.saved,
+      saveError:Boolean(p.saveError), client:p.client || null, maxExposedStep:p.maxExposedStep || 0,
+      answerOrder:p.answerOrder || null, progress:p.progress || null };
+  }
+  function stateGame(g,p) {
+    return { id:g.id, previousId:g.previousId || null, release, version:g.version,
+      type:g.type, mode:g.mode, date:g.date, created:g.created, preload:Boolean(g.preload), ownerIp:null, count:g.count,
+      index:g.index, step:g.step, phase:g.phase, start:g.start, until:g.until, started:Boolean(g.started),
+      deck:g.deck, practice:Boolean(g.practice), instantResult:Boolean(g.instantResult),
+      standings:g.standings || null, finished:g.finished || null, answerOrder:g.answerOrder || 0,
+      people:[statePlayer(p)] };
+  }
+  function clearSaved(g) {
+    if (typeof store.writeIdentifyState !== 'function') return;
+    for (const p of g.people) {
+      try {
+        if (typeof p.persistRev !== 'string') continue;
+        store.writeIdentifyState(stateKey(p.key), now(), now(), null, p.persistRev);
+      } catch { /* A stale cleanup must never break a live game. */ }
+    }
+  }
+  function persist(g) {
+    if (typeof store.writeIdentifyState !== 'function' || !g.people?.length) return;
+    for (const p of g.people) {
+      try {
+        if (g.code && !pendingResult(g,p) && !p.persistRev) continue;
+        const expires=stateExpiry(g,p), at=now();
+        const value={version:1,game:stateGame(g,p),updatedAt:at};
+        const rev=store.writeIdentifyState(stateKey(p.key),at,expires,value,
+          p.persistUntil>at?p.persistRev:null);
+        if (rev) { p.persistRev=rev; p.persistUntil=expires; }
+        else g.displaced=true;
+      } catch (error) {
+        g.persistError = error.code || error.name || 'storage_error';
+      }
+    }
+  }
+  function restore(owner) {
+    if (typeof store.readIdentifyState !== 'function') return null;
+    let stored;
+    try { stored = store.readIdentifyState(stateKey(owner), now()); } catch { return null; }
+    const saved = stored?.value;
+    const raw = saved?.game;
+    if (!raw || saved.version !== 1 ||
+        !Array.isArray(raw.people) || !Array.isArray(raw.deck) || raw.index < -1) return null;
+    const player = raw.people.find(row => row.key === key(owner));
+    if (!player) return null;
+    const p={...player,persistRev:stored.rev,persistUntil:stored.expires,
+      accountId:owner.accountId??null,nickname:owner.account?.nickname||player.nickname};
+    const g = {...raw,ownerIp:owner.ip||null,ticket:uid(),people:[p],watches:new Set(),startTimer:null};
+    // A pending room score is private. Restoring it cannot re-create a room
+    // or attach anyone else's seat, even if both players have pending writes.
+    if (g.mode==='room') {
+      g.recoveryKey=g.id+':'+p.id;
+      g.phase='end';
+      g.until=g.finished+300000;
+    }
+    members.set(p.key,g);
+    games.set(g.recoveryKey||g.id,g);
+    return g;
+  }
+  const touch = g => {
+    g.version++;
+    // Only single-player state is resumable mid-round. Rooms write a final
+    // result snapshot for an individual save retry, while their live seat and
+    // clock remain owned by the active process.
+    if ((!g.code || g.phase==='end' || g.finished!=null) && members.get(g.people[0]?.key)===g) persist(g);
+  };
   function flushWatches(g, payload = g) {
     for (const w of [...g.watches]) {
       try { w.respond(payload); }
@@ -43,8 +125,10 @@ function createGame(options) {
     const guestNick = !owner.accountId && typeof input.nickname === 'string' ? input.nickname.trim() : '';
     return {id:uid(), key:key(owner), accountId:owner.accountId,
       nickname:owner.account?.nickname || guestNick || '游客'+owner.guestId.slice(0,3),
-      favorite:allowed.has(favorite) ? favorite : 'daringtact', total:0, rows:[], seen:now(),
-      maxExposedStep:0, imageServedAt:null};
+      avatar:owner.account?.avatarUrl||'',favorite:companions.has(favorite) ? favorite : 'daringtact', total:0, rows:[], seen:now(),
+      client:typeof input.client==='string'&&input.client.length<=100 ? input.client : null,
+      preload:input.preload===true,
+      maxExposedStep:0, saveError:false};
   }
   function resultAt(g,p,index) {
     const q=g.deck[index], row=p.rows[index];
@@ -66,9 +150,9 @@ function createGame(options) {
     const finished = g.phase==='end', revealed=finished || g.phase==='reveal';
     const state = { id:g.id, code:g.code, type:g.type, mode:g.mode, phase:g.phase, release,
       version:g.version, index:g.index, count:g.count, start:g.start, until:g.until,
-      me:p.id, host:g.people[0]?.id, ready:p.ready, practice:g.practice, date:g.date,
-      submitted:p.done, saved:p.saved, now:at, players:g.standings || g.people.map(t=>({
-        id:t.id, nickname:t.nickname, favorite:t.favorite, total:g.type==='match'&&!finished?0:t.total, ready:t.ready,
+      me:p.id, seat:p.id, client:p.client || null, host:g.people[0]?.id, ready:p.ready, practice:g.practice, date:g.date,
+      submitted:p.done, saved:p.saved, saveStatus:p.saved?'saved':p.saveError?'failed':(!g.practice?'pending':'practice'), now:at, players:g.standings || g.people.map(t=>({
+        id:t.id, nickname:t.nickname, favorite:t.favorite, avatar:t.avatar, total:g.type==='match'&&!finished?0:t.total, ready:t.ready,
         status:t.done?(t.rows[g.index]?.timeout?'超时':'已作答'):'思考中', answerOrder:t.answerOrder || null,
         ...(revealed && {score:t.rows[g.index]?.score,elapsed:t.rows[g.index]?.elapsed})
       })) };
@@ -83,33 +167,42 @@ function createGame(options) {
     }
     if (p.done) return state;
     const preStart = g.phase==='play' && g.start!=null && at < g.start;
-    // Binary visual layers need preloading in load; swatches have no binary fetch
-    // so withhold them until g.start just like text clues.
-    if (q.visual) {
-      if (q.visual.asset) state.visual = {kind:'layer',asset:prefix+'image?ticket='+g.ticket+'&battle_release='+release};
-      else if (g.phase==='play' && !preStart) state.visual = q.visual;
+    // During loading only the anonymous binary is available. Readable fields
+    // are scheduled once, after the last seat has decoded its artwork.
+    if(q.visual?.asset)state.visual={kind:'layer',asset:prefix+'image?ticket='+g.ticket+'&battle_release='+release};
+    if (g.phase==='play' && (!preStart || (p.preload??g.preload))) {
+      if(q.visual && !q.visual.asset)state.visual=q.visual;
+      state.choices=q.choices;
+      if (q.clues) state.clues=q.clues.slice(0,preStart ? 1 : g.step+1);
+      if (q.profile) state.profile=q.profile;
+      if (q.lines) state.lines=q.lines.map(({ja,zh})=>({ja,zh}));
+      if (g.type==='reverse') state.target=q.target;
     }
     if (g.phase==='load' || preStart) return state;
-    state.choices=q.choices;
-    if (q.clues) {
-      state.clues=q.clues.slice(0,g.step+1);
-      p.maxExposedStep=Math.max(p.maxExposedStep||0,g.step);
+    if (q.clues && g.step>p.maxExposedStep){
+      p.maxExposedStep=g.step;
+      if(!g.code)persist(g);
     }
-    if (q.profile) state.profile=q.profile;
-    if (q.lines) state.lines=q.lines.map(({ja,zh})=>({ja,zh}));
-    if (g.type==='reverse') state.target=q.target;
     return state;
   }
-  function remove(g) {
+  function remove(g,reason,park=false) {
     if (g.startTimer) { clearTimeout(g.startTimer); g.startTimer = null; }
+    if(!park)clearSaved(g);
+    if(reason)for (const p of g.people)rememberEnd(p,reason);
     for (const p of g.people) if (members.get(p.key)===g) members.delete(p.key);
-    games.delete(g.id);
+    games.delete(g.recoveryKey||g.id);
     if (g.code) codes.delete(g.code);
     flushWatches(g, null);
   }
-  function detach(g,p) {
+  function rememberEnd(p,reason){
+    if(p.client)ended.set(p.key,{reason,until:now()+60000});
+  }
+  function detach(g,p,reason) {
+    if(reason)rememberEnd(p,reason);
     if (members.get(p.key)===g) members.delete(p.key);
-    if (!g.code || (p===g.people[0] && g.phase==='lobby')) return remove(g);
+    if (!g.code) return remove(g);
+    if (p===g.people[0] && g.phase==='lobby') return remove(g,'房主已关闭房间');
+    if(p.persistRev)clearSaved({people:[p]});
     const idx = g.people.indexOf(p);
     if (idx >= 0) g.people.splice(idx, 1);
     for (const w of [...g.watches]) {
@@ -126,32 +219,33 @@ function createGame(options) {
         const lastRow = survivor.rows[g.index];
         if (lastRow && g.phase === 'play') survivor.total += lastRow.score;
         g.standings = [survivor, p].map(t => ({
-          id: t.id, nickname: t.nickname, favorite: t.favorite, total: t.total, ready: t.ready,
+          id: t.id, nickname: t.nickname, favorite: t.favorite, avatar:t.avatar,total: t.total, ready: t.ready,
           status: t.done ? '已作答' : '已离场', answerOrder: t.answerOrder || null,
           score: t.rows[g.index]?.score ?? 0, elapsed: t.rows[g.index]?.elapsed,
         }));
         complete(g);
         return;
       }
-      return remove(g);
+      return remove(g,g.phase==='load'?'就绪人数不足，本场结束':'对手已离场，本场未计胜负');
     }
     touch(g);
     flushWatches(g);
   }
   function prepare(g) {
     g.phase='load'; g.index++; g.step=0; g.start=null; g.started=false; g.ticket=uid();
+    g.assetError=g.retriedAsset=g.delayed=false;
     g.until=now()+(g.code?roomLoadMs:soloLoadMs); g.answerOrder=0;
-    for (const t of g.people) Object.assign(t,{done:false,ready:false,answerOrder:null,maxExposedStep:0,imageServedAt:null});
+    for (const t of g.people) Object.assign(t,{done:false,ready:false,answerOrder:null,maxExposedStep:0,saveError:false});
     touch(g);
   }
   function deal(g) {
     const build=visual.includes(g.type)?buildVisual:buildQuestions;
     // Guests practicing daily mode receive yesterday's puzzle so today's live
     // ranked daily question cannot be spoiled via incognito windows.
-    const dailyDate = g.mode==='daily' && !g.people[0]?.accountId ? day(g.created - 86400000) : g.date;
     g.deck=g.mode==='daily'
-      ? [dailyQuestion(g.type, dailyDate, { secret: options.dailySecret })]
-      : build({type:g.type,count:g.count,seed:uid(),feedback:g.mode==='solo'?records.feedback:undefined});
+      ? [dailyQuestion(g.type, g.date, { secret: options.dailySecret, store, now:now() })]
+      : build({type:g.type,count:g.count,seed:uid(),balance:g.mode==='solo',
+        feedback:g.mode==='solo'?records.feedback:undefined});
     check(g.deck?.length===g.count && g.deck.every(q=>q?.choices?.length===4 &&
       new Set(q.choices).size===4 && (g.type==='reverse' ? q.choices.includes(q.correctIndex)
         : q.choices.includes(q.answer) && q.choices.every(id=>allowed.has(id)))),'题库正在整理，请稍后再试');
@@ -161,49 +255,72 @@ function createGame(options) {
     if (!p.accountId || p.saved || g.practice) return;
     const saved=records.finish({accountId:p.accountId,runId:g.id,startedAt:g.created,finishedAt:g.finished,type:g.type,
       score:p.total,daily:g.mode==='daily',room:g.mode==='room',practice:g.practice,completed:true,
-      won:!!g.code && p.total>0 && g.standings?.every(other=>p.id===other.id || p.total>=other.total),rounds:p.rows});
+      won:g.mode==='room' && p.total>0 && g.standings?.every(other=>p.id===other.id || p.total>=other.total),rounds:p.rows});
     p.saved=!!saved;
+    p.saveError=!p.saved;
     if(saved) p.progress={level:saved.level,points:saved.points,awards:saved.earned||[],gain:saved.gain||0,best:saved.best||false,collected:saved.collected||0,discoveries:saved.discoveries||[]};
   }
   function finishScores(g) {
     g.finished??=now();
+    if (g.people.some(p=>pendingResult(g,p))) persist(g);
     for (const t of g.people) {
-      try { commit(g,t); } catch(e) { console.error('[identify] result',e.code || e.name); }
+      try { commit(g,t); } catch(e) { t.saveError=true; console.error('[identify] result',e.code || e.name); }
     }
+    if(g.people.some(t=>t.saveError))g.retryAfter=now()+5000;
   }
   function complete(g) {
     g.phase='end'; g.until=now()+300000;
     finishScores(g); touch(g); flushWatches(g);
   }
-  function submit(g,p,value,elapsed=duration(g.type)) {
+  function submit(g,p,value,elapsed=duration(g.type),timing={}) {
     const q=g.deck[g.index];
     const correct=value!=null && value===(g.type==='reverse'?q.correctIndex:q.answer);
     if (value!=null) p.answerOrder=++g.answerOrder;
     const score=correct ? points(g.type,elapsed) : 0;
     const costumeId=q.reveal?.costumeId;
-    p.rows.push({score,elapsed,answer:q.answer,correct,pick:value??null,timeout:value==null,
+    p.rows.push({score,elapsed,answer:q.answer,correct,pick:value??null,timeout:value==null,...timing,
       ...(costumeId!=null && {costumeId:String(costumeId)})});
     p.done=true;
     touch(g);
   }
   function tick(g) {
     const at=now();
+    if(g.displaced)return remove(g,null,true);
+    if(g.finished!=null && g.people.some(p=>pendingResult(g,p)) && at>=(g.retryAfter||0) && (g.retries||0)<3){
+      g.retries=(g.retries||0)+1;
+      finishScores(g); touch(g);
+      g.retryAfter=at+5000*4**g.retries;
+    }
     if (g.phase==='lobby' || g.phase==='end') {
-      if (at>=g.until) return remove(g);
+      if (at>=g.until){
+        if(!g.people.some(p=>pendingResult(g,p)))return remove(g,
+          g.phase==='end'?'五分钟回看时间已到':'等待时间已到，房间已关闭');
+        if(g.code)for(const p of [...g.people])if(!pendingResult(g,p)){
+          detach(g,p,'五分钟回看时间已到');
+        }
+      }
     } else if (g.phase==='load') {
       if (at>=g.until) {
-        for(const t of g.people.filter(t=>!t.ready)){
-          detach(g,t);
+        if(!g.code && !g.people[0].ready){
+          if(at>=stateExpiry(g,g.people[0]))return remove(g,'准备已过期，未开始的题目不计失误');
+          // Keep the original question across a failed image and a page reload.
+          if(!g.delayed){g.delayed=true;touch(g);flushWatches(g);}
+          if(at-g.people[0].seen>soloIdleMs && g.people[0].persistRev)return remove(g,null,true);
+        }
+        const ready=g.people.filter(t=>t.ready).length;
+        if(g.code && !ready && g.assetError && !g.retriedAsset){
+          g.retriedAsset=true;g.until=at+roomLoadMs;touch(g);flushWatches(g);return;
+        }
+        for(const t of g.code?g.people.filter(t=>!t.ready):[]){
+          detach(g,t,ready>=2?'准备时间已到，本场由其余'+ready+'人继续':'就绪人数不足，本场结束');
           if(!games.has(g.id))return;
         }
       }
       if (g.people.every(t=>t.ready)) {
-        let startAt = at + (g.code ? 1100 : 320);
-        // Penalize intentional ready-holding after a solo visual asset was already served.
-        if (!g.code && g.people[0]?.imageServedAt != null) {
-          const excess = Math.max(0, at - g.people[0].imageServedAt - 1800);
-          if (excess > 0) startAt = at - Math.min(duration(g.type) - 1000, excess);
-        }
+        // A ready response is the common preparation barrier. Never move the
+        // start backwards based on when a binary image was sent. The short
+        // lead is only a scheduling cushion for the shared first frame.
+        const startAt = at + (g.code ? 1100 : 320);
         g.phase='play'; g.start=startAt; g.started=at>=startAt;
         g.until=g.start+duration(g.type);
         for (const t of g.people) t.seen = at;
@@ -238,7 +355,8 @@ function createGame(options) {
           return;
         }
         if (!g.practice && !g.code) {
-          try { records.observe?.({type:g.type,question:g.deck[g.index],rows:g.people.map(t=>t.rows[g.index])}); }
+          try { records.observe?.({type:g.type,question:g.deck[g.index],rows:g.people.map(t=>t.rows[g.index]),
+            source:g.mode==='daily'?'daily':g.people[0].accountId?'solo':'guest',runId:g.id,index:g.index}); }
           catch (error) { console.error('[identify] statistics',error.code||error.name); }
         }
         g.phase='reveal';g.until=at+(g.code?7500:300000);
@@ -262,8 +380,6 @@ function createGame(options) {
         detach(g,t);
         if (!games.has(g.id)) return;
       }
-    } else if (!g.code && (g.phase==='reveal' || g.phase==='end')) {
-      if (at - g.people[0].seen > soloIdleMs) return remove(g);
     }
     for (const w of [...g.watches]) {
       if (w.v!==g.version || at>=w.until) {
@@ -272,21 +388,28 @@ function createGame(options) {
     }
   }
   function answerElapsed(g,p,input) {
-    const elapsed=now()-g.start;
-    check(elapsed>=0,'本题尚未开始');
-    const submitted=Number.isFinite(input.ms)?input.ms:elapsed;
-    // A press across a clue boundary cannot precede a clue already delivered.
+    const serverElapsed=now()-g.start;
+    check(serverElapsed>=0,'本题尚未开始');
+    const submitted=Number.isFinite(input.pressMs) ? input.pressMs :
+      (Number.isFinite(input.ms) ? input.ms : serverElapsed);
+    check(submitted>=0 && (input.pressMs==null || Number.isFinite(input.pressMs)) &&
+      (input.ms==null || Number.isFinite(input.ms)),'答题时间无效');
+    // The client timestamp is a press estimate. It may arrive after the press,
+    // but it can never move into the future or beyond the fixed window.
+    if (submitted >= duration(g.type) || serverElapsed > duration(g.type)+grace) return null;
     const exposed=g.type==='history'?p.maxExposedStep*4000:0;
-    return Math.round(Math.min(duration(g.type),elapsed,
-      Math.max(0,elapsed-inputAllowanceMs,submitted,exposed)));
+    const observed=Math.min(duration(g.type)-1,serverElapsed);
+    return Math.floor(Math.min(observed,Math.max(exposed,serverElapsed-grace,submitted)));
   }
   function begin(owner,b) {
     check(b && typeof b==='object','参数无效');
     check(!b.instantResult||b.rules===2,'玩法已更新，请刷新页面后开始');
     if (owner.ip) limit(owner.accountId ? 'identify-begin:'+owner.ip : 'identify-begin-guest:'+owner.ip,
       owner.accountId ? 60 : 30, 60000);
-    const old=members.get(key(owner));
-    if(old?.phase==='end') detach(old,old.people.find(t=>t.key===key(owner)));
+    const old=members.get(key(owner)) || restore(owner);
+    if(old)tick(old);
+    check(!old?.people.some(p=>p.key===key(owner)&&pendingResult(old,p)),'成绩还没保存，请重试保存');
+    if(old?.phase==='end' && members.get(key(owner))===old) detach(old,old.people.find(t=>t.key===key(owner)));
     check(!members.has(key(owner)),'还有未结束的对局');
     let input = b;
     if (input.code != null) check(typeof input.code === 'string', '房间号格式无效');
@@ -300,6 +423,7 @@ function createGame(options) {
       else throw Object.assign(new Error('该昵称不可用，请换一个'), { game: true });
     }
     const p=me(owner,input);
+    ended.delete(p.key);
     if (input.code) {
       if (owner.ip) limit('identify-join:'+owner.ip, 30, 60000);
       const g=codes.get(input.code.trim().toUpperCase());
@@ -324,23 +448,53 @@ function createGame(options) {
       if (!owner.accountId) check(guestByIp < 8, '同一网络游客对局过多，请稍后再试');
     }
     const created=now();
-    const g={id:uid(),people:[p],version:0,type:input.type,mode:input.mode,date:day(created),created,
+    const g={id:uid(),people:[p],version:0,type:input.type,mode:input.mode,date:day(created),created,preload:Boolean(input.preload),
       ownerIp:owner.ip||null,tickErrors:0,
       count:daily?1:casual.includes(input.type)?3:10,index:-1,watches:new Set(),practice:casual.includes(input.type),
       instantResult:daily&&input.instantResult===true};
     if (room) {
       do {g.code=String(randomInt(100000,1000000));} while(codes.has(g.code));
       g.phase='lobby';g.until=created+900000;codes.set(g.code,g);
-    } else deal(g);
-    if (daily) {
-      if (p.accountId) g.practice=!records.reserveDaily({accountId:p.accountId,type:g.type,at:g.created,runId:g.id});
-      else g.practice=true;
+    } else {
+      if(daily){
+        const yesterday=day(created-86400000);
+        if(!p.accountId)g.date=yesterday;
+        if(input.practiceDate!=null){
+          const requested=input.practiceDate;
+          check(requested===yesterday || (!p.accountId && requested===day(created-172800000)) ||
+            (p.accountId && requested===g.date && records.profile(p.accountId).dailyTypes[g.type]?.reserved),
+            '原题已不在练习期，请重新选择');
+          g.date=requested;g.practice=true;
+        }
+      }
+      deal(g);
+      if(daily && !g.practice)g.practice=!p.accountId ||
+        !records.reserveDaily({accountId:p.accountId,type:g.type,at:g.created,runId:g.id,
+          snapshot(receipt){
+            const id=stateKey(p.key);
+            check(!receipt.get(id,created),'还有未结束的对局');
+            p.persistUntil=stateExpiry(g,p);
+            p.persistRev=receipt.put(id,p.persistUntil,{version:1,game:stateGame(g,p),updatedAt:created});
+            check(p.persistRev,'未能保存首战，请重试');
+          }});
     }
     games.set(g.id,g);members.set(p.key,g);
+    if(!room){
+      persist(g);
+      if(g.displaced){remove(g,null,true);check(false,'已有对局，请继续原局');}
+    }
     return expose(g,p);
   }
   function action(g,p,b,owner) {
     check(b && typeof b==='object','参数无效');
+    if (b.action==='takeover') {
+      check(typeof b.client==='string' && b.client.length>0 && b.client.length<=100,'接管设备无效');
+      check(b.id===g.id && b.index===g.index && b.version===g.version,'这局进度已更新，请刷新后重试');
+      p.client=b.client; p.seen=now(); touch(g); flushWatches(g); return expose(g,p);
+    }
+    check(!p.client || b.client===p.client,'这局已在另一台设备上继续');
+    check(b.seat==null || b.seat===p.id,'席位已变化');
+    p.seen=now();
     // A lost response can leave the client retrying a transition after the
     // server has already moved on. These retries are idempotent for old and
     // new clients alike.
@@ -350,6 +504,9 @@ function createGame(options) {
     if (b.action==='start' && g.phase!=='lobby' && g.people[0]===p && b.index===-1)
       return expose(g,p);
     if (b.action==='leave') {
+      check((b.phase==null || b.phase===g.phase) && (b.done==null || Boolean(b.done)===Boolean(p.done)) &&
+        (b.index==null || b.index===g.index),'这局进度已更新，请刷新后重试');
+      check(!pendingResult(g,p),'成绩还没保存，请重试保存');
       check(!(g.index===g.count-1 && g.phase!=='end' && (p.done || g.phase==='reveal')),'最后一题已完成，不能退出');
       detach(g,p);return null;
     }
@@ -359,9 +516,11 @@ function createGame(options) {
     }
     if (b.action==='rematch' && g.phase==='end' && g.code) {
       check(p===g.people[0],'等待房主再战');
+      check(!g.people.some(t=>pendingResult(g,t)),'还有成绩未保存，请稍后再战');
+      clearSaved(g);
       check(!options.isDraining?.(),'服务已更新，请返回首页重新开房');
       const at=now();
-      for (const t of g.people) Object.assign(t,{total:0,rows:[],ready:false,done:false,saved:false,progress:null,seen:at,answerOrder:null,maxExposedStep:0,imageServedAt:null});
+      for (const t of g.people) Object.assign(t,{total:0,rows:[],ready:false,done:false,saved:false,progress:null,seen:at,answerOrder:null,maxExposedStep:0,saveError:false});
       games.delete(g.id);g.previousId=g.id;g.id=uid();games.set(g.id,g);
       g.standings=null;g.finished=null;g.created=at;g.date=day(at);g.phase='lobby';g.until=at+900000;
       g.index=-1;g.deck=null;g.start=null;g.started=false;g.step=0;g.answerOrder=0;
@@ -379,8 +538,11 @@ function createGame(options) {
     if(b.action==='answer' && g.phase==='play' && !p.done) {
       const q=g.deck[g.index];
       check(q.choices.includes(b.value),'请从本题的四个选项中选择');
-      if(now()>g.until+grace) submit(g,p,null);
-      else submit(g,p,b.value,answerElapsed(g,p,b));
+      const elapsed=answerElapsed(g,p,b);
+      submit(g,p,elapsed == null ? null : b.value,elapsed ?? duration(g.type),{
+        pressMs:b.pressMs??b.ms??now()-g.start,receivedMs:now()-g.start,
+        ...(g.type==='history' && {exposedStep:p.maxExposedStep}),
+        ...(elapsed==null && {late:true})});
     }
     if(b.action==='next' && g.phase==='reveal' && !g.code) {
       if(g.index+1===g.count) complete(g);else prepare(g);
@@ -393,7 +555,16 @@ function createGame(options) {
     tick(g);
     return members.get(p.key)===g ? expose(g,p) : null;
   }
+  function takeoverView(g,p) {
+    return { takeover:true, id:g.id, type:g.type, mode:g.mode, index:g.index, count:g.count,
+      phase:g.phase, version:g.version, submitted:Boolean(p.done), total:g.type==='match'&&g.phase!=='end'?0:p.total };
+  }
   const timer=setInterval(()=>{
+    if(now()>=nextCleanup){
+      nextCleanup=now()+60000;
+      for(const [id,row] of ended)if(row.until<=now())ended.delete(id);
+      try{store.purgeIdentifyState?.(now());}catch(e){console.error('[identify] expiry',e.name);}
+    }
     // Isolate clocks so one malformed or stale game cannot starve every
     // other room until the next interval, and evict repeatedly throwing games.
     for (const g of [...games.values()]) {
@@ -401,7 +572,7 @@ function createGame(options) {
       catch(e) {
         g.tickErrors = (g.tickErrors || 0) + 1;
         console.error('[identify] clock',e.name);
-        if (g.tickErrors >= 3) remove(g);
+        if (g.tickErrors >= 3) remove(g,'对局暂时中断，请刷新后继续',true);
       }
     }
   },80);
@@ -410,15 +581,25 @@ function createGame(options) {
     try {
       const out=data=>json(res,200,data);
       const player=key(owner);
-      const g=members.get(player);
+      const g=members.get(player) || (['act','state','watch','review','image','voice'].includes(op)?restore(owner):null);
       const p=g?.people.find(t=>t.key===player);
-      if(p) p.seen=now();
+      const controls=()=>!p?.client || params.get('client')===p.client;
+      function closed(){
+        const entry=ended.get(player);
+        if(!params.get('client') || !entry || entry.until<=now())return null;
+        ended.delete(player);
+        return {ended:true,reason:entry.reason};
+      }
+      if(p&&controls()&&(op==='watch'||op==='state'))p.seen=now();
       if (req.method==='GET') {
         if (op==='home') {
           const mine=owner.accountId?records.profile(owner.accountId):null;
           const pet=store.initialCompanion(owner.account?.favoriteCharacterId||params.get('favorite'));
-          return out({roster, mine, pet,day:day(now()),nickname:owner.account?.nickname, accountId:owner.accountId,
-            active:g?.id,release,now:now()});
+          const preferred=owner.account?.favoriteCharacterId||params.get('favorite');
+          const saved=g?null:store.readIdentifyState?.(stateKey(owner),now())?.value.game;
+          return out({roster,favorites,mine,pet,favorite:companions.has(preferred)?preferred:undefined,
+            day:day(now()),nickname:owner.account?.nickname, accountId:owner.accountId,
+            active:g?.id||saved?.id,activeRelease:g?release:saved?.release,release,now:now()});
         }
         if(op==='example'||op==='detail') {
           if (owner.ip) limit('identify-example:'+owner.ip, 90, 60000);
@@ -431,12 +612,8 @@ function createGame(options) {
             check(allowed.has(id)&&owner.accountId);
             const found=records.profile(owner.accountId).discoveries[id];
             check(found?.parts?.includes(type));
-            const allowedLook = requestedLook && (
-              requestedLook === found.lastByPart?.[type] ||
-              found.outfits?.includes(requestedLook) ||
-              requestedLook === 'school'
-            ) ? requestedLook : null;
-            costume=allowedLook || found.lastByPart?.[type] || (type==='colors'?found.outfits?.[0]:'school');
+            costume=found.lastByPart?.[type];
+            check(costume && (!requestedLook || requestedLook===costume),'该部位的原造型暂不可用');
           }
           let sample=null;
           if (!id) {
@@ -445,8 +622,8 @@ function createGame(options) {
           }
           const example=id||sample.answer;
           const preferredLook = id ? costume : sample.reveal.costumeId;
-          const part=compareVisual(type,example,preferredLook) || compareVisual(type,example);
-          check(part);
+          const part=compareVisual(type,example,preferredLook);
+          check(part,'该造型的原图暂不可用');
           if(op==='detail'){
             check(part.asset);
             let bytes;
@@ -470,7 +647,9 @@ function createGame(options) {
           if (owner.ip) limit('identify-album:'+owner.ip, 90, 60000);
           const id=params.get('character');
           check(allowed.has(id),'请选择角色');
-          return out(visualOptions(id));
+          const available=visualOptions(id);
+          const found=owner.accountId?records.profile(owner.accountId).discoveries[id]:null;
+          return out({parts:available.parts,outfits:available.outfits.filter(o=>found?.outfits?.includes(String(o.id)))});
         }
         if(op==='board') {
           if (owner.ip) limit('identify-board:'+owner.ip, 60, 60000);
@@ -488,10 +667,13 @@ function createGame(options) {
         }
         if(op==='state') {
           if (g) tick(g);
-          return out(g && members.get(player)===g && g.people.includes(p) ? expose(g,p) : null);
+          if(!g || members.get(player)!==g || !g.people.includes(p))return out(closed());
+          return out(controls()?expose(g,p):takeoverView(g,p));
         }
         check(g && p,'对局已结束');
         if(op==='review') {
+          tick(g);
+          check(members.get(player)===g && now()<g.until,'五分钟回看时间已到');
           const rawIndex = params.get('index');
           check(g.phase==='end' && params.get('id')===g.id && rawIndex!=null && rawIndex!=='','对局尚未结束');
           const index=Number(rawIndex);
@@ -500,7 +682,9 @@ function createGame(options) {
         }
         if(op==='watch') {
           tick(g);
-          if (members.get(player)!==g || !g.people.includes(p)) return out(null);
+          if (members.get(player)!==g || !g.people.includes(p)) return out(closed());
+          if (!controls())
+            return out(takeoverView(g,p));
           if (params.has('id')) {
             const reqId = params.get('id');
             if (reqId === g.previousId) return out(expose(g,p));
@@ -513,7 +697,8 @@ function createGame(options) {
           }
           const watch={v,player:p,until:now()+12000,respond:cur=>{
             g.watches.delete(watch);
-            if(!res.destroyed && !res.writableEnded) out(cur&&cur.people.includes(p)?expose(cur,p):null);
+            if(!res.destroyed && !res.writableEnded) out(cur&&cur.people.includes(p)?
+              controls()?expose(cur,p):takeoverView(cur,p):closed());
           }};
           g.watches.add(watch);
           res.once('close',()=>g.watches.delete(watch));return;
@@ -538,9 +723,8 @@ function createGame(options) {
           const file=path.join(__dirname,'identify-layers',asset);
           let bytes;
           try { bytes=await readFile(file); }
-          catch { check(false,'题图暂不可用'); }
+          catch { if(g.phase==='load' && question===g.deck[g.index])g.assetError=true; check(false,'题图暂不可用'); }
           if (res.destroyed || res.writableEnded) return;
-          if (!reviewing && !g.code && g.phase==='load') p.imageServedAt ??= now();
           res.writeHead(200,{
             'Content-Type':'image/webp',
             'X-Content-Type-Options':'nosniff',
@@ -569,7 +753,7 @@ function createGame(options) {
         records.feature(owner.accountId,b.ids);return out(records.profile(owner.accountId));
       }
       check(g && p && op==='act' && members.get(player)===g && g.people.includes(p),'对局已结束');
-      check(['start','ready','answer','next','leave','rematch','save'].includes(b?.action),'未知操作');
+      check(['start','ready','answer','next','leave','rematch','save','takeover'].includes(b?.action),'未知操作');
       return out(action(g,p,b,owner));
     }catch(e){
       if(e.status)return json(res,e.status,{error:e.code,message:e.message});
@@ -579,6 +763,11 @@ function createGame(options) {
   }
   // A finished game still owns the original clues and replay tickets until
   // everyone leaves or the five-minute results window closes.
-  return { handle,active:()=>games.size>0,close(){clearInterval(timer);for(const g of games.values())remove(g);records.close?.();} };
+  return { handle,active:()=>[...games.values()].some(g=>
+    !g.delayed||g.phase!=='load'||!g.people[0]?.persistRev),close(){
+    clearInterval(timer);
+    for(const g of games.values())remove(g,null,true);
+    records.close?.();
+  } };
 }
 module.exports={createGame};

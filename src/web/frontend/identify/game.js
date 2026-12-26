@@ -39,9 +39,29 @@ const api = '/api/battle/identify/';
 const badge = level=>'/media/battle/ranks/'+String(level||'g').toLowerCase()+'.png';
 const link = id=>'/zh-Hans/database/characters/'+encodeURIComponent(id);
 const first = id=>Array.isArray(id)?id[0]:id;
-const abc = i=>'ABCD'[i];
+const abc = i=>String(i+1);
 const dateLabel = at=>new Date(at).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai',month:'short',day:'numeric'});
 const session = startAccount();
+const dark = matchMedia('(prefers-color-scheme: dark)');
+function syncTheme() {
+  let preference;
+  try {preference=localStorage.getItem('uma.battle.theme');} catch {}
+  const night=preference==='dark'||preference!=='light'&&dark.matches;
+  const color=night?'#142c30':'#f5faf7';
+  document.documentElement.dataset.theme=night?'dark':'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',color);
+  device.post('edge',color);
+}
+syncTheme();
+function tabId() {
+  const fresh=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  try {
+    const client=sessionStorage.getItem('identify-tab')||fresh;
+    sessionStorage.setItem('identify-tab',client);
+    return client;
+  } catch {return fresh;}
+}
+const client=tabId();
 const companionAnimation='/api/battle/stage/anm_min_eve_type00_music01_loop.umac';
 const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
 
@@ -67,19 +87,22 @@ function setup() {
   const letter=ref(0), playing=ref(false);
   const compareId=ref(null), portraitRetry=ref(0), compareFailed=ref(false);
   const mine=computed(()=>home.value?.mine);
-  const favorite=computed(()=>home.value?.pet?.companionCharacterId || 'daringtact');
+  const favorite=computed(()=>home.value?.favorite || home.value?.pet?.companionCharacterId || 'daringtact');
+  const takeover=ref(null), parked=ref(null);
+  let invitation='';
+  const unsaved=computed(()=>!!(g.value?.phase==='end' && home.value?.accountId && !g.value.practice && !g.value.saved));
   const collection=computed(()=>mine.value?.collection || []);
   const menu=computed(()=>Object.hasOwn(titles,tab.value));
   const group=computed(()=>visual.includes(type.value)?'visual':casual.includes(type.value)?'quote':type.value);
   const used=t=>mine.value?.dailyTypes[t]?.reserved;
-  const cta=computed(()=>tab.value==='room'?'创建房间':tab.value==='daily'?
+  const cta=computed(()=>parked.value?'继续首战':tab.value==='room'?'创建房间':tab.value==='daily'?
     (!mine.value?'游客练习':used(type.value)?'再次练习':'今日首战'):casual.includes(type.value)?'开始专题':'开始挑战');
   let index=new Map(), stage, audio, notice, boardRequest=0, watcher, generation=0, homeRequest=0;
   let cardRequest=0, reviewRequest, midnight, animation, retryTimer, returnReset, guestName='';
   let outlineBlob=null, outlineRequest=null, revealClueRequest=null, boardController=null, cardController=null;
-  let recoverAttempts=0, sharing=false, lastFocused=null, pendingBacks=0;
+  let recoverAttempts=0, sharing=false, lastFocused=null, pendingBacks=0, toastId=0;
   const searchFn=ref(null);
-  const person=id=>index.get(id)||index.get('daringtact')||{};
+  const person=id=>index.get(id)||{id,zh:'未知角色'};
   const name=id=>Array.isArray(id)?id.map(name).join('、'):person(id).zh;
   const own=computed(()=>g.value?.players.find(t=>t.id===g.value.me));
   const podium=computed(()=>[...g.value.players].sort((a,b)=>b.total-a.total));
@@ -208,20 +231,24 @@ function setup() {
   const canExit=computed(()=>g.value && g.value.phase!=='end'&&
     !(g.value.index+1===g.value.count&&(sending.value||g.value.submitted||g.value.phase==='reveal')));
   const clock=ref(0);
-  let offset=0;
+  let offset=0, bestRtt=Infinity;
   const time=()=>performance.now()+offset;
   const hasClueData=computed(()=>{
     const state=g.value;
     if(!state)return false;
     if(state.submitted)return true;
     if(state.choices?.length!==4)return false;
-    if(visual.includes(state.type))return Boolean(state.visual && painted.value);
-    if(state.type==='profile')return Boolean(state.profile);
-    if(state.type==='history')return Boolean(state.clues?.length);
-    return Boolean(state.lines?.length);
+    if(visual.includes(state.type))return Boolean(state.visual && painted.value &&
+      (state.visual.kind!=='swatches'||state.visual.colors?.length===7));
+    if(state.type==='profile')return Object.keys(fields).every(key=>!!state.profile?.[key]);
+    if(state.type==='history')return Boolean(state.clues?.[0]);
+    return state.lines?.length===(state.type==='reverse'?4:1) && state.lines.every(row=>row.zh&&row.ja);
   });
   const started=computed(()=>g.value?.phase==='play'&&clock.value>=g.value.start&&hasClueData.value);
   const observing=computed(()=>started.value&&!sending.value&&!g.value.submitted&&clock.value<g.value.until);
+  const pressing=ref(false);
+  const showAnswers=computed(()=>g.value?.start!=null && !g.value.submitted && !sending.value &&
+    hasClueData.value && (clock.value<g.value.until || pressing.value));
   const deadline=computed(()=>{
     const state=g.value;
     if(!state)return null;
@@ -229,7 +256,6 @@ function setup() {
     return state.phase==='reveal'&&state.code ? state.until : null;
   });
   const remaining=computed(()=>deadline.value==null?null:Math.max(0,deadline.value-clock.value));
-  const canSubmit=computed(()=>remaining.value==null||remaining.value>0);
   const meterTone=computed(()=>{
     if(!g.value)return '';
     if(g.value.phase==='reveal'&&!g.value.code)return r.value?.correct?'ok':'neutral';
@@ -271,7 +297,7 @@ function setup() {
     syncMeter(now);
     if(deadline.value==null)return;
     const justStarted = state.phase==='play' && clock.value < state.start && now >= state.start;
-    if (justStarted || Math.abs(now - clock.value) >= 60 || now >= deadline.value) clock.value=now;
+    if (justStarted || Math.abs(now - clock.value) >= 32 || now >= deadline.value) clock.value=now;
     if(now<deadline.value) animation=requestAnimationFrame(runClock);
   }
   watch([g, r, started], () => syncMeter(), { flush: 'post' });
@@ -282,18 +308,20 @@ function setup() {
   });
 
   function tell(message, tone = 'error') {
+    const id=++toastId;
     toastTone.value = tone;
     error.value = '';
     clearTimeout(notice);
     nextTick(() => {
+      if(id!==toastId)return;
       error.value = message;
-      notice = setTimeout(() => { if (ready.value) error.value = ''; }, 3100);
+      notice = setTimeout(() => { if (ready.value && toastId===id) error.value = ''; }, 3100);
     });
   }
   async function request(op, params={}, body, signal) {
     const active=['state','watch','act','review'].includes(op);
     const release=active&&(g.value?.release||savedRelease());
-    const url=api+op+'?'+new URLSearchParams({...params,...(release?{battle_release:release}:{})});
+    const url=api+op+'?'+new URLSearchParams({...params,...(op==='state'||op==='watch'?{client}:{}),...(release?{battle_release:release}:{})});
     const replayable=op==='act'&&['ready','answer','next','save','leave'].includes(body?.action);
     return transfer(url,{body,signal,decode:res=>res.json(),retry:replayable||op==='home'||op==='review',
       limit:op==='watch'?17000:replayable?2400:8000});
@@ -321,7 +349,7 @@ function setup() {
     }catch{}
     let h;
     try {
-      [h]=await Promise.all([request('home',{favorite:favoriteId},null,controller.signal),window.UmaSearch.ready()]);
+      h=await request('home',{favorite:favoriteId},null,controller.signal);
     }catch(error){
       if(controller.signal.aborted)return;
       throw error;
@@ -330,11 +358,27 @@ function setup() {
     }
     if(token!==homeRequest)return;
     if(!home.value || h.release!==home.value.release) {
-      index=new Map(h.roster.map(p=>[p.id,p]));
-      searchFn.value=createSelectionSearch(h.roster);
+      index=new Map((h.favorites||[]).map(p=>[p.id,{...p,img:p.av}]));
+      for(const person of h.roster)index.set(person.id,person);
+      searchFn.value=query=>{
+        const q=query.trim().toLowerCase();
+        return h.roster.filter(p=>[p.zh,p.ja,p.en,...(p.aliases||[])].some(n=>n?.toLowerCase().includes(q))).map(row=>({row}));
+      };
     }
-    if(home.value?.accountId!==h.accountId)album.close();
+    if(home.value?.accountId!==h.accountId){
+      album.close(); dismiss(); takeover.value=null;parked.value=null;boardController?.abort();
+      if(home.value)rememberAnswer(null);
+      ranking.value=[]; boardRequest++;loadingBoard.value=false;
+    }
     home.value=h;
+    if(h.activeRelease&&h.active&&!g.value)rememberRelease(h.activeRelease);
+    // The public reading dictionary only enhances album search.
+    if(window.UmaSearch && !searchFn.value?.indexed) {
+      Promise.resolve().then(()=>window.UmaSearch.ready()).then(()=>{
+        if(token!==homeRequest)return;
+        searchFn.value=Object.assign(createSelectionSearch(h.roster),{indexed:true});
+      }).catch(()=>{});
+    }
     // Keep account-state synchronized with server cookie identity so retrying
     // after offline boot never produces split-brain login state.
     const accountUserId = account.user?.id != null ? String(account.user.id) : null;
@@ -349,7 +393,7 @@ function setup() {
     try {
       await (account.sessionError ? refreshSession() : session).then(refresh);
       const inviteCode=new URLSearchParams(location.search).get('room');
-      if(inviteCode&&/^\d{6}$/.test(inviteCode)){tab.value='room';restoreType('room');code.value=inviteCode;}
+      if(inviteCode&&/^\d{6}$/.test(inviteCode)){tab.value='room';restoreType('room');code.value=invitation=inviteCode;}
       if(home.value.active||savedRelease())await recover();
       ready.value=true;
       if(!g.value&&tab.value==='rank')rank();
@@ -363,8 +407,8 @@ function setup() {
     }).catch(()=>tell('账号同步失败'));
   });
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const anyModalOpen = computed(() => Boolean(accountModal.open || album.preview || card.value || cardLoading.value || confirm.value));
-  watch(anyModalOpen, paused => { stage?.setPaused?.(paused); });
+  const anyModalOpen = computed(() => Boolean(accountModal.open || album.preview || card.value || cardLoading.value || confirm.value || takeover.value));
+  watch(anyModalOpen, paused => { stage?.setPaused?.(paused||!menu.value||document.hidden); });
   // Load 3D companion non-blockingly and only when a lobby tab is actually visible.
   watch([()=>pet.value,()=>home.value?.pet?.modelUrl,()=>menu.value],async ([target,url,isMenu],previous,onCleanup)=>{
     const preload=new AbortController();
@@ -394,7 +438,7 @@ function setup() {
         onContextLost:()=>{ if(current===stage){ model.value=false; loadFailed.value=true; } },
       });
       current._modelUrl = url;
-      const id=favorite.value;
+      const id=home.value.pet.companionCharacterId;
       await current.setActors([{id,characterId:id,label:name(id),modelUrl:url,expression:'happy',
         animUrl:companionAnimation}]);
       if(current===stage){
@@ -421,7 +465,7 @@ function setup() {
     if(!Object.hasOwn(titles,mode))return;
     const saved=preference(mode);
     if(formal.includes(saved)||mode==='solo'&&casual.includes(saved))type.value=saved;
-    else if(mode!=='solo'&&casual.includes(type.value))type.value='quote';
+    else if(saved!=null||mode!=='solo'&&casual.includes(type.value))type.value='colors';
   }
   watch(type,t=>{
     if(visual.includes(t))lastVisual=t;
@@ -432,6 +476,8 @@ function setup() {
   function selectGroup(id){type.value=id==='visual'?lastVisual:id;}
   function visit(id) {
     if(busy.value||g.value)return;
+    if(id!=='rank'){boardController?.abort();boardRequest++;loadingBoard.value=false;}
+    if(id!=='room')invitation='';
     dismiss();
     album.close();
     roomError.value='';
@@ -446,8 +492,8 @@ function setup() {
     const nextIdx = event.key === 'Home' ? 0 : event.key === 'End' ? keys.length - 1 :
       (idx + (event.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length;
     onSelect(keys[nextIdx]);
+    const container = event.currentTarget?.parentElement;
     nextTick(() => {
-      const container = event.currentTarget?.parentElement;
       container?.children[nextIdx]?.focus?.();
     });
   }
@@ -526,11 +572,14 @@ function setup() {
         tell(next.featured.includes(id) ? '已设为名片精选' : '已取消精选', 'info');
       }
     }
-    catch{tell('保存失败，请重试');}finally{busy.value=false;}
+    catch{if(home.value?.accountId===expectedAccount)tell('保存失败，请重试');}finally{busy.value=false;}
   }
+  let confirmation;
+  const progressKey=s=>s?[s.id,s.me,s.index,s.phase,!!s.submitted].join('/'):'';
   function ask(action){
     if(!canExit.value||leaving.value)return;
-    pressed=null;
+    candidateCancel();
+    confirmation=progressKey(g.value);
     confirm.value=action;
   }
   function dismiss(){
@@ -541,25 +590,44 @@ function setup() {
     cardRequest++;
   }
   function cancelDialog(){dismiss();}
+  let audioTimer;
   function stop(){
-    if(audio){audio.onended=audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();audio=null;}
+    clearTimeout(audioTimer);
+    if(audio){
+      const old=audio; audio=null;
+      old.onended=old.onerror=old.ontimeupdate=old.onplaying=null;
+      old.pause();old.removeAttribute('src');old.load();
+    }
     playing.value=false;
   }
   function switchLine(i){stop();letter.value=i;}
   async function listen(){
     if(playing.value)return stop();
     if(!line.value?.voiceId)return;
-    const url=api+'voice?'+new URLSearchParams({voice:line.value.voiceId,battle_release:g.value.release});
+    const url=api+'voice?'+new URLSearchParams({id:g.value.id,index:reviewing.value?answerIndex.value:g.value.index,
+      voice:line.value.voiceId,battle_release:g.value.release});
     const current=audio=new Audio(url);
-    current.onended=stop;playing.value=true;
-    const failed=()=>{if(current===audio){stop();tell('暂时无法回听');}};
+    current.onended=()=>{if(audio===current)stop();};playing.value=true;
+    const failed=()=>{if(current===audio){stop();tell('原声暂时无法播放');}};
     current.onerror=failed;
+    let last=-1;
+    const arm=()=>{
+      if(audio!==current||last===current.currentTime)return;
+      last=current.currentTime;
+      clearTimeout(audioTimer); audioTimer=setTimeout(failed,8000);
+    };
+    arm();
+    current.ontimeupdate=current.onplaying=arm;
     try{await current.play();}catch{failed();}
   }
   async function copyFallback(text) {
     if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
+      let timer;
+      try{
+        await Promise.race([navigator.clipboard.writeText(text),
+          new Promise((_,reject)=>{timer=setTimeout(reject,3000);})]);
+        return true;
+      }catch{}finally{clearTimeout(timer);}
     }
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -574,6 +642,7 @@ function setup() {
   }
   async function shareText(text, url, copiedMsg) {
     if (sharing) return;
+    const id=g.value?.id;
     sharing = true;
     try {
       if (navigator.share) {
@@ -586,17 +655,18 @@ function setup() {
         }
       }
       const ok = await copyFallback(url ? text + ' ' + url : text);
+      if(g.value?.id!==id)return;
       if (ok) tell(copiedMsg, 'info');
       else tell('复制失败，请手动分享');
     } catch {
-      tell('分享未完成');
+      if(g.value?.id===id)tell('分享未完成');
     } finally {
       sharing = false;
     }
   }
   function shareDaily(){
     if(!dailyResult.value||g.value.practice)return;
-    const text=`托雷纳识马挑战 ${g.value.date} ${kinds[g.value.type]} ${own.value.total} 分`;
+    const text=`托雷纳识马挑战 ${g.value.date} ${kinds[g.value.type]} ${own.value.total}分`;
     return shareText(text, location.origin+location.pathname, '今日成绩已复制');
   }
   function shareFinal(){
@@ -607,22 +677,69 @@ function setup() {
     return shareText(summary, location.origin+location.pathname, '成绩摘要已复制');
   }
   async function invite(){
-    const url=location.origin+location.pathname+'?room='+g.value.code;
+    const {id,code}=g.value;
+    const url=location.origin+location.pathname+'?room='+code;
     try {
       const ok = await copyFallback(url);
+      if(g.value?.id!==id)return;
       if (ok) tell('邀请链接已复制', 'info');
-      else tell('房间号 ' + g.value.code, 'info');
-    } catch { tell('房间号 ' + g.value.code, 'info'); }
+      else tell('房间号 ' + code, 'info');
+    } catch {if(g.value?.id===id)tell('房间号 ' + code, 'info');}
   }
   // One outstanding watch per tab. A new action supersedes its response.
   function cancelWatch(){
     generation++;watcher?.abort();watcher=null;
     clearTimeout(retryTimer);
   }
+  const pendingKey='identify-pending';
+  function rememberAnswer(action){
+    try {
+      if(action)sessionStorage.setItem(pendingKey,JSON.stringify(action));
+      else sessionStorage.removeItem(pendingKey);
+    }catch{}
+  }
+  function pendingAnswer(next){
+    let action;
+    try{action=JSON.parse(sessionStorage.getItem(pendingKey));}catch{}
+    if(!action)return;
+    if(next?.phase!=='play'||next.submitted||next.id!==action.id||next.index!==action.index||
+       next.me!==action.seat||action.client!==client||action.account!==home.value?.accountId||
+       !next.choices?.includes(action.value)||time()>next.until+350){
+      rememberAnswer(null);
+      return;
+    }
+    return action;
+  }
+  async function takeControl(){
+    const state=takeover.value;
+    if(!state||busy.value)return;
+    busy.value=true;
+    const sent=performance.now();
+    try{
+      const next=await request('act',{}, {action:'takeover',id:state.id,index:state.index,
+        version:state.version,client,phase:state.phase,done:state.submitted});
+      if(takeover.value!==state)return;
+      takeover.value=null;
+      await receive(next,sent);
+    }catch{
+      if(takeover.value!==state)return;
+      await recover();
+      if(takeover.value)tell('进度有变化，请确认后继续');
+    }finally{busy.value=false;}
+  }
+  function deferControl(){takeover.value=null;}
+  function parkDaily(){
+    if(g.value?.mode!=='daily'||g.value.practice||g.value.phase!=='load'||pending.value)return;
+    parked.value=g.value.id;
+    cancelWatch();candidateCancel();stop();dismiss();
+    if(clue.value)URL.revokeObjectURL(clue.value);
+    clue.value=null;painted.value=false;imageError.value=false;g.value=null;
+    tell('首战已保留，开局后一小时内可继续','info');
+  }
   async function follow(){
     const game=g.value;
-    if(!game||(!game.code&&['end','reveal'].includes(game.phase)))return;
-    if(document.hidden || navigator.onLine===false)return;
+    if(!game)return;
+    if(document.hidden)return;
     const token=generation;
     watcher=new AbortController();
     const startedAt=performance.now();
@@ -632,7 +749,7 @@ function setup() {
       recoverAttempts=0;
       // Two tabs belonging to one player can replace each other's watch.
       // A displaced watch carries no change. Do not immediately displace its successor.
-      if(next?.id===game.id && next.version===game.version && performance.now()-startedAt<1000){
+      if(!next?.takeover && next?.id===game.id && next.version===game.version && performance.now()-startedAt<1000){
         retryTimer=setTimeout(()=>{if(token===generation)follow();},1200);
         return;
       }
@@ -640,27 +757,50 @@ function setup() {
     }catch{
       if(token!==generation)return;
       recovering.value=true;
-      if(!document.hidden && navigator.onLine!==false) {
+      if(!document.hidden) {
         retryTimer=setTimeout(()=>{if(token===generation)recover();},600);
       }
     }
   }
   async function receive(next, sent, retryReady=true){
     const prev=g.value;
+    parked.value=null;
     cancelWatch();
     recovering.value=false;
     recoverAttempts=0;
+    if(next?.takeover||next?.ended){
+      const summary=next;
+      if(prev){
+        operation?.abort();operation=null;pending.value='';
+        closeReview(false);stop();candidateCancel();dismiss();revokeOutline();revokeRevealClue();
+        if(clue.value)URL.revokeObjectURL(clue.value);
+        clue.value=null; painted.value=false;g.value=null;
+      }
+      rememberAnswer(null);
+      if(summary.takeover){
+        if(prev)tell('这局已在另一台设备上继续','info');
+        else takeover.value=summary;
+      }else{
+        rememberRelease(null);
+        tell(summary.reason||'本场比赛已结束','info');
+      }
+      ready.value=true;
+      return;
+    }
+    takeover.value=null;
     if(next && prev && prev.id===next.id && next.version<prev.version)return follow();
     const changed=!prev||!next||prev.id!==next.id||prev.index!==next.index;
     if(changed){
-      pressed=null;sending.value=null;
+      candidateCancel();sending.value=null;
       closeReview(false);painted.value=false;imageError.value=false;
       revokeRevealClue();
       if(clue.value){URL.revokeObjectURL(clue.value);clue.value=null;}
       canvas.value?.replaceChildren();
     }
     if(!next){
+      rememberAnswer(null);
       g.value=null;rememberRelease(null);revokeOutline();revokeRevealClue();
+      if(invitation){tab.value='room';code.value=invitation;restoreType('room');}
       if(prev) {
         stop();dismiss();
         if(!leaving.value)tell(prev.phase==='lobby'?'房间已关闭':prev.phase==='load'?'准备超时，已返回首页':'对局已结束','info');
@@ -675,18 +815,22 @@ function setup() {
       if(prev?.id!==next.id)dismiss();
     }
     if(next.phase==='reveal'&&prev?.phase!=='reveal'){
-      pressed=null;switchLine(firstLetter(next.result));
+      candidateCancel();switchLine(firstLetter(next.result));
       const res=next.result;
       announce((res.timeout?'超时':res.correct?'答对了':'答错了')+'，'+name(res.answer)+'，得分 '+res.score);
     }
     if(next.phase==='end'&&prev?.phase!=='end'){
-      stop();
+      candidateCancel();stop();
       const me=next.players?.find(t=>t.id===next.me);
       if(me) announce('本局结束，总分 '+me.total+' 分');
     }
     const at=performance.now();
     if(sent!=null||!prev) {
-      offset=next.now-at+(sent==null?0:Math.min(175,(at-sent)/2));
+      const rtt=sent==null?0:at-sent;
+      if(prev?.id!==next.id||rtt<=bestRtt||Math.abs(next.now-at-offset)>1000){
+        offset=next.now-at+Math.min(175,rtt/2);
+        bestRtt=rtt;
+      }
     } else if (Math.abs((next.now - at) - offset) > 500) {
       // Recover from OS sleep or tab throttling drift on long-lived games.
       offset = next.now - at;
@@ -698,7 +842,12 @@ function setup() {
     );
     if (needPaint) painted.value = false;
     g.value=next;
-    if(!canExit.value)dismiss();
+    if(!canExit.value||confirm.value&&confirmation!==progressKey(next))dismiss();
+    const retained=pendingAnswer(next);
+    if(retained&&!pending.value&&!retained.retried){
+      rememberAnswer({...retained,retried:true});
+      return act('answer',retained.value,retained.ms);
+    }
     ready.value=true;
     if(!animation)runClock();
     syncMeter();
@@ -727,11 +876,17 @@ function setup() {
       }
       if(ticket!==generation)return;
       if(next.phase==='load'&&!next.ready){
+        if(document.hidden)return;
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        if(ticket!==generation||document.hidden)return;
         if(retryReady)return act('ready');
         imageError.value='准备确认失败';
         if(next.code)follow();
         return;
       }
+    }
+    if(ticket===generation && next.phase==='play'&&!next.submitted&&!hasClueData.value){
+      imageError.value='题面不完整，请重新加载';
     }
     if(ticket===generation)follow();
   }
@@ -758,23 +913,24 @@ function setup() {
         } catch {}
       }
       recovering.value=true;
-      if (document.hidden || navigator.onLine === false) return;
+      if (document.hidden) return;
       const delay = Math.min(15000, Math.round(1400 * (1.8 ** Math.min(4, recoverAttempts - 1))));
       retryTimer=setTimeout(()=>{if(token===generation)recover();},delay);
     }
   }
-  async function begin(joinCode,restart=false){
+  async function begin(joinCode,restart=false,practiceDate){
     if(busy.value||g.value||!ready.value||recovering.value||album.preview)return;
+    if(parked.value)return recover();
     busy.value=true;error.value='';roomError.value='';
     if(restart)leaving.value='正在重开';
     let next;
     const sent=performance.now();
     try{
-      next=await request('begin',{}, {rules:2,type:type.value,mode:tab.value,instantResult:true,code:joinCode,favorite:favorite.value,nickname:guestName});
-      code.value='';
+      next=await request('begin',{}, {rules:2,client,preload:true,practiceDate,type:type.value,mode:tab.value,instantResult:true,code:joinCode,favorite:favorite.value,nickname:guestName});
+      code.value=invitation='';
     }catch(e){
-      if (e.status === 409 || savedRelease()) await recover();
-      if(!g.value){
+      if (!e.status || e.status>=500 || e.status === 409 || savedRelease()) await recover();
+      if(!g.value&&!takeover.value){
         const msg = e.status ? e.message : '未能开始，请检查网络';
         if (joinCode) roomError.value = msg;
         else tell(msg);
@@ -801,63 +957,87 @@ function setup() {
     const sent=performance.now();
     let next;
     try{
-      next=await request('act',{}, {action,value,id:game.id,index:game.index,ms},current.signal);
+      next=await request('act',{}, {action,value,id:game.id,index:game.index,ms,
+        client,seat:game.me,phase:game.phase,done:!!game.submitted},current.signal);
     }catch(e){
       if(current!==operation)return;
       operation=null;pending.value='';
+      if(action==='answer'&&e.status&&e.status<500)rememberAnswer(null);
       await recover(action!=='ready');
       if(g.value?.id!==game.id)return;
-      if(action==='leave')tell(e.status?e.message:'退出失败，请重试');
+      if(action==='leave'||action==='save'||action==='rematch')tell(e.status?e.message:'未能完成操作，请重试');
       else if(e.status && !imageError.value && g.value.phase===game.phase && g.value.index===game.index && !g.value.submitted)tell(e.message);
       return;
     }
     if(current!==operation)return;
     operation=null;pending.value='';
+    if(action==='answer')rememberAnswer(null);
     await receive(next,sent);
   }
   // Capture the question and option at press time. Never commit on a synthetic
   // tap landing on newly mounted controls, a drag, or a cancelled gesture.
+  let pressTimer;
+  function eventTime(event) {
+    let ts=event.timeStamp;
+    if(ts>1e12)ts-=performance.timeOrigin;
+    const now=performance.now();
+    return (Number.isFinite(ts)&&ts>0&&ts<=now+1?Math.min(ts,now):now)+offset;
+  }
   function candidateDown(id,event){
-    pressed=event.isPrimary && event.button===0 && observing.value && time()<g.value.until
-      ? {id,round:roundKey.value,pointer:event.pointerId,target:event.currentTarget,
-        x:event.clientX,y:event.clientY,at:time()} : null;
+    if(pressed||!event.isPrimary||event.button!==0||!observing.value||pending.value||confirm.value)return;
+    const at=eventTime(event);
+    if(at<g.value.start||at>=g.value.until)return;
+    pressed={id,round:roundKey.value,pointer:event.pointerId,target:event.currentTarget,
+      x:event.clientX,y:event.clientY,at};
+    pressing.value=true;
+    pressTimer=setTimeout(()=>candidateCancel(),Math.max(0,g.value.until+350-time()));
   }
   function candidateMove(event){
-    if(pressed?.pointer===event.pointerId && Math.hypot(event.clientX-pressed.x,event.clientY-pressed.y)>10)pressed=null;
+    if(pressed?.pointer===event.pointerId && Math.hypot(event.clientX-pressed.x,event.clientY-pressed.y)>10)candidateCancel();
   }
   function candidateCancel(event){
-    if(event?.pointerId==null || event.pointerId===pressed?.pointer)pressed=null;
+    if(event?.pointerId!=null&&event.pointerId!==pressed?.pointer)return;
+    clearTimeout(pressTimer);pressed=null;pressing.value=false;
   }
   function chooseCandidate(id,event){
     if(event.type==='click'){
-      if(!event.detail&&!event.pointerType)answer(id);
+      if(!pressed&&!event.detail&&!event.pointerType)answer(id,eventTime(event));
       return;
     }
     const down=pressed;
-    pressed=null;
+    if(!down||event.pointerId!==down.pointer)return;
+    candidateCancel();
     if(down?.id!==id||down.target!==event.currentTarget||down.round!==roundKey.value||
        event.pointerId!==down.pointer||Math.hypot(event.clientX-down.x,event.clientY-down.y)>10)return;
-    answer(id,Math.max(down.at,time()-350));
+    const rect=down.target.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)return;
+    answer(id,down.at);
   }
   async function answer(value,at=time()){
     if(confirm.value||leaving.value||!started.value||pending.value||sending.value||g.value.submitted||
-       !g.value.choices?.includes(value)||at>=g.value.until)return;
+       !g.value.choices?.includes(value)||at<g.value.start||at>=g.value.until||time()>g.value.until+350)return;
     const attempt=sending.value=Symbol();
-    pressed=null;
+    candidateCancel();
+    const game=g.value, ms=Math.max(0,Math.floor(at-game.start));
+    rememberAnswer({id:game.id,index:game.index,seat:game.me,value,ms,client,account:home.value?.accountId});
     try{
-      await act('answer',value,Math.max(0,Math.floor(at-g.value.start)));
+      await act('answer',value,ms);
     }finally{if(sending.value===attempt)sending.value=null;}
   }
   async function leave(restart=false){
     if(leaving.value||!g.value||(!canExit.value&&g.value.phase!=='end'))return;
+    if(unsaved.value)return tell('成绩还没保存，请重试保存');
+    if(confirm.value&&confirmation!==progressKey(g.value)){dismiss();return recover();}
+    const practiceDate=g.value.mode==='daily'?g.value.date:undefined;
     leaving.value=restart?'正在重开':'正在退出';
-    pressed=null;
+    candidateCancel();
     dismiss();stop();
     try{await act('leave');}finally{leaving.value='';}
-    if(!g.value&&restart)return begin(undefined,true);
+    if(!g.value&&restart)return begin(undefined,true,practiceDate);
   }
   function again(){
     if(!g.value||leaving.value)return;
+    if(unsaved.value)return tell('成绩还没保存，请重试保存');
     if(g.value.code)return act('rematch');
     return leave(true);
   }
@@ -879,6 +1059,7 @@ function setup() {
   async function inspect(i){
     const game=g.value;
     if(game?.phase!=='end'||fetchingReview.value>=0)return;
+    if(time()>=game.until)return tell('五分钟回看时间已到','info');
     reviewScroll=document.querySelector('.review-list')?.scrollTop||0;
     const ctrl=reviewRequest=new AbortController();
     fetchingReview.value=i;
@@ -887,7 +1068,7 @@ function setup() {
     compareFailed.value=false;
     try{
       const isLast = i===game.count-1;
-      const row=isLast?game.result:await request('review',{id:game.id,index:i},null,ctrl.signal);
+      const row=await request('review',{id:game.id,index:i},null,ctrl.signal);
       let imgSrc = null;
       if (isLast && clue.value) {
         imgSrc = clue.value;
@@ -916,7 +1097,7 @@ function setup() {
   }
 
   // Modal focus trap & focus restoration for confirm, card, and album.preview.
-  const localModal = computed(() => Boolean(confirm.value || card.value || album.preview));
+  const localModal = computed(() => Boolean(confirm.value || card.value || album.preview || takeover.value));
   watch(localModal, (open, wasOpen) => {
     if (open && !wasOpen) {
       lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -939,11 +1120,12 @@ function setup() {
 
   // Keep one browser entry for a match or overlay. Browser back follows the
   // same exit rules as the on-screen controls, including the last-round lock.
-  const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value||cardLoading.value||album.page||album.preview));
+  const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value||cardLoading.value||album.page||album.preview||takeover.value));
   function writeEntry(overlay,replace=false){
     const url=new URL(location.href);
     // Keep ?room= until the user joins or switches away from the room tab.
-    if (tab.value !== 'room' || !code.value || g.value) url.searchParams.delete('room');
+    if(invitation)url.searchParams.set('room',invitation);
+    else if(tab.value!=='room'||!code.value||g.value)url.searchParams.delete('room');
     url.searchParams.delete('tab');
     const state={...history.state,identify:overlay?'overlay':'home',tab:tab.value};
     if(replace)history.replaceState(state,'',url);
@@ -981,9 +1163,10 @@ function setup() {
   function back(){
     if(leaving.value)return;
     if(accountModal.open)return closeAccountModal();
+    if(takeover.value)return deferControl();
     if(album.preview){album.closePreview();return;}
-    if(album.page)return album.close();
     if(card.value||cardLoading.value||confirm.value)return cancelDialog();
+    if(album.page)return album.close();
     if(review.value||fetchingReview.value>=0)return closeReview();
     if(!g.value)return;
     if(g.value.phase==='end')return leave();
@@ -1027,7 +1210,7 @@ function setup() {
       if(!e.repeat)back();
       return;
     }
-    if(e.target.matches('input,select,textarea,[contenteditable]')||confirm.value||card.value||cardLoading.value||album.preview)return;
+    if(e.target.matches('input,select,textarea,[contenteditable]')||confirm.value||card.value||cardLoading.value||album.preview||takeover.value)return;
     if((e.key==='r'||e.key==='R') && !e.repeat && (reviewing.value||g.value?.phase==='reveal'||dailyResult.value) && line.value?.voiceId) {
       e.preventDefault();
       listen();
@@ -1035,6 +1218,12 @@ function setup() {
     }
     if(e.key==='Enter'){
       if(e.repeat){e.preventDefault();return;}
+      if(e.target.matches('.answer')){
+        e.preventDefault();
+        const i=Array.from(document.querySelectorAll('.answers button')).indexOf(e.target);
+        if(!pressed&&observing.value&&i>=0)answer(g.value.choices[i],eventTime(e));
+        return;
+      }
       // Never hijack Enter when the user explicitly focused a button or link.
       if(e.target.closest('button,a,[role="button"],summary'))return;
       if(!g.value&&!menu.value)return;
@@ -1057,7 +1246,8 @@ function setup() {
     if(!observing.value||e.repeat)return;
     if(Number.isInteger(choice)&&choice>=0&&choice<4){
       e.preventDefault();
-      return answer(g.value.choices[choice]);
+      if(!pressed)return answer(g.value.choices[choice],eventTime(e));
+      return;
     }
     const list=window.matchMedia('(orientation:landscape) and (max-height:650px)').matches
       ? g.value.type!=='reverse'
@@ -1082,30 +1272,35 @@ function setup() {
     root.classList.toggle('keyboard',h<innerHeight-100||h<330||(h<540&&innerWidth<640));
   }
   function resume(){
-    if(document.hidden||busy.value||pending.value||!ready.value||navigator.onLine===false)return;
+    if(document.hidden||busy.value||pending.value||!ready.value)return;
+    syncTheme();
+    stage?.setPaused?.(anyModalOpen.value||!menu.value);
     size();
     if(g.value||recovering.value)recover();
     else refresh().then(()=>{
-      if(home.value.active&&!g.value)recover();
+      if(home.value.active&&!g.value&&!parked.value)recover();
       else if(tab.value==='rank')rank();
     }).catch(()=>tell('网络连接已断开'));
   }
   function onPageShow(e){if(e.persisted)resume();}
   function onPageHide(){
+    candidateCancel();stop();stage?.setPaused?.(true);
     homeController?.abort();
     cancelWatch();
   }
   function onVisibilityChange(){
     if(document.hidden){
-      stop();
+      candidateCancel();stop();stage?.setPaused?.(true);
       cancelWatch();
     }else resume();
   }
   function onOffline(){
     cancelWatch();
-    if(g.value)recovering.value=true;
+    if(g.value){recovering.value=true;retryTimer=setTimeout(resume,1400);}
   }
   size();
+  dark.addEventListener?.('change',syncTheme);
+  window.addEventListener('storage',syncTheme);
   window.addEventListener('popstate',onPopState);
   document.addEventListener('keydown',onKeyDown);
   window.visualViewport?.addEventListener('resize',size);
@@ -1118,6 +1313,9 @@ function setup() {
   window.addEventListener('offline',onOffline);
 
   onUnmounted(()=>{
+    dark.removeEventListener?.('change',syncTheme);
+    window.removeEventListener('storage',syncTheme);
+    candidateCancel();
     cancelWatch();
     cancelAnimationFrame(animation);
     clearTimeout(notice);
@@ -1148,11 +1346,11 @@ function setup() {
   });
 
   const totalCorrect=computed(()=>g.value?.review?.filter(row=>row.correct).length||0);
-  const spent=ms=>(ms/1000).toFixed(2)+' 秒';
+  const spent=ms=>(ms/1000).toFixed(2)+'秒';
 
   return {
     hall,home,g,clue,tab,type,code,board,shelf,ranking,card,cardLoading,loadingBoard,error,toastTone,roomError,announcement,
-    confirm,busy,pet,model,album,
+    confirm,busy,pet,model,album,showAnswers,pressing,unsaved,takeover,takeControl,deferControl,parkDaily,parked,
     art,fullBodyArt,frame,portraitFailed,retryPortrait,compareFailed,measure,sizeLayer,originalStyle,marker,locate,locatorBox,
     spot,sample,dailyResult,loadFailed,canvas,meterBar,comparison,canCompare,compareId,selectCompare,
     letter,playing,rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,

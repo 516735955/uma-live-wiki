@@ -73,6 +73,14 @@ buildVisual({ type: 'colors', count: 1, seed: 'feedback', feedback(type, answer,
 } });
 assert.ok(feedbackCalls >= 3, 'feedback should be consulted for distractors');
 
+for (const type of TYPES) {
+  assert.deepEqual(
+    buildVisual({ type, count: 10, seed: 'legacy-daily', legacyDaily: true }),
+    buildVisual({ type, count: 10, seed: 'legacy-daily', legacyDaily: true }),
+    `${type} legacy daily draw is deterministic`,
+  );
+}
+
 assert.equal(Object.keys(outfitIndex).length,Object.values(alternates).flat().length);
 for (const [costume, row] of Object.entries(outfitIndex)) {
   const look=alternates[row.owner].find(o=>o.id===costume);

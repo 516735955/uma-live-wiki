@@ -15,10 +15,12 @@ const chinese = /^[\p{Script=Han}]+$/u;
 for (const horse of Object.values(horses)) {
   if(horse.award)assert.match(awardName(horse.award.title),chinese,horse.award.title);
   assert.match(coatName(horse.coat),chinese);
+  for (const race of (horse.starts || horse.races)) {
+    if(race.course && placeName(race.course))assert.match(placeName(race.course), chinese, race.course);
+    assert.match(gradeName(race.grade), chinese, race.grade);
+  }
   for (const race of horse.races) {
     assert.match(raceName(race.name), chinese, race.name);
-    if(race.course)assert.match(placeName(race.course), chinese, race.course);
-    assert.match(gradeName(race.grade), chinese, race.grade);
   }
 }
 assert.equal(raceName('阪神ジュベナイルフィリーズ'),'阪神两岁牝马锦标');
@@ -46,10 +48,11 @@ for (const row of first) {
 }
 const runners = Object.entries(horses);
 function matches(h, hint) {
+  const starts = h.starts || h.races;
   return [
     h.year+' 年出生','毛色为'+coatName(h.coat),'出生于'+h.country+'的'+h.sex,h.month+' 月出生',
-    ...h.races.map(r=>'曾出赛 '+r.distance+' 米的'+r.surface+'分级赛'),
-    ...h.races.map(r=>'曾在'+placeName(r.course)+'出战分级赛'),
+    ...starts.map(r=>'曾出赛 '+r.distance+' 米的'+r.surface+'分级赛'),
+    ...starts.map(r=>'曾在'+placeName(r.course)+'出战分级赛'),
     ...h.races.map(r=>r.date.slice(0,4)+' 年《'+raceName(r.name)+'》'+gradeName(r.grade)+' 第 '+r.place+' 名'),
   ].includes(hint) || hint.replace(/ /g,'').startsWith(h.year+'年'+h.month+'月'+h.day+'日出生');
 }
@@ -79,6 +82,11 @@ assert.deepEqual(
   historyDeck({ count: 30, seed: 'same' }),
   historyDeck({ count: 30, seed: 'same' }),
   'the same seed must reproduce the same daily deck',
+);
+assert.deepEqual(
+  historyDeck({ count: 30, seed: 'legacy-same', legacyDaily: true }),
+  historyDeck({ count: 30, seed: 'legacy-same', legacyDaily: true }),
+  'legacy daily history remains deterministic',
 );
 assert.notDeepEqual(
   historyDeck({ count: 30, seed: 'alpha' }).map(row => row.answer),

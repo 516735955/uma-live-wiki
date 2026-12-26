@@ -55,7 +55,9 @@ function normalized(raw) {
   result.history = (Array.isArray(value.history) ? value.history : []).filter(row => row && typeof row === 'object').slice(-MAX_HISTORY).map(row => ({
     runId: String(row.runId || ''), at: integer(row.at), type: ALL_TYPES.has(row.type) ? row.type : 'profile',
     score: score(row.score), daily: Boolean(row.daily), room: Boolean(row.room), completed: Boolean(row.completed),
-    correct: integer(row.correct), played: integer(row.played), won: Boolean(row.won), bestChain: integer(row.bestChain)
+    correct: integer(row.correct), played: integer(row.played), won: Boolean(row.won), bestChain: integer(row.bestChain),
+    ...(Number.isFinite(row.startedAt) && {startedAt:integer(row.startedAt)}),
+    ...(Number.isFinite(row.elapsed) && {elapsed:integer(row.elapsed)})
   }));
   result.collection = Object.fromEntries(Object.entries(value.collection || {}).filter(([id, row]) => typeof id === 'string' && row && typeof row === 'object').slice(-500).map(([id,row]) => [id, {
     ...row,
@@ -82,7 +84,8 @@ function mergedView(current, legacy) {
   const data = normalized(current);
   const old = normalized(legacy);
   const seen = new Set(data.history.map(row => row.runId));
-  data.history = [...old.history.filter(row => !seen.has(row.runId)), ...data.history].slice(-MAX_HISTORY);
+  data.history = [...old.history.filter(row => !seen.has(row.runId)).map(row=>({...row,legacy:true})), ...data.history]
+    .sort((a,b)=>a.at-b.at || a.runId.localeCompare(b.runId)).slice(-MAX_HISTORY);
   for (const [id, row] of Object.entries(old.collection)) {
     const next = data.collection[id];
     if (!next) { data.collection[id] = row; continue; }
@@ -179,6 +182,13 @@ function createRecords(options = {}) {
   const version = integer(options.identifyVersion ?? options.recordVersion ?? SCORE_VERSION, 1, SCORE_VERSION);
   const profileKey = version === SCORE_VERSION ? 'identifyV2' : 'identify';
   const feedbackCache = new Map();
+  const identities = new Map((store.identificationFavorites?.() || []).map(row=>[row.id,row.av]));
+  function publicIdentity(user) {
+    const avatar = user?.avatarKind==='upload' && /^[a-f0-9]{32}\.webp$/i.test(user.avatarValue)
+      ? '/api/account/avatar/'+user.avatarValue
+      : user?.avatarKind==='character' ? identities.get(user.avatarValue) : '';
+    return {nickname:user?.nickname || '',characterId:user?.oshi || '',avatar:avatar || identities.get(user?.oshi) || ''};
+  }
   function read(id) { return store.identificationProfile(id, profileKey); }
   function readLegacy(id) {
     if (version !== SCORE_VERSION || typeof store.identificationProfile !== 'function') return blank();
@@ -187,10 +197,10 @@ function createRecords(options = {}) {
   function view(id) { return mergedView(read(id), readLegacy(id)); }
   function transaction(id, operation) {
     let output;
-    store.syncProfile(id, profile => {
+    store.syncProfile(id, (profile,receipt) => {
       profile.stats ??= {};
       const data = normalized(profile.stats[profileKey]);
-      output = operation(data,profile.stats.identify);
+      output = operation(data,profile.stats.identify,receipt);
       if (output?.save === false) return null;
       profile.stats[profileKey] = data;
       return profile;
@@ -201,9 +211,10 @@ function createRecords(options = {}) {
     const id = account(input.accountId), type = input.type, runId = run(input.runId);
     if (!id || !FORMAL_TYPES.includes(type) || !runId || input.room) return false;
     const day = dateAt(input.startedAt ?? input.at ?? now()), key = `${day}:${type}:${runId}`;
-    return transaction(id, data => {
+    return transaction(id, (data,legacy,receipt) => {
       const sameDay = Object.keys(data.reservations).some(value => value.startsWith(`${day}:${type}:`));
       if (sameDay || Object.hasOwn(data.daily[day] || {}, type)) return { save: false, value: false };
+      if(input.snapshot && receipt)input.snapshot(receipt);
       data.reservations[key] = { runId };
       trimDays(data, day);
       return true;
@@ -215,7 +226,10 @@ function createRecords(options = {}) {
     const at = integer(input.finishedAt ?? now()), startedAt = integer(input.startedAt ?? at), day = dateAt(startedAt);
     const formal = FORMAL_TYPES.includes(type), daily = Boolean(input.daily) && formal && !input.practice && !input.room;
     const points = integer(input.score,0,daily?1000:10000), rounds = Array.isArray(input.rounds) ? input.rounds : [];
-    return transaction(id, (data,legacy) => {
+    return transaction(id, (data,legacy,receipt) => {
+      const receiptKey = 'receipt:'+profileKey+':'+id+':'+runId;
+      const original = receipt?.get(receiptKey,now());
+      if (original) return {save:false,value:original};
       if (data.history.some(row => row.runId === runId)) return { save: false, value: publicProfile(data, at) };
       const reservation = `${day}:${type}:${runId}`;
       if (daily && !data.reservations[reservation]) return {save:false,value:null};
@@ -236,6 +250,9 @@ function createRecords(options = {}) {
         }
       }
       const row = { runId, at, type, score: points, daily, room: Boolean(input.room), completed: true, correct, played: rounds.length, won: Boolean(input.room && input.won), bestChain };
+      row.startedAt = startedAt;
+      if (rounds.length && rounds.every(r=>Number.isFinite(r?.elapsed)))
+        row.elapsed = rounds.reduce((sum,r)=>sum+integer(r.elapsed),0);
       data.history.push(row);
       const contributes = formal && !input.room;
       if (contributes) {
@@ -260,18 +277,20 @@ function createRecords(options = {}) {
           const item={id:characterId};
           if (VISUAL_TYPES.includes(type)) {
             if (!parts.has(type)) { parts.add(type); item.part=type; }
-            const costumeId=round.costumeId == null ? 'school' : String(round.costumeId);
-            if (!outfits.has(costumeId)) {
-              outfits.add(costumeId);
-              item.outfit=costumeId;
+            if (round.costumeId != null && String(round.costumeId)) {
+              const costumeId=String(round.costumeId);
+              if (!outfits.has(costumeId)) {
+                outfits.add(costumeId);
+                item.outfit=costumeId;
+              }
+              lastByPart[type]=costumeId;
             }
-            lastByPart[type]=costumeId;
           }
           if (!previous || item.part || item.outfit) discoveries.push(item);
           data.collection[characterId] = { seen: at, correct: true, parts:[...parts], outfits:[...outfits], lastByPart };
         }
       }
-      data.history = data.history.slice(-MAX_HISTORY);
+      data.history = data.history.sort((a,b)=>a.at-b.at || a.runId.localeCompare(b.runId)).slice(-MAX_HISTORY);
       data.bestStreak = Math.max(data.bestStreak, bestChain, peakRunning);
       data.currentStreak = running;
       if (input.room) { data.roomWinStreak = input.won ? data.roomWinStreak + 1 : 0; data.bestRoomWinStreak = Math.max(data.bestRoomWinStreak, data.roomWinStreak); }
@@ -282,21 +301,33 @@ function createRecords(options = {}) {
       const prior=data.badges;
       data.badges = badgesFor(data); trimDays(data, day);
       const result=publicProfile(data,at);
-      return {...result,earned:data.badges.filter(b=>!prior.includes(b)),best,
+      const response = {...result,earned:data.badges.filter(b=>!prior.includes(b)),best,
         discoveries,gain:result.points-before,collected:Object.keys(data.collection).length-oldCount};
+      receipt?.put(receiptKey,now()+2*86400000,response);
+      return response;
     });
   }
   function profile(id) {
     const data = view(account(id));
     const result = publicProfile(data, now());
     return { ...result, typeScores: typeScores(data), winStreak: data.currentStreak, roomWinStreak: data.roomWinStreak,
-      history: data.history.map(({ runId, at, type, score, daily, room, completed, correct, played, won, bestChain }) => ({ runId, at, type, score, daily, room, completed, correct, played, won, bestChain })),
+      records: Object.fromEntries(FORMAL_TYPES.map(type=>[type,{best:data.types[type].best,week:data.bestSevenDayByType[type]}])),
+      history: data.history,
       collection: Object.keys(data.collection), discoveries:data.collection, badges: data.badges, featured: data.featured };
   }
+  const cardCache = new Map();
+  let cardRevision;
   function card(id) {
     const user = options.battlePlayers?.([id])?.[0] || {};
-    const result = profile(id);
-    return { accountId: account(id), nickname: user.nickname || '', characterId: user.oshi || '', level: result.level, points: result.points, domains: result.domains, badges: result.badges.filter(key => result.featured.includes(key)).slice(0, 3) };
+    const revision = store.identifyRevision?.();
+    if (revision == null || revision!==cardRevision) { cardCache.clear(); cardRevision=revision; }
+    if (!cardCache.has(id)) {
+      const data = normalized(read(account(id)));
+      const {level,points,domains} = publicProfile(data,now());
+      if(cardCache.size>=256)cardCache.delete(cardCache.keys().next().value);
+      cardCache.set(id,{level,points,domains,badges:data.featured.filter(key=>data.badges.includes(key)).slice(0,3)});
+    }
+    return { accountId: account(id), ...publicIdentity(user), ...cardCache.get(id) };
   }
   // Only the numerical standings are stable. Resolve names and favorites for
   // the visible rows at request time, including after a profile edit.
@@ -337,7 +368,7 @@ function createRecords(options = {}) {
     const users = new Map((options.battlePlayers?.(visible.map(row=>row.accountId)) || []).map(user=>[String(user.id),user]));
     return visible.map(row=>{
       const user = users.get(row.accountId);
-      return {...row,nickname:user?.nickname || '',characterId:user?.oshi || ''};
+      return {...row,...publicIdentity(user)};
     });
   }
   function feature(id, ids) {
@@ -361,7 +392,9 @@ function createRecords(options = {}) {
       stage: row?.stage ?? (input.type==='history'?Math.min(5,1+Math.floor(row.elapsed/4000)):0),
       offered: (input.question.choices||[]).filter(id=>typeof id==='string'&&id!==question),
     }));
-    return store.observeIdentify({ ...input, question, rows });
+    const source = ['guest','daily'].includes(input.source) ? input.source+'-' : '';
+    const event=input.runId && Number.isInteger(input.index) ? input.runId+':'+input.index : null;
+    return store.observeIdentify({ type:source+input.type, question, rows, event, at:now() });
   }
   function feedback(type, correctId, distractorId) {
     if (typeof store.readIdentifyFeedback !== 'function') return 0;

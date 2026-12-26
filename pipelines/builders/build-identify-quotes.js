@@ -1,7 +1,8 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
-const base=path.resolve(__dirname,'../../data/sources');
+const candidateRoot=path.resolve(process.argv[2] || path.resolve(__dirname,'../../data'));
+const base=path.join(candidateRoot,'sources');
 const {voices}=require(path.join(base,'battle/voice-manifest.json'));
 const {playableUma}=require(path.join(base,'battle/allowlists.json'));
 const characters=JSON.parse(fs.readFileSync(path.join(base,'characters/character-index-data.js'),'utf8')
@@ -17,6 +18,15 @@ const clean=s=>s?.replace(/<[^>]*>/g,'').replace(/\s+/g,' ').replace(/(?<=[^\x00
 const aliases=/マヤ|Maya|テイオー|帝王|マックイーン|麦昆|ターボ|涡轮|ルドルフ|鲁道夫|ゴルシ|小金船|マチタン|诗歌剧|スペさん|エルさん|(?<![ァ-ヴー])エル(?![ァ-ヴー])|小鹰|カレン|机伶|飞鹰子|バーボン|波旁|小特|小草|阿船|黄金船|オグリ|小栗|小玉|オペラオー|オペラさん|パーマー|タンホイザ|スカーレット|スカイさん|スカイちゃん|キタちゃん|キタサン|トウカイ|チケゾー|ネイチャ|バクシンオー|ゴールドシップ|ブルボン|ボーノ|ウオッカ|エアグルーヴ|アグネス|エアシャカール|シャカール|ドーベル|グルーヴ|シンボリ|ハヤヒデ|ダスカ|ゼファー|メジロ|目白|素质|鲁铎|好歌剧|皇帝|东商|大和|特别周|铃鹿|西野花|小北|小钻|神鹰|ヒシアマ|ハルウララ|ローレル/i;
 const bank={};
 const seen=new Set();
+const seenIds=new Set();
+const assetsRoot=process.env.UMA_BATTLE_ASSETS_DIR ? path.resolve(process.env.UMA_BATTLE_ASSETS_DIR) : null;
+function checkAudio(asset,id) {
+  if (!assetsRoot) return;
+  const file=path.resolve(assetsRoot,asset);
+  if (!file.startsWith(assetsRoot+path.sep) || !fs.statSync(file,{throwIfNoEntry:false})?.isFile())
+    throw Error(`Missing voice asset ${id}: ${asset}`);
+  if (fs.statSync(file).size < 32) throw Error(`Empty voice asset ${id}: ${asset}`);
+}
 for(const id of playableUma){
   const list=[];
   for(const r of voices){
@@ -26,12 +36,22 @@ for(const id of playableUma){
     const ja=clean(r.japanese),zh=clean(r.chinese);
     const short=['v-1075-53651','v-1138-83245','v-1140-83282'].includes(r.id);
     if(!ja||!zh||ja===zh||(!short&&(ja.length<16||zh.length<9))||Math.max(ja.length,zh.length)>66||ja.length+zh.length>114)continue;
-    if(exclude.test(ja+zh)||aliases.test(ja+zh)||names.some(n=>ja.includes(n)||zh.includes(n))||seen.has(ja))continue;
+    if(exclude.test(ja+zh)||aliases.test(ja+zh)||names.some(n=>ja.includes(n)||zh.includes(n))||seen.has(ja)||seen.has(zh))continue;
+    if (seenIds.has(r.id)) throw Error(`Duplicate voice id ${r.id}`);
+    checkAudio(r.audio_path,r.id);
     seen.add(ja);
+    seen.add(zh);
+    seenIds.add(r.id);
     list.push({id:r.id,ja,zh,asset:r.audio_path});
   }
   if(!list.length)throw Error('No lines: '+id);
   bank[id]=list.sort((a,b)=>b.ja.length-a.ja.length).slice(0,18);
 }
-fs.writeFileSync(path.join(base,'battle/identify-voice-lines.json'),JSON.stringify(bank)+'\n');
-console.log(Object.keys(bank).length,'speakers,',Object.values(bank).flat().length,'bilingual lines');
+const output=path.join(base,'battle/identify-voice-lines.json');
+const temp=fs.mkdtempSync(path.join(path.dirname(output),'.identify-quotes-'));
+try {
+  const staged=path.join(temp,path.basename(output));
+  fs.writeFileSync(staged,JSON.stringify(bank)+'\n',{mode:0o644,flag:'wx'});
+  fs.renameSync(staged,output);
+} finally { fs.rmSync(temp,{recursive:true,force:true}); }
+console.log(Object.keys(bank).length,'speakers,',Object.values(bank).flat().length,'bilingual lines',assetsRoot?'with audio checks':'');

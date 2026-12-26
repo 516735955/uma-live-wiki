@@ -283,6 +283,28 @@ function jsonRuntime(file) {
     fail(503, 'storage_busy');
   }
   return {
+    readIdentifyState(key, at) {
+      const row = read().identifyState?.[key];
+      return row && row.expires > at ? row : null;
+    },
+    writeIdentifyState(key, at, expires, value, expectedRev) {
+      let result;
+      update(data => {
+        const rows = data.identifyState ??= {};
+        const row = rows[key];
+        result = null;
+        if ((row?.expires > at ? row.rev : null) !== expectedRev) return;
+        if (value == null) { delete rows[key]; result = true; }
+        else { result = randomUUID(); rows[key] = { rev: result, expires, value }; }
+      });
+      return result;
+    },
+    purgeIdentifyState(at) {
+      update(data => {
+        for (const [key,row] of Object.entries(data.identifyState || {}))
+          if (row.expires <= at) delete data.identifyState[key];
+      });
+    },
     observeIdentify(input = {}) {
       const type = typeof input.type === 'string' && /^[a-z][a-z0-9_-]{0,31}$/.test(input.type) ? input.type : '';
       const question = typeof input.question === 'string' && /^[A-Za-z0-9._:-]{1,160}$/.test(input.question) ? input.question : '';
@@ -290,6 +312,11 @@ function jsonRuntime(file) {
       if (!type || !question || !rows.length) return false;
       update(data => {
         data.identifyFeedback ??= {};
+        if (input.event) {
+          const key='seen:'+input.event;
+          if (data.identifyState?.[key]?.expires>input.at) return;
+          (data.identifyState??={})[key]={rev:randomUUID(),expires:input.at+86400000,value:true};
+        }
         for (const row of rows) {
           if (!row || typeof row !== 'object') continue;
           const stage = Math.max(0, Math.min(5, Math.round(Number(row.stage) || 0)));
@@ -413,7 +440,20 @@ function jsonRuntime(file) {
       update(data => {
         data.profiles ??= {};
         const previous = mergeProfile(data.profiles[id]);
-        profile = data.profiles[id] = typeof incoming === 'function' ? incoming(previous) : mergeProfile(previous, incoming);
+        const receipt = {
+          get(key,at) {
+            const row = data.identifyState?.[key];
+            return row?.expires > at ? row.value : null;
+          },
+          put(key,expires,value) {
+            const rev=randomUUID();
+            (data.identifyState ??= {})[key] = {rev,expires,value};
+            return rev;
+          },
+        };
+        const next = typeof incoming === 'function' ? incoming(previous, receipt) : mergeProfile(previous, incoming);
+        if (next) data.profiles[id] = next;
+        profile = next || previous;
       });
       return profile;
     },
@@ -462,6 +502,10 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     );
     CREATE INDEX IF NOT EXISTS battle_paused_player_expires ON battle_paused (player, expires);
     CREATE INDEX IF NOT EXISTS battle_paused_expires ON battle_paused (expires);
+    CREATE TABLE IF NOT EXISTS identify_state (
+      key TEXT PRIMARY KEY, rev TEXT NOT NULL, expires INTEGER NOT NULL, payload TEXT NOT NULL
+    ) WITHOUT ROWID;
+    CREATE INDEX IF NOT EXISTS identify_expiry ON identify_state (expires);
   `);
   const score = db.prepare('INSERT OR IGNORE INTO battle_scores VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
   // All legacy keys for the same division compete before the public row limit.
@@ -510,6 +554,10 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     }
     db.exec('BEGIN IMMEDIATE');
     try {
+      if (input.event && !newState.run('seen:'+input.event,randomUUID(),input.at+86400000,'true',input.at).changes) {
+        db.exec('ROLLBACK');
+        return false;
+      }
       for (const [stage, row] of grouped) {
         const old = db.prepare('SELECT wrong,offered FROM identify_feedback WHERE type=? AND question=? AND stage=?').get(type, question, stage);
         const wrong = old ? JSON.parse(old.wrong) : {};
@@ -657,7 +705,26 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     'AND (? IS NULL OR run_id=?) ORDER BY expires DESC LIMIT 1');
   const takePaused = db.prepare('DELETE FROM battle_paused WHERE player=? AND run_id=? AND expires>? RETURNING payload');
   const purgePaused = db.prepare('DELETE FROM battle_paused WHERE expires<=?');
+  const activeState = db.prepare('SELECT rev,expires,payload FROM identify_state WHERE key=? AND expires>?');
+  const newState = db.prepare(`INSERT INTO identify_state VALUES (?,?,?,?)
+    ON CONFLICT(key) DO UPDATE SET rev=excluded.rev,expires=excluded.expires,payload=excluded.payload
+    WHERE identify_state.expires<=?`);
+  const replaceState = db.prepare('UPDATE identify_state SET rev=?,expires=?,payload=? WHERE key=? AND rev=? AND expires>?');
+  const removeState = db.prepare('DELETE FROM identify_state WHERE key=? AND rev=?');
+  const expireState = db.prepare('DELETE FROM identify_state WHERE expires<=?');
   return {
+    readIdentifyState(key, at) {
+      const row = activeState.get(key,at);
+      return row ? { rev:row.rev, expires:row.expires, value:JSON.parse(row.payload) } : null;
+    },
+    writeIdentifyState(key, at, expires, value, expectedRev) {
+      if (value == null) return removeState.run(key,expectedRev).changes ? true : null;
+      const rev = randomUUID(), payload = JSON.stringify(value);
+      const result = expectedRev == null ? newState.run(key,rev,expires,payload,at)
+        : replaceState.run(rev,expires,payload,key,expectedRev,at);
+      return result.changes ? rev : null;
+    },
+    purgeIdentifyState(at) { expireState.run(at); },
     pauseSolo(player, expires, summary, payload) {
       pause.run(String(summary.runId), String(player), Number(expires), JSON.stringify(summary), JSON.stringify(payload));
     },
@@ -764,7 +831,19 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       try {
         const previous = profile(id);
         const prevIdentify = JSON.stringify([previous.stats?.identify ?? null, previous.stats?.identifyV2 ?? null]);
-        const merged = typeof incoming === 'function' ? incoming(previous) : mergeProfile(previous, incoming);
+        // A result receipt commits with its profile, including when a process
+        // stops before sending the HTTP response.
+        const receipt = {
+          get(key, at) {
+            const row = activeState.get(key,at);
+            return row ? JSON.parse(row.payload) : null;
+          },
+          put(key,expires,value) {
+            const rev=randomUUID();
+            return newState.run(key,rev,expires,JSON.stringify(value),expires).changes?rev:null;
+          },
+        };
+        const merged = typeof incoming === 'function' ? incoming(previous, receipt) : mergeProfile(previous, incoming);
         if (!merged) {
           db.exec('ROLLBACK');
           return previous;
@@ -1235,6 +1314,10 @@ function createStore(dataDir, options = {}) {
       return [...characterCatalog()].filter(([id]) => rosterRules.canPlay(id))
         .map(([, row]) => ({ ...row.roster, img: row.illustration }));
     },
+    identificationFavorites() {
+      return [...characterCatalog().values()].filter(row => row.isUma)
+        .map(({roster:{id,zh,av}}) => ({id,zh,av}));
+    },
     rebuild(config,r) {
       if (!Array.isArray(r.expected) || !Number.isFinite(r.clip?.at)) fail(404,'audio_unavailable');
       const rows = recordings(config.mode);
@@ -1311,6 +1394,10 @@ function createStore(dataDir, options = {}) {
     hasIdentifyProfile: (id, key = 'identify') => persist().hasIdentifyProfile?.(id, key) ?? persist().identifyAccounts(key).includes(String(id)),
     identificationRows: key => persist().identificationRows?.(key),
     identificationProfile: (id, key = 'identify') => persist().profile(id).stats[key],
+    readIdentifyState: (key, at) => persist().readIdentifyState(key, at),
+    writeIdentifyState: (key, at, expires, value, expectedRev = null) =>
+      persist().writeIdentifyState(key, at, expires, value, expectedRev),
+    purgeIdentifyState: at => persist().purgeIdentifyState(at),
     observeIdentify: input => persist().observeIdentify?.(input) ?? false,
     readIdentifyFeedback: type => persist().readIdentifyFeedback?.(type) ?? [],
     revision: () => persist().revision?.(),
@@ -1329,6 +1416,7 @@ function createStore(dataDir, options = {}) {
     profile(id) {
       const profile = persist().profile(id);
       delete profile.stats.identify;
+      delete profile.stats.identifyV2;
       profile.stats.ability = persist().ability(id);
       return profile;
     },

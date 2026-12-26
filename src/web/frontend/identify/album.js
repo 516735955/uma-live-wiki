@@ -37,12 +37,15 @@ export function useAlbum({home,g,r,hero,answerIndex,reviewing,request,find,tell}
     const rows=query.value.trim()?find(query.value).map(hit=>hit.row):home.value.roster;
     return rows.filter(c=>mode.value==='all'||(mode.value==='found')===!!unlocked.value[c.id]);
   });
-  const outfits=computed(()=> (albums.value?.outfits||[]).map(o=>({
-    ...o,
-    got:entry.value.outfits?.includes(String(o.id)),
-    thumb:sticker(albums.value.photos,String(o.id))?.url||o.full,
-    image:sticker(albums.value.photos,String(o.id))?.url||o.full,
-  })));
+  // The detail shelf is a record of discoveries, rather than a catalogue of
+  // locked previews.  Keep the server's outfit order, but expose only outfits
+  // that this account has actually earned.  This also prevents a thumbnail
+  // endpoint from leaking an undiscovered costume through the disabled card.
+  const outfits=computed(()=> (albums.value?.outfits||[]).flatMap(o=>{
+    if(!Array.isArray(entry.value.outfits)||!entry.value.outfits.some(id=>String(id)===String(o.id)))return [];
+    const image=sticker(albums.value.photos,String(o.id))?.url||o.full;
+    return [{...o,got:true,thumb:image,image}];
+  }));
   const sample=ref(0), zoom=ref(false);
   const demoFrame=computed(()=>demoRatio.value?{
     aspectRatio:String(demoRatio.value),
@@ -121,9 +124,9 @@ export function useAlbum({home,g,r,hero,answerIndex,reviewing,request,find,tell}
     try{
       const ex=await request('example',{type,...(character&&{character})},null,ctrl.signal);
       if(!ctrl.signal.aborted && Vue.toRaw(preview.value)===ticket)preview.value={kind:'demo',type,character,...ex};
-    } catch {
+    } catch (error) {
       if(ctrl.signal.aborted || Vue.toRaw(preview.value)!==ticket)return;
-      preview.value=null;tell('示例加载失败，请重试');
+      preview.value=null;tell(error.status===409&&character?error.message:'示例加载失败，请重试');
     }
   }
   function close(){

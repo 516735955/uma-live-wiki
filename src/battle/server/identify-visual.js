@@ -12,14 +12,13 @@ const {visual:TYPES} = require('../../web/frontend/identify/rules.js');
 
 const root = process.env.UMA_CHARACTER_ASSETS_DIR || '/var/www/umamusume/shared/character_assets';
 const school = id => '/media/characters/illustrations/'+id+'.png';
-// This optional cache is generated on the authorized Wiki server from the
-// isolated WebP layers. It is intentionally not part of the release package:
-// the server can regenerate it when the image set changes, while local/dev
-// installs safely retain the box-based fallback below.
+// Release-local descriptors follow the matching layers across slot switches.
+// Older installations can use the shared descriptor file or box geometry.
 let visualDescriptors = Object.create(null);
 try {
+  const local=path.resolve(__dirname,'../../../data/generated/identify-visual-descriptors.json');
   const descriptorPath = process.env.UMA_IDENTIFY_VISUAL_DESCRIPTORS ||
-    path.join(root, 'identify-visual-descriptors.json');
+    (fs.existsSync(local)?local:path.join(root, 'identify-visual-descriptors.json'));
   if (fs.existsSync(descriptorPath)) {
     const parsed = JSON.parse(fs.readFileSync(descriptorPath, 'utf8'));
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) visualDescriptors = parsed;
@@ -27,25 +26,29 @@ try {
 } catch { /* Optional cache is advisory; never prevent the game from starting. */ }
 const descriptorFor = asset => {
   const value = visualDescriptors[asset];
-  return Array.isArray(value) ? value : (Array.isArray(value?.vector) ? value.vector : null);
+  const vector=Array.isArray(value)?value:value?.vector;
+  return Array.isArray(vector) && vector.length===(asset.includes('silhouette/')?320:136)
+    && vector.every(n=>Number.isFinite(n)&&n>=0&&n<=510) ? vector : null;
 };
 let approvedAssets = null;
 try {
   const manifestPath = path.join(root, 'manifest.json');
   if (fs.existsSync(manifestPath)) {
     const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-    if (Array.isArray(parsed?.entries)) {
-      approvedAssets = new Set(parsed.entries.filter(e => e?.path && e.approved !== false).map(e => String(e.path)));
+    const entries=Object.values(parsed?.entries||{});
+    if (entries.length) {
+      approvedAssets = new Map(entries.filter(e => e?.path && e.approved !== false &&
+        e.category==='stand' && e.char_ids?.length===1).map(e => [e.path,e.char_ids[0]]));
     }
   }
-} catch { /* Fall back to on-disk existence check when manifest is unavailable. */ }
+} catch { /* The release's curated outfit and owner lists remain authoritative. */ }
 
 // Resolve optional shared art once per release. The character draw is
 // independent of how many outfits the character owns and of variant order.
 const wardrobe = new Map(playableUma.map(id=>[id,[
   {id:'school',name:'特雷森制服',full:school(id),...(uniforms[id]||{})},
   ...(alternates[id]||[]).filter(o=>outfitIndex[o.id]?.owner===id &&
-    fs.existsSync(path.join(root,o.path)) && (!approvedAssets || approvedAssets.has(o.path))).map(o=>({
+    fs.existsSync(path.join(root,o.path)) && (!approvedAssets || approvedAssets.get(o.path)===id)).map(o=>({
     ...o,full:'/api/character-gallery/image?path='+encodeURIComponent(o.path)
   }))
 ]]));
@@ -57,7 +60,10 @@ const pools = new Map(TYPES.map(type=>{
     for(const {id,name,full,colors,samples} of looks){
       const base={costumeId:id,outfit:name,full};
       if(type==='colors'){
-        if(Array.isArray(colors) && colors.length) entries.push({...base,colors,samples});
+        if(colors?.length===7 && samples?.length===7 &&
+          colors.every(c=>/^#[a-f0-9]{6}$/i.test(c)) &&
+          samples.every(pair=>pair.length===2 && pair.every(n=>Number.isFinite(n)&&n>=0&&n<=1)))
+          entries.push({...base,colors,samples});
       }else if(id==='school'){
         const box = provenance[owner]?.[type]?.box;
         const asset=type+'/'+owner+'.webp';
@@ -114,6 +120,45 @@ function descriptorSimilarity(type,left,right){
   }
   return value;
 }
+
+// A character with several outfits is still one possible answer. Estimate
+// expected appearances by averaging over approved looks and the same 2/5/3
+// difficulty mix that is used for a normal deck.
+const exposureByType=new Map();
+function exposureFor(type){
+  if(exposureByType.has(type))return exposureByType.get(type);
+  const pool=pools.get(type), groups=[], bias=new Map();
+  for(const [answer,looks] of pool)for(const target of looks){
+    const rows=[];
+    for(const id of pool.keys()){
+      if(id===answer)continue;
+      const look=chooseLook(type,id,target,false,()=>.5);
+      rows.push({id,similarity:descriptorSimilarity(type,look,target)});
+    }
+    rows.sort((a,b)=>b.similarity-a.similarity);
+    for(const [size,weight] of [[10,.2],[7,.5],[4,.3]])
+      groups.push({ids:rows.slice(0,size).map(row=>row.id), weight:weight/looks.length});
+  }
+  // Balance the three available seats, accounting for the fact that even
+  // a very rare neighbour can occupy only one seat in a given quartet.
+  for(let pass=0;pass<12;pass++){
+    const counts=new Map();
+    for(const {ids,weight} of groups){
+      const selected=ids.map(id=>({id,value:1/(1+Math.exp(bias.get(id)||0))}));
+      let total=selected.reduce((sum,x)=>sum+x.value,0);
+      for(let i=0;i<4;i++){
+        const scale=3/total;
+        total=0;
+        for(const row of selected){row.value=Math.min(1,row.value*scale);total+=row.value;}
+      }
+      for(const {id,value} of selected)counts.set(id,(counts.get(id)||0)+value*weight);
+    }
+    for(const id of pool.keys())bias.set(id,Math.max(-5,Math.min(5,
+      (bias.get(id)||0)+.35*((counts.get(id)||0)-3))));
+  }
+  exposureByType.set(type,bias);
+  return bias;
+}
 function compareDescriptors(type,left,right){
   if(type!=='colors' && left?.descriptor?.length && right?.descriptor?.length){
     const length=Math.min(left.descriptor.length,right.descriptor.length);
@@ -148,8 +193,17 @@ function feedbackAdjustment(feedback,type,answer,candidate){
   if(!Number.isFinite(value))return 0;
   return Math.max(0,Math.min(1,value))*.045;
 }
+// Shuffle first to avoid roster-order ties. Only re-order eligible neighbours.
+function balancedDistractors(type,rows,random,exposure){
+  const counts=exposureFor(type);
+  const pool=rows.map(row=>({row,priority:(counts.get(row.id)||0)+2*(exposure.get(row.id)||0)
+    -row.feedback*20+random()*3}));
+  const chosen=pool.sort((a,b)=>a.priority-b.priority).slice(0,3).map(x=>x.row);
+  for(const row of chosen)exposure.set(row.id,(exposure.get(row.id)||0)+1);
+  return chosen;
+}
 
-function buildVisual({type,count=10,seed,uniformOnly=false,feedback}={}){
+function buildVisual({type,count=10,seed,uniformOnly=false,feedback,legacyDaily=false,balance=count===10}={}){
   const pool=pools.get(type);
   if(!pool)throw new TypeError('Unknown visual question');
   const rnd=rng(seed);
@@ -164,9 +218,10 @@ function buildVisual({type,count=10,seed,uniformOnly=false,feedback}={}){
   // The shuffle is complete. Keep its seeded stream for costumes so a
   // deployment cannot change today's already issued illustration.
   const answers=ordered.slice(0,count);
-  const mix=rng('options:'+seed);
+  const mix=rng('options:'+seed), neighbours=rng('neighbours:'+seed);
   const tiers=count===10?shuffle([0,0,1,1,1,1,1,2,2,2],mix):[];
   const issued=new Set();
+  const exposure=new Map();
   return answers.map((answer,questionIndex)=>{
     const options=poolFor(type,answer);
     const chosen = uniformOnly
@@ -176,14 +231,17 @@ function buildVisual({type,count=10,seed,uniformOnly=false,feedback}={}){
     const visual=asset?{kind:'layer',asset}:{kind:'swatches',colors};
     const ranked=ordered.filter(id=>id!==answer).map(id=>{
       const look=chooseLook(type,id,chosen,uniformOnly,mix);
-      return {id,look,similarity:descriptorSimilarity(type,look,chosen)+feedbackAdjustment(feedback,type,answer,id)};
+      const similarity=descriptorSimilarity(type,look,chosen);
+      return {id,look,similarity,feedback:feedbackAdjustment(feedback,type,answer,id)};
     }).sort((a,b)=>b.similarity-a.similarity);
     // Choose among close neighbours, varying the quartet instead of binding
     // the same three names to an answer on every draw.
     const tier=tiers[questionIndex]??1;
     const fresh=count===10?ranked.filter(row=>!issued.has(row.id)):ranked;
     const recent=(fresh.length>=3?fresh:ranked).slice(0,[10,7,4][tier]);
-    const distractors=shuffle(recent,mix).slice(0,3);
+    const original=shuffle(recent,mix).slice(0,3);
+    const distractors=legacyDaily||!balance ? original
+      : balancedDistractors(type,recent,neighbours,exposure);
     const choices=shuffle([answer,...distractors.map(row=>row.id)],mix);
     const choiceLooks=Object.fromEntries([[answer,costumeId],...distractors.map(row=>[row.id,row.look.costumeId])]);
     issued.add(answer);

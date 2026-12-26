@@ -20,12 +20,37 @@ function deriveSeed(type, dateIso, secret) {
 const issuedQuestions = new Map();
 function dailyQuestion(type, date, options = {}) {
   const secret=options.secret??process.env.UMA_IDENTIFY_DAILY_SECRET??'';
+  const {store, now=Date.now()}=options;
+  const issuedKey=d=>'daily:'+d+':'+type;
+  if (store?.readIdentifyState) {
+    const frozen=store.readIdentifyState(issuedKey(date),now);
+    if(frozen)return frozen.value;
+  }
   const key=deriveSeed(type,date,secret);
   if(!issuedQuestions.has(key)){
     if(issuedQuestions.size>=64)issuedQuestions.delete(issuedQuestions.keys().next().value);
     issuedQuestions.set(key,drawDaily(type,date,secret));
   }
-  return issuedQuestions.get(key);
+  let question=issuedQuestions.get(key);
+  if(!store?.writeIdentifyState)return question;
+  // A deploy can change the eligible pool. Respect past issued answers even
+  // when this version's deterministic deck would no longer contain them.
+  const at=Date.parse(date);
+  const recent=new Set();
+  for(let i=1;i<=6;i++) {
+    const prior=store.readIdentifyState(issuedKey(iso(at-i*day)),now);
+    if(prior)recent.add(prior.value.answer);
+  }
+  if(recent.has(question.answer)){
+    const build=TYPES.includes(type)?buildVisual:buildQuestions;
+    question=build({type,count:10,seed:deriveSeed(type,date+'-spares',secret)})
+      .find(q=>!recent.has(q.answer));
+  }
+  const saved=store.writeIdentifyState(issuedKey(date),now,now+day*9,question,null);
+  if(saved)return question;
+  const winner=store.readIdentifyState(issuedKey(date),now);
+  if(!winner)throw new Error('daily_issue_unavailable');
+  return winner.value;
 }
 function drawDaily(type, date, secret) {
   const build = TYPES.includes(type) ? buildVisual : buildQuestions;
@@ -34,6 +59,7 @@ function drawDaily(type, date, secret) {
   const wardrobe = Date.parse('2026-12-25');
   const draw = (start, count, issued = start) => build({
     type, count, seed: deriveSeed(type, iso(start), secret),
+    legacyDaily: at < Date.parse('2026-12-27'),
     uniformOnly: type !== 'colors' && issued < wardrobe,
   });
   if (at < first) return draw(at, 1)[0];

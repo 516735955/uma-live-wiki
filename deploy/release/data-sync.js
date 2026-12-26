@@ -351,10 +351,49 @@ function rollback(liveRoot, backupRoot) {
   }
 }
 
-module.exports = { merge, mergeSoloManifest, stage, publish, rollback, files, GENERATED, racingRuntimePath };
+function stageIdentify(incomingRoot,liveRoot,candidateRoot) {
+  // Build against the merged candidate, before the updater links it to
+  // the release. Live and draining processes keep their original facts.
+  const candidate=path.resolve(candidateRoot);
+  const run=require('node:child_process').execFileSync;
+  const builders=path.resolve(__dirname,'../../pipelines/builders');
+  const layers=path.resolve(__dirname,'../../src/battle/server/identify-layers');
+  const assets=process.env.UMA_BATTLE_ASSETS_DIR || path.resolve(liveRoot,'../assets/battle');
+  const voiceFile=path.join(candidate,'sources/battle/identify-voice-lines.json');
+  if (fs.existsSync(voiceFile) && fs.existsSync(path.join(candidate,'generated/racing/detail-index.json'))) {
+    run(process.execPath,[path.join(builders,'build-identify-history.js'),candidate],{stdio:'inherit'});
+    // A replacement line can change the daily draw even with an identical
+    // seed. Keep just the changed speakers for the ongoing cutover.
+    const prior=JSON.parse(fs.readFileSync(voiceFile,'utf8'));
+    run(process.execPath,[path.join(builders,'build-identify-quotes.js'),candidate],{
+      stdio:'inherit',env:{...process.env,UMA_BATTLE_ASSETS_DIR:fs.existsSync(assets)?assets:''},
+    });
+    const previous=path.join(candidate,'generated/identify-previous-lines.json');
+    if(Date.now()<Date.parse('2026-12-29T00:00:00+08:00')){
+      const current=JSON.parse(fs.readFileSync(voiceFile,'utf8'));
+      const changed=fs.existsSync(previous)?JSON.parse(fs.readFileSync(previous,'utf8')):{};
+      for(const [id,lines] of Object.entries(prior))
+        if(JSON.stringify(lines)!==JSON.stringify(current[id]))changed[id]??=lines;
+      fs.writeFileSync(previous,JSON.stringify(changed));
+    } else fs.rmSync(previous,{force:true});
+    const descriptors=path.join(candidate,'generated/identify-visual-descriptors.json');
+    // update.sh moves the applied manifest next to its source directory.
+    const delta=path.resolve(incomingRoot,'../../applied-delta.json');
+    const changes=fs.existsSync(delta)?JSON.parse(fs.readFileSync(delta,'utf8')).source_changed:null;
+    if(!fs.existsSync(descriptors)||!changes||changes.some(name=>name.includes('identify-layers/')||
+        name.endsWith('build-identify-similarity.py'))){
+      run('python3',[path.join(builders,'../battle_assets/build-identify-similarity.py'),layers,descriptors],{stdio:'inherit'});
+    }
+  }
+}
+
+module.exports = { merge, mergeSoloManifest, stage, stageIdentify, publish, rollback, files, GENERATED, racingRuntimePath };
 if (require.main === module) {
   const [operation, ...arguments_] = process.argv.slice(2);
-  if (operation === 'stage') stage(...arguments_);
+  if (operation === 'stage') {
+    stage(...arguments_);
+    stageIdentify(arguments_[0],arguments_[2],arguments_[3]);
+  }
   else if (operation === 'publish') console.log('Published structured files:', publish(...arguments_));
   else if (operation === 'rollback') rollback(...arguments_);
   else throw new Error('Expected stage, publish or rollback');
