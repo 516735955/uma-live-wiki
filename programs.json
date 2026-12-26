@@ -306,7 +306,7 @@
       "broadcast_time_kind": "announced",
       "time_precision": "minute",
       "broadcast_date": "2026-12-26",
-      "metadata_checked_at": 1798255180.3013854,
+      "metadata_checked_at": 1798255974.2160876,
       "video_id": "HMX1wzOPUlI",
       "url": "https://www.youtube.com/watch?v=HMX1wzOPUlI",
       "thumbnail": "https://i.ytimg.com/vi/HMX1wzOPUlI/maxresdefault.jpg",
@@ -442,11 +442,11 @@
       "id": "pakatube-20261225-8",
       "series_id": "pakatube-character-program",
       "title": "【めっちゃカメレオン】ブラスト、キセキ、ララ、ラヴズ、マルシュ、クロノ、キタサン、ダイヤの8人がゲーム実況だ！",
-      "date": "2026-12-25",
+      "date": "2026-12-27",
       "video_id": "B9UxSb9af9c",
       "url": "https://www.youtube.com/watch?v=B9UxSb9af9c",
-      "metadata_checked_at": 1798255180.2999897,
-      "thumbnail": "https://i3.ytimg.com/vi/B9UxSb9af9c/hqdefault.jpg",
+      "metadata_checked_at": 1798255974.277654,
+      "thumbnail": "https://i.ytimg.com/vi_webp/B9UxSb9af9c/maxresdefault.webp",
       "duration": null,
       "cast_status": "character_only",
       "cast": [],
@@ -474,7 +474,15 @@
           "label": "官方 YouTube",
           "url": "https://www.youtube.com/watch?v=B9UxSb9af9c"
         }
-      ]
+      ],
+      "id_aliases": [
+        "pakatube-20261227-8"
+      ],
+      "broadcast_time": "19:00",
+      "broadcast_date": "2026-12-27",
+      "broadcast_time_zone": "Asia/Tokyo",
+      "broadcast_time_kind": "metadata",
+      "time_source_url": "https://www.youtube.com/watch?v=B9UxSb9af9c"
     },
     {
       "id": "sokosoko-paka-live-tv-057",
