@@ -47,6 +47,9 @@ export default async function mount(ctx) {
   }
   fit();
   compact.addEventListener?.('change',fit);
+  desk.addEventListener('load',({target})=>{
+    if (target.matches('.g-marquee img,.g-rivals img')) target.classList.add('ready');
+  },true);
   desk.addEventListener('error',({target})=>{
     if (!target.dataset.original) {
       if (target.closest('.g-marquee,.g-rivals')) target.hidden=true;
@@ -113,7 +116,7 @@ export default async function mount(ctx) {
     };
   }
 
-  function boardView(board,slots,active,{marks=[],line=[],available=[],locked=[],selected=-1,labels=false,sources=[],blocked=[]}={}) {
+  function boardView(board,slots,active,{marks=[],line=[],available=[],locked=[],selected=-1,labels=false,sources=[],blocked=[],clues=[]}={}) {
     const point=i=>(i%3*2+1)+','+(Math.floor(i/3)*2+1);
     const streak=line.length===3?`<svg class="g-streak" viewBox="0 0 6 6" preserveAspectRatio="none" aria-hidden="true">
       <path d="M${point(line[0])}L${point(line[2])}" vector-effect="non-scaling-stroke"/></svg>`:'';
@@ -126,12 +129,12 @@ export default async function mount(ctx) {
         <span>${row.date.slice(0,4)}</span><strong>${row.date.slice(5).replace('-','.')}</strong>
         <small>${esc(shortStage(row.name))}</small></a>
         ${[0,1,2].map(c=>{
-          const i = r*3+c, p = people.get(slots[i]), mark = marks[i];
+          const i = r*3+c, p = people.get(slots[i]), mark = marks[i], clue=clues[i];
           const flags = [p?'filled':'',mark===0?'red':mark===1?'blue':'',line.includes(i)?'win':'',
             i === selected?'moving':'',available.includes(i)?'target':'',locked.includes(i)?'locked':'',sources.includes(i)?'source':'',blocked.includes(i)?'blocked':''].join(' ');
-          return `<button class="g-cell ${flags}" data-act="cell" data-arg="${i}" aria-label="${cellLabel(i)}，${esc(row.date+' '+board.songs[c].name+'，'+(p?.name || (blocked.includes(i)?'无人可选':'待选')))}"
+          return `<button class="g-cell ${flags} ${clue?.state || ''}" data-act="cell" data-arg="${i}" aria-label="${cellLabel(i)}，${esc(row.date+' '+board.songs[c].name+'，'+(p?.name || (blocked.includes(i)?'无人可选':clue?.label || '待选')))}"
             aria-pressed="${i===active}" ${locked.includes(i)||blocked.includes(i)?'disabled':''}>
-            ${p ? `<img draggable="false" alt="" src="${esc(p.avatar)}"><b>${esc(p.name)}</b>` : blocked.includes(i)?'<b>无人可选</b>':icon(available.includes(i)?(selected>=0?'move':'mic'):i===active?'mic':'plus')}
+            ${p ? `<img draggable="false" alt="" src="${esc(p.avatar)}"><b>${esc(p.name)}</b>` : blocked.includes(i)?'<b>无人可选</b>':clue?.content || icon(available.includes(i)?(selected>=0?'move':'mic'):i===active?'mic':'plus')}
             ${p && available.includes(i)?icon('swap'):sources.includes(i)?icon('move'):''}
             ${labels||selected>=0?`<small>${cellLabel(i)}</small>`:''}
             ${mark===0||mark===1?`<em>${mark===0?'红':'蓝'}</em>`:''}</button>`;
@@ -145,17 +148,18 @@ export default async function mount(ctx) {
     return `<div class="g-marquee ${[...title+(line||'')].length>25?'long':''}" role="status" data-cast="${esc(character)}"><div><h2>${esc(title)}</h2>${line?`<p>${esc(line)}</p>`:''}</div>
       ${guest?`<img ${portrait?`class="g-bust" data-original="${esc(guest.art)}"`:''} src="${esc(portrait || guest.art)}" alt="">`:''}</div>`;
   }
-  function candidates(ids,selected) {
+  function candidates(ids,selected,clue) {
     return `<div class="g-candidates" style="--choices:${ids.length || 1}">${ids.map(id => {
       const p=people.get(id);
       return `<button data-act="answer" data-arg="${esc(id)}" aria-pressed="${selected===id}">
-        <span><img src="${esc(p.avatar)}" alt=""></span><b>${esc(p.name)}</b></button>`;
+        <span><img src="${esc(p.avatar)}" alt=""></span><b>${esc(p.name)}</b>${clue?clue(id):''}</button>`;
     }).join('')}</div>`;
   }
   function question(board,i) {
     const row=board.rows[Math.floor(i/3)];
     const when=row.date.slice(5).split('-').map(Number);
-    return '谁在'+when[0]+'月'+when[1]+'日唱过《'+board.songs[i%3].name+'》？';
+    const year=board.rows.some(other=>other!==row && other.date.slice(5)===row.date.slice(5)) ? row.date.slice(0,4)+'年' : '';
+    return '谁在'+year+when[0]+'月'+when[1]+'日唱过《'+board.songs[i%3].name+'》？';
   }
   function confirmAction(text,label) {
     return new Promise(resolve=>{

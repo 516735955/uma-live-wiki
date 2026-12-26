@@ -1,7 +1,8 @@
 // Paint one still per location. The character and the dialogue stay in the DOM.
-export function backdrop(canvas, id) {
-  const night = (id >= 6 && id < 12) || (id >= 18 && id < 20);
-  const dusk = (id >= 3 && id < 6) || id===16 || id===17 || id>=29;
+export function backdrop(canvas, id, {done,photo,room,run}={}) {
+  const campLights=done && id===31 && photo===0;
+  const night = campLights || [6,7,8,9,10,11,18,19].includes(id);
+  const dusk = !night && [1,2,3,4,5,16,17,29,30,31].includes(id);
   const inside = [1,2,4,5,6,7,13,15,17,18].includes(id);
   const ctx = canvas.getContext('2d');
   const w=1200, h=900;
@@ -100,6 +101,19 @@ export function backdrop(canvas, id) {
       path('M0 608 Q146 744 697 739 T1200 697 V900 H0Z',fade(640,887,'#ffe5be','#d69784'));
       path('M0 580 Q145 718 683 718 T1200 661','#ffffeecb',5);
     }
+    if(campLights) {
+      rect(0,0,w,h,'#12214187');
+      for(const y of [5,115]){
+        ctx.strokeStyle='#1f1b27';ctx.lineWidth=4;
+        ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(w/2,y+250,w,y);ctx.stroke();
+        for(let x=15;x<w;x+=79){
+          const height=y+500*x/w*(1-x/w);
+          rect(x-2,height,5,16,'#2c2433');
+          shine(x,height+18,50,'#ffcb587f');
+          oval(x,height+22,8,12,'#fff6c2');
+        }
+      }
+    }
     if(morning)rect(0,0,w,h,fade(210,750,'#f9f4cc00','#ffede550','#ffede500'));
     return;
   }
@@ -159,6 +173,48 @@ export function backdrop(canvas, id) {
   trees(22,586,3.6);trees(1180,576,4.1);
   if(night)rect(0,538,w,362,'#20204495');
   else shine(350,414,390,'#ffde8b97');
+  if(done && id===0) {
+    rect(0,0,w,h,fade(0,h,'#ffa57c48','#ffe6a350','#f9b47312'));
+    shine(192,452,250,'#fff7be8a');
+    if(run===0 || run===1) {
+      // The bench sits in the left third of the portrait-safe crop.
+      ctx.save();
+      ctx.translate(163,491);
+      ctx.rotate(-.055);
+      for(let i=0;i<3;i++) {
+        const y=i*24;
+        rect(-300,y,620,21,fade(y,y+21,'#c38659','#834934'));
+        rect(-300,y,620,3,'#ffd791');
+      }
+      path('M-300 85H320L334 132H-310Z','#85472d');
+      rect(-310,132,644,13,'#4e2f32');
+      for(let x of [-51,239]) rect(x,144,17,99,'#47353c');
+      if(run===0) {
+        for(let x of [6,91]) {
+          ctx.save();
+          ctx.translate(x,98);
+          oval(17,4,44,7,'#49243286');
+          path('M-16 -115H16V-99L29 -84V-6Q0 6 -29 -6V-84L-16 -99Z',fade(-120,2,'#ecfbfa','#a6dfe4','#518eaa'));
+          rect(-28,-70,56,38,'#fffbef');
+          rect(-28,-65,56,6,'#c8544f');
+          rect(-20,-129,40,14,'#285d8c');
+          rect(-17,-129,34,3,'#81baca');
+          rect(-22,-85,6,70,'#ffffff8f');
+          ctx.restore();
+        }
+      } else {
+        for(let n=0;n<4;n++) {
+          ctx.save();
+          ctx.translate(-29+n*47,82);
+          ctx.rotate(n%2?.07:-.07);
+          path('M-15 0H16V44L-6 69Q-23 82 -31 68Q-36 60 -26 52L-15 42Z',n<2?'#fff6dd':'#344262');
+          rect(-15,8,31,5,n<2?'#ba4648':'#fff6dd');
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+  }
   if(inside){
     rect(0,0,w,h,night?'#1f29443a':'#866b851f');
     for(const x of [12,304,596,888,1180]){
@@ -168,6 +224,10 @@ export function backdrop(canvas, id) {
     rect(0,45,w,20,'#2e334a');rect(0,226,w,10,'#535069');
     rect(0,594,w,306,fade(593,900,'#65556a','#2f2e49'));
     rect(0,594,w,8,'#ffe1a4');rect(0,602,w,17,'#2d334d');
+    if(id===17 && room===0) {
+      rect(0,0,245,900,'#684539');
+      for(let n=0;n<4;n++)rect(65*n,0,5,900,'#463142');
+    }
     if(id<3){
       rect(5,305,416,254,'#23283d');rect(17,316,391,229,'#636487');
       path('M17 441 L408 381 V545 H17Z','#974e55');

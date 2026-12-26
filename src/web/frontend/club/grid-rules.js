@@ -26,9 +26,10 @@ export function solve(cells, fixed = []) {
   return slots;
 }
 
-export function alternate(cells, slots) {
+export function alternate(cells, slots, column) {
   const columns = [[0,3,6], [1,4,7], [2,5,8]];
   for (const indices of columns) {
+    if (column!==undefined && indices[0]!==column) continue;
     const newCells = cells.map((pool,i) => indices.includes(i) ? pool.filter(id => id !== slots[i]) : pool);
     const fixed = slots.map((id,i) => indices.includes(i) ? '' : id);
     if (solve(newCells, fixed)) return { indices, fixed, cells:newCells };

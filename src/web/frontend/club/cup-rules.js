@@ -29,6 +29,25 @@ export function draw(pool,n,favorite,previous=[]) {
   return shuffle([...locked,...remaining.slice(0,n-locked.length)]);
 }
 
+export function openingCup(pool,favorite) {
+  const first=[...opening,'goldship','vodka'].map(id=>'r:'+id);
+  if(!first.every(key=>pool.includes(key))) return draw(pool,8,favorite);
+  if(pool.includes(favorite) && !first.includes(favorite)) first[7]=favorite;
+  return first;
+}
+
+export function encore(row) {
+  const {rounds,winner}=bracket(row.draw,row.votes);
+  const match=rounds[row.tag] || rounds[row.pin] || rounds.at(-1);
+  return [winner,match.pair[1-match.vote]];
+}
+
+// The returnee meets the champion immediately. The remaining entrants draw new opponents.
+export function rematch(row) {
+  const pair=encore(row);
+  return [...shuffle(pair),...shuffle(row.draw.filter(key=>!pair.includes(key)))];
+}
+
 export function questions(mode,roles,songs,favorite,first=false,topic=0) {
   const mixed=mode==='match' && songs.length>=4;
   const names=opening.map(id=>'r:'+id);

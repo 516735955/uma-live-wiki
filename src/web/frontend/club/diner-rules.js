@@ -20,7 +20,7 @@ export const recipes = {
   tea: { name: '红茶', full: '午后红茶', time: 1 },
   curry: { name: '咖喱', full: '慢炖咖喱', time: 3 },
   toast: { name: '吐司', full: '黄油吐司', time: 1 },
-  wait: { name: '等一拍' }, busy: { name: '焖煮' }, rest: { name:'收桌' },
+  wait: { name: '等待' }, busy: { name: '焖煮' }, rest: { name:'收桌' },
 };
 
 export const guests = [
@@ -38,13 +38,13 @@ const menus = [
   { title: '晴天午市', beats: 5, note: '两口锅招待三位客人。', orders: [pudding, soup, set] },
   { title: '下午茶会', beats: 6, note: '麦昆的布丁多配一杯红茶。',
     orders: [tea, { ...soup, due: 5, early: 4 }, { ...set, due: 6 }] },
-  { title: '散场加餐', beats: 7, note: '第4拍起供应吐司。', unlock: { toast: 4 },
+  { title: '散场加餐', beats: 7, note: '第4分钟起供应吐司。', unlock: { toast: 4 },
     orders: [{ ...tea, due: 5 }, extra, { items: ['curry', 'rice'], due: 7, pair: 'same' }] },
-  { title: '末班电车', beats: 7, note: '饭团先上桌，第5拍起供应咖喱。', unlock: { curry: 5 },
+  { title: '末班电车', beats: 7, note: '饭团先上桌，第5分钟起供应咖喱。', unlock: { curry: 5 },
     orders: [{ ...tea, due: 5, pair: 'apart' }, { ...extra, due: 5 }, { items: ['rice', 'curry'], due: 7, pair: 'first' }] },
-  { title: '合宿套餐', beats: 6, note: '第4拍起可改炒饭，开锅后就定了。', unlock: { fried: 4 },
+  { title: '合宿套餐', beats: 6, note: '第4分钟起可改炒饭，开锅后就定了。', unlock: { fried: 4 },
     orders: [tea, { ...soup, due:5, early:4 }, { items:['curry','rice'], alternative:'fried', due:6, pair:'same' }] },
-  { title: '安可夜场', beats: 7, note: '第5拍起供应红茶和饭团。', unlock: { tea:5, rice:5 }, wave:5,
+  { title: '安可夜场', beats: 7, note: '第5分钟起供应红茶和饭团。', unlock: { tea:5, rice:5 }, wave:5,
     orders: [{ ...tea, due:6 }, { ...extra, due:4 }, { items:['curry','rice'], due:7, pair:'same' }] },
 ];
 
@@ -68,7 +68,7 @@ for (const variant of [0,1]) {
   const change = variant ? '小栗帽想早点吃到饭团。' : '小栗帽想留到最后吃饭团。';
   levels.push({
     title:variant ? '晨练早餐换单' : '晨练早餐', level:breakfast+variant, beats:3,
-    dishes:['pudding','toast','rice'], change, note:variant ? change : '三道菜，三拍开饭。',
+    dishes:['pudding','toast','rice'], change, note:variant ? change : '三道菜，三分钟开饭。',
     orders:[pudding, { items:['toast'], due:3, early:3 },
       { items:['rice'], due:3, on:variant ? 2 : 3 }],
   });
@@ -95,12 +95,12 @@ export function menuFor(id) {
   const unlock = ticket >= 32 ? { rice:beats-1 } : {};
   const date = new Date(day * 86400000);
   const stamp = (date.getUTCMonth()+1) + '月' + date.getUTCDate() + '日';
-  const note = stamp + (unlock.rice ? '第' + unlock.rice + '拍起供应饭团' : '三桌新点单');
+  const note = stamp + (unlock.rice ? '第' + unlock.rice + '分钟起供应饭团' : '三桌新点单');
   if (night) {
     const lateTea = { ...tea, due:5, pair:ticket & 1 ? 'apart' : 'same' };
     const lateSoup = { ...extra, due:6, pair:ticket & 2 ? 'apart' : 'same' };
     const supper = { ...set, items:[ticket & 4 ? 'curry' : 'fried','rice'], due:7 };
-    return menuPair({title:'深夜加餐', note:stamp + '第5拍才有饭团', beats:7,
+    return menuPair({title:'深夜加餐', note:stamp + '第5分钟才有饭团', beats:7,
       unlock:{rice:5}, stamp, daily, night, orders:[lateTea,lateSoup,supper]},2,daily + nightOffset)[id%2];
   }
   return menuPair({title:'日替定食', note, beats, unlock, stamp, daily, orders:[orderA,orderB,orderC]},2,daily)[id%2];

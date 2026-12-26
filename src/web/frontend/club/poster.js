@@ -1,7 +1,7 @@
 import { device } from '/src/battle/client/device.js';
 import { artwork, heights, colors, paint, letters, birthdayOf } from './poster-art.js';
 
-const modes = {solo:'单推封面',seats:'三席推单',duo:'双人接力'};
+const modes = {solo:'单人海报',seats:'我的三推',duo:'双人接力'};
 const labels = ['带我入坑的','让我留下的','最近才懂的'];
 const themes = [labels,['想看她开场','想和她谢幕','想陪她坐末班车'],['第一场的主角','上次的惊喜','下一场的期待']];
 const layouts = {cover:'月刊封面',birthday:'生日应援',vinyl:'安利唱片',double:'昼夜双照'};
@@ -9,6 +9,8 @@ const palettes = {moon:'月夜蓝',sun:'山茶红',mint:'松针绿'};
 const formats = {portrait:'竖版',square:'方图',phone:'锁屏'};
 const soloLines = {double:'放学铃响到追光灯亮，我一直都在。',cover:'想让你看看她冲线以后，先看向哪里。',birthday:'生日快乐。新的一岁，也要为自己奔跑。',vinyl:'如果只听一首，我想把这一首放给你。'};
 const paths = {
+  proof:'M15 4h5v5M4 18h3c4 0 6-12 10-12h3M15 14l5 4-5 4M4 6h3c1 0 2 .6 3 2m4 8c1 1 2 2 3 2h3',
+  find:'M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0m-2 5 6 6',
   solo:'M5 3h14v18H5zM8 6h8M8 17h8M8 10h4',
   duo:'M2 4h9v16H2zM13 4h9v16h-9zM5 15h3M16 15h3',
   seats:'M3 4h18v16H3zM3 9h18M3 15h18M9 4v16',
@@ -64,8 +66,8 @@ export default function mount(ctx) {
   const mode = oneOf(ctx.mode,modes,'solo');
   const count = {solo:1,seats:3,duo:2}[mode];
   const key = 'paper-'+mode;
-  const controls = {person:'主角',design:'版式',copy:'文字'};
-  let selected=0, panel=mode==='solo'?'design':'person', pending=false, ready=false;
+  const controls = {person:'选人',crop:'换装',design:'版式',copy:'写字'};
+  let selected=0, panel='person', pending=false, ready=false;
   let reply = letter?.response || letter?.reply, comparison=false;
   const undo=[];
   const editing = ()=>!letter || (!letter.owner && !reply && mode!=='solo');
@@ -73,6 +75,9 @@ export default function mount(ctx) {
   const singles = id=>songs.filter(song=>song.cast?.includes(id));
   const importKey=key+'-incoming';
   const oldDraft=load(key,null);
+  const featured=[ctx.favorite,'specialweek','tokaiteio','mejiromcqueen','goldship','riceshower','oguricap','silencesuzuka','daiwascarlet','vodka','nicenature','kitasanblack','satonodiamond','haruurara','agnestachyon'].filter(id=>people.has(id));
+  const roster=[...new Set([...featured,...characters.filter(c=>c.avatar).map(c=>c.id)])];
+  let strip=0;
   const incoming=!letter && (params.has('left') || params.has('style'));
   const queued=load(importKey,null);
   let importing=!letter && !!(queued || incoming);
@@ -128,6 +133,7 @@ export default function mount(ctx) {
     return base;
   }
   let s=start();
+  if(mode==='seats' && editing()) selected=Math.max(0,s.slots.findIndex(a=>!a.id));
   if(incoming || params.has('right') || location.search.includes('import=')) {
     const clean=new URL(location.href);
     clean.search=new URLSearchParams({mode,...(letter?{invite:letter.id}:{})});
@@ -184,12 +190,12 @@ export default function mount(ctx) {
 
     <figure class="ps-proof">
       <div class="ps-stage"><canvas aria-label="海报预览" role="img" tabindex="0" width="1440" height="1800"></canvas><div class="ps-drying" role="status">正在排印…</div></div>
-      <figcaption>${utility('undo','撤销','undo')}${letter?'':utility('archive','作品夹','folder')}</figcaption>
+      <figcaption>${utility('undo','撤销','undo')}${letter?'':utility('archive','作品夹','folder')}${!letter && mode==='solo'?utility('proof','试一版','proof'):''}</figcaption>
     </figure>
     <div class="ps-tools"></div>
   </section>`;
   const canvas=q('canvas'), stage=q('.ps-stage'), tools=q('.ps-tools');
-  let revision=0, currentArt=null, frame, hits=[], canvasError='', exporting=false;
+  let revision=0, currentArt=null, frame, hits=[], canvasError='', exporting=false, turning=false;
   const font=Promise.race([document.fonts.load('800 36px "Encore Display"').catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1800))]);
   async function portraits(data) {
     return Promise.all(data.slots.map(async a=>{
@@ -239,6 +245,8 @@ export default function mount(ctx) {
     const bar=q('figcaption');
     bar.querySelector('[data-do=undo]').hidden=!editing();
     bar.querySelector('[data-do=undo]').disabled=!undo.length;
+    const roll=bar.querySelector('[data-do=proof]');
+    if(roll) roll.disabled=!ready || pending;
   }
   async function refresh() {
     const token=++revision;
@@ -266,6 +274,10 @@ export default function mount(ctx) {
     stage.classList.add('has-art');
     stage.setAttribute('aria-busy','false');
     ready=true;
+    if(turning && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      canvas.animate([{clipPath:'inset(0 0 85% 0)'},{clipPath:'inset(0)'}],{duration:245,easing:'cubic-bezier(.12,.75,.28,1)'});
+    }
+    turning=false;
     syncButtons();
     if (pics.some((img,i)=>!img && s.slots[i].id)) toast('角色图片暂未加载，已切换为字标版。');
     else if (pics.some((img,i)=>img?.school && !s.slots[i].uniform && (byId(s.slots[i].id)?.costume || byId(s.slots[i].id)?.costumeHD))) toast('胜负服加载失败，已换校园装');
@@ -283,9 +295,15 @@ export default function mount(ctx) {
   function range() {
     return `<div class="ps-zoom"><label for="ps-zoom">${icon('crop')}取景</label><input id="ps-zoom" type="range" min="54" max="230" value="${Math.round(crop().zoom*100)}"><button data-do="reset">${icon('reset')}复位</button></div>`;
   }
-  function picker() {
-    const a=active(), c=byId(a.id);
-    return `<button class="ps-person" data-do="pick">${c ? `<img src="${esc(c.avatar)}" alt=""><strong>${esc(c.name)}</strong>更换`:`${icon('plus')} 选择${mode==='duo'?'接唱的人':esc(a.label)}`}${icon('arrow')}</button>`;
+  function bench() {
+    const c=byId(active().id);
+    const title=mode==='seats'?active().label:mode==='duo'?(selected?'谁来接下一句？':'第一句给谁？'):'选一位上封面';
+    const lineup=roster.slice(strip,strip+4).map(byId);
+    return `<div class="ps-casting">
+      <button data-do="pick" class="ps-find">${icon('find')}<strong>${esc(c?.name || title)}</strong><span>${c?'换人':'搜名字'}</span></button>
+      <div class="ps-roll">${lineup.map(p=>`<button data-idol="${esc(p.id)}" aria-label="选择${esc(p.name)}" aria-pressed="${p.id===c?.id}">
+        <img src="${esc(p.avatar)}" alt=""><span>${esc(p.name)}</span></button>`).join('')}
+      <button data-do="shuffle">${icon('reset')}换一批</button></div></div>`;
   }
   function person() {
     const a=active(), c=byId(a.id);
@@ -294,10 +312,9 @@ export default function mount(ctx) {
     const looks=['胜负服','校服'];
     if(c?.schoolHD && c.art?.includes('/illustrations/'))looks.push('全身');
     const alternate=mode==='seats' || (mode==='duo' && !letter && s.slots[1].id);
-    return `${mode==='solo'?'':picker()}
-      ${c ? `<div class="ps-look"><span>服装</span>${looks.map((name,i)=>`<button data-uniform="${i}" aria-pressed="${look===i}" ${!i&&!costume?'disabled':''}>${name}</button>`).join('')}</div>
-      ${range()}`:''}
-      ${alternate ? `<div class="ps-move">${mode==='seats'?`<button data-do="swap">${icon('swap')} 调换席位</button>`:`<button data-do="swap">${icon('swap')} 交换领唱</button>`}
+    return `${c ? `<div class="ps-look"><span>服装</span>${looks.map((name,i)=>`<button data-uniform="${i}" aria-pressed="${look===i}" ${!i&&!costume?'disabled':''}>${name}</button>`).join('')}</div>
+      ${range()}`:`<button class="ps-find" data-do="pick">${icon('find')}先选一位角色</button>`}
+      ${alternate && c ? `<div class="ps-move">${mode==='seats'?`<button data-do="swap">${icon('swap')} 调换席位</button>`:`<button data-do="swap">${icon('swap')} 交换领唱</button>`}
         ${(mode==='seats'||selected===1)&&c?`<button data-do="clear">清空此位</button>`:''}</div>`:''}
       `;
   }
@@ -320,8 +337,8 @@ export default function mount(ctx) {
   function textInput() {
     const a=active();
     const limit=mode==='solo'?64:36;
-    return `<label class="ps-counter" for="ps-line">${mode==='duo' ? selected===1?'你来接下一句':'第一句' : '寄语'}<output>${letters(a.line).length} / ${limit}</output></label>
-       <textarea id="ps-line" data-field="line" data-limit="${limit}" rows="2" placeholder="这一刻，你想说什么？">${esc(a.line)}</textarea>`;
+    return `<label class="ps-counter" for="ps-line">${mode==='duo' ? selected===1?'写下后半句':'写下前半句' : mode==='seats'?esc(active().label):'海报上的话'}<output>${letters(a.line).length} / ${limit}</output></label>
+       <textarea id="ps-line" data-field="line" data-limit="${limit}" rows="2" placeholder="${mode==='duo' && selected===1?'写完这句，就能送回合图':'第一次记住她，是因为……'}">${esc(a.line)}</textarea>`;
   }
   function lettering() {
     const a=active();
@@ -357,11 +374,11 @@ export default function mount(ctx) {
     }
     const locked=mode==='duo' && letter;
     const available=Object.entries(controls).filter(([id])=>!(locked && id==='design'));
-    return `${mode==='solo'?picker():avatars()}<nav class="ps-tabs" aria-label="编辑海报">${available.map(([id,label])=>`<button data-panel="${id}" aria-pressed="${panel===id}">${icon(id)}${label}</button>`).join('')}</nav>
-      <section class="ps-fields">${panel==='person'?person():panel==='design'?design():lettering()}</section>`;
+    return `${avatars()}<nav class="ps-tabs" aria-label="编辑海报">${available.map(([id,label])=>`<button data-panel="${id}" aria-pressed="${panel===id}">${icon(id)}${label}</button>`).join('')}</nav>
+      <section class="ps-fields">${panel==='person'?bench():panel==='crop'?person():panel==='design'?design():lettering()}</section>`;
   }
   function footer() {
-    const main=mode==='solo'?'发链接':mode==='seats'?'邀好友填席':'邀请接唱';
+    const main=mode==='solo'?'发链接':mode==='seats'?'让朋友也选':'邀朋友补右边';
     let action;
     if (!editing()) action=`<button data-do="new">用同款</button>`;
     else if (letter) action=`<button data-do="respond">${icon('send')}${mode==='duo'?'送回合图':'交给朋友'}</button>`;
@@ -423,9 +440,9 @@ export default function mount(ctx) {
       else if(b?.dataset.move) { d.close(); move(b.dataset.move==='id'); }
     };
   }
-  async function selectPerson() {
+  async function selectPerson(candidate) {
     const a=active();
-    const c=await ctx.pick(a.id,{title:mode==='seats'?a.label:'选择主角'});
+    const c=candidate || await ctx.pick(a.id,{title:mode==='seats'?a.label:'选择主角'});
     if (!c || a!==active()) return;
     record();
     switchFrame(a,()=>{
@@ -441,6 +458,12 @@ export default function mount(ctx) {
       }
     });
     if (mode==='solo') s.songId=singles(a.id)[0]?.id || '';
+    if(mode==='seats' && !s.slots.every(slot=>slot.id)) {
+      const next=s.slots.findIndex((slot,i)=>i>selected && !slot.id);
+      selected=next>=0?next:s.slots.findIndex(slot=>!slot.id);
+    }
+    if(mode==='duo' && selected===1 && !a.line) panel='copy';
+    turning=true;
     persist(); render();
   }
   function work() {
@@ -535,7 +558,7 @@ export default function mount(ctx) {
       const shareable=(!letter || mode==='solo' || single) && (device.android || navigator.canShare?.({files:[file]}));
       const d=dialog(single?'我的单联':mode==='duo'?'双人合图':'海报大图',`<img src="${link}" alt="海报成图">
         <p>PNG　${source.width} × ${source.height} 像素</p>
-        <div class="ps-pair"><button data-save>保存 PNG</button>${shareable?'<button data-share>分享图片</button>':''}</div>`);
+        <div class="ps-pair"><button data-save>保存图片</button>${shareable?'<button data-share>分享图片</button>':''}</div>`);
       d.classList.add('ps-lightbox');
       d.querySelector('[data-save]').onclick=async()=>{
         if(!letter) remember(snapshot);
@@ -634,13 +657,35 @@ export default function mount(ctx) {
     if (data.slot) {
       if(suppressSlot) { suppressSlot=false;return; }
       selected=+data.slot;
-      if (!active().id) { render(false); return selectPerson(); }
+      if (!active().id) { panel='person';render(false); return selectPerson(); }
       return render(false);
     }
     if (data.panel) {
+      if(data.panel==='crop' && !active().id) return selectPerson();
       panel=data.panel;
       render(false);
       q('.ps-tabs [aria-pressed=true]').focus({preventScroll:true});
+      return;
+    }
+    if(action==='shuffle') {
+      strip+=4;
+      if(strip>=roster.length) strip=0;
+      return render(false);
+    }
+    if(data.idol) return selectPerson(byId(data.idol));
+    if(action==='proof') {
+      // A new print keeps the chosen person, paper size and handwritten copy.
+      const next=Object.keys(layouts).filter(t=>available(t,byId(active().id)));
+      const template=next[(next.indexOf(s.template)+1)%next.length];
+      const choices=Object.keys(palettes);
+      record();
+      switchFrame(active(),()=>{s.template=template;});
+      const palette=template==='birthday'?'sun':choices[(choices.indexOf(s.color)+1)%choices.length];
+      s.color=palette===s.color?choices[(choices.indexOf(s.color)+1)%choices.length]:palette;
+      if(template==='vinyl' && !s.songId) s.songId=singles(active().id)[0]?.id || '';
+      if(!active().written) active().line=soloLines[template];
+      turning=true;
+      persist();render();
       return;
     }
     if (action==='pick') return selectPerson();
@@ -655,10 +700,10 @@ export default function mount(ctx) {
     } else if (action==='reset') {
       record(); active().crops[s.format]=fit();
     } else if (action==='clear') {
-      record(); s.slots[selected]=normalize({slots:s.slots.map(a=>({label:a.label,custom:a.custom}))}).slots[selected];
+      panel='person';record(); s.slots[selected]=normalize({slots:s.slots.map(a=>({label:a.label,custom:a.custom}))}).slots[selected];
     } else if (data.starter) {
       const start=['第一次记住她，是在大家已经谢幕以后。','只留一首给你，我会选这一首。','希望你在后台也能听见这一声安可。'][+data.starter];
-      if(active().line && !confirm('换成“'+start+'”？可以撤销。')) return;
+      if(active().written && active().line && !confirm('换成“'+start+'”？可以撤销。')) return;
       record();active().line=start;active().written=true;
       persist(); render(false); redraw();
       q('#ps-line').focus();
@@ -674,6 +719,7 @@ export default function mount(ctx) {
       record();
       if (data.template) {
         if (!active().written) active().line=soloLines[data.template];
+        turning=s.template!==data.template;
         s.color=templateColor(data.template);
         switchFrame(active(),()=>{s.template=data.template;});
         if (s.template==='vinyl' && !s.songId) s.songId=singles(active().id)[0]?.id || '';

@@ -36,6 +36,7 @@ export async function duel(ctx) {
   let busy=false,paused=false,offline=0,version=0,pending,previous,preparing=false;
   let opens=0,deadline=0,offset=0,rtt=0,requested=false,forceRead=false;
   let client=token();
+  let dates=ctx.load('duel-dates',true)!==false;
   const roomLink=ctx.params.get('room');
   let codeInput=/^\d{6}$/.test(roomLink) ? roomLink : '';
   const nameOf=id=>people.get(id)?.name || '';
@@ -84,7 +85,7 @@ export async function duel(ctx) {
     offline=0;
     desk.innerHTML=`<div class="g-intro">${rivals('抢先连成一线！')}<section class="g-join">
       <header><h3>双人抢格</h3>${duelRules()}</header>
-      <p>轮流选出唱过这首歌的马娘，先连三格就赢。</p>
+      <p>选格、派人，先连三格就赢。对手用过的人，你也不能用。</p>
       <button class="g-main" data-act="local">同屏开局</button>
       <button class="g-soft" data-act="create">开房邀朋友</button>
       <div class="g-code"><input inputmode="numeric" maxlength="6" placeholder="六位房间号" aria-label="六位房间号" value="${codeInput}">
@@ -102,7 +103,7 @@ export async function duel(ctx) {
     };
   }
   function duelRules() {
-    return rules(['选空格，再选在这场唱过这首歌的马娘，确认落子。推荐以外还能全员搜索，每人只能用一次。','先横、竖或斜连三格就赢。红圆章和蓝方章标出各自能连线的格。首手45秒，其后每手25秒。','第二手可以接手首枚棋，棋子换边，轮到对方。答错、让过、超时都算落空。连续两手落空或无处落子时，格多者胜。']);
+    return rules(['选空格，再选在这场唱过这首歌的马娘，确认落子。每人只能用一次，推荐以外还能全员搜索。','同屏时，名字下方列出她在这三场中唱过本曲的日期。想凭记忆玩就藏起日期。好友房不显示日期线索。','先横、竖或斜连三格就赢。红圆章和蓝方章标出各自能连线的格。首手45秒，其后每手25秒。','第二手可以接手首枚棋，棋子换边，轮到对方。答错、让过、超时都算落空。连续两手落空或无处落子时，格多者胜。']);
   }
   function wait(title='等一位对手',error=false) {
     desk.innerHTML=`<div class="g-intro">${rivals(title)}<section class="g-join">
@@ -123,7 +124,7 @@ export async function duel(ctx) {
       departed!==undefined ? colors[departed]+'离开了房间' :
       line.length ? colors[winner]+'连成'+lineName : winner===-1?'双方各占'+marks.filter(n=>n===0).length+'格':
       colors[winner]+'多占'+margin+'格';
-    const detail=!finished ? '第'+history.length+'手' : shown.interrupted?'房间已过期，保留最后确认的棋盘':departed!==undefined?colors[winner]+'获胜':
+    const detail=!finished ? history.length?'第'+history.length+'手':'开局' : shown.interrupted?'房间已过期，保留最后确认的棋盘':departed!==undefined?colors[winner]+'获胜':
       line.length?'先连三格获胜':(shown.misses>=2?'连续两手落空':'已无处落子')+(winner===-1?'，平局':'');
     const accepted=room?.rematch.includes(room.view);
     const asked=room?.rematch.includes(1-room.view);
@@ -143,17 +144,38 @@ export async function duel(ctx) {
     const name=nameOf(selected), last=state.history.at(-1);
     const title=room?.readOnly ? '另一页正在对局' : pending ? '正在落子' :
       !mine() ? '轮到'+colors[state.turn] : openings(state.turn).includes(active) ? '拿下这格就赢！' :
-      openings(1-state.turn).includes(active) ? '拦住对方！' : room?'轮到你了':colors[state.turn]+'落子';
+      openings(1-state.turn).includes(active) ? '拦住对方！' : room?'轮到你了':colors[state.turn]+'选人';
     const sub=question(board,active);
+    const note=pending?'正在确认这一手':!mine()?'':last?explain(last):
+      room || !dates?'每人只能用一次，先连三格就赢':'找出名字下有'+shortDate(Math.floor(active/3))+'的马娘';
     return `<aside class="g-side">
       ${callout(title,sub,selected || (state.turn===0?'daiwascarlet':'vodka'))}
       <div class="g-task">
-      ${mine()?`${candidates(choices[active] || [],selected)}
+      ${mine()?`${candidates(choices[active] || [],selected,!room && dates ? performanceDates : null)}
         <div class="g-actions"><button class="g-soft" data-act="pick">${icon('find')}全员搜索</button>
         <button class="g-main" data-act="confirm" ${name?'':'disabled'}>${name?'让'+esc(name)+'落子':'确认落子'}</button></div>`:
         `<p class="g-hint">${esc(explain(last))}</p>
         ${room.readOnly?'<button class="g-main" data-act="takeover">在这里继续</button>':'<p class="g-hint">可以先看看其他空格</p>'}`}
-      <p class="g-notice" role="status">${esc(pending?'正在确认这一手':mine() && last?explain(last):'')}</p></div></aside>`;
+      <p class="g-notice" role="status">${esc(note)}</p></div></aside>`;
+  }
+  function shortDate(row) {
+    const date=board.rows[row].date;
+    const duplicate=board.rows.some((other,i)=>i!==row && date.slice(5)===other.date.slice(5));
+    return date.slice(duplicate?2:5).replaceAll('-','.');
+  }
+  function performanceDates(id) {
+    const shows=board.rows.flatMap((_,r)=>board.cells[r*3+active%3].includes(id)?[shortDate(r)]:[]);
+    return `<small class="g-song-dates">${shows.length?shows.map(date=>`<time>${esc(date)}</time>`).join(''):'这三场没唱'}</small>`;
+  }
+  function tactics() {
+    const attack=openings(state.turn), defend=openings(1-state.turn);
+    return state.slots.map((id,i)=>{
+      if (id || !free(i)) return null;
+      const win=attack.includes(i), stop=defend.includes(i);
+      const label=win?'连三格':stop?'拦截':i===active?'选人':'';
+      if (!label) return null;
+      return {state:'cue',label,content:`<span>${icon('mic')}${label}</span>`};
+    });
   }
   function render() {
     if (!state) return;
@@ -163,9 +185,10 @@ export async function duel(ctx) {
     const blocked=over ? [] : slots.flatMap((id,i)=>!id && !free(i)?[i]:[]);
     desk.innerHTML=`<section class="g-poster">
       <div class="g-toolbar score">${sides(0)}<strong id="g-clock">${over?shown.winner===null?'回看':'终局':''}</strong>${sides(1)}</div>
-      ${boardView(board,slots,over?-1:active,{marks,line,blocked})}
+      ${boardView(board,slots,over?-1:active,{marks,line,blocked,clues:over?[]:tactics()})}
       <div class="g-toolbar low">
-        ${duelRules()}${!over && mine() && canSwap(state)?`<button class="g-switch" data-act="swap">接手首枚棋</button>`:room?`<span>房间${room.code}</span>`:''}
+        ${duelRules()}${!over && mine() && canSwap(state)?`<button class="g-switch" data-act="swap">接手首枚棋</button>`:room?`<span>房间${room.code}</span>`:
+          !over?`<button data-act="dates" aria-pressed="${dates}">${dates?'藏日期':'看日期'}</button>`:''}
         ${!over ? `<button data-act="pass" ${mine()?'':'disabled'}>让过一手</button><button data-act="leave">离开</button>` : ''}
         ${over && previous?'<button data-act="previous">上局棋谱</button>':''}
       </div>
@@ -430,6 +453,11 @@ export async function duel(ctx) {
     }
     if (action==='answer' && canPlay()) {
       selected=selected===arg?'':arg;
+      return redraw();
+    }
+    if (action==='dates' && !room && alive()) {
+      dates=!dates;
+      ctx.save('duel-dates',dates);
       return redraw();
     }
     if (action==='confirm' && selected) return act('play',event);

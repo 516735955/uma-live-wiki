@@ -1,4 +1,4 @@
-import { modes, picked, bracket, track, raw, comparison, compareLetter } from './cup-rules.js';
+import { picked, bracket, track, raw, comparison, compareLetter, encore } from './cup-rules.js';
 import { playerLabel } from './cup-media.js';
 
 const paths={
@@ -49,19 +49,20 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
       ['jp','en','birth'].filter(k=>pair.every(item=>lookup(item)?.[k])).map(k=>k==='birth'?'生日'+c[k]:c[k]);
     return `<div class="cp-profile">${avatar(key)}<div>${details.filter(Boolean).map(v=>`<p>${e(v)}</p>`).join('')}</div></div>`;
   }
-  function card(key,k,{selected,canChange,defender,readOnly,result,confidence}) {
+  function card(key,k,{selected,defender,readOnly,result,confidence,size,returning}) {
     const song=track(key), voted=selected===k;
-    const vote=guessing || (readOnly && !matching)?song?'猜这首':'猜她':song?'投给这首':'投给她';
-    const chose=guessing?song?'我猜这首':'我猜她':'已投票';
+    const vote=size?'选'+(song?'这首':'她')+(size===2?'夺冠':'晋级'):
+      guessing || (readOnly && !matching)?song?'猜这首':'猜她':song?'选这首':'选她';
+    const chose=guessing?song?'我猜这首':'我猜她':song?'我选这首':'我选她';
+    const pic=art(e(key));
     return `<article class="cp-entry ${song?'track':''} ${voted?'voted':''} ${result?.className || ''}">
-      <button type="button" class="cp-pic" data-do="profile" ${keyed(key)} aria-label="查看${name(key)}资料">
-        ${art(e(key))}<span class="cp-info">${icon('info')}</span>
-      </button>
-      <div class="cp-name"><b>${name(key)}</b>${song?`<small>${version(key)}</small>`:''}</div>
+      ${result || readOnly?`<div class="cp-pic">${pic}</div>`:one('select',k,pic,'cp-pic',`tabindex="-1" aria-label="${vote}，${name(key)}" ${pressed(voted)}`)}
+      <div class="cp-name"><b>${name(key)}</b>${song?`<small>${version(key)}</small>`:''}
+        ${button('profile',icon('info'),'cp-info',keyed(key)+` aria-label="查看${name(key)}资料"`)}</div>
       ${song?listen(key):''}
       ${result?`<strong class="cp-verdict">${result.label}</strong>`:
         one('vote',k,icon('heart')+`<span>${voted?chose:vote}</span>`,'cp-vote',`aria-label="${vote}，${name(key)}" ${pressed(voted)} ${readOnly?'disabled':''}`)}
-      ${defender===key?'<span class="cp-holder">卫冕冠军</span>':canChange?one('replace',k,icon('swap'),'cp-replace',`aria-label="换掉${name(key)}"`):''}
+      ${defender===key || returning===key?`<span class="cp-holder">${defender===key?'卫冕冠军':song?'散场曲返场':'返场挑战'}</span>`:''}
       ${(confidence && voted) || result?.stamped?star:''}
     </article>`;
   }
@@ -69,41 +70,86 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
     return `<div class="cp-choices ${track(q.pair[0])?'cp-songs':''}">${q.pair.map((key,i)=>card(key,i,{...options,result:options.results?.[i]})).join('')}<i aria-hidden="true"></i></div>`;
   }
   const question=t=>`<h2 class="${[...t].length>20?'cp-long':''}">${e(t)}</h2>`;
+  const nextRound=size=>size===4?'决赛':size===8?'四强':size/2+'强';
+  function race(row,tree) {
+    const {rounds,match}=tree;
+    const i=row.votes.length;
+    const last=rounds[i-1];
+    const winner=last?.pair[last.vote];
+    const size=match.size;
+    const start=i-match.position+1;
+    const offset=Math.floor((match.position-1)/4)*4;
+    const seats=Array.from({length:Math.min(4,size/2)},(_,j)=>{
+      const pos=start+offset+j;
+      const r=rounds[pos];
+      const key=r?.pair[r.vote];
+      return `<b class="${pos===i?'now':key?'lit':''}">${key?avatar(key)+icon('check'):size===2?icon('heart'):offset+j+1}</b>`;
+    }).join('');
+    const previous=row.lineage?.at(-1)?.id || row.rematch?.champion;
+    const text=last && last.pair[1-last.vote]===previous?name(winner)+'淘汰上届冠军':
+      winner?name(winner)+'晋级'+nextRound(last.size):row.rematch?'返场赛':nextRound(size)+'席位';
+    const status=`<span class="cp-news" aria-live="polite">${text}</span>`;
+    const locked=i || row.rematch;
+    return button(locked?'ladder':'edit',status+`<span class="cp-slots" aria-hidden="true">${seats}</span><span>${locked?'看赛程':'调整签表'}</span>`,'cp-race');
+  }
+  function reserve(row,rounds,i,compact=false) {
+    const r=rounds[i];
+    const loser=r.pair[1-r.vote];
+    const original=rounds[row.pin];
+    const old=original?.pair[1-original.vote];
+    const which=songs?'散场曲':'返场票';
+    const label=row.pin===i?'收回'+which:compact?which:songs?'留作散场曲':'留返场票';
+    const confirm=old?`把${name(old)}的${which}换给${name(loser)}？`:'';
+    const action=row.pin===i?'收回'+name(loser)+'的'+which:songs?'留'+name(loser)+'作散场曲':'给'+name(loser)+'留返场票';
+    return one('reserve',i,icon('ticket')+(compact?label:`<span>${action}</span>`),'cp-reserve',pressed(row.pin===i)+` data-confirm="${confirm}"`);
+  }
+  function ladder(row) {
+    const {rounds,match}=bracket(row.draw,row.votes);
+    const list=rounds.slice(0,-1).map(({size,position,pair,vote},i)=>
+      `<div class="cp-row">${avatar(pair[vote])}<div><small>${round(size)}第${position}场</small>
+      <b>${name(pair[vote])}晋级</b><small>${name(pair[1-vote])}落选</small></div>
+      ${reserve(row,rounds,i,true)}</div>`).join('');
+    const rest=match.size===row.draw.length?row.draw.slice(2*match.position):[];
+    return panel('本届赛程',list+`<div class="cp-row"><div><small>正在进行</small><b>${match.pair.map(name).join(' 对 ')}</b></div>
+      ${row.pin===-1 || row.pin===row.votes.length?button('pin',row.pin===-1?(songs?'落选曲留到散场':'给落选者留返场票'):'取消留票','',pressed(row.pin!==-1)):''}</div>`+
+      rest.map((key,i)=>i%2?'':`<div class="cp-row"><div><small>第${match.position+1+i/2}场</small><b>${name(key)} 对 ${name(rest[i+1])}</b></div></div>`).join(''),
+      (history().length?button('history','票根'):'')+button('reset','重新抽签')+main('return','继续比赛'));
+  }
   function ballot(row,preview=false) {
     const tree=row.draw && bracket(row.draw,row.votes);
     const i=tree?row.votes.length:row.index;
     const q=tree?tree.match:row.questions[i];
     const n=tree?row.draw.length-1:row.questions.length;
     const answer=row.votes[i], chosen=picked(answer,mode), hasStar=row.pin===i;
-    const context=tree?q.size===2?'决赛':round(q.size)+'第'+q.position+'场':matching?'这次选你自己喜欢的':guessing||preview?'猜朋友的选择':'选好这3票，给朋友猜';
-    const holder=row.lineage?.at(-1)?.id;
-    const tag=tree?songs?'留作散场曲':'留返场票':guessing?'这票最有把握':'最难选的一票';
-    const reserve=tree?.rounds[row.pin];
-    const partner=reserve && picked(reserve.vote) && reserve.pair[1-reserve.vote];
-    const count=tree?`<progress max="${n}" value="${i}"></progress><span>已收${i}/${n}票</span>`:
+    const context=tree?q.size===2?'决赛':round(q.size)+'第'+q.position+'场':matching?'选你喜欢的':guessing||preview?'猜朋友的选择':'选3票给朋友猜';
+    const holder=row.lineage?.at(-1)?.id || row.rematch?.champion;
+    const returning=row.rematch?.challenger;
+    const tag=guessing?'这票最有把握':'最难选的一票';
+    const count=tree?`<progress max="${n}" value="${i}"></progress><span>已投${i}/${n}票</span>`:
       `<span class="cp-tally">${row.questions.map((_,k)=>`<b class="${k===i?'now':picked(row.votes[k],mode)?'lit':''}">${k+1}${row.pin===k?icon('star'):''}</b>`).join('')}</span>`;
     const next=i<n-1?'下一票':!letter?'看我的票根':matching?'看看我们选得一样吗':'交卷揭晓';
-    const editor=!letter && !preview && (!tree || !i);
+    const editor=!letter && !preview && !tree;
     const nextButton=main('next',row.pending?'正在确认':next,chosen?'':'disabled');
     const meter=`<div class="cp-meter"><strong>${context}</strong>${count}</div>`;
     return `<section class="cp-stage ${tree?'cp-bracket':''} ${q.text?.length>42?'cp-extended':''}">
       <header>${meter}${question(tree?topics[row.topic]:q.text)}</header>
-      ${pair(q,{selected:answer,canChange:editor,defender:holder,readOnly:preview,confidence:hasStar && guessing})}
+      ${pair(q,{selected:answer,defender:holder,returning,readOnly:preview,confidence:hasStar && guessing,size:q.size})}
       ${preview?`<div class="cp-controls">${main('return','回到挑票')}</div>`:`
       <div class="cp-controls">
+        ${tree?race(row,tree):''}
         <div class="cp-tools">
           ${i?button('back',icon('undo')+'上一票'):''}
-          ${editor?button('edit',tree?'调整签表':'改题'):''}
-          ${!letter && i?button('reset','重开'):''}
-          ${!letter && history().length?button('history','票根'):''}
+          ${editor?button('edit',track(q.pair[0])?'换歌改题':'换人改题'):''}
+          ${tree && i?reserve(row,tree.rounds,i-1):''}
+          ${!letter && (!tree || !i) && history().length?button('history','票根'):''}
           ${!guessing?button('note',icon('write')+(row.notes[i]?'改理由':'写理由'),'cp-note',answer===-1?'disabled':''):''}
           ${matching?button('skip',answer===-1?'已跳过':'跳过','',pressed(answer===-1)):''}
+          ${tree && !i?button('pin',icon('ticket')+(hasStar?'取消留票':songs?'落选曲留到散场':'给落选者留返场票'),'cp-pin',pressed(hasStar)):''}
         </div>
-        <div class="cp-bottom">
-          ${button('pin',icon(tree?'ticket':'star')+(partner?`<span>${name(partner)}</span>`:tag),'cp-pin',
-            pressed(hasStar || !!partner)+(!tree && !picked(answer)?' disabled':'')+` aria-label="${partner?'改留本场，原来是'+name(partner):tag}"`)}
-          ${tree?partner?button('unpin','收回'):hasStar?'留给落选方':'':nextButton}
-        </div>
+        ${tree?'':`<div class="cp-bottom">
+          ${button('pin',icon('star')+tag,'cp-pin',pressed(hasStar)+(!picked(answer)?' disabled':''))}
+          ${nextButton}
+        </div>`}
       </div>`}
     </section>`;
   }
@@ -115,7 +161,9 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
     return panel(tree?'调整签表':'这次想问什么？',`
       ${champion?`<p>${name(champion)}守擂，沿用上届题目和${row.draw.length}强赛制。</p>`:tree?`<div class="cp-sizes">${[...(row.draw.length===4?[4]:[]),8,16,32].map(n=>
         one('size',n,`<span>${n}强</span><span>${n>pool.length?'名单不足':'共'+(n-1)+'票'}</span>`,'',pressed(row.draw.length===n)+(n>pool.length?' disabled':''))).join('')}</div>
-        <div class="cp-themes">${topics.map((t,i)=>one('topic',i,t,'',pressed(i===row.topic))).join('')}</div>`:''}
+        <details class="cp-edit-topic"><summary>换题　${e(topics[row.topic])}</summary>
+          <div class="cp-themes">${topics.map((t,i)=>one('topic',i,t,'',pressed(i===row.topic))).join('')}</div>
+        </details>`:''}
       ${list.map(({pair,text},i)=>`<div class="cp-set">
         ${tree?`<small>第${i+1}场</small>`:one('question',i,icon('write')+e(text),'cp-question')}
         <div>${pair.map((key,k)=>one('change',i*2+k,avatar(key)+`<span>${name(key)}${key===champion?'<small>卫冕冠军</small>':''}</span>`+(key===champion?'':icon('swap')),'',key===champion?'disabled':'')).join('')}</div>
@@ -138,7 +186,7 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
       </div>`).join('')}
       ${relay?`<label><input type="checkbox" data-relay ${row.relay?'checked':''}>留半个舞台，请朋友接力</label>
         ${row.relay?button('relayLine','第一票左席 '+name(partner)+'「'+e(row.relay.line)+'」'+icon('write'),'cp-alternative'):''}`:''}`,
-      back+button('front','朋友看到的')+main('send',row.creating?'重新确认':'生成邀请'));
+      back+button('front','预览邀请')+main('send',row.creating?'重新确认':'生成邀请'));
   }
 
   function archive() {
@@ -178,6 +226,17 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
     return common.length?`<div class="cp-comparison">同样的${common.length}${row.draw?'场':'组'}里，你改了${changed.length}票
       ${changed.map(({i,to})=>`<p>第${i+1}票，这次换成${name(to)}了</p>`).join('')}</div>`:'';
   }
+  function again(row) {
+    const [a,b]=encore(row);
+    const next=topics[(row.topic+1)%topics.length];
+    return panel('再来一届',[
+      ['rematch','返场赛',name(a)+'和'+name(b)+'首场对决，其他'+(songs?'曲目':'选手')+'重新抽签。'+e(next)],
+      ['defend','冠军守擂',name(a)+'迎战新阵容'],
+      ['theme','同一张签表，换个问题',e(next)],
+      ['redo','原题再选',e(topics[row.topic])],
+      ['reset','重抽签表',e(topics[row.topic])]
+    ].map(([op,title,desc])=>button(op,`<b>${title}</b><small>${desc}</small>`,'cp-again')).join(''),back);
+  }
   function final(row,past) {
     let headline,actions,more;
     if(row.draw) {
@@ -185,9 +244,8 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
       const champion=row.champion;
       const holder=row.lineage?.at(-1);
       const loss=holder && rounds.find(r=>r.pair[1-r.vote]===holder.id);
-      const partner=rounds[row.tag>=0?row.tag:row.pin]||rounds.at(-1);
-      const second=partner.pair[1-partner.vote];
-      const label=songs?'散场曲':row.tag>=0?'返场搭档':row.pin>=0?'你留了返场票':'亚军候选';
+      const [,second]=encore(row);
+      const label=songs?'散场曲':row.tag>=0?'返场搭档':row.pin>=0?'你留了返场票':'亚军';
       const crown=champion.wins>1?champion.wins+'连冠':songs?'安可曲':holder?'新冠军':'角色杯冠军';
       const three=row.draw.length>=8;
       headline=`<div class="cp-crowned">
@@ -196,23 +254,34 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
         <div>${art(e(winner))}</div></div>
         <div class="cp-partner">${avatar(second)}<div><small>${label}</small><b>${name(second)}</b></div>
           ${button('partner',songs?'换一首':'换搭档')}</div>`;
-      const invite=three?'preview':'four', title=three?'挑3票给朋友猜':'让朋友改写四强';
-      actions=(holder?main('defend','迎战新阵容'):main(invite,title))+button(songs?'playlist':'duo',songs?'收藏我的曲单':'做双人海报');
-      more=`${loss?`<p>${name(holder.id)}在${round(loss.size)}遇到${name(loss.pair[loss.vote])}，卫冕到此为止。</p>`:''}
-        <div class="cp-more">
-          ${holder?button(invite,title):button('defend','迎战新阵容')}
-          ${button('theme','换个主题')+button('redo','原题再选')+button('reset','重抽签表')}
-          ${songs?button('relisten','重听整届曲目')+(three?button('four','让朋友改写四强'):''):button('solo','做单推封面')}
+      const invite=three?'preview':'four', title=three?'挑3票给朋友猜':'分享四强';
+      const route=rounds.filter(r=>r.pair[r.vote]===winner);
+      const routeText=route.map(r=>{
+        const other=r.pair[1-r.vote];
+        return `<span><small>${round(r.size)}对手</small>${avatar(other)}<b>${name(other)}</b></span>`;
+      }).join('');
+      const rematch=row.rematch && rounds[0];
+      const story=loss?`${name(holder.id)}在${round(loss.size)}输给了${name(loss.pair[loss.vote])}，卫冕到此为止。`:
+        rematch && rematch.pair[rematch.vote]===row.rematch.challenger?
+          `${name(row.rematch.challenger)}首场就淘汰了上届冠军${name(row.rematch.champion)}${winner===row.rematch.challenger?'，一路夺冠！':'。'}`:'';
+      actions=(holder?main('defend','迎战新阵容'):main(invite,title))+button('again','再来一届');
+      more=`${story?`<p>${story}</p>`:''}
+        ${button('rematch',`<b>开返场赛　${name(winner)}对${name(second)}</b><small>${e(topics[(row.topic+1)%topics.length])}</small>`,'cp-again cp-encore')}
+        ${button('records',routeText,'cp-path')}
+        <div class="cp-links">
+          ${holder?button(invite,title):''}
+          ${songs?button('relisten','整届曲目')+(three?button('four','分享四强'):''):button('solo','单推封面')}
+          ${button(songs?'playlist':'duo',songs?'收藏曲单':'双人海报')}
         </div>
         ${holder?[...row.lineage,champion].reverse().map(c=>`<div class="cp-row"><small>第${c.edition}届</small>${avatar(c.id)}<div><b>${name(c.id)}</b><small>亚军 ${name(c.runner)}</small></div>${c.wins>1?c.wins+'连冠':'首冠'}</div>`).join(''):''}`;
     } else {
       const trio=row.questions.filter(({pair},i)=>!track(pair[0]) && picked(row.votes[i])).length===3;
       headline=ticket(row);
       actions=main('preview',matching?'邀请朋友测默契':'邀请朋友猜')+(trio?button('trio','做三席推单'):button('redo','原题再选'));
-      more=`<div class="cp-more">${button('revise','换个问题再选')+button('reset','再抽一组')+(trio?button('redo','原题再选'):'')}</div>
-        ${row.questions.map(({text,pair},i)=>`<div class="cp-row"><div><small>${e(text)}</small>
+      more=`${row.questions.map(({text,pair},i)=>`<div class="cp-row">${avatar(pair[row.votes[i]])}<div><small>${e(text)}</small>
           <b>${row.votes[i]===-1?'这次跳过':name(pair[row.votes[i]])}</b>${row.pin===i?' 最难选的一票':''}
-          ${row.notes[i]?`<p>${e(row.notes[i])}</p>`:''}</div></div>`).join('')}`;
+          ${row.notes[i]?`<p>${e(row.notes[i])}</p>`:''}</div></div>`).join('')}
+          <div class="cp-links">${button('revise','改题再选')+button('reset','再抽一组')+(trio?button('redo','原题再选'):'')}</div>`;
     }
     return `<section class="cp-final"><div class="cp-winner">${headline}</div>
       <div class="cp-extras"><div class="cp-list">${changed(row)}${more}</div>
@@ -229,15 +298,17 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
     const reverse=matching?'换个问题再选':owner?'换一道题':same.length===3?'出一道朋友猜不到的':'这次换你猜我';
     return {both,same,different,skipped,star,first,score,reverse,reply};
   }
-  function reveal(row,showAll,animate) {
+  function reveal(row,showAll,animate,revealed) {
     const {secret,owner}=letter;
-    const {first,reply,score,same,different,skipped,star:pin,reverse}=summary(row);
+    const {first:opening,reply,score,same,different,skipped,star:pin,reverse}=summary(row);
+    const first=revealed ?? opening;
     const q=row.questions[first];
     const mine=owner?secret:reply, theirs=owner?reply:secret;
     const agree=same.includes(first);
     const actual=secret.votes[first], prediction=reply.votes[first];
     const chosen=name(q.pair[actual]);
-    const topic=matching?agree?'这票你们都给了'+chosen:skipped.includes(first)?'这次跳过':'这票我想听你说说':
+    const topic=matching?agree?'这票你们都给了'+chosen:skipped.includes(first)?'这次跳过':
+      '你选了'+name(q.pair[mine.votes[first]])+'，朋友选了'+name(q.pair[theirs.votes[first]]):
       agree?(owner?'朋友猜中了，你选了':'这票猜中了，朋友选了')+chosen:
       (owner?'朋友猜':'你猜')+name(q.pair[prediction])+'，'+(owner?'你选了':'朋友选了')+chosen;
     const results=q.pair.map((_,k)=>{
@@ -259,11 +330,13 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
     const again=letter.comparison?.again || [];
     const all=order.filter(i=>i!==first).map(detail).join('');
     const relay=!owner && secret.poster?button('respond','接力海报'):'';
+    const turns=row.questions.map((_,i)=>one('turn',i,(pin===i?icon('star'):'')+(i+1),'',
+      pressed(i===first)+` aria-label="看第${i+1}票${pin===i?'，最有把握的一票':''}"`)).join('');
     return `<section class="cp-stage cp-reveal ${animate?'cp-open':''} ${q.text.length>42?'cp-extended':''}">
-      <header><strong>第${first+1}票${pin===first?' 最有把握的一票':''}</strong>${question(q.text)}${q.text.length>42?button('read','看原题'):''}</header>
+      <header><div class="cp-turns">${turns}</div>${question(q.text)}${q.text.length>42?button('read','看原题'):''}</header>
       ${pair(q,{results})}
       <div class="cp-controls"><div class="cp-list">
-        <h3>${topic}</h3>${notes(first)}<p class="cp-score">${score}</p>
+        <h3>${topic}</h3>${notes(first)}<p class="cp-score">${pin===first?'最有把握的一票　':''}${score}</p>
         ${again.map(i=>`<p>第${i+1}票，这次我们一起改了主意</p>`).join('')}
         ${showAll?all:''}</div>
         <div class="cp-tools">${button('all',showAll?'收起':'其余'+(row.questions.length-1)+'票')+button('score','分享结果')+relay}</div>
@@ -278,5 +351,5 @@ export function views({mode,topics,lookup,history,letter,esc:e,pool,playlist}) {
   function list(keys,labels) {
     return panel('我的曲单',keys.map((key,i)=>songRow(key,labels[i])).join(''),back);
   }
-  return {ballot,profile,setup,preview,archive,records,final,summary,reveal,owner,list};
+  return {ballot,profile,setup,preview,archive,records,final,summary,reveal,owner,list,ladder,again};
 }

@@ -2,7 +2,7 @@ import { device } from '/src/battle/client/device.js';
 import { createSelectionSearch } from '../selection-search.js';
 
 const pages = {
-  cup:['托雷纳本命杯','guess',()=>import('./cup.js'),'/src/web/frontend/club/cup.css'],
+  cup:['托雷纳本命杯','roles',()=>import('./cup.js'),'/src/web/frontend/club/cup.css'],
   grid:['特雷森九宫格','daily',()=>import('./grid.js'),'/src/web/frontend/club/grid.css'],
   diner:['小栗帽食堂','lunch',()=>import('./diner.js'),'/src/web/frontend/club/diner.css'],
   coach:['训练员人格测试','day',()=>import('./coach.js'),'/src/web/frontend/club/coach.css'],

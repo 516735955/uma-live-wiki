@@ -5,24 +5,24 @@ const games = [
   {
     id:'cup', name:'托雷纳本命杯', path:'/zh-Hans/games/cup',
     art:'/media/characters/illustrations/tokaiteio.png',
-    description:'最后一首安可，交给谁？', action:'猜我本命', modes:['roles','songs','match'],
+    description:'八人淘汰赛，你选谁夺冠？', action:'开打角色杯', modes:['guess','songs','match'],
   },
   {
     id:'grid', name:'特雷森九宫格', path:'/zh-Hans/games/grid',
     art:'/media/characters/illustrations/mejiromcqueen.png',
-    description:'九个席位，一人一格', modes:['daily','duel','links'], labels:{daily:'每日一盘'},
+    description:'看歌单，排对九个人', modes:['daily','duel','links'], labels:{daily:'每日一盘'},
   },
   {
     id:'diner', name:'小栗帽食堂', path:'/zh-Hans/games/diner',
     art:'/media/characters/illustrations/oguricap.png',
-    description:'两口锅，三桌客人', modes:['lunch','kitchen','friend'],
+    description:'两口锅，准时上齐三桌菜', modes:['lunch','kitchen','friend'],
   },
 ];
 
 const modes = {
   ...shortcuts,
   daily:['每日擂台','M5 5h14v15H5zM8 3v4m8-4v4M5 10h14m-10 5 2 2 4-4'],
-  roles:['角色杯','M5 4h14l-1 6c-1 8-11 8-12 0zM5 6H2c0 4 2 6 5 6m12-6h3c0 4-2 6-5 6m-5 4v4m-4 0h8'],
+  guess:['猜我本命','M5 4h14l-1 6c-1 8-11 8-12 0zM5 6H2c0 4 2 6 5 6m12-6h3c0 4-2 6-5 6m-5 4v4m-4 0h8'],
   songs:['歌曲杯','M10 17V6l10-3v12M10 17a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0m10-2a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0'],
   match:['默契赛',shortcuts.multi[1]],
   duel:['双人抢格',shortcuts.multi[1]],
@@ -36,9 +36,9 @@ const shelf = document.getElementById('shelf');
 shelf.innerHTML = gameShelf + renderGames(games, modes) + `
   <section class="club-studio" aria-label="训练员手记与本命创作">
     <a href="/zh-Hans/games/coach"><img alt="" src="/media/characters/illustrations/nicenature.png" loading="lazy">
-      <h2>训练员人格测试</h2><span>从雨后的跑道开始</span></a>
+      <h2>训练员人格测试</h2><span>她眼里的你，是什么样？</span></a>
     <a href="/zh-Hans/games/poster"><img alt="" src="/media/characters/illustrations/riceshower.png" loading="lazy">
-      <h2>本命海报</h2><span>给朋友留半张舞台</span></a>
+      <h2>本命海报</h2><span>挑本命，做一张专属锁屏</span></a>
   </section>`;
 prepareCovers(shelf);
 device.connect(() => {});

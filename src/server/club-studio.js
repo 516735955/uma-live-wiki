@@ -20,7 +20,7 @@ function validateStudio(data,characters,songs,reply) {
   check(face && typeof face==='object');
   if (game==='coach') {
     const {hero,questions,edition=1}=face;
-    check([1,2].includes(edition) && person(hero) && Array.isArray(questions) && questions.length===3 &&
+    check([1,2,3].includes(edition) && person(hero) && Array.isArray(questions) && questions.length===3 &&
       new Set(questions).size===3 && questions.every(n=>Number.isInteger(n) && n>=0 && n<32),'这三页手记有变化，请重新选页');
     const votes=(reply || secret)?.votes;
     check(Array.isArray(votes) && votes.length===3 && votes.every(v=>v===0 || v===1 || (reply && v===-1)),'请完成三页选择');

@@ -1,5 +1,5 @@
 import { modes, music, prompts, bracket, chooseThree, draw, empty, questions, validQuestions, picked,
-  clearChoice, titleRecord, track, raw } from './cup-rules.js';
+  clearChoice, titleRecord, track, raw, openingCup, rematch, encore } from './cup-rules.js';
 import { previews, stage, warmPair } from './cup-media.js';
 import { views, button } from './cup-views.js';
 
@@ -51,7 +51,7 @@ export default function mount(ctx) {
   const lookup=k=>(page==='playlistView' && storedList?.tracks?.[k]) || row()?.tracks?.[k] || items.get(k);
   const cursor=()=>tree?state.votes.length:state.index;
   const current=()=>tree?bracket(state.draw,state.votes).match:state.questions[state.index];
-  let state,past=null,pages=[],page='home',replacing=-1,expanded=false,animate=false;
+  let state,past=null,pages=[],page='home',replacing=-1,expanded=false,animate=false,revealed;
   let loading=false,busy=false,serial=0,conflict=false,unsaved=false,expired=false;
   let memoryHistory,storedList=load('playlist',null);
   const historyRows=()=>{
@@ -70,10 +70,10 @@ export default function mount(ctx) {
     }
     return s;
   }
-  function fresh(topic=tree&&!songs?3:0,size=8,defending=null) {
+  function fresh(topic=tree&&!songs?3:0,size=8,defending=null,opening=false) {
     const result={...empty(),topic};
     if(tree) {
-      result.draw=draw(pool,size,defending?.champion.id || favorite,defending?.draw);
+      result.draw=opening && !songs?openingCup(pool,favorite):draw(pool,size,defending?.champion.id || favorite,defending?.draw);
       if(!result.draw) return null;
       if(defending) result.lineage=[...(defending.lineage || []),defending.champion].slice(-7);
     } else {
@@ -200,6 +200,8 @@ export default function mount(ctx) {
     switch(page) {
       case 'edit':return view.setup(state);
       case 'history':return view.archive();
+      case 'ladder':return view.ladder(s);
+      case 'again':return view.again(s);
       case 'records':case 'partner':return view.records(s,page==='partner');
       case 'preview':return view.preview(s,listFor(s),replacing);
       case 'front':return view.ballot({...empty(),questions:s.chosen.map(i=>listFor(s)[i])},true);
@@ -208,7 +210,7 @@ export default function mount(ctx) {
         return view.list(p.keys,p.labels);
       }
     }
-    if(letter && reply()) return view.reveal(state,expanded,animate);
+    if(letter && reply()) return view.reveal(state,expanded,animate,revealed);
     if(letter?.owner) return view.owner(state);
     return s.done?view.final(s,inHistory()):view.ballot(state);
   }
@@ -443,15 +445,29 @@ export default function mount(ctx) {
       return render(0,btn.matches(':focus-visible')?i===-1?'[data-do=skip]':`.cp-vote[data-i="${i}"]`:'');
     }
     player.stop();
-    btn.closest('.cp-entry').classList.add('voted');
-    if(state.votes.length===state.draw.length-1) complete();
+    const entry=btn.closest('.cp-entry');
+    entry.classList.add('voted');
+    const final=state.votes.length===state.draw.length-1;
+    entry.querySelector('.cp-vote span').textContent=final?'冠军':'晋级';
+    const slot=root.querySelector('.cp-slots .now');
+    if(slot) {
+      const portrait=lookup(entry.querySelector('[data-art]').dataset.art);
+      if(portrait.avatar) {
+        const img=new Image();
+        img.alt=portrait.name;
+        img.src=portrait.avatar;
+        slot.replaceChildren(img);
+      }
+      slot.classList.add('lit');
+    }
+    if(final) complete();
     else persist();
     const focus=btn.matches(':focus-visible')?`.cp-vote[data-i="${i}"]`:'';
     const turn=serial;
     return new Promise(resolve=>setTimeout(()=>{
       if(turn===serial) render(0,focus);
       resolve();
-    },matchMedia('(prefers-reduced-motion: reduce)').matches?0:145));
+    },matchMedia('(prefers-reduced-motion: reduce)').matches?0:final?440:285));
   }
   async function reverse() {
     const qs=copy(state.questions);
@@ -503,12 +519,17 @@ export default function mount(ctx) {
     const position=root.querySelector('.cp-list')?.scrollTop || 0;
     if(op==='listen') return player.playSong(lookup(key),btn);
     player.stop();
-    if(op==='read') return sheet('原题','<p>'+e(s.questions[view.summary(s).first].text)+'</p>');
+    if(op==='turn') {
+      revealed=i;
+      expanded=false;
+      return render(0,btn.matches(':focus-visible')?`[data-do=turn][data-i="${i}"]`:'');
+    }
+    if(op==='read') return sheet('原题','<p>'+e(s.questions[revealed ?? view.summary(s).first].text)+'</p>');
     if(op==='profile') {
-      const pair=page==='front'?listFor(s)[s.chosen[0]].pair:reply()?s.questions[view.summary(s).first].pair:current().pair;
+      const pair=page==='front'?listFor(s)[s.chosen[0]].pair:reply()?s.questions[revealed ?? view.summary(s).first].pair:current().pair;
       return sheet(lookup(key).name,view.profile(key,pair));
     }
-    if(op==='vote' || op==='skip') return vote(op==='skip'?-1:i,btn);
+    if(op==='vote' || op==='select' || op==='skip') return vote(op==='skip'?-1:i,btn);
     if(op==='next') {
       if(!picked(state.votes[at],mode)) return;
       const missing=firstEmpty(state,mode);
@@ -517,7 +538,12 @@ export default function mount(ctx) {
       else if(letter) return submit();
       else complete();
     }
-    if(op==='pin' || op==='unpin') state.pin=op==='unpin'||state.pin===at?-1:at;
+    if(op==='pin') state.pin=state.pin===at?-1:at;
+    if(op==='reserve') {
+      if(state.pin>=0 && state.pin!==i && await modal(songs?'换散场曲？':'转让返场票？',
+        '<p>'+e(btn.dataset.confirm)+'</p>',['保留原选','换成这'+(songs?'首':'位')])!==1) return;
+      state.pin=state.pin===i?-1:i;
+    }
     if(op==='note') await write('这一票的理由',state.notes[at] || '',60,{note:true,i:at});
     if(op==='back') {
       if(tree) {
@@ -527,7 +553,7 @@ export default function mount(ctx) {
         if(state.pin>=state.votes.length) state.pin=-1;
       } else state.index--;
     }
-    if(op==='edit' || op==='history' || op==='front' || op==='records' || op==='partner' ||
+    if(op==='edit' || op==='history' || op==='front' || op==='records' || op==='partner' || op==='again' || op==='ladder' ||
       op==='relisten' || op==='playlistView') return jump(op);
     if(op==='ready') {
       if(!tree && firstEmpty(state,mode)>=0) state.index=firstEmpty(state,mode);
@@ -535,7 +561,7 @@ export default function mount(ctx) {
       return back();
     }
     if(op==='question') await question(i);
-    if(op==='change' || op==='replace') await change(op==='change'?i:(tree?0:2*at)+i);
+    if(op==='change') await change(i);
     if(op==='topic') state.topic=i;
     if(op==='size' || op==='random') {
       if(op==='random' && await modal('换一批候选？',`<p>题目保留，已投的${total(state)}票会清空。</p>`,['取消','换一批'])!==1) return;
@@ -582,13 +608,17 @@ export default function mount(ctx) {
       persist();
       return back();
     }
-    if(['defend','theme','redo','revise'].includes(op)) {
+    if(['defend','theme','redo','revise','rematch'].includes(op)) {
       if(!await confirmReset(state)) return;
       if(op==='defend') return restart(fresh(s.topic,s.draw.length,s));
       if(keys(s).some(k=>!items.has(k) || (s.tracks?.[k]?.version && items.get(k).version!==s.tracks[k].version)))
         return toast('原题的录音暂时不可用，票根仍保留');
-      const next=snapshot({...empty(),before:s.id,topic:op==='theme'?(s.topic+1)%topics.length:s.topic,
-        ...(tree?{draw:s.draw.slice()}:{questions:copy(s.questions)})});
+      const next=snapshot({...empty(),before:s.id,topic:op==='theme'||op==='rematch'?(s.topic+1)%topics.length:s.topic,
+        ...(tree?{draw:op==='rematch'?rematch(s):s.draw.slice()}:{questions:copy(s.questions)})});
+      if(op==='rematch') {
+        const [champion,challenger]=encore(s);
+        next.rematch={champion,challenger};
+      }
       restart(next,op==='revise');
       if(op==='revise') {await question(0);render();}
       return;
@@ -703,7 +733,7 @@ export default function mount(ctx) {
   document.querySelector('.club-bar h1')?.after(menu);
 
   async function start() {
-    state=letter?incoming():saved || fresh();
+    state=letter?incoming():saved || fresh(undefined,8,null,!historyRows().length);
     if(songs && !letter && params.has('four')) {
       const ids=params.get('four').split(',').map(id=>'s:'+id);
       const topic=Number(params.get('topic') || 0);
