@@ -180,6 +180,10 @@ def output_contents(name, cache=None):
                     if name in ('programs', 'events'):
                         from pipelines.synchronization.publish_event_sources import source_content
                         value = source_content(value)
+                    if name == 'event-images' and isinstance(value, dict):
+                        # Retry records and successful rechecks do not change public artwork.
+                        value = {key: {k: v for k, v in item.items() if k not in ('checked_at', 'fetched_at')}
+                                 for key, item in value.get('items', {}).items()}
                     if isinstance(value, dict):
                         value = {key: item for key, item in value.items() if key not in ('generated_at', 'refreshed_at', 'observed_at', 'checked_at', 'output_root', 'build_id')}
                     raw = value
@@ -449,6 +453,9 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             entry['next_at'] = finished + (30 * 60 if ok else 10 * 60)
         elif production and name in {'music-radio', 'music-metadata'}:
             entry['next_at'] = finished + (3 * 3600 if ok else RETRY)
+        if name == 'event-images' and ok and message.startswith('partial:'):
+            entry['status'] = 'partial'
+            entry['last_success_at'] = previous.get('last_success_at')
         if name == 'music-metadata' and ok and message.startswith('partial:'):
             entry['status'] = 'partial'
             entry['partial_since'] = previous.get('partial_since') or finished

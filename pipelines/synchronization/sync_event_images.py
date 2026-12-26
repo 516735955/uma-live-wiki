@@ -9,6 +9,7 @@ if __name__ == "__main__" and not __package__:
 
 import hashlib
 import base64
+from email.utils import formatdate, parsedate_to_datetime
 import io
 import json
 import os
@@ -83,7 +84,7 @@ def encode_original(source: bytes, source_ext: str) -> tuple[bytes, str, str]:
     return source, ".png", encoded.strategy
 
 
-def fetch(url: str) -> bytes:
+def fetch(url: str, modified_since: float = 0, original_size: int = 0) -> bytes | None:
     candidates = [url]
     if "i.ytimg.com" in url and "/maxresdefault." in url:
         candidates.append(url.replace("/maxresdefault.", "/hqdefault."))
@@ -91,11 +92,26 @@ def fetch(url: str) -> bytes:
     for candidate in candidates:
         request_url = urllib.parse.quote(candidate, safe=":/?&=%#+@;,!$'()*[]~")
         request = urllib.request.Request(request_url, headers={"User-Agent": "UmaLiveWiki/1.0", "Accept": "image/*"})
+        if modified_since:
+            request.add_header('If-Modified-Since', formatdate(modified_since, usegmt=True))
         try:
             with urllib.request.urlopen(request, timeout=12) as response:
+                # Some origins return 200 even when the conditional GET matches.
+                # Only compare lengths for an unconverted, uncompressed original.
+                modified = response.headers.get('Last-Modified')
+                if (modified_since and modified and original_size and not response.headers.get('Content-Encoding')
+                        and response.headers.get('Content-Length') == str(original_size)):
+                    try:
+                        if parsedate_to_datetime(modified).timestamp() <= modified_since:
+                            return None
+                    except (TypeError, ValueError, OverflowError):
+                        pass
                 payload = bounded_read(response, limit=8*1024*1024, deadline=time.monotonic()+12)
             break
         except urllib.error.HTTPError as error:
+            if modified_since and error.code == 304:
+                error.close()
+                return None
             last_error = error
             if error.code != 404:
                 raise
@@ -126,13 +142,16 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
     items = dict(state.get("items") or {})
     errors = dict(state.get('failures') or {})
     source_cache: dict[str, bytes] = {}
-    updated = failed = checked = deferred = 0
+    unchanged = set()
+    unavailable = {}
+    updated = failed = checked = deferred = retained = verified = 0
     candidates = []
     deadline = time.monotonic() + budget_seconds
     overseas = snapshot_images(root)
     def checkpoint():
         payload = {**state, 'items':items, 'failures':errors,
-                   'last_run':{'updated':updated,'failed':failed,'deferred':deferred}}
+                   'last_run':{'updated':updated,'failed':failed,'deferred':deferred,
+                               'retained':retained,'verified':verified}}
         atomic(state_file, (json.dumps(payload,ensure_ascii=False,indent=2)+'\n').encode('utf-8'))
     events = sorted(catalog.get('events',[]),key=lambda event:str(event.get('date') or ''),reverse=True)
     for event in events:
@@ -153,7 +172,8 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
                     file.chmod(0o644)
         checked_at = float(old.get("checked_at", old.get("fetched_at", 0)) or 0) if old else 0
         complete = bool(old and old.get('source_image') == source and
-                        all(cached_file(key).is_file() for key in ('image_url','hero_image_url','original_url')))
+                        all(cached_file(key).is_file() and cached_file(key).stat().st_size
+                            for key in ('image_url','hero_image_url','original_url')))
         youtube = urllib.parse.urlsplit(source).hostname in {'i.ytimg.com', 'i2.ytimg.com', 'i4.ytimg.com', 'img.youtube.com'}
         replaced = source in overseas and complete and overseas[source].get('sha256') != old.get('sha256')
         if not force and complete and not replaced and (youtube or source in overseas or missing_only or (checked_at > 0 and time.time()-checked_at < REFRESH_AFTER_SECONDS)):
@@ -167,13 +187,17 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
         candidates.append((complete,event))
     # Install verified local bytes before spending the live batch on remote hosts.
     candidates.sort(key=lambda item: (item[1]['image'] not in overseas, item[0]))
-    for _,event in candidates:
+    for complete,event in candidates:
         event_id,source=event['id'],event['image']
         if checked>=limit or time.monotonic()>=deadline:
             deferred += 1
             continue
         checked += 1
         try:
+            old = items.get(event_id) or {}
+            stamp = float(old.get('checked_at') or old.get('fetched_at') or 0)
+            reuse = complete and not force and source not in overseas and 0 < stamp < time.time()
+            cache_key = (source, old.get('sha256'))
             original = source_cache.get(source)
             if original is None:
                 if source in overseas:
@@ -181,10 +205,31 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
                     original = base64.b64decode(entry['data'], validate=True)
                     if len(original) > 2000000 or hashlib.sha256(original).hexdigest() != entry['sha256']:
                         raise ValueError('invalid image snapshot')
-                else:
-                    original = fetch(source)
-                source_cache[source] = original
-            digest = hashlib.sha256(original).hexdigest()[:16]
+                elif source in unavailable:
+                    raise OSError(unavailable[source])
+                elif not (reuse and cache_key in unchanged):
+                    try:
+                        if reuse:
+                            local = root / old['original_url'].lstrip('/')
+                            size = local.stat().st_size if old.get('original_storage', 'keep-original') == 'keep-original' else 0
+                            original = fetch(source, stamp, size)
+                        else:
+                            original = fetch(source)
+                    except OSError as error:
+                        unavailable[source] = str(error)
+                        raise
+                if original is not None:
+                    source_cache[source] = original
+            checksum = hashlib.sha256(original).hexdigest() if original is not None else None
+            if reuse and (original is None or checksum == old.get('sha256')):
+                if old.get('sha256'):
+                    unchanged.add(cache_key)
+                old['checked_at'] = time.time()
+                errors.pop(event_id, None)
+                verified += 1
+                checkpoint()
+                continue
+            digest = checksum[:16]
             source_key = hashlib.sha256(source.encode("utf-8")).hexdigest()[:32]
             source_name = Path(source.split("?", 1)[0]).suffix.lower()
             original_bytes, original_ext, original_strategy = encode_original(original, source_name)
@@ -197,12 +242,15 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
             atomic(original_path, original_bytes, public=True)
             atomic(small_path, small, public=True)
             atomic(hero_path, hero, public=True)
-            items[event_id] = {"source_image": source, "image_url": "/media/events/cache/" + small_path.name, "hero_image_url": "/media/events/cache/" + hero_path.name, "original_url": "/media/events/cache/" + original_path.name, "sha256": hashlib.sha256(original).hexdigest(), "original_format": original_ext.lstrip("."), "original_storage": original_strategy}
+            items[event_id] = {"source_image": source, "image_url": "/media/events/cache/" + small_path.name, "hero_image_url": "/media/events/cache/" + hero_path.name, "original_url": "/media/events/cache/" + original_path.name, "sha256": checksum, "original_format": original_ext.lstrip("."), "original_storage": original_strategy}
             items[event_id]["checked_at"] = time.time()
             errors.pop(event_id,None)
             updated += 1
         except Exception as error:
-            failed += 1
+            if complete and source in unavailable and not force and event_ids is None:
+                retained += 1
+            else:
+                failed += 1
             previous = errors.get(event_id,{})
             count = min(9,previous.get('attempts',0)+1) if previous.get('source_image')==source else 1
             errors[event_id]={'source_image':source,'error':str(error)[:250],'attempts':count,
@@ -210,7 +258,8 @@ def run(root: Path = ROOT, force: bool = False, event_ids: set[str] | None = Non
             print(f"event image retained: {event_id}: {error}")
         checkpoint()
     checkpoint()
-    return {"updated": updated, "failed": failed, "deferred":deferred,"total": len(items)}
+    return {"updated": updated, "failed": failed, "deferred":deferred, "retained": retained,
+            "verified": verified, "total": len(items)}
 
 
 if __name__ == "__main__":
@@ -223,7 +272,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = run(force=args.force, event_ids=set(args.event_id) if args.event_id else None,
                  missing_only=args.missing_only, limit=max(1,args.limit))
-    print(json.dumps(result, ensure_ascii=False))
+    print('partial: ' if result['retained'] else '', json.dumps(result, ensure_ascii=False), sep='')
     # Routine runs intentionally process a bounded batch. Explicit refreshes
     # and publication prefetch still report unfinished requested artwork.
     raise SystemExit(bool(result['failed'] or (result['deferred'] and (args.missing_only or args.event_id))))

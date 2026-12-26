@@ -15,6 +15,31 @@ from pipelines.synchronization import sync_event_images
 
 @unittest.skipIf(os.name == 'nt', 'POSIX permissions are enforced by nginx on Linux')
 class EventImagePermissions(unittest.TestCase):
+    def test_recheck_distinguishes_unchanged_retained_and_missing_artwork(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'data/generated').mkdir(parents=True)
+            events = [{'id': key, 'image': 'https://example.test/shared.jpg'} for key in ('a', 'b')]
+            (root / 'data/generated/events-catalog.json').write_text(json.dumps({'events': events}))
+            raw = io.BytesIO()
+            Image.new('RGB', (40, 30), 'blue').save(raw, 'JPEG')
+            with patch.object(sync_event_images, 'fetch', return_value=raw.getvalue()):
+                sync_event_images.run(root)
+            state = root / 'data/auto_update/event-images.json'
+            with patch.object(sync_event_images, 'REFRESH_AFTER_SECONDS', 0):
+                with patch.object(sync_event_images, 'fetch', return_value=None) as fetch:
+                    self.assertEqual(sync_event_images.run(root)['verified'], 2)
+                    self.assertEqual(fetch.call_count, 1)
+                with patch.object(sync_event_images, 'fetch', side_effect=TimeoutError('slow')) as fetch:
+                    self.assertEqual(sync_event_images.run(root)['retained'], 2)
+                    self.assertEqual(fetch.call_count, 1)
+                    saved = json.loads(state.read_text())
+                    self.assertEqual(len(saved['failures']), 2)
+                    (root / saved['items']['a']['hero_image_url'].lstrip('/')).unlink()
+                    saved['failures'] = {}
+                    state.write_text(json.dumps(saved))
+                    self.assertEqual(sync_event_images.run(root, missing_only=True)['failed'], 2)
+
     def test_new_png_original_uses_smaller_lossless_webp(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
