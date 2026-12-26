@@ -4,12 +4,13 @@ import { backdrop } from './coach-scene.js';
 import { axes } from './coach-story.js';
 
 const serif='"Songti SC","Noto Serif CJK SC",STSong,serif';
-const roman='"Encore Display", Georgia,serif';
+
 
 export async function printCard(canvas, student, report, chapter, uniform) {
-  const {code,title,portrait,values}=report;
+  const {title,portrait,values}=report;
   const [image]=await Promise.all([artwork(student,uniform),document.fonts.ready]);
   if(!canvas.isConnected)return;
+  if(!image) throw new Error('未能载入插图');
   const sky=document.createElement('canvas');
   backdrop(sky,chapter?31:3);
   const ink=chapter?'#123e48':'#1c2d4a', gold='#ffdc91', paper='#fff7e3';
@@ -22,11 +23,10 @@ export async function printCard(canvas, student, report, chapter, uniform) {
   t.dial(505,283,238,gold+'b0');
   t.stand({image,character:student,crop:{x:0,y:0,zoom:1}},[0,0,720,647],488,42,1070);
   t.fill(0,295,720,365,t.gradient(0,295,0,650,[ink+'00',ink+'58',ink,ink]));
-  t.text('TRAINER',49,89,52,paper,306,'left',800,roman);
-  t.text(chapter?'海边合宿':'雨后训练日',51,132,28,paper,280);
-  t.fill(51,161,90,2,gold);
-  if(code!==null)t.text('Nº '+String(code+1).padStart(2,'0'),51,219,53,gold,230,'left',700,'Georgia');
-  t.text('与 '+student.name,52,443,29,paper,540);
+  t.text(chapter?'海边合宿':'雨后训练日',49,98,48,paper,306,'left',800,serif);
+  t.text(new Date(report.at).toLocaleDateString('zh-CN'),51,152,31,gold,280);
+  t.fill(51,180,90,2,gold);
+  t.text('与'+student.name,52,443,29,paper,540);
   t.text(title,46,534,88,gold,625,'left',900,serif);
   t.lines(portrait,52,626,612,138,31,paper,'left',serif);
   t.fill(49,719,622,1.5,gold);
@@ -47,6 +47,7 @@ export async function cardDialog(canvas,sheet) {
   const url=URL.createObjectURL(blob);
   const canShare=device.android||navigator.canShare?.({files:[file]});
   const dlg=sheet('训练员手记','<img class="co-print" alt="手记大图" src="'+url+'"><div class="club-actions"><button data-save>保存图片</button>'+(canShare?'<button data-native>分享图片</button>':'')+'</div>');
+  dlg.classList.add('co-print-dialog');
   dlg.querySelector('[data-save]').onclick=()=>{
     if(device.android)return device.poster(url,'save');
     const a=document.createElement('a');

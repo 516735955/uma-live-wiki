@@ -36,6 +36,43 @@ export function alternate(cells, slots) {
   return null;
 }
 
+// Pick the most constrained show first. Confirmed quartets stay together
+// even if a corrected programme leaves their show ambiguous.
+export function partitions(cards, groups = [], limit = 1) {
+  const solutions = [], assignment = [];
+  function visit(remaining, shows, fixed) {
+    if (solutions.length >= limit) return;
+    if (!shows.length) {
+      if (!remaining.length && !fixed.length) solutions.push([...assignment]);
+      return;
+    }
+    function assign(group, show, rest) {
+      assignment[show] = group.map(card => card.id);
+      visit(remaining.filter(card => !group.includes(card)), shows.filter(i => i !== show), rest);
+    }
+    if (fixed.length) {
+      const group = remaining.filter(card => fixed[0].includes(card.id));
+      if (group.length !== 4) return;
+      for (const show of shows) if (group.every(card => card.shows.includes(show))) assign(group, show, fixed.slice(1));
+      return;
+    }
+    const [show, pool] = shows.map(i => [i,remaining.filter(card => card.shows.includes(i))])
+      .sort((a,b) => a[1].length - b[1].length)[0];
+    const required = pool.filter(card => card.shows.filter(i => shows.includes(i)).length === 1);
+    if (required.length > 4 || pool.length < 4) return;
+    const rest = pool.filter(card => !required.includes(card));
+    function choose(from, group) {
+      if (group.length === 4) return assign(group,show,[]);
+      for (let i = from; i <= rest.length - (4-group.length) && solutions.length < limit; i++) {
+        choose(i+1,[...group,rest[i]]);
+      }
+    }
+    choose(0,required);
+  }
+  visit(cards,[0,1,2,3],groups);
+  return solutions;
+}
+
 export const lines = [[0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]];
 export const colors = ['红方','蓝方'];
 export const timeFor = state => state.history.length ? 25 : 45;
@@ -57,7 +94,8 @@ export function move(board, state, action) {
   } else if (kind === 'play') {
     if (!Number.isInteger(index) || index < 0 || index > 8 || slots[index] || !id || typeof id !== 'string') return false;
     log.index = index;
-    if (board.cells[index].includes(id) && !slots.includes(id)) {
+    if (slots.includes(id) || !board.cells[index].some(x => !slots.includes(x))) return false;
+    if (board.cells[index].includes(id)) {
       slots[index] = id;
       marks[index] = turn;
       log.id = id;

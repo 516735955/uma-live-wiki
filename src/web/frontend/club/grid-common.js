@@ -21,13 +21,115 @@ const icons = {
 };
 export const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
 export function jacket(card,esc,alt='') {
-  if (!card.cover) return icon('note');
-  const src = '/api/image?path='+encodeURIComponent(card.cover)+'&w=160';
-  return `<img draggable="false" alt="${esc(alt)}" data-original="${esc(card.cover)}" src="${esc(src)}">`;
+  if (!card.image) return `<span class="g-no-image">${esc(card.name)}</span>`;
+  return `<img draggable="false" alt="${esc(alt)}" src="${esc(card.image)}">`;
 }
-export const rules = text => `<button class="g-rules" popovertarget="g-guide" aria-label="玩法说明" title="玩法说明">${icon('rules')}</button>
-  <div popover id="g-guide" class="g-guide"><button popovertarget="g-guide" popovertargetaction="hide" aria-label="关闭">${icon('close')}</button>
-    <h3>玩法说明</h3>${text.map(line=>`<p>${line}</p>`).join('')}</div>`;
+export const rules = text => `<button class="g-rules" data-act="rules" aria-label="玩法说明">${icon('rules')}</button>
+  <template>${text.map(line=>`<p>${line}</p>`).join('')}</template>`;
+
+// Keep each decoded image alive for the board that owns it. Failed jobs
+// release only their own entry so the next attempt can use the same URL.
+export function artwork(people) {
+  const jobs = new Map();
+  function ready(url) {
+    if (!url) return Promise.reject(new Error('缺少图片'));
+    if (jobs.has(url)) return jobs.get(url);
+    const img = new Image();
+    const job = new Promise((resolve,reject)=>{
+      const timer = setTimeout(()=>{ img.src=''; reject(new Error('图片未能及时打开')); },7000);
+      img.onerror = ()=>{ clearTimeout(timer); reject(new Error('图片暂时打不开')); };
+      img.onload = async ()=>{
+        try {
+          if (img.decode) await img.decode();
+          resolve(img);
+        } catch(error) { reject(error); }
+        finally { clearTimeout(timer); }
+      };
+      img.src = url;
+    });
+    jobs.set(url,job);
+    job.catch(()=>{ if (jobs.get(url)===job) jobs.delete(url); });
+    return job;
+  }
+  async function prepare(board,ids=[]) {
+    const cards = board.cards || board.songs;
+    const width = devicePixelRatio > 1.6 ? 320 : 160;
+    const covers = cards.map(async card=>{
+      if (!card.cover || card.cover.endsWith('/placeholder.webp')) return;
+      const thumb='/api/image?path='+encodeURIComponent(card.cover)+'&w='+width;
+      await ready(thumb).then(()=>card.image=thumb).catch(async ()=>{
+        await ready(card.cover);
+        card.image=card.cover;
+      });
+    });
+    const faces = [...new Set(ids.filter(Boolean))].map(async id=>{
+      const p = people.get(id);
+      if (!p) throw new Error('名单需要重新核对');
+      await ready(p.avatar).catch(async ()=>{
+        const fallback=p.schoolHD || p.costumeHD;
+        await ready(fallback);
+        p.avatar=fallback;
+      });
+    });
+    await Promise.all([...covers,...faces]);
+    return board;
+  }
+  function retain(board,ids) {
+    const kept = new Set((board.cards || board.songs).map(c=>c.image));
+    for (const id of ids) kept.add(people.get(id)?.avatar);
+    for (const url of jobs.keys()) if (!kept.has(url)) jobs.delete(url);
+  }
+  return {prepare,retain};
+}
+
+// Capture the pointer, not just the initial button. A long press or a
+// cancelled drag cannot activate the new button underneath it on release.
+export function gesture(desk,selector,hold,drop) {
+  let press, suppress;
+  function clear() {
+    clearTimeout(press?.timer);
+    press?.el.classList.remove('dragging');
+    press?.over?.classList.remove('drop');
+    press=null;
+  }
+  desk.addEventListener('contextmenu',e=>{ if(e.target.closest(selector)) e.preventDefault(); });
+  desk.addEventListener('pointerdown',e=>{
+    clear();
+    suppress=false;
+    const el=e.target.closest(selector);
+    if (!el || e.button || !e.isPrimary) return;
+    el.setPointerCapture?.(e.pointerId);
+    const current = press = {el,x:e.clientX,y:e.clientY,id:e.pointerId};
+    press.timer=setTimeout(()=>{
+      if (press !== current || !el.isConnected) return;
+      clear();
+      suppress=true;
+      hold(Number(el.dataset.arg));
+    },450);
+  });
+  desk.addEventListener('pointermove',e=>{
+    if (!press || e.pointerId!==press.id) return;
+    if (!suppress && Math.hypot(press.x-e.clientX,press.y-e.clientY)<9) return;
+    suppress=true;
+    clearTimeout(press.timer);
+    if (!drop) return clear();
+    press.el.classList.add('dragging');
+    press.over?.classList.remove('drop');
+    press.over=document.elementFromPoint(e.clientX,e.clientY)?.closest(selector);
+    press.over?.classList.add('drop');
+  });
+  desk.addEventListener('pointerup',e=>{
+    if (!press || e.pointerId!==press.id) return;
+    const {el,over}=press;
+    clear();
+    if (drop && over && el!==over) drop(Number(el.dataset.arg),Number(over.dataset.arg));
+  });
+  desk.addEventListener('click',e=>{
+    if (suppress && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); suppress=false; }
+  },true);
+  for (const name of ['pointercancel','lostpointercapture']) desk.addEventListener(name,clear);
+  window.addEventListener('pagehide',clear);
+}
 export const dateText = n => new Date(n * 86400000).toISOString().slice(0,10).replaceAll('-','.');
 export const cellLabel = i => String.fromCharCode(65 + Math.floor(i/3)) + (i%3 + 1);
 export const eventHref = row => '/zh-Hans/events/' + encodeURIComponent(row.event) + '/sessions/' + encodeURIComponent(row.session);

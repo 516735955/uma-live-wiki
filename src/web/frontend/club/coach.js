@@ -1,366 +1,540 @@
 import { standee } from './stage-art.js';
 import { backdrop } from './coach-scene.js';
-import {printCard,cardDialog} from './coach-card.js';
-import {axes,story,chapters,profile} from './coach-story.js';
+import { printCard,cardDialog } from './coach-card.js';
+import { axes,story,original,chapters,profile } from './coach-story.js';
 
-const modes={day:'训练日',live:'Live 前夜',friend:'朋友眼中的我'};
-const choices=[0,1,-1];
-const line=(id,v)=>v===-1?'拿不准':story[id].actions[v][0];
-const valid=(id)=>Number.isInteger(id) && story[id];
+const modes={day:'训练日',live:'演出前夜',friend:'朋友眼中的我'};
+const mirrored=[0,2,4,6,8,10,12,15,16,17,20,22,24,26,29,31];
+const consequences={0:'录像室的椅背也会变。',2:'照片会换一张。',5:'下一场排练也会换地方。',18:'信封里的画会变。',21:'相纸上会留下新的痕迹。',29:'合照里的衣服会变。',30:'合照时她会想起这张纸条。'};
+const props={
+  0:['训练表','明早的第一格，画着一只小跑鞋。今晚五点零五分去录像室，走过去只要三分钟。'],
+  1:['分镜纸','暂停键已经被磨得看不见字了。',0,'手机亮起明早的提醒。她把手机翻过去，专心看向屏幕。','她还在微微喘气，椅背上挂着一条湿毛巾。'],
+  3:['底片','镜头拍下她迎风的瞬间。',2,'前一张底片上，她的手指还紧紧握着棒。','底片上的两条标线，刚好隔了半步。'],
+  8:['通行证','明早第一次上台还可以走位。她把站位贴剪成了一颗星星。'],
+  11:['相册','相册里都是今天的排练。',10,'第一张纸上画着话筒和一道浅浅的气息。','那一拍，所有人的肩膀同时抬了起来。'],
+  17:['胶带','胶带上写着上场演出的日期。',5,'小厅的地板很窄，这一卷就够了。','走廊里的和声还没散，大厅的灯已经调好了。'],
+  19:['明信片','春季开赛日亲启。',18,'信纸的角落写着她起笔的那个风字。','明日两个字旁边，长出了一对翅膀。'],
+  20:['车票','学园开往海岸。她在背后勾出一辆巴士，驾驶座上是个大问号。'],
+  22:['相纸','背面写着抵达时间。',21,'远处那道木梯从坡顶通向海边。','相机带上还粘着细沙。'],
+  25:['话筒','导演在玻璃后面比了个手势。',24,'她指着缆车玻璃上画的小草坪。','她把山顶拉伸时用的毛巾裹在话筒上。'],
+  29:['草稿','纸上留了一点铅笔痕。',26,'一双跑鞋印从起点出发，印在纸边。','起点那一圈鞋印，被画成了圆圈。'],
+  30:['纸条','毕业那天，再打开瓶塞。'],
+  31:['相机','大家都穿着新领的纪念衫。',29,'每件纪念衫的背后都有一只浪尖上的跑鞋。','她们背后的终点线连成了一条海岸。']
+};
 
 export default function mount(ctx) {
-  const {root,characters,invite,share,save,load,go,esc:e,toast,params}=ctx;
-  const letter=invite.current;
+  const {root,params,invite,save,load,legacy,go,esc:e,toast,sheet,characters}=ctx;
+  const letter=invite.current, face=letter?.publicData, guest=letter && !letter.owner;
   const mode=letter?'friend':Object.hasOwn(modes,ctx.mode)?ctx.mode:'day';
-  const co=mode==='friend', live=mode==='live';
+  const live=mode==='live', choose=mode==='friend' && !letter;
   const person=id=>characters.find(c=>c.id===id);
-  const getDay=()=>load('day',null);
-  const key=co?'visitor-'+letter?.id:mode;
-  const old=load(key,null);
-  const history=load('history',[]);
-  const friend=letter?.publicData;
-  const guest=letter && !letter.owner;
-
-  const hero=person(params.get('with')) || person(getDay()?.hero) || person(ctx.favorite) || person('nicenature') || characters[0];
-  const fresh=(chapter=0)=>({chapter,ids:friend?.questions || (live?[8,9,10,11]:chapters[chapter].ids.slice()),votes:[],index:0,hero:friend?.hero||hero.id,hidden:[],done:false});
-  const complete=v=>Array.isArray(v)&&v.length===3&&v.every(x=>choices.includes(x));
-  if(letter && (!Array.isArray(friend.questions)||friend.questions.length!==3||
-      !friend.questions.every(valid)||!person(friend.hero)|| (letter.secret&&!complete(letter.secret.votes))||
-      (letter.response&&!complete(letter.response.votes))||(letter.reply&&!complete(letter.reply.votes)))) {
-    throw Object.assign(new Error('手记里的页码不完整，请朋友重新出题'),{status:400});
+  const copy=value=>JSON.parse(JSON.stringify(value));
+  const validVote=v=>v===0 || v===1;
+  const complete=v=>Array.isArray(v) && v.length===3 && v.every(x=>validVote(x) || x===-1);
+  const validIds=ids=>Array.isArray(ids) && ids.length>0 && ids.length<=16 &&
+    ids.every(id=>Number.isInteger(id) && story[id]) && new Set(ids).size===ids.length;
+  if(letter && (!validIds(face?.questions) || face.questions.length!==3 || !person(face.hero) ||
+      ![1,2].includes(face.edition ?? 1) || (letter.secret && !complete(letter.secret.votes)) ||
+      (letter.reply && !complete(letter.reply.votes)) || (letter.response && !complete(letter.response.votes)))) {
+    throw Object.assign(new Error('手记页码不完整，请朋友重新出题'),{status:400});
   }
-  let s=co&&!letter?getDay():old || fresh();
-  let selected=[], picking=false, pending=false, library=false, showQuestion=false;
+  function safe(book) {
+    if(!book || !validIds(book.ids) || !person(book.hero) || !Array.isArray(book.votes) ||
+       book.votes.length>book.ids.length || !book.votes.every(v=>validVote(v)||v===-1) ||
+       ![1,2].includes(book.edition ?? 1)) return false;
+    const list=book.ids[0]===8?[8,9,10,11]:chapters[book.chapter ?? 0]?.ids;
+    return list && list.every((id,i)=>book.ids[i]===id) && book.ids.slice(list.length).every(id=>id>=12 && id<=15)
+      && (book.done?book.votes.length===book.ids.length:
+        Number.isInteger(book.index) && book.index>=0 && book.index<book.ids.length && book.index<=book.votes.length);
+  }
+  const library=load('notebook',{});
+  const records=Array.isArray(library.records)?library.records.filter(safe).slice(0,12):[];
+  const lastDay=records.find(x=>x.done && x.ids.length>=12);
+  const current=live?'live':'day';
+  const key='visitor-'+letter?.id;
+  const hero=person(params.get('with')) || person(library.day?.hero) || person(ctx.favorite) || person('nicenature') || characters[0];
+  const prior=load(key,null);
+  const make=(chapter=0,actor=hero.id)=>({
+    uid:crypto.randomUUID(),edition:face?.edition ?? (letter?1:2),
+    mirror:letter?false:Math.random()<.5,chapter,hero:face?.hero || actor,
+    ids:face?.questions || (live?[8,9,10,11]:[...chapters[chapter].ids]),
+    votes:[],index:0,hidden:[],done:false,
+    reference:live && lastDay ? snapshot(lastDay):null
+  });
+  function snapshot(book) {
+    const {ids,votes,hero,chapter,edition,uid}=book;
+    return copy({ids,votes,hero,chapter,edition,uid,done:true});
+  }
+  const self=safe(library[current])?library[current]:null;
+  let s=letter?(guest && prior?.hero===face.hero && prior.edition===(face.edition ?? 1) &&
+    JSON.stringify(prior.ids)===JSON.stringify(face.questions) && Array.isArray(prior.votes) &&
+    prior.votes.every(x=>validVote(x)||x===-1) && prior.index>=0 && prior.index<3?prior:make())
+    :choose?copy(self?.done?self:lastDay || make()):self || make();
   let answer=letter?.response || letter?.reply;
-  const student=()=>person(s?.hero)||hero;
-  const button=(key,label,kind='',attrs='')=>`<button data-co="${key}" class="${kind}" ${attrs}>${label}</button>`;
-  const muted=(text)=>`<p class="co-hint">${e(text)}</p>`;
-  const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg>';
-  const mast=()=>`<nav class="co-tabs">${Object.keys(modes).map(k=>`<a href="?mode=${k}" ${mode===k?'aria-current="page"':''}>${modes[k]}</a>`).join('')}</nav>`;
-  function figure(id) {
-    const c=student();
-    const {time,scene}=story[id];
-    const isLive=id>=8&&id<=11;
-    return `<div class="co-scene ${isLive?'concert':''}">
-      ${isLive?'':'<canvas aria-hidden="true"></canvas>'}
-      <div class="co-time"><time>${time}</time>${scene}</div>
-      <div class="co-actor"></div>
-      ${keepsake(id)}
-      <div class="co-speech"><b>${e(c.name)}</b><p>${heading(id)}</p></div>
-      ${s.index===0&&!letter&&!s.done?button('hero','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>搭档','co-swap','aria-label="换位搭档"'):''}
-    </div>`;
-  }
-  function keepsake(id) {
-    const from=(source,a,b,otherwise)=>[a,b][s.votes[s.ids.indexOf(source)]]||otherwise;
-    const notes={
-      0:['训练表','16:40 收队 · 17:05 看录像','录像室在跑道旁，走过去只要三分钟。她在明早的第一格也画了一只小鞋子。'],
-      1:['遥控器','00:12  最后一个弯道',from(0,'明早的日程提醒亮了。她把手机翻过去，专心盯着屏幕。','她还在微微喘气，手里的毛巾湿了一角。','暂停键已经被磨得看不见字了。')],
-      3:['照片','接棒区 · 17:20',from(2,'画面停在交棒前的三秒。那只手还握得很紧。','两道白色的标线挨在一起。原来半步是这么长。','镜头拍下了她抬头迎风的瞬间。')],
-      17:['胶带','排练厅 · 第五排',from(5,'走廊尽头的小厅地板很窄，胶带只剩最后一卷。','走廊里的和声还没散，排练厅的门终于开了。','胶带上还写着上场演出的日期。')],
-      19:['明信片','春季开赛日 · 亲启',''],
-      8:['通行证','彩排结束 · 19:10','明早第一次上台还可以走位。她把自己的站位贴剪成了一颗小星星。'],
-      11:['相册','剩余电量 · 3%',from(10,'最前面那支麦克风，把两个人的呼吸声都录进去了。','画面里所有人的肩膀，在第一拍同时抬了起来。','相册里都是今天的排练。')],
-      20:['车票','学园 → 海岸 · 单程','她在车票背后勾出了一辆巴士，驾驶座上画了一个大大的问号。'],
-      22:['相纸','合宿纪念 · 仅剩一张',from(21,'远处那道木梯通向海边。她说，天亮就要第一个走下去。','相机的背带上还沾着刚才踩过的细沙。','背面写着你们到达的时间。')],
-      25:['话筒','合宿特辑 · 正在录音',from(24,'缆车玻璃上，她画的那块小草坪还没消失。','山顶风大，她拿自己拉伸用的毛巾裹住了话筒。','导演在玻璃后面比了个手势。')],
-      29:['底片','送印前 · 最后一版',from(26,'草图的一角只有一双鞋印，和领跑员在起点踩出的那双一样。','草图上有一圈首尾相接的鞋印，和上午换位时一样。','纸上有一点铅笔留下的痕迹。')],
-      30:['纸条','毕业那天 · 亲启',''],
-      31:['相机','合宿最后一天 · 十秒定时',from(29,'每件纪念衫的背后，都有一只立在浪尖上的跑鞋。','她们背上的终点线排成了一条长长的海岸。','大家都穿着刚拿到的纪念衫。')]
-    };
-    if(guest)return '';
-    const note=notes[id];
-    if(!note)return '';
-    return `<details class="co-object"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM9 8h6M9 12h5M9 16h3"/></svg>${note[0]}</summary>
-      <div class="co-paper">
-        <b>${note[1]}</b>
-        ${id===1?`<input aria-label="拖动回放时间" type="range" min="0" max="3" value="3" data-tape>
-          <output>00:12 · ${note[2]}</output>`:id===20?
-          `<span class="co-ticket">${note[2]}<button data-co="stamp" aria-pressed="${!!s.stamped}">${s.stamped?'已检票':'盖章'}</button></span>`:
-          id===19||id===30?`<label>给未来的她，留一句话<input data-letter maxlength="24" value="${e(s.letter)}" placeholder="写在手记里，仅自己可见"></label>`:note[2]}
-        <button type="button" data-co="fold">收起</button>
-      </div></details>`;
-  }
-  function heading(id) {
-    const said=(source,a,b)=>[a,b][s.votes[s.ids.indexOf(source)]];
-    const response={
-      1:said(0,'明早要早起哦。','刚才那圈，您跟上了吗？'),
-      17:said(5,'小厅的地板真滑。','走廊里也能听见。'),
-      19:said(18,'要写那个风字吗？','把翅膀也画上去吧。'),
-      22:said(21,'明早要去海边哦。','相机里也进沙子了。'),
-      25:said(20,'不许说巴士那个梦哦。','这次也要猜结局吗？'),
-      31:said(29,'要拍到背后的浪花哦。','把终点线连起来吧。')
-    };
-    return (!guest&&response[id])||story[id].quote;
-  }
-  function actionView() {
-    const i=s.index, id=s.ids[i], row=story[id];
-    const v=s.votes[i], chosen=choices.includes(v);
-    const review=s.review!==undefined;
-    // Each dimension appears on both sides, with six of each orientation per chapter.
-    const reverse=[0,2,4,6,8,10,12,15,16,17,20,22,24,26,29,31].includes(id);
-    const order=reverse?[1,0]:[0,1];
-    const guestNote=guest&&i===s.ids.length-1;
-    const text=guest?(v<0?'这次，留给朋友自己揭晓。':'记下了，交卷后一起揭晓。'):v<0?'这一页，等你回来写。':row.actions[v]?.[1];
-    const count=s.ids.length;
-    return `<article class="co-book">${figure(id)}
-      <section class="co-leaf ${chosen&&!showQuestion?'co-chosen':''}">
-        <div class="co-index">
-          <div class="co-steps">${s.ids.map((_,k)=>`<i class="${k===i?'here':k<i?'past':''}"></i>`).join('')}</div>
-          <span>${i+1} / ${count}</span>
-        </div>
-        <h2 aria-live="polite">${chosen&&!showQuestion?text:row.text}</h2>
-        ${guest&&!chosen?'<p class="co-guess">猜猜朋友会怎么选。</p>':''}
-        <div class="co-acts">${order.map(j=>button('choose',`<span>${row.actions[j][0]}</span>${v===j?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>':arrow}`,'co-choice',`aria-pressed="${v===j}" data-i="${j}"`)).join('')}</div>
-        ${guestNote&&chosen?`<label class="co-note">给朋友留句话<textarea maxlength="140" placeholder="还记得那次散场以后……">${e(s.message)}</textarea></label>`:''}
-        <div class="co-tools">
-          ${review?button('cancel-edit','取消'):i>0?button('previous','上一页'):!guest && history.length?button('history','手记夹'):'<span></span>'}
-          ${chosen?button('continue',(review?'更新手记':i+1===count?(guest?'交卷':'翻开手记'):'下一页')+arrow,'co-primary'):''}
-          ${button('skip',guest?'拿不准':'跳过','',`aria-pressed="${v===-1}"`)}
-        </div>
-      </section></article>`;
-  }
-  function ending() {
-    const get=id=>s.votes[s.ids.indexOf(id)];
-    if(s.chapter===1){
-      const place=['营地的串灯亮起来时','海水追上鞋尖时'][get(31)]||'冲洗照片那天';
-      return place+'，'+(['她把那只玻璃瓶藏在背后。“毕业那天再念给你听。”','她对着镜头比了个数字。你知道，那是她写进瓶子里的目标。'][get(30)]||'她问，明年还一起去吗？');
-    }
-    return (['第二天，你照约定陪她跑了第一圈。','第二天，她给你带了一双干袜子。“昨天，您跑得也太拼了。”'][get(0)]||'第二天，你们又在跑道边见了面。')+
-      (['跑过邮筒时，她又笑了一次。','经过最后一弯，她小声念着信里的数字。'][get(19)]||'');
-  }
-  function reviewRow(id,v) {
-    if(v<0) return '';
-    return `<details class="co-evidence"><summary>${story[id].actions[v][2]}</summary>
-      <p>${story[id].text}</p><strong>${line(id,v)}</strong>
-      <footer>${button('change','回到这一刻','',`data-i="${id}"`)}</footer></details>`;
-  }
-  function dayResult() {
-    const {values,title,portrait,tryNext,code}=profile(s.ids,s.votes);
-    const chapter=s.chapter||0;
-    const last=history.find(past=>past.at!==s.saved && past.ids.length>=8);
-    const prior=last&&profile(last.ids,last.votes);
-    const differences=values.flatMap(({side},i)=>side!==null && prior?.values[i].side!=null && prior.values[i].side!==side?
-      [axes[i][1+prior.values[i].side]+' → '+axes[i][1+side]]:[]);
-    const contrary=values.flatMap(({refs,side},axis)=>side===null?[]:refs.filter(r=>r.v!==side).map(r=>({axis,...r})))[0];
-    const again=button('chapter','去'+chapters[1-chapter].name+arrow,'co-primary');
-    return `<article class="co-report co-complete">
-      <section class="co-summary">
-        <button class="co-card" data-co="print" aria-label="放大与保存 · ${title}">
-          <canvas role="img" aria-label="${title} · ${portrait}" width="1440" height="1800"></canvas>
-          <span>${title}<small>${portrait}</small></span>
-        </button>
-        <div class="co-ending">
-          <h2>${title}</h2>
-          <p>${ending()}</p>
-          ${s.letter?'<blockquote>「'+e(s.letter)+'」</blockquote>':''}
-          ${contrary?`<h3>「${story[contrary.id].scene}」是个例外</h3>
-            <p>这几次你更常${axes[contrary.axis][2-contrary.v]}。那一次，${story[contrary.id].actions[contrary.v][2]}。</p>`:''}
-          <h3>${code===null?'还缺一页':'下一次，试试看'}</h3><p>${tryNext}</p>
-          <div class="co-buttons">${button('print','保存手记','co-primary')+button('look',s.uniform?'换上胜负服':'换上校服')+button('poster','做海报')}</div>
-          <div class="co-buttons">${again+button('ask','请朋友猜三次')}</div>
-        </div>
-      </section>
-      ${prior?`<p class="co-last">上次和${e(person(last.hero)?.name)} · ${e(last.label)}<br>${differences.length?differences.join('　'):code!==null&&prior.code===code?'换了一段经历，四种偏好依然相同。':'这次还没有足够的记录作完整对照。'}</p>`:''}
-      <h3>翻看你的决定</h3>
-      <div class="co-axes">${values.map(({refs,side,left,right},axis)=>{
-        const extra=side===null&&!s.ids.includes(12+axis);
-        const missing=s.ids.filter((id,i)=>story[id].axis===axis&&s.votes[i]===-1);
-        return `<section><b>${axes[axis][0]}</b><h4>${side!==null?axes[axis][side+1]:refs.length>1?'两边都有':'待续'}</h4>
-          <div class="co-votes"><span>${axes[axis][1]} · ${left}</span><span>${axes[axis][2]} · ${right}</span></div>
-          ${refs.map(x=>reviewRow(x.id,x.v)).join('')}
-          ${missing.map(id=>button('change','补写 · '+story[id].scene,'',`data-i="${id}"`)).join('')}
-          ${extra&&(!missing.length||refs.length===2)?button('tie','加答一个情境','',`data-i="${axis}"`):''}
-        </section>`;
-      }).join('')}</div>
-      <details><summary>手记怎么算出结果？</summary><p>每个情境只记一个维度，左右两种做法各算一票。至少两次选择同一边，且比另一边多，才记为倾向。跳过不计票，平票可以补写。四个倾向都明确后才会得到 16 种称号之一。Live 前夜和朋友的猜测不计入结果。</p><p>这是一场带队风格的情境游戏，记录你这一次的取舍，未经心理测量学验证。</p></details>
-      <footer>${button('night','Live 前夜')+button('history','手记夹')+button('again','重玩本章')+button('hero','换位搭档')}</footer>
-      </article>`;
-  }
-  function nightResult() {
-    const base=getDay();
-    const rows=profile(base?.ids||[],base?.votes||[]).values.map(({side},i)=>({i,old:base?.done?side:null,now:s.votes[i]}));
-    const paired=rows.filter(r=>r.old!==null && r.now>=0);
-    const changed=paired.filter(r=>r.now!==r.old);
-    return `<article class="co-report"><header><img src="${e(student().avatar)}" alt="">
-      <div><h2>${changed.length?'换了舞台，我也改了主意':'灯光熄灭前的四个决定'}</h2>
-      <p>${paired.length?`能对照的 ${paired.length} 次取舍里，有 ${changed.length} 次和训练日的倾向不同。`:'两边都有明确选择，才能把决定放在一起看。'}</p></div></header>
-      ${rows.map(({i,old,now})=>`<div class="co-pair"><div><h3>${story[8+i].scene}</h3>
-          ${old!==null?`<p>训练日 · ${axes[i][old+1]}</p>`:''}
-          <strong>前夜 · ${now>=0?story[8+i].actions[now][2]:'留白'}</strong></div>
-          ${button('change','改选','',`data-i="${i+8}"`)}</div>`).join('')}
-      <footer>${button('day','回到训练日')+button('ask','请朋友猜三次','co-primary')+button('again','重写前夜')}</footer></article>`;
-  }
-  const answered=()=>s?.votes.flatMap((v,i)=>(v===0||v===1)?[s.ids[i]]:[])||[];
-  function chooseThree() {
-    if(ownAnswers().length<3) return `<section class="co-report"><h2>把你的三次决定交给朋友猜</h2>
-      <p>先在训练日做出至少三个决定，再挑一挑，哪三次最值得让朋友猜。</p>${co?button('day','去写训练日','co-primary'):button('back','回手记补写','co-primary')}</section>`;
-    return `<section class="co-report"><h2>挑三件事，看看朋友眼中的你</h2>
-      <p>对方先看到情境，交卷后才能看到这三次选择。其他手记不会寄出。</p>
-      ${ownAnswers().map(id=>button('toggle',`<i></i><span><b>${story[id].scene}</b><br>${line(id,s.votes[s.ids.indexOf(id)])}</span>`,'co-choice',`data-i="${id}" aria-pressed="${selected.includes(id)}"`)).join('')}
-      <footer>${co?'':button('back','回手记')+''}${button('send','邀请朋友猜 · '+selected.length+' / 3','co-primary',selected.length===3?'':'disabled')}</footer></section>`;
-  }
-  function ownAnswers(){return s?answered():[];}
-  function letters() {
-    const votes=letter.secret.votes;
-    const order=friend.questions.map((id,i)=>({id,i})).sort((a,b)=>Number(answer?.votes[b.i]!==votes[b.i])-Number(answer?.votes[a.i]!==votes[a.i]));
-    const correct=answer?.votes.filter((v,i)=>v===votes[i]).length;
-    const message=typeof answer?.message==='string'?answer.message:'';
-    return `<article class="co-report">
-      <h2>${!answer?'三页手记已经寄出':correct===3?'连这一次，你也猜到了':correct?'三次决定，猜中 '+correct+' 次':'换个角度，再认识一次'}</h2>
-      ${!answer?muted('有新回信时，右上角的信封会亮起来。'):''}
-      ${message?`<blockquote>${e(message)}</blockquote>`:''}
-      ${order.map(({id,i})=>`<div class="co-pair"><div><h3>${story[id].scene}</h3>
-      ${answer?`<p>${guest?'你的':'朋友的'}预测 · ${line(id,answer.votes[i])}</p>`:''}
-      <strong>${guest?'朋友':'你'}的选择 · ${line(id,votes[i])}</strong></div></div>`).join('')}
-      <footer>${button('day',guest?'这次，换你来带队':'回到训练日','co-primary')+
-        (!guest?button('resend','再邀请一位朋友'):'')}</footer></article>`;
-  }
-  function archive() {
-    return `<section class="co-report"><h2>手记夹</h2><p>这台设备最近的十二篇手记</p>
-      ${history.map((past,i)=>`<details><summary>${e(person(past.hero)?.name)} · ${e(past.label)} · ${new Date(past.at).toLocaleDateString()}</summary>
-       ${past.stamped?'<b>海岸站 · 已检票</b>':''}${past.letter?'<blockquote>'+e(past.letter)+'</blockquote>':''}
-       ${past.ids.map((id,j)=>`<p>${story[id].scene} · ${line(id,past.votes[j])}</p>`).join('')}</details>`).join('')}
-      ${button('back','回到现在','co-primary')}</section>`;
-  }
-  function render() {
-    if(!co||guest&&!answer) save(key,s);
-    let content;
-    if(library) content=archive();
-    else if(letter?.owner || answer) content=letters();
-    else if(picking||co&&!guest) content=chooseThree();
-    else if(s.done) content=live?nightResult():dayResult();
-    else content=actionView();
-    const playing=content.startsWith('<article class="co-book"');
-    const place=playing?s.ids[s.index]+'-'+s.hero:'';
-    const keep=playing&&root.querySelector('.co-scene');
-    const previous=keep?.dataset?.place;
-    root.innerHTML=`<div class="co-wrap ${live?'co-night':''} ${playing?'co-playing':''}">${mast()}${content}</div>`;
-    const scene=root.querySelector('.co-scene');
-    if(scene){
-      if(keep && previous===place){
-        const prop=keep.querySelector("details");if(prop)prop.open=false;
-        scene.replaceWith(keep);
-        return;
-      }
-      scene.dataset.place=place;
-    }
-    const canvas=root.querySelector('.co-scene canvas');
-    if(canvas) backdrop(canvas,s.ids[s.index]);
-    const print=root.querySelector('.co-card canvas');
-    if(print)printCard(print,student(),profile(s.ids,s.votes),s.chapter,s.uniform===true).catch(()=>toast('插图暂时没加载好，请再试一次'));
-    const actor=root.querySelector('.co-actor');
-    if(actor) standee(actor,student(),playing&&!live);
+  let originalBook=!letter && !choose && safe(library.before?.[current]) && library.before[current].uid===s.uid?library.before[current]:null;
+  let selected=[], waiting=false, revealPrompt=false, receipt, focusRow, activeIndex=0;
+  const get=(id,book=s)=>book.votes[book.ids.indexOf(id)];
+  const textOf=book=>book.edition===2?story:original;
+  const row=id=>textOf(s)[id];
+  const recall=(id,book=s)=>textOf(book)[id].actions[get(id,book)]?.[2];
+  const label=book=>book.ids[0]===8?'演出前夜':profile(book.ids,book.votes).title;
+  const chosen=()=>s.ids.filter(id=>validVote(get(id)));
+  const student=()=>person(s.hero);
+  const chapterName=book=>book.ids[0]===8?'演出前夜':chapters[book.chapter || 0].name;
+  const btn=(key,label,kind='',attr='')=>`<button data-co="${key}" class="${kind}" ${attr}>${label}</button>`;
+  const icon=(path)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+  const next=icon('M3 12h17m-6-6 6 6-6 6');
+  const tick=icon('M4 13l5 5L20 6');
+  const pageIcon=icon('M5 3h14v18H5zM9 8h6M9 12h5M9 16h3');
+  const primary=(key,label,attr='')=>btn(key,label,'co-primary',attr);
+  const data=i=>`data-i="${i}"`;
+  function persist() {
+    if(letter) return guest && !answer?save(key,s):true;
+    if(choose) return true;
+    library.records=records;
+    library[current]=s;
+    library.before ??={};
+    library.before[current]=originalBook;
+    return save('notebook',library);
   }
   function finish() {
-    delete s.review;
+    s.at ||= Date.now();
+    s.updated=Date.now();
+    s.index=s.ids.length-1;
     s.done=true;
-    const label=live?'Live 前夜':profile(s.ids,s.votes).title;
-    const entry=JSON.parse(JSON.stringify({...s,label,at:Date.now()}));
-    const previous=history.findIndex(item=>item.at===s.saved);
-    if(previous>=0)history.splice(previous,1);
-    history.unshift(entry);
-    history.splice(12);
-    save('history',history);s.saved=entry.at;
+    originalBook=null;
+    const n=records.findIndex(item=>item.uid===s.uid);
+    if(n>=0) records.splice(n,1);
+    records.unshift(copy(s));
+    records.splice(12);
+    receipt=persist();
   }
-  async function handle(btn) {
-    const k=btn.dataset.co,i=Number(btn.dataset.i);
-    showQuestion=k==='previous'||k==='change';
-    if(k==='stamp'){
-      s.stamped=true;save(key,s);
-      btn.textContent='已检票';btn.setAttribute('aria-pressed','true');
+  function storyEcho(id) {
+    if(letter || s.edition!==2) return row(id).quote;
+    const echo={
+      1:[0,'明早要早起哦。','刚才那圈，您跟上了吗？'],
+      3:[2,'还看得见手指的印子呢。','两条线原来差了半步。'],
+      17:[5,'小厅里的脚步声真响。','刚才的和声，走廊里都能听见。'],
+      19:[18,'要写那个风字吗？','把翅膀也画上去吧。'],
+      22:[21,'从坡顶看海真漂亮。','相机里也进沙子了。'],
+      25:[20,'这次换您开巴士吧。','画在车票上的手，您还记得吗？'],
+      31:[29,'要拍到背后的浪花哦。','把终点线连起来吧。']
+    }[id];
+    return (echo && validVote(get(echo[0])) && echo[1+get(echo[0])]) || row(id).quote;
+  }
+  function scene(id,speech,prop=true) {
+    const {time,scene}=row(id);
+    const concert=id>=8 && id<=11;
+    const note=prop && !letter && props[id];
+    return `<section class="co-scene ${concert?'concert':''}" data-place="${id}-${s.hero}-${!!prop}-${s.uniform}">
+      ${concert?'':'<canvas aria-hidden="true"></canvas>'}
+      <div class="co-time"><time>${time}</time>${scene}</div>
+      <div class="co-actor"></div>
+      ${note?btn('prop',pageIcon+note[0],'co-object'):''}
+      <div class="co-speech"><b>${e(student().name)}</b><p>${speech}</p></div>
+      ${prop && s.index===0 && !letter && !originalBook?btn('hero',icon('M3 8h17l-4-4M21 16H4l4 4')+'搭档','co-swap'):''}
+    </section>`;
+  }
+  function openProp(id) {
+    const [name,neutral,source,a,b]=props[id];
+    const caption=s.edition===2 && validVote(get(source))?[a,b][get(source)]:neutral;
+    const privateNote=id===19 || id===30;
+    const frames=['她的视线越过了左肩。','她的手臂停了一下。','身后的人追上了半步。','她又看向前方。'];
+    const dlg=sheet(name,`<div class="co-insert"><p>${caption}</p>
+      ${id===1?`<label>弯道分镜纸<input type="range" aria-label="查看分镜" min="9" max="12" value="12"></label><output>第12秒　${frames[3]}</output>`:''}
+      ${privateNote?`<label>给未来的她，只有自己能看见<textarea maxlength="48" placeholder="那天想和她说……">${e(s.letter || '')}</textarea></label>`:''}
+      <div class="club-actions"><button>${privateNote?'放进信封':id===20?s.stamped?'已盖章':'盖章':'收起'}</button></div></div>`);
+    const tape=dlg.querySelector('input');
+    if(tape) tape.oninput=()=>{dlg.querySelector('output').textContent='第'+tape.value+'秒　'+frames[tape.value-9];};
+    dlg.querySelector('.club-actions button').onclick=()=>{
+      if(privateNote) s.letter=dlg.querySelector('textarea').value;
+      if(id===20) s.stamped=true;
+      persist();
+      dlg.close();
+    };
+  }
+  function pageView() {
+    const i=s.index, id=s.ids[i], r=row(id), v=s.votes[i], end=i===s.ids.length-1;
+    const order=mirrored.includes(id)!==!!s.mirror?[1,0]:[0,1];
+    const set=validVote(v) || v===-1;
+    const reply=guest?'记下了，交卷后和朋友一起揭晓。':v<0?'这一页先留白。':r.actions[v]?.[1];
+    const changes=originalBook && get(id,originalBook)!==v && consequences[id];
+    const prompt=guest?'猜猜朋友会怎么做。'+r.text:r.text;
+    return `<article class="co-book"><div class="co-scene-wrap">${scene(id,storyEcho(id))}</div>
+      <section class="co-desk">
+        <div class="co-index">${s.ids.map((_,n)=>`<i class="${n<i?'marked':n===i?'active':''}"></i>`).join('')}<b>${i+1} / ${s.ids.length}</b></div>
+        <button class="co-prompt" data-co="read" ${set?'':'disabled'} aria-live="polite"><span>${set && !revealPrompt?reply+(changes?' '+changes:''):prompt}</span>${set?`<small>${revealPrompt?'看回应':'看原题'}</small>`:''}</button>
+        <div class="co-acts">${order.map(j=>btn('choose',`<span>${r.actions[j][0]}</span>${v===j?tick:''}`,'co-choice',`aria-pressed="${v===j}" ${data(j)}`)).join('')}</div>
+        <footer class="co-tools">
+          ${originalBook?btn('cancel-edit','取消'):i>0?btn('previous','上一页'):guest?'<span></span>':btn('history','手记夹')}
+          ${btn('skip',guest?'拿不准':'留白','','aria-pressed="'+(v===-1)+'"')}
+          ${primary('continue',(originalBook?'更新手记':end?guest?'确认回信':'翻开手记':'下一页')+next,set?'':'disabled')}
+        </footer>
+      </section></article>`;
+  }
+  function goodbye() {
+    if(live) return '灯灭了，明天见。';
+    if(s.chapter) return (['串灯亮起来了。','海水追到鞋尖啦。'][get(31)] || '合照洗出来了。')+
+      (['毕业那天再一起念吧。','还记得瓶子里的数字吗？'][get(30)] || '明年再来吧。');
+    return (['明早第一圈，你真的来了。','昨天那一圈，跑得真开心。'][get(0)] || '又在跑道边见面了。');
+  }
+  function evidence(book=s,visible=false) {
+    const {values}=profile(book.ids,book.votes);
+    const valid=book.ids.filter(id=>validVote(get(id,book)) && !(visible && book.hidden?.includes(id)));
+    const contrast=valid.filter(id=>{
+      const axis=values[story[id].axis];
+      return axis.side!==null && axis.side!==get(id,book);
+    });
+    const closing=book.chapter?[31,30,29]:[16,19,18];
+    const pool=[...new Set([book.pin,...closing.filter(id=>contrast.includes(id)),...contrast,...valid])].filter(id=>valid.includes(id));
+    const id=pool[activeIndex%pool.length], axis=story[id]?.axis;
+    const peers=valid.filter(x=>x!==id && story[x].axis===axis);
+    const prefix=book.edition===2?'你':'';
+    const explain=x=>prefix+recall(x,book);
+    const first=peers.find(x=>get(x,book)!==get(id,book)) ?? peers[0] ?? valid.find(x=>x!==id);
+    if(id!=null && contrast.includes(id) && peers.length>=2 && book.edition===2) {
+      const keep=peers.filter(x=>get(x,book)!==get(id,book));
+      if(keep.length>=2) return {pool,contrast,id,text:'你'+recall(keep[0],book)+'，还'+recall(keep[1],book)+'。可到了'+textOf(book)[id].scene+'，你'+recall(id,book)+'。'};
+    }
+    const kind=first!=null && story[first].axis===axis && get(first,book)!==get(id,book);
+    return {pool,contrast,id,text:id==null?'留白的地方，也可以等下次一起写。':
+      (first!=null?explain(first)+'。'+(kind?'可到了'+textOf(book)[id].scene+'，':''):'')+explain(id)+'。'};
+  }
+  function comparison() {
+    const other=live?s.reference:records.find(book=>book.uid!==s.uid && book.chapter!==s.chapter &&
+      book.ids.length>=12 && book.edition===s.edition);
+    if(!other || !safe(other)) return [];
+    const aligned=other.chapter?[21,25,23,22]:[0,1,2,3];
+    return (live?[8,9,10,11]:s.chapter?[21,25,23,22]:[0,1,2,3]).flatMap((id,axis)=>{
+      if(!validVote(get(id))) return [];
+      const prev=recall(aligned[axis],other);
+      const prior=profile(other.ids,other.votes).values[axis];
+      const title=chapterName(other)+'，和'+person(other.hero).name+'一起时，';
+      const start=prev?title+prev:prior.side!=null?title+'你更常'+axes[axis][1+prior.side]:'';
+      return [{id,text:(start?start+'。':'')+row(id).scene+'，'+recall(id)+'。'}];
+    });
+  }
+  function result() {
+    const {title,code,tryNext}=profile(s.ids,s.votes);
+    const proof=evidence(), pairs=comparison();
+    const timed=live?pairs.length:proof.pool.length;
+    const open=s.ids.find(id=>get(id)===-1);
+    const moment=live?pairs[activeIndex%pairs.length]:proof;
+    const action=live?primary('day','回到训练日'+next):code===null && open!=null?
+      primary('change','补写这一页'+next,data(open)):primary('chapter','去'+chapters[1-s.chapter].name+next);
+    return `<article class="co-book co-report"><div class="co-scene-wrap">${scene(live?11:s.chapter?31:0,goodbye(),false)}</div>
+      <section class="co-desk">
+        <h2>${live?'灯灭前的四个决定':title}</h2>
+        <div class="co-reading">
+          ${btn('change',moment?.text || '今晚留白，想好了再写。','co-proof',moment?.id!=null?data(moment.id):'disabled')}
+          <p>${live?(s.reference?'对照的是出发前那一篇。':'这一夜，单独记下。'):tryNext}</p>
+          ${receipt===false?'<p role="status">本篇还没存到设备，请先保存图片。</p>':''}
+        </div>
+        <div class="co-review">${btn('why',live?'翻阅四页':'为什么？')}${timed>1?btn('more','换个瞬间'):''}
+          ${!live?btn('print','保存手记'):''}</div>
+        ${action}
+      </section></article>`;
+  }
+  function openLedger(focus) {
+    const report=profile(s.ids,s.votes);
+    function record(id) {
+      const v=get(id);
+      const title=validVote(v)?recall(id):'还空着';
+      return `<details data-entry="${id}" ${focus===id?'open':''}>
+        <summary>${row(id).scene}　${title}</summary><p>${row(id).text}</p>
+        ${row(id).actions.map(([a],j)=>`<p class="${v===j?'co-chosen':''}">${a}</p>`).join('')}
+        <div class="co-row">${btn('change','回到这一刻','',data(id))}
+          ${validVote(v)?btn('pin',s.pin===id?'已选作纪念':'选作纪念','',data(id))+
+            btn('hide',s.hidden.includes(id)?'放回图片':'不印这句','',data(id)):''}</div></details>`;
+    }
+    const content=report.values.map(({left,right,side},axis)=>{
+      const ids=s.ids.filter(id=>story[id].axis===axis);
+      const status=side===null?(left===right && left?'两边都有':'还没写够'):axes[axis][1+side];
+      return `<section><h3>${axes[axis][0]}　${live?'':status}</h3>
+        ${live?'':`<p>${axes[axis][1]} ${left}次，${axes[axis][2]} ${right}次</p>`}
+        ${ids.map(record).join('')}
+        ${!live && left===1 && right===1 && !ids.includes(12+axis)?btn('extra','换个情境再想想','',data(12+axis)):''}</section>`;
+    }).join('');
+    const other=comparison();
+    const box=panel(chapterName(s),`<div class="co-ledger">
+      ${s.stamped?'<h3>海岸线车票　已盖章</h3>':''}
+      ${s.letter?`<blockquote>留给未来的她<br>${e(s.letter)}</blockquote>`:''}${content}
+      ${other.length?`<h3>换个地方，你会怎么选？</h3>${other.map(r=>`<p>${r.text}</p>`).join('')}`:''}
+      <p>只记录这一篇的选择。留白不计票，至少两次且超过另一边才写下倾向。</p></div>`);
+    if(focus!=null) box.querySelector('[open]')?.scrollIntoView({block:'nearest'});
+  }
+  function openLibrary() {
+    const old=[legacy('day'),legacy('live'),legacy('history')].some(Boolean);
+    panel('手记夹',`<div class="co-list">${records.map((item,i)=>btn('visit',`<b>${e(label(item))}</b><small>${chapterName(item)}　${e(person(item.hero).name)}　${new Date(item.at).toLocaleDateString('zh-CN')}</small>`,'',data(i))).join('') || '<p>写完第一篇，就会收在这里。</p>'}
+      ${old?btn('recover','查看这台设备的旧手记'):''}</div>`);
+  }
+  function recover() {
+    const archive=legacy('history');
+    const list=[legacy('day'),legacy('live'),...Array.isArray(archive)?archive:[]].filter(safe);
+    const box=sheet('设备旧稿',`<p>旧稿没有标注账号。确认是你的作品后，选择一篇另存。原稿仍留在这台设备上。</p>
+      <div class="co-list">${list.map((item,i)=>btn('old',chapterName(item)+'　'+(item.done?'已完成':'未写完'),'',data(i))).join('') || '<p>没有可以恢复的完整页码。</p>'}</div>`);
+    box.onclick=ev=>{
+      const target=ev.target.closest('[data-co=old]');
+      if(!target) return;
+      const book=list[+target.dataset.i];
+      const uid='old-'+(book.saved || book.at || book.ids[0]);
+      visit({...book,uid,at:book.saved || book.at || Date.now(),hidden:book.hidden || [],edition:1,chapter:book.chapter || 0});
+    };
+  }
+  function visit(book) {
+    const place=book.ids[0]===8?'live':'day';
+    if(!library[place]?.done && library[place]?.votes?.length && !confirm('打开这篇将替换本地尚未完成的篇章，继续吗？')) return;
+    library[place]=copy(book);
+    library.records=records;
+    if(library.before) delete library.before[place];
+    if(!save('notebook',library)) return;
+    go('coach',place);
+  }
+  function panel(title,contents) {
+    const box=sheet(title,contents);
+    box.classList.add('co-panel');
+    box.addEventListener('click',dispatch);
+    return box;
+  }
+  function closePanel() {
+    document.querySelector('dialog[open]:last-of-type')?.close();
+  }
+  function edit(id) {
+    if(!s.done) return;
+    closePanel();
+    originalBook=copy(s);
+    focusRow=id;
+    if(!s.ids.includes(id)) s.ids.push(id);
+    s.index=s.ids.indexOf(id);
+    s.done=false;
+    revealPrompt=true;
+    render();
+  }
+  function cancel() {
+    const id=focusRow ?? s.ids[s.index];
+    s=originalBook;originalBook=null;
+    render();openLedger(id);
+  }
+  function menu() {
+    panel('篇目',`<div class="co-list">${mode==='day' && !originalBook?btn('chapter','去'+chapters[1-s.chapter].name):btn('day','回到训练日')}${btn('night','演出前夜')}
+      ${btn('friend','朋友眼中的我')}${btn('history','手记夹')}
+      ${!letter && !choose && !originalBook?btn('hero','换位搭档')+btn('again','重写本章'):''}
+      ${!letter && s.done && !choose && !live?btn('poster','做本命海报'):''}</div>`);
+  }
+  function askView() {
+    const list=chosen();
+    const ready=s.done && list.length>=3;
+    if(!ready) {
+      const resume=self && !self.done && self.votes.length;
+      return `<article class="co-book co-report"><div class="co-scene-wrap">${scene(1,'猜猜看，谁会先按下暂停？',false)}</div>
+        <section class="co-desk">
+          <h2>请朋友猜三次</h2>
+          <div class="co-reading"><p>从你写完的训练日里挑三页，让朋友替你做选择。交卷时，再看看彼此猜反的是哪一刻。</p></div>
+          <div class="co-review">${btn('history','手记夹')}<span>${resume?'写到第'+(self.index+1)+'页':s.done?'留白的页还可以补写':'先写下自己的选择'}</span></div>
+          ${primary('day',(resume?'继续训练日':s.done?'补写手记':'从雨后的跑道开始')+next)}
+        </section></article>`;
+    }
+    return `<article class="co-invite"><h2>请朋友猜三次</h2>
+      <div class="co-list">${list.map(id=>btn('toggle',`${row(id).scene}<small>${recall(id)}</small>${selected.includes(id)?tick:''}`,'',data(id)+` aria-pressed="${selected.includes(id)}"`)).join('')}</div>
+        <footer><span>已选${selected.length}页${selected.length<3?'，还差'+(3-selected.length)+'页':''}</span>${primary('preview','预看邀请',selected.length===3?'':'disabled')}</footer></article>`;
+  }
+  function openInvitation() {
+    const r=row(selected[0]);
+    panel('朋友会看到',`<div class="co-insert"><b>${e(student().name)}　${r.scene}</b>
+      <p>猜猜朋友会怎么做。${r.text}</p>${r.actions.map(a=>`<p>${a[0]}</p>`).join('')}
+      <small>只寄出${selected.map(id=>row(id).scene).join('、')}。交卷后才会揭晓原选项。字条和整篇手记留在本机。</small></div>
+      <div class="club-actions">${btn('send','生成邀请链接')}</div>`);
+  }
+  function letterView() {
+    const votes=letter.secret.votes, picks=answer?.votes;
+    const order=face.questions.map((id,i)=>({id,i})).sort((a,b)=>rank(a.i)-rank(b.i));
+    function rank(i) { return !picks || picks[i]===-1?2:Number(picks[i]===votes[i]); }
+    const total=picks?.filter(validVote).length;
+    const same=picks?.filter((v,i)=>v===votes[i]).length;
+    const score=answer?total?`猜了${total}次，猜中${same}次${total<3?'，还有'+(3-total)+'页没猜':''}`:'三页都留给你说':'等朋友来猜';
+    return `<article class="co-invite"><h2>${score}</h2><div class="co-list">
+      ${answer?.message?`<blockquote>${e(answer.message)}</blockquote>`:''}
+      ${order.map(({id,i})=>`<section><h3>${row(id).scene}</h3>
+        ${answer?`<p>${guest?'你猜':'朋友猜'}　${row(id).actions[picks[i]]?.[0] || '拿不准'}</p>`:''}
+        <p class="co-chosen">${guest?'朋友选':'你选'}　${row(id).actions[votes[i]][0]}</p></section>`).join('')}</div>
+      <footer>${!guest?btn('resend','再邀请'):''}${primary('day',guest?'写自己的手记':'回到训练日')}</footer></article>`;
+  }
+  function render() {
+    const keep=root.querySelector('.co-scene');
+    const scroll=root.querySelector('.co-list')?.scrollTop || 0;
+    const main=letter && (letter.owner || answer)?letterView():choose?askView():s.done?result():pageView();
+    root.innerHTML=`<div class="co-wrap"><nav class="co-tabs">
+      ${Object.entries(modes).map(([id,name])=>`<a href="?mode=${id}" ${mode===id?'aria-current="page"':''}>${name}</a>`).join('')}
+      ${btn('menu',pageIcon+'篇目')}</nav>${main}</div>`;
+    const list=root.querySelector('.co-list');
+    if(list) list.scrollTop=scroll;
+    const view=root.querySelector('.co-scene');
+    if(view && view.dataset.place===keep?.dataset.place) view.replaceWith(keep);
+    else if(view) {
+      const canvas=view.querySelector('canvas');
+      if(canvas) { try { backdrop(canvas,Number(view.dataset.place.split('-')[0])); } catch {} }
+      standee(view.querySelector('.co-actor'),student(),!s.done && !live);
+    }
+    if(!s.done || originalBook) persist();
+
+  }
+  function print() {
+    const box=panel('保存手记',`<div class="co-card"><canvas width="1440" height="1800"></canvas><p>正在装订…</p></div>
+      <div class="club-actions">${btn('look','换装')}${btn('export','查看大图','','disabled')}</div>`);
+    const canvas=box.querySelector('canvas'), report=profile(s.ids,s.votes);
+    report.portrait=evidence(s,true).text;
+    report.at=s.at;
+    const actor=student();
+    if(!actor.schoolHD || !actor.costumeHD) box.querySelector('[data-co=look]').hidden=true;
+    printCard(canvas,actor,report,s.chapter,s.uniform===true).then(()=>{
+      if(!box.open) return;
+      box.querySelector('.co-card p').remove();
+      box.querySelector('[data-co=export]').disabled=false;
+    }).catch(()=>{
+      if(!box.open) return;
+      box.querySelector('.co-card p').innerHTML=btn('retry','插图加载失败，点此重绘');
+    });
+  }
+  function sendReply() {
+    const box=panel('交卷前',`<div class="co-insert"><label>给朋友留句话，可不填
+      <textarea maxlength="140" placeholder="还记得那次散场以后……">${e(s.message || '')}</textarea></label>
+      <small>交卷后答案就定下来了，只有出题人和你能看见这封回信。</small></div>
+      <div class="club-actions">${btn('submit','交卷揭晓')}</div>`);
+    const field=box.querySelector('textarea');
+    field.oninput=event=>{if(!event.isComposing){s.message=field.value;persist();}};
+  }
+  async function act(button) {
+    const k=button.dataset.co, i=Number(button.dataset.i);
+    if(k==='prop') return openProp(s.ids[s.index]);
+    if(k==='menu') return menu();
+    if(k==='history') {closePanel();return openLibrary();}
+    if(k==='visit') return visit(records[i]);
+    if(k==='recover') return recover();
+    if(k==='day' || k==='friend' || k==='night') return go('coach',k==='night'?'live':k);
+    if(k==='why') return openLedger();
+    if(k==='change' || k==='extra') return edit(i);
+    if(k==='cancel-edit') return cancel();
+    if(k==='retry' || k==='look' || k==='print') {
+      closePanel();
+      if(k==='look') {s.uniform=!s.uniform;finish();}
+      return print();
+    }
+    if(k==='export') return cardDialog(button.closest('dialog').querySelector('canvas'),sheet);
+    if(k==='preview') return openInvitation();
+    if(k==='resend') {
+      const url=new URL(location.href);
+      url.searchParams.delete('response');
+      return ctx.share({title:'猜猜我会怎么选',url:url.href});
+    }
+    if(k==='send') {
+      const title='你觉得我会先做什么？';
+      const url=await invite.create({mode:'friend',title,publicData:{questions:selected,hero:s.hero,edition:s.edition || 1},
+        secret:{votes:selected.map(id=>get(id))}});
+      if(button.isConnected) {closePanel();await ctx.share({title,url,text:'三个训练场景，等你翻开我当时的答案。'});}
       return;
     }
-    if(k==='fold'){btn.closest('details').open=false;return;}
-    if(k==='print'){
-      const canvas=root.querySelector('.co-card canvas.printed');
-      if(!canvas)return toast('还在装订，请稍等片刻');
-      return cardDialog(canvas,ctx.sheet);
-    }
-    if(k==='look')s.uniform=!s.uniform;
-    if(k==='chapter')s={...fresh(s.chapter?0:1),hero:s.hero};
-    if(k==='day'||k==='night')return go('coach',k==='day'?'day':'live');
     if(k==='poster') {
-      const x=answered().find(id=>!s.hidden?.includes(id));
-      return go('poster','solo',{left:s.hero,line:x===undefined?'今天，一起跑到最后。':story[x].actions[s.votes[s.ids.indexOf(x)]][2]+'。'});
+      closePanel();
+      const allowed=chosen().filter(id=>!s.hidden.includes(id));
+      return panel('把哪一句带到海报上？',`<div class="co-list">${allowed.map(id=>btn('transfer',recall(id),'',data(id))).join('')}${btn('transfer','只带搭档','',data(-1))}</div>`);
     }
-    if(k==='hero') {
-      const hero=await ctx.pick(s.hero,{title:'今天，陪谁一起训练？'});
-      if(!hero)return;
-      if(s.done)s=fresh(s.chapter);
-      s.hero=hero.id;
+    if(k==='transfer') return go('poster','solo',{left:s.hero,line:i===-1?'':recall(i)+'。'});
+    if(k==='pin' || k==='hide') {
+      if(k==='pin') {s.pin=i;activeIndex=0;}
+      else s.hidden=s.hidden.includes(i)?s.hidden.filter(id=>id!==i):[...s.hidden,i];
+      finish();render();closePanel();return openLedger(i);
     }
-    if(k==='history') library=true;
-    if(k==='again')s={...fresh(s.chapter),hero:s.hero};
-    if(k==='choose'||k==='skip') {
-      s.votes[s.index]=k==='skip'?-1:i;
-    }
-    if(k==='previous')s.index--;
-    if(k==='continue') {
-      if(s.review!==undefined)finish();
-      else if(s.index<s.ids.length-1)s.index++;
-      else if(guest) {
-        const reply=await invite.reply({votes:s.votes,message:s.message||''});
-        answer=reply.reply;save(key,null);
-      } else finish();
-    }
-    if(k==='change') {
-      s.index=s.ids.indexOf(i);s.review=s.votes[s.index];s.done=false;
-    }
-    if(k==='cancel-edit'){s.votes[s.index]=s.review;delete s.review;s.done=true;}
-    if(k==='tie'){s.ids.push(12+i);s.index=s.ids.length-1;s.done=false;}
-    if(k==='ask'){
-      picking=true;
-      const {values}=profile(s.ids,s.votes);
-      const exceptions=values.flatMap(({refs,side})=>refs.filter(x=>side!==null&&x.v!==side).map(x=>x.id));
-      selected=[...new Set([...exceptions,...answered()])].slice(0,3);
+    if(k==='hero' || k==='chapter' || k==='again') {
+      closePanel();
+      if(!s.done && (s.index || s.votes.length) && !confirm('另写一篇会替换未完成的选择，继续吗？')) return;
+      const nextHero=k==='hero'?await ctx.pick(s.hero,{title:'今天，陪谁一起训练？'}):student();
+      if(!nextHero) return;
+      s=make(k==='chapter'?1-s.chapter:s.chapter,nextHero.id);
+      activeIndex=0;
     }
     if(k==='toggle') {
-      if(selected.includes(i))selected=selected.filter(x=>x!==i);
-      else if(selected.length===3)return toast('已经选了三页，先取消其中一页吧');
+      if(selected.includes(i)) selected=selected.filter(id=>id!==i);
+      else if(selected.length>=3) return toast('先取消一页，再换入新的一页');
       else selected.push(i);
     }
-    if(k==='back')picking=library=false;
-    if(k==='resend')return share({title:'朋友眼中的我',url:location.href.split('&response=')[0]});
-    if(k==='send' && selected.length===3) {
-      const title='你觉得我会先做什么？';
-      const url=await invite.create({mode:'friend',title,publicData:{questions:selected,hero:s.hero},secret:{votes:selected.map(id=>s.votes[s.ids.indexOf(id)])}});
-      await share({title,url,text:'三个训练场景，等你翻开我当时的答案。'});
-      location.assign(url);
-      return;
+    if(k==='more') activeIndex++;
+    revealPrompt=k==='read'?!revealPrompt:k==='previous';
+    if(k==='choose' || k==='skip') s.votes[s.index]=k==='skip'?-1:i;
+    if(k==='previous') s.index=Math.max(0,s.index-1);
+    if(k==='continue') {
+      if(originalBook) {
+        const id=s.ids[s.index];
+        finish();render();return openLedger(id);
+      }
+      if(s.index<s.ids.length-1) {
+        s.index++;
+        revealPrompt=true;
+      }
+      else if(guest) return sendReply();
+      else finish();
+    }
+    if(k==='submit') {
+      s.message=button.closest('dialog').querySelector('textarea').value;
+      persist();
+      const reply=await invite.reply({votes:s.votes,message:s.message});
+      answer=reply.reply;
+      save(key,null);
+      button.closest('dialog')?.close();
     }
     render();
-    if(k==='choose'||k==='skip') {
-      const next=root.querySelector('[data-co=continue]');
-      if(next && next.getBoundingClientRect().bottom>innerHeight) next.scrollIntoView({block:'nearest'});
-    }
-    if(!['toggle','choose','look','skip'].includes(k))window.scrollTo(0,0);
   }
-  document.addEventListener('keydown',event=>{
-    if(event.repeat||event.metaKey||event.ctrlKey||event.altKey||document.querySelector('dialog[open]')||
-       event.target.closest('textarea,input,button,a')||!root.querySelector('.co-book'))return;
-    const next=event.key==='Enter'?root.querySelector('[data-co=continue]'):
-      ['1','2'].includes(event.key)?root.querySelectorAll('[data-co=choose]')[Number(event.key)-1]:null;
-    if(next){event.preventDefault();next.click();}
+  function dispatch(event) {
+    const button=event.target.closest('[data-co]');
+    if(!button || button.disabled || waiting) return;
+    waiting=true;
+    button.disabled=true;
+    act(button).catch(error=>toast(error.message)).finally(()=>{
+      waiting=false;
+      if(button.isConnected) button.disabled=false;
+    });
+  }
+  // Preserve the semantic vote at press time. A pointer cancel or slide off the paper restores the previous page state.
+  let pressed;
+  function release(cancel) {
+    if(!pressed) return;
+    const {votes,prompt}=pressed;
+    pressed=null;
+    if(cancel) {s.votes=votes;revealPrompt=prompt;render();}
+  }
+  root.addEventListener('pointerdown',event=>{
+    const button=event.target.closest('[data-co=choose],[data-co=skip]');
+    if(!button || waiting || pressed || !event.isPrimary || event.button!==0) return;
+    pressed={id:event.pointerId,box:button.getBoundingClientRect(),votes:s.votes.slice(),prompt:revealPrompt};
+    root.setPointerCapture(event.pointerId);
+    dispatch(event);
   });
-  root.oninput=ev=>{
-    const field=ev.target;
-    if(field.matches('[data-tape]')){
-      const frame=Number(field.value);
-      const caption=['她的视线越过了左肩。','她的手臂停了一下。','身后的人追上了半步。','她又看向前方。'][frame];
-      field.nextElementSibling.textContent='00:'+String(frame+9).padStart(2,'0')+' · '+caption;
-      return;
-    }
-    if(field.matches('textarea,[data-letter]')){
-      s[field.matches('textarea')?'message':'letter']=field.value;
-      save(key,s);
-    }
-  };
-  root.onclick=ev=>{
-    const btn=ev.target.closest('[data-co]');
-    if(!btn||pending)return;
-    pending=true;
-    handle(btn).catch(err=>toast(err.message)).finally(()=>pending=false);
-  };
-  if(co&&!letter)selected=ownAnswers().slice(0,3);
+  root.addEventListener('pointerup',event=>{
+    if(event.pointerId!==pressed?.id) return;
+    const r=pressed.box;
+    release(event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom);
+  });
+  for(const type of ['pointercancel','lostpointercapture']) root.addEventListener(type,event=>{
+    if(event.pointerId===pressed?.id) release(true);
+  });
+  for(const type of ['blur','resize','pagehide']) addEventListener(type,()=>release(true));
+  root.onclick=event=>{if(!pressed) dispatch(event);};
+  ctx.back(()=>{
+    if(pressed) {release(true);return true;}
+    if(originalBook) {cancel();return true;}
+    return false;
+  });
+  document.addEventListener('keydown',event=>{
+    if(pressed || event.repeat || event.isComposing || event.metaKey || event.ctrlKey || event.altKey ||
+      document.querySelector('dialog[open]') || event.target.closest('textarea,input,button,a')) return;
+    const target=event.key==='Enter'?root.querySelector('[data-co=continue]'):
+      ['1','2'].includes(event.key)?root.querySelectorAll('[data-co=choose]')[Number(event.key)-1]:null;
+    if(target) {event.preventDefault();target.click();}
+  });
+  if(choose) selected=[...new Set([...evidence().contrast,...chosen()])].slice(0,3);
   render();
+  if(!letter && self && !choose && person(params.get('with')) && params.get('with')!==s.hero) {
+    const actor=person(params.get('with'));
+    const box=sheet('已有手记',`<p>当前是和${e(student().name)}的手记。另写会替换未完成的篇章。</p><div class="club-actions"><button>和${e(actor.name)}另写</button></div>`);
+    box.querySelector('.club-actions button').onclick=()=>{s=make(s.chapter,actor.id);originalBook=null;box.close();render();};
+  }
 }

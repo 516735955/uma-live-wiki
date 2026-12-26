@@ -1,10 +1,15 @@
 import { artwork } from './poster-art.js';
 
+const pending = new WeakMap();
+
 // Frame the figure relative to its visible head, regardless of file padding.
 export async function standee(host, person, school = false) {
-  if (!person) return;
+  const request = {};
+  pending.set(host,request);
+  if (!person) return host.replaceChildren();
   const art = await artwork(person, school);
-  if (!host.isConnected || !art) return;
+  if (!host.isConnected || pending.get(host)!==request) return;
+  if (!art) return host.replaceChildren(document.createTextNode(person.name));
   const img = art.img.cloneNode();
   img.alt = person.name;
   img.draggable = false;

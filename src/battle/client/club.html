@@ -17,7 +17,10 @@
   <header class="club-bar">
     <a href="/zh-Hans/games/preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7m-7-7h18"/></svg>大厅</a>
     <h1>特雷森</h1>
-    <button type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>回信</button>
+    <nav aria-label="游戏工具">
+      <button type="button" id="theme" aria-label="切换夜间配色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/></svg></button>
+      <button type="button" id="inbox" aria-label="回信" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg><span>回信</span></button>
+    </nav>
   </header>
   <main id="app"><div class="club-splash" role="status"><i></i>正在准备出场名单…</div></main>
   <div id="notice" role="status" hidden></div>

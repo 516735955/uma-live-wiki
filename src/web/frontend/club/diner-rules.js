@@ -1,4 +1,17 @@
 // The replay is the entire game state. Each entry is one beat, including forced beats.
+export const rulesVersion = 1;
+export const supportsRules = value => value === undefined || value === rulesVersion;
+export const mains = ['fried','rice','curry'];
+export const sides = ['soup','tea','pudding'];
+export const styles = { same:'一起上桌', main:'先送主食', side:'先送配餐' };
+
+export function validMeal(value) {
+  return !!value && mains.includes(value.main) && sides.includes(value.side) &&
+    typeof value.order === 'string' && Object.hasOwn(styles,value.order) &&
+    Number.isInteger(value.guest) && !!guests[value.guest] &&
+    typeof value.garnish === 'boolean' && typeof value.title === 'string' && value.title.length <= 20;
+}
+
 export const recipes = {
   pudding: { name: '布丁', full: '焦糖布丁', time: 2 },
   soup: { name: '热汤', full: '菌菇浓汤', time: 3 },
@@ -25,13 +38,13 @@ const menus = [
   { title: '晴天午市', beats: 5, note: '两口锅招待三位客人。', orders: [pudding, soup, set] },
   { title: '下午茶会', beats: 6, note: '麦昆的布丁多配一杯红茶。',
     orders: [tea, { ...soup, due: 5, early: 4 }, { ...set, due: 6 }] },
-  { title: '散场加餐', beats: 7, note: '米浴会在第 4 拍追加吐司。', unlock: { toast: 4 },
+  { title: '散场加餐', beats: 7, note: '第4拍起供应吐司。', unlock: { toast: 4 },
     orders: [{ ...tea, due: 5 }, extra, { items: ['curry', 'rice'], due: 7, pair: 'same' }] },
-  { title: '末班电车', beats: 7, note: '先把饭团送给小栗帽，第 5 拍起供应咖喱。', unlock: { curry: 5 },
+  { title: '末班电车', beats: 7, note: '饭团先上桌，第5拍起供应咖喱。', unlock: { curry: 5 },
     orders: [{ ...tea, due: 5, pair: 'apart' }, { ...extra, due: 5 }, { items: ['rice', 'curry'], due: 7, pair: 'first' }] },
-  { title: '合宿套餐', beats: 6, note: '第 4 拍起可用炒饭替换咖喱。', unlock: { fried: 4 },
+  { title: '合宿套餐', beats: 6, note: '第4拍起可改炒饭，开锅后就定了。', unlock: { fried: 4 },
     orders: [tea, { ...soup, due:5, early:4 }, { items:['curry','rice'], alternative:'fried', due:6, pair:'same' }] },
-  { title: '安可夜场', beats: 7, note: '第 5 拍第二批进场，早些备菜吧。', unlock: { tea:5, rice:5 }, wave:5,
+  { title: '安可夜场', beats: 7, note: '第5拍起供应红茶和饭团。', unlock: { tea:5, rice:5 }, wave:5,
     orders: [{ ...tea, due:6 }, { ...extra, due:4 }, { items:['curry','rice'], due:7, pair:'same' }] },
 ];
 
@@ -40,11 +53,11 @@ function menuPair(menu, index, firstId) {
   return [0,1].map(variant => {
     const same = menu.orders[index].pair === 'same';
     const together = variant ? !same : same;
-    const change = guests[index].short + (together ? '想同时拿到两样菜。' : '想分开两拍吃。');
+    const change = guests[index].short + (together ? '想两样一起上桌。' : '想两样分开上桌。');
     const orders = menu.orders.map((o,i) => i === index ? { ...o, pair: together ? 'same' : 'apart' } : o);
     const dishes = orders.flatMap(o => o.alternative ? [o.items[0],o.alternative,o.items[1]] : o.items);
     return { ...menu, level:firstId+variant, orders, change, dishes,
-      title:menu.title + (variant ? '·换单' : ''), note:variant ? change : menu.note };
+      title:menu.title + (variant ? '换单' : ''), note:variant ? change : menu.note };
   });
 }
 
@@ -54,7 +67,7 @@ export const breakfast = levels.length;
 for (const variant of [0,1]) {
   const change = variant ? '小栗帽想早点吃到饭团。' : '小栗帽想留到最后吃饭团。';
   levels.push({
-    title:variant ? '晨练早餐·换单' : '晨练早餐', level:breakfast+variant, beats:3,
+    title:variant ? '晨练早餐换单' : '晨练早餐', level:breakfast+variant, beats:3,
     dishes:['pudding','toast','rice'], change, note:variant ? change : '三道菜，三拍开饭。',
     orders:[pudding, { items:['toast'], due:3, early:3 },
       { items:['rice'], due:3, on:variant ? 2 : 3 }],
@@ -81,13 +94,13 @@ export function menuFor(id) {
   const orderC = { ...set, due:beats, items:[ticket & 4 ? 'fried' : 'curry','rice'] };
   const unlock = ticket >= 32 ? { rice:beats-1 } : {};
   const date = new Date(day * 86400000);
-  const stamp = (date.getUTCMonth()+1) + ' 月 ' + date.getUTCDate() + ' 日';
-  const note = stamp + (unlock.rice ? ' · 饭团限时供应' : ' · 三桌新点单');
+  const stamp = (date.getUTCMonth()+1) + '月' + date.getUTCDate() + '日';
+  const note = stamp + (unlock.rice ? '第' + unlock.rice + '拍起供应饭团' : '三桌新点单');
   if (night) {
     const lateTea = { ...tea, due:5, pair:ticket & 1 ? 'apart' : 'same' };
     const lateSoup = { ...extra, due:6, pair:ticket & 2 ? 'apart' : 'same' };
     const supper = { ...set, items:[ticket & 4 ? 'curry' : 'fried','rice'], due:7 };
-    return menuPair({title:'深夜加餐', note:stamp + ' · 第 5 拍才有饭团', beats:7,
+    return menuPair({title:'深夜加餐', note:stamp + '第5拍才有饭团', beats:7,
       unlock:{rice:5}, stamp, daily, night, orders:[lateTea,lateSoup,supper]},2,daily + nightOffset)[id%2];
   }
   return menuPair({title:'日替定食', note, beats, unlock, stamp, daily, orders:[orderA,orderB,orderC]},2,daily)[id%2];
@@ -113,30 +126,33 @@ export function offer(menu, state) {
   return [...left.filter(id => (menu.unlock?.[id] || 1) <= turn), 'wait'];
 }
 
-function step(state, id) {
+function step(state, id, slot) {
   const next = { ...state, log: [...state.log, id] };
   if (id === 'busy' || id === 'rest' || id === 'wait') return next;
   const start = next.log.length;
   const end = start + recipes[id].time - 1;
   next.pots = state.pots.slice();
-  next.pots[next.pots.findIndex(p => !p || p.end < start)] = { id, start, end };
+  // Pot placement is local presentation only. Old tickets contain just the actions.
+  const free = p => !p || p.end < start;
+  const index = (slot === 0 || slot === 1) && free(next.pots[slot]) ? slot : next.pots.findIndex(free);
+  next.pots[index] = { id, start, end };
   next.served = { ...state.served, [id]: end };
   return next;
 }
 
-export function replay(menu, log) {
+export function replay(menu, log, slots) {
   if (!Array.isArray(log) || log.length > menu.beats) return null;
   let state = empty();
   for (const id of log) {
     if (!offer(menu, state).includes(id)) return null;
-    state = step(state, id);
+    state = step(state, id, slots?.[state.log.length]);
   }
   return state;
 }
 
-export function advance(menu, state, id) {
+export function advance(menu, state, id, slot) {
   if (!offer(menu, state).includes(id)) return null;
-  let next = step(state, id);
+  let next = step(state, id, slot);
   for (let auto = offer(menu,next)[0]; auto === 'busy' || auto === 'rest'; auto = offer(menu,next)[0])
     next = step(next,auto);
   return next;
@@ -150,6 +166,24 @@ export function grade(order, state) {
   if (order.early) return latest <= order.early ? 2 : 1;
   if (order.pair === 'first') return ends[0] < ends[1] ? 2 : 1;
   return ((order.pair === 'same') === (ends[0] === ends[1])) ? 2 : 1;
+}
+
+export const automatic = id => id === 'busy' || id === 'rest';
+export const ready = (menu,log,slots) => log?.length === menu.beats ? replay(menu,log,slots) : null;
+
+export function restore(menu, log, slots) {
+  const state = replay(menu,log,slots);
+  const forced = state && offer(menu,state)[0];
+  return automatic(forced) ? advance(menu,state,forced) : state;
+}
+
+export function arrivals(state, from = 0) {
+  const groups = [];
+  for (let beat = from + 1; beat <= state.log.length; beat++) {
+    const items = Object.keys(state.served).filter(id => state.served[id] === beat);
+    groups.push({ beat, items });
+  }
+  return groups;
 }
 
 export function points(menu, state) {
@@ -171,6 +205,11 @@ export function optimum(menu) {
       best.routes.push(state.log);
       return;
     }
+    // A missed deadline costs the entire table, even under the fastest substitution.
+    if (best.stars >= 5 && menu.orders.some(order => {
+      const items = itemsFor(order,state,order.alternative && !state.served[order.items[0]] ? order.alternative : null);
+      return items.some(id => (state.served[id] || state.log.length + recipes[id].time) > order.due);
+    })) return;
     for (const id of offer(menu, state)) search(step(state, id));
   }
   search(empty());

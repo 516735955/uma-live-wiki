@@ -2,11 +2,13 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { randomBytes } = require('node:crypto');
+const { randomBytes, createHash } = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
-const { assetPath, songAnswer } = require('../battle/server/battle-store');
+const { songAnswer } = require('../battle/server/battle-store');
 const { battleRoster, characterAliases } = require('../battle/server/battle-catalog');
-const { sliceAudio, sendSlice } = require('../battle/server/battle-audio-slice');
+const cup = require('./club-cup');
+const { checkDiner } = require('./club-diner');
+const { validateStudio } = require('./club-studio');
 
 const invitationModes = {
   cup:['guess','match'], grid:['daily'], diner:['friend','kitchen'],
@@ -41,31 +43,66 @@ function open(file) {
       id TEXT PRIMARY KEY, letter TEXT REFERENCES club_letters(id) ON DELETE CASCADE,
       player TEXT, created INTEGER, answer TEXT, UNIQUE(letter,player)
     );
+    CREATE TABLE IF NOT EXISTS club_submissions (
+      author TEXT, request TEXT, letter TEXT UNIQUE REFERENCES club_letters(id) ON DELETE CASCADE,
+      PRIMARY KEY(author,request)
+    );
     CREATE INDEX IF NOT EXISTS club_sender ON club_replies(player, created);
   `);
   return db;
 }
 
-function letters(db, user, action, data) {
+function atomic(db,run) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const result=run();
+    db.exec('COMMIT');
+    return result;
+  } catch(error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function validate(db,data,characters,songs,reply) {
+  if (data.game==='cup') {
+    if (reply) return cup.validateReply(reply,data,data.publicData);
+    return cup.validateLetter(data,characters,songs);
+  }
+  if (data.game==='grid') require('./club-grid').validateLetter(db,data.publicData,data.secret,reply);
+  else if (data.game==='diner') checkDiner(data.mode,data.publicData,data.secret,reply);
+  else return validateStudio(data,characters,songs,reply);
+  return reply;
+}
+
+function letters(db, user, action, data, characters, songs) {
   const now = Date.now();
   const cutoff = now - 30 * day;
   if (action === 'create') {
     check(typeof data.game === 'string' && Object.hasOwn(invitationModes,data.game) && invitationModes[data.game].includes(data.mode));
     check(typeof data.title === 'string' && data.title.trim().length && data.title.length <= 80);
-    if (data.game === 'cup' || data.game === 'coach') {
-      const size = data.mode === 'match' ? 5 : 3;
-      const questions = data.publicData?.questions, votes = data.secret?.votes;
-      check(Array.isArray(questions) && questions.length === size && Array.isArray(votes) &&
-        votes.length === size && votes.every(v=>v===0 || v===1 || (v===-1 && data.mode==='match')));
-      if (data.game === 'cup') check(questions.every(q=>typeof q?.text==='string' &&
-        q.text.length<=80 && Array.isArray(q.pair) && q.pair.length===2 && q.pair.every(x=>typeof x==='string')));
-      else check(questions.every(n=>Number.isInteger(n) && n>=0 && n<32));
-    }
-    db.prepare('DELETE FROM club_letters WHERE created < ?').run(cutoff);
-    const id = ticket();
-    db.prepare('INSERT INTO club_letters VALUES (?,?,?,?,?,?,?,?)')
-      .run(id,user,data.game,data.mode,data.title.trim(),now,packed(data.publicData),packed(data.secret));
-    return {id};
+    const request=data.createId;
+    if(request!=null) check(typeof request==='string' && /^[\w-]{8,80}$/.test(request));
+    return atomic(db,()=>{
+      db.prepare('DELETE FROM club_letters WHERE created < ?').run(cutoff);
+      if(request) {
+        const sent=db.prepare('SELECT letter FROM club_submissions WHERE author=? AND request=?').get(user,request);
+        if(sent) return {id:sent.letter};
+      }
+      packed(data.publicData); packed(data.secret);
+      validate(db,data,characters,songs);
+      const insert=db.prepare('INSERT INTO club_letters VALUES (?,?,?,?,?,?,?,?)');
+      if(data.game==='cup' && data.relay) {
+        const relay=ticket();
+        insert.run(relay,user,'poster','duo','给你留了半个舞台',now,
+          packed({format:'portrait',color:'moon',slots:[data.relay]}),'{}');
+        data.secret.poster=relay;
+      }
+      const id=ticket();
+      insert.run(id,user,data.game,data.mode,data.title.trim(),now,packed(data.publicData),packed(data.secret));
+      if(request) db.prepare('INSERT INTO club_submissions VALUES (?,?,?)').run(user,request,id);
+      return {id};
+    });
   }
   if (action === 'inbox') {
     const sent = db.prepare(`SELECT l.id,l.title,l.mode,l.game,l.created,
@@ -85,31 +122,40 @@ function letters(db, user, action, data) {
   const owner = row.author === user;
   if (action === 'revoke') {
     check(owner,'只有出题人能撤回邀请',403);
-    const linked = row.game === 'cup' && JSON.parse(row.sealed).poster;
-    if (typeof linked === 'string' && linked) {
-      db.prepare("DELETE FROM club_letters WHERE id=? AND author=? AND game='poster'").run(linked,user);
-    }
-    db.prepare('DELETE FROM club_letters WHERE id=? AND author=?').run(row.id,user);
-    return {removed:true};
+    return atomic(db,()=>{
+      const linked = row.game === 'cup' && JSON.parse(row.sealed).poster;
+      if (typeof linked === 'string' && linked) {
+        db.prepare("DELETE FROM club_letters WHERE id=? AND author=? AND game='poster'").run(linked,user);
+      }
+      db.prepare('DELETE FROM club_letters WHERE id=? AND author=?').run(row.id,user);
+      return {removed:true};
+    });
   }
   const publicData = JSON.parse(row.face);
   if (action === 'reply') {
     check(!owner,'这是你发出的邀请，请把链接交给朋友',409);
-    check(object(data.reply));
-    if (row.game === 'coach' || row.game === 'cup') {
-      const {votes} = data.reply;
-      check(Array.isArray(votes) && votes.length === publicData.questions?.length &&
-        votes.every(v => v === 0 || v === 1 || (v === -1 && row.mode !== 'guess')), '答完再揭晓吧');
-    }
-    db.prepare('INSERT OR IGNORE INTO club_replies VALUES (?,?,?,?,?)')
-      .run(ticket(),row.id,user,now,packed(data.reply));
+    atomic(db,()=>{
+      if (db.prepare('SELECT 1 FROM club_replies WHERE letter=? AND player=?').get(row.id,user)) return;
+      check(object(data.reply));
+      packed(data.reply);
+      check(db.prepare('SELECT 1 FROM club_letters WHERE id=?').get(row.id),'邀请已撤回',404);
+      const reply=validate(db,{...row,publicData,secret:JSON.parse(row.sealed)},characters,songs,data.reply);
+      db.prepare('INSERT INTO club_replies VALUES (?,?,?,?,?)').run(ticket(),row.id,user,now,packed(reply));
+    });
   }
-  const answer = db.prepare('SELECT answer FROM club_replies WHERE letter=? AND player=?').get(row.id,user);
+  const answer = db.prepare('SELECT player,answer FROM club_replies WHERE letter=? AND player=?').get(row.id,user);
   const response = owner && typeof data.response === 'string' &&
-    db.prepare('SELECT answer FROM club_replies WHERE letter=? AND id=?').get(row.id,data.response);
-  return {id:row.id,game:row.game,mode:row.mode,title:row.title,publicData,owner,
+    db.prepare('SELECT player,answer FROM club_replies WHERE letter=? AND id=?').get(row.id,data.response);
+  if(owner && data.response) check(response,'没有找到这封回信',404);
+  const result={id:row.id,created:row.created,game:row.game,mode:row.mode,title:row.title,publicData,owner,
     secret:owner || answer ? JSON.parse(row.sealed) : null, reply:answer ? JSON.parse(answer.answer) : null,
     response:response ? JSON.parse(response.answer) : null};
+  if(row.game==='cup' && (result.reply || result.response) && Array.isArray(result.secret?.votes)) {
+    result.comparison=cup.compareLetter(row.mode,result.secret,result.reply || result.response);
+    if(row.mode==='match') result.comparison.again=cup.compareAgain(db,row,answer || response,cutoff);
+  }
+  if(result.secret) delete result.secret.previous;
+  return result;
 }
 
 function createClub({ store, catalogStore, standPortraits, DATA_DIR, json, readBody, clubFile }) {
@@ -137,7 +183,7 @@ function createClub({ store, catalogStore, standPortraits, DATA_DIR, json, readB
       costume:!!store.portrait(c.id),
       schoolHD:portraits?.get(c.id)?.schoolHD || null,
       costumeHD:portraits?.get(c.id)?.costumeHD || null,
-      id:c.id,name:c.zh || c.ja,jp:c.ja,en:c.en,aliases:characterAliases(c),color:c.main,birth:c.birth,avatar:c.av || c.img,
+      id:c.id,name:c.zh || c.ja,jp:c.ja,en:c.en,cv:c.cv,cv_zh:c.cv_zh,aliases:characterAliases(c),color:c.main,birth:c.birth,avatar:c.av || c.img,
       art:files.has(c.id+'.png') ? '/media/characters/illustrations/'+c.id+'.png' : c.img || c.av
     }));
     rosters.set(catalog,{portraits,rows});
@@ -147,26 +193,23 @@ function createClub({ store, catalogStore, standPortraits, DATA_DIR, json, readB
     try {
       if (action.startsWith('listen/') && req.method === 'GET') {
         limit(owner.ip,'play',120);
-        // Only a fixed preview from the verified on-site listening library.
-        const row = store.pool({mode:'song'}).find(x => x.id === action.slice(7));
-        const asset = row && assetPath(store.assetsDir,row.source.file);
-        check(asset,'这首歌暂时无法试听',404);
-        const startSec = Math.max(0,Math.min(53,Math.floor((row.durationSec || 90) * .3)));
-        const bytes = await sliceAudio(asset,res,{startSec,durationSec:12});
-        check(bytes,'试听繁忙，请稍后再试',503);
-        return sendSlice(res,bytes,startSec,()=>{});
+        return await cup.listen(store,action.slice(7),res,new URL(req.url,'http://club').searchParams.get('v'),req.headers.range);
       }
       check(req.method === 'POST','请重新打开内测链接',405);
       limit(owner.ip,'api',600);
       const data = await readBody(req);
+      check(object(data));
+      const scope=createHash('sha256').update('club/'+user).digest('base64url').slice(0,22);
+      check(data.scope==null || data.scope===scope,'当前身份已变化，请重新打开游戏',412);
+      if(action==='identity') return json(res,200,{scope});
       if (action === 'start') {
         const catalog = await catalogStore.get();
-        const songs = ['cup','poster'].includes(data.game) ? store.pool({mode:'song'}).map(row => ({
+        const songs = data.game==='cup' ? cup.songsFor(store) : data.game==='poster' ? store.pool({mode:'song'}).map(row => ({
           id:row.id, name:row.label, zh:songAnswer(row).zh, art:row.detail.cover || row.coverPreview,
           avatar:row.coverPreview || row.detail.cover, album:row.detail.album_name,
           cast:row.detail.character_ids || [], year:row.detail.year
         })) : [];
-        return json(res,200,{characters:await characterList(catalog),songs,favorite:owner.account?.favoriteCharacterId});
+        return json(res,200,{scope,characters:await characterList(catalog),songs,favorite:owner.account?.favoriteCharacterId});
       }
       db ??= open(file);
       if (action.startsWith('grid/')) {
@@ -177,7 +220,13 @@ function createClub({ store, catalogStore, standPortraits, DATA_DIR, json, readB
       }
       check(['create','open','revoke','inbox','reply'].includes(action),'邀请操作不存在',404);
       if (['create','reply'].includes(action)) limit(owner.ip,'write',50);
-      return json(res,200,letters(db,user,action,data));
+      const game=action==='reply' && typeof data.id==='string'
+        ? db.prepare('SELECT game FROM club_letters WHERE id=?').get(data.id)?.game : data.game;
+      const studio=['create','reply'].includes(action) && ['poster','cup','coach'].includes(game);
+      const characters=studio ? await characterList(await catalogStore.get()) : [];
+      const songs=studio && game==='cup' ? cup.songsFor(store) :
+        studio && game==='poster' ? store.pool({mode:'song'}).map(r=>({id:r.id,cast:r.detail.character_ids || []})) : [];
+      return json(res,200,letters(db,user,action,data,characters,songs));
     } catch (error) {
       if (!error.status || error.code) throw error;
       if (!res.destroyed && !res.headersSent) json(res,error.status,{message:error.message});
