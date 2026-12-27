@@ -202,6 +202,11 @@ exports.createService = function (deps) {
     let content = await new Promise((resolve, reject) =>
       deps.fs.readFile(fd, 'utf8', (error, html) => error ? reject(error) : resolve(html)));
     content = content.replace(/<title>[\s\S]*?<\/title>/i, () => '<title>' + escape(metadata.title) + '</title>');
+    const replacedKeys = new Set(['description', 'og:title', 'og:description', 'og:url', 'og:type', 'og:image']);
+    content = content.replace(/<meta\b[^>]*>/gi, tag => {
+      const attribute = tag.match(/\b(?:name|property)\s*=\s*["']([^"']+)["']/i);
+      return attribute && replacedKeys.has(attribute[1].toLowerCase()) ? '' : tag;
+    });
     const tags = [
       ['name', 'description', metadata.description], ['property', 'og:title', metadata.title],
       ['property', 'og:description', metadata.description], ['property', 'og:url', metadata.url],
