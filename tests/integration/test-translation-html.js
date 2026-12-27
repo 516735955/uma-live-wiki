@@ -115,6 +115,13 @@ async function main() {
     assert.deepStrictEqual(revision.queries, ['お知らせ']);
     assert.strictEqual(revision.data.message_zh, '<div>招募\n・★★★ 名称</div><p>通知</p>');
     const real = createTerms(require('../../src/server/translation-terms.js').loadTerms(path.resolve(__dirname, '../..')));
+    const pickup = '12/28 12:00から、「ピックアップ プリティーダービーガチャ」と「ピックアップ サポートカードガチャ」の開催が決定しました。';
+    const announcement = await article('<p>' + pickup + '</p>', null);
+    assert.deepStrictEqual(announcement.queries, []);
+    assert.strictEqual(announcement.data.message_zh, '<p>' + real.localJapanese(pickup) + '</p>');
+    assert(translationFactsMatch(pickup, real.localJapanese(pickup)));
+    assert(real.matchesSource(pickup, real.localJapanese(pickup)));
+    assert(!real.localJapanese(pickup.replace('開催が決定しました', '開催が中止になりました')));
     assert.strictEqual(real.localJapanese('3泊4日'), '4 天 3 晚');
     assert.strictEqual(real.localJapanese('1泊2日からご都合にあわせて自由に設定可能'), '2 天 1 晚起，可按个人安排自由选择行程时长');
     assert.match(real.localJapanese('・★★★ [ソアー・ウィズ・ドリームズ]エアメサイア'), /^・★★★ \[与梦想一同翱翔\].+/);
