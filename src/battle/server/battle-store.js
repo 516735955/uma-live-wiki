@@ -1225,6 +1225,22 @@ function createStore(dataDir, options = {}) {
     poolSummaries.set(rows, summary);
     return summary;
   }
+  function stageCatalog(catalog, compact) {
+    if (!catalog.stage || Date.now() - catalog.checked > 60_000) {
+      catalog.versions = {};
+      catalog.stage = Object.entries(stageFiles()).flatMap(([id, file]) => {
+        const asset = assetPath(assetsDir, file, stageTypes);
+        if (!asset) return [];
+        catalog.versions[id] = asset.revision;
+        return [id];
+      });
+      catalog.checked = Date.now();
+    }
+    const stage = catalog.stage;
+    const animations = stage.filter(id => id.endsWith('.umac')).map(id =>
+      '/api/battle/stage/' + id + (compact ? '?v=' + catalog.versions[id] : ''));
+    return { stage, animations };
+  }
   function bootstrap({ compact = false, deferVoice = false } = {}) {
     // Only share the immutable, anonymous catalog. Watchers clear it on asset
     // changes. Recheck manifests once a second even if a notification was lost.
@@ -1241,19 +1257,7 @@ function createStore(dataDir, options = {}) {
       lobby.until = Date.now() + 1000;
       return lobby.data;
     }
-    if (!catalog.stage || Date.now() - catalog.checked > 60_000) {
-      catalog.versions = {};
-      catalog.stage = Object.entries(stageFiles()).flatMap(([id, file]) => {
-        const asset = assetPath(assetsDir, file, stageTypes);
-        if (!asset) return [];
-        catalog.versions[id] = asset.revision;
-        return [id];
-      });
-      catalog.checked = Date.now();
-    }
-    const stage = catalog.stage;
-    const animations = stage.filter(id => id.endsWith('.umac')).map(id =>
-      '/api/battle/stage/' + id + (compact ? '?v=' + catalog.versions[id] : ''));
+    const { stage, animations } = stageCatalog(catalog, compact);
     const jukebox = stage.includes('jukebox.glb') ? '/api/battle/stage/jukebox.glb' : '';
     const rankIcons = Object.fromEntries(ranks.map(rank => [rank, '/media/battle/ranks/' + rank.toLowerCase() + '.png']));
     const selfPickRoster = [...characterCatalog()].filter(([, row]) => row.isUma).map(([id, row]) => {
@@ -1341,6 +1345,12 @@ function createStore(dataDir, options = {}) {
       const playable = modelMembership().umaWithModel;
       if (playable.has(id)) return id;
       return playable.has(rosterRules.fallback) ? rosterRules.fallback : null;
+    },
+    // The identify lobby only needs the small companion animation catalog. It
+    // must not bootstrap the listening pools or audio metadata.
+    companionAnimations() {
+      return stageCatalog(modelMembership(), true).animations
+        .filter(url => !/music03_loop|fn_youre_a_winner|nod|bow_loop/i.test(url));
     },
     botCharacter(excluded) {
       const available = [...modelMembership().umaWithModel].filter(([id, row]) => row.roster.zh && !excluded.has(id));

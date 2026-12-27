@@ -38,16 +38,6 @@ for (const [characterId, rows] of Object.entries(bank)) {
     return {characterId,ja,zh,voiceId:id};
   }));
 }
-const previous=path.join(DATA,'generated/identify-previous-lines.json');
-const previousLines=new Map(lines);
-if(fs.existsSync(previous)){
-  for(const [characterId,rows] of Object.entries(JSON.parse(fs.readFileSync(previous,'utf8')))){
-    previousLines.set(characterId,rows.map(({id,ja,zh,asset})=>{
-      audio.set(id,asset);
-      return {characterId,ja,zh,voiceId:id};
-    }));
-  }
-}
 function chooseLine(lines, random) { return lines[Math.floor(random() * lines.length)]; }
 const tokenCache = new WeakMap();
 function lineTokens(line) {
@@ -75,9 +65,9 @@ function compactLine(pool, random) {
   const shortest=Math.min(...pool.map(length));
   return chooseLine(pool.filter(line=>length(line)<=Math.max(shortest,78)),random);
 }
-function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, legacyDaily = false, balance=count===10 } = {}) {
+function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, balance=count===10 } = {}) {
   if (!TYPES.has(type)) throw new Error(`Unknown identify question type: ${type}`);
-  if (type === 'history') return historyDeck({ count, seed, legacyDaily, balance });
+  if (type === 'history') return historyDeck({ count, seed, balance });
   const chars = characterMap();
   const all = [...chars.keys()];
   const eligible = type === 'profile' ? all : all.filter(id => lines.has(id));
@@ -93,7 +83,7 @@ function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, lega
   }
   const questionIds = type === 'match' ? matchTargets.slice(0, ids.length) : ids;
   return questionIds.map((target, n) => {
-    const excluded=balance&&!legacyDaily?new Set(questionIds.slice(0,n)):null;
+    const excluded=balance?new Set(questionIds.slice(0,n)):null;
     const character = chars.get(target);
     const common = { id: `identify-${type}-${String(seed)}-${n + 1}`, type, answer: target, clues: [], choices: [], lines: [], target: null, correctIndex: null, reveal: {} };
     if (type === 'profile') {
@@ -106,9 +96,8 @@ function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, lega
         } };
     }
     if (type === 'quote') {
-      const pool=legacyDaily?previousLines:lines;
-      const line = chooseLine(pool.get(target), random);
-      const representatives = new Map(eligible.map(id => [id, chooseLine(pool.get(id), random)]));
+      const line = chooseLine(lines.get(target), random);
+      const representatives = new Map(eligible.map(id => [id, chooseLine(lines.get(id), random)]));
       const choices = fourChoices(target, eligible, random, id => {
         const other = representatives.get(id);
         let value = lineSimilarity(line, other);

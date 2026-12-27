@@ -78,27 +78,34 @@ const advance=ms=>{clock+=ms;};
       await request('POST','act',guest,{}, {id:start.id,index:2,action:'leave'});
     }
     let res=await request('POST','begin',owner,{}, {type:'profile',mode:'daily',nickname:'测试'});
+    assert.equal(res.status,409,'the retired arena cannot be started');
+    res=await request('POST','begin',owner,{}, {type:'profile',mode:'solo',nickname:'测试'});
     assert.equal(res.status,200); let state=res.value;
     assert.equal(state.phase,'load');
-    assert.equal(state.profile,undefined);
-    res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'ready'});
-    assert.equal(res.status,200); state=res.value;
-    // Give the loading phase a second heartbeat, then let the question time
-    // out. The same request also demonstrates that ready is idempotent.
+    await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'ready'});
     advance(1000);
-    res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'ready'});
-    assert.equal(res.status,200); state=res.value;
+    state=(await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'ready'})).value;
     assert.equal(state.phase,'play');
-    assert.ok(state.profile.height);
     advance(13000);
-    res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'ready'});
-    assert.equal(res.status,200); state=res.value;
+    state=(await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'ready'})).value;
     assert.equal(state.phase,'reveal');
     assert.equal(state.submitted,true);
-    // A final-round player cannot abandon the result before it is recorded.
+    assert.equal(state.count,10);
+    for(let i=1;i<state.count;i++){
+      const action=(action,value)=>request('POST','act',owner,{}, {id:state.id,index:state.index,action,value});
+      state=(await action('next')).value;
+      assert.equal(state.index,i);
+      assert.equal(state.phase,'load');
+      assert.equal(state.profile,undefined);
+      await action('ready');
+      advance(1000);
+      state=(await action('ready')).value;
+      assert.ok(state.profile.height);
+      state=(await action('answer',state.choices[0])).value;
+      assert.equal(state.phase,'reveal');
+    }
     res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'leave'});
-    assert.equal(res.status,409);
-    // Complete the final round, then retrieve the persisted review payload.
+    assert.equal(res.status,409,'the last reveal stays locked until the results are opened');
     res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'next'});
     assert.equal(res.status,200); state=res.value;
     assert.equal(state.phase,'end');
@@ -106,16 +113,15 @@ const advance=ms=>{clock+=ms;};
     res=await request('GET','review',owner,{id:state.id,index:'0'});
     assert.equal(res.status,200);
     assert.equal(res.value.timeout,true);
-    assert.equal(res.value.type,'profile');
-    // Duplicate next from a lost response is harmless after the result exists.
     res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'next'});
-    assert.equal(res.status,200);
+    assert.equal(res.status,200,'duplicate next is idempotent');
     res=await request('POST','act',owner,{}, {id:state.id,index:state.index,action:'leave'});
     assert.equal(res.status,200);
     assert.equal((await request('GET','state')).value,null);
     assert.equal(game.active(),false,'the final exit releases the process');
 
-    for (const mode of ['solo','daily']) {
+    {
+      const mode='solo';
       const start=(await request('POST','begin',owner,{}, {type:'profile',mode})).value;
       const act=(action,value)=>request('POST','act',owner,{}, {id:start.id,index:0,action,value});
       await act('ready');
@@ -128,13 +134,14 @@ const advance=ms=>{clock+=ms;};
       assert.equal(answered.result.pick,live.choices[0]);
       assert.equal(answered.result.elapsed,1000);
       assert.equal(answered.result.timeout,false);
-      if(mode==='daily')await act('next');
       await act('leave');
     }
 
     // Invalid transition inputs must be rejected instead of silently
     // refreshing the current state.
-    const invalid=(await request('POST','begin',owner,{}, {type:'profile',mode:'daily',nickname:'测试'})).value;
+    res=await request('POST','begin',owner,{}, {type:'profile',mode:'daily',nickname:'测试'});
+    assert.equal(res.status,409);
+    const invalid=(await request('POST','begin',owner,{}, {type:'profile',mode:'solo',nickname:'测试'})).value;
     res=await request('POST','act',owner,{}, {id:invalid.id,index:invalid.index,action:'unknown'});
     assert.equal(res.status,409);
     res=await request('GET','voice',owner,{voice:'missing'});
@@ -174,12 +181,18 @@ const advance=ms=>{clock+=ms;};
     assert.equal(open.choices.length,4);
     const locked=(await act(a,'answer',open.choices[0])).value;
     assert.equal(locked.players.find(player=>player.id===locked.me).answerOrder,1);
-    assert.equal(locked.clues,undefined);
+    assert.deepEqual(locked.clues,open.clues);
+    assert.equal(locked.lockedPick,open.choices[0]);
     assert.equal(locked.result,undefined);
     advance(4500);
     const peer=(await act(b,'ready')).value;
     assert.deepEqual(peer.choices,open.choices);
     assert.equal(peer.clues.length,2);
+    assert.equal(peer.lockedPick,undefined);
+    const rejoined=(await request('GET','state',a)).value;
+    assert.deepEqual(rejoined.choices,open.choices);
+    assert.deepEqual(rejoined.clues,open.clues,'no later history clues after submission');
+    assert.equal(rejoined.result,undefined);
     assert.equal(peer.players.find(player=>player.id===locked.me).status,'已作答');
     assert.equal(peer.players.find(player=>player.id===locked.me).pick,undefined);
     assert.equal((await act(a,'answer',open.choices[2])).status,200);
@@ -202,7 +215,7 @@ const advance=ms=>{clock+=ms;};
 
     // Guest stale/taken nickname falls back gracefully instead of returning 409.
     const guestFallbackOwner={guestId:'guest-fallback-1',accountId:null,account:null};
-    res=await request('POST','begin',guestFallbackOwner,{},{type:'profile',mode:'daily',nickname:'taken-name'});
+    res=await request('POST','begin',guestFallbackOwner,{},{type:'profile',mode:'solo',nickname:'taken-name'});
     assert.equal(res.status,200);
     assert.equal(res.value.players[0].nickname,'游客gue');
     await request('POST','act',guestFallbackOwner,{},{id:res.value.id,index:0,action:'leave'});
@@ -301,22 +314,6 @@ const advance=ms=>{clock+=ms;};
     const taken=(await request('POST','act',takeoverOwner,{},{action:'takeover',id:firstTab.id,index:firstTab.index,version:firstTab.version,client:'tab-b'})).value;
     assert.equal(taken.client,'tab-b');
     await request('POST','act',takeoverOwner,{},{id:taken.id,index:taken.index,action:'leave',client:'tab-b',seat:taken.seat,phase:taken.phase,done:taken.submitted});
-
-    // P0-S3: Guest daily receives yesterday's puzzle (cannot spoil today's authed daily).
-    const authed={guestId:'g-auth',accountId:'7777',account:{nickname:'正式选手',favoriteCharacterId:'specialweek'}};
-    const guestSpy={guestId:'g-spy',accountId:null,account:null};
-    const gDaily=(await request('POST','begin',guestSpy,{},{type:'profile',mode:'daily'})).value;
-    const aDaily=(await request('POST','begin',authed,{},{type:'profile',mode:'daily'})).value;
-    await request('POST','act',guestSpy,{},{id:gDaily.id,index:0,action:'ready'});
-    await request('POST','act',authed,{},{id:aDaily.id,index:0,action:'ready'});
-    advance(13000);
-    const gRev=(await request('POST','act',guestSpy,{},{id:gDaily.id,index:0,action:'ready'})).value;
-    const aRev=(await request('POST','act',authed,{},{id:aDaily.id,index:0,action:'ready'})).value;
-    assert.notEqual(gRev.result.answer,aRev.result.answer,'guest daily must not reveal today ranked daily answer');
-    await request('POST','act',guestSpy,{},{id:gDaily.id,index:0,action:'next'});
-    await request('POST','act',guestSpy,{},{id:gDaily.id,index:0,action:'leave'});
-    await request('POST','act',authed,{},{id:aDaily.id,index:0,action:'next'});
-    await request('POST','act',authed,{},{id:aDaily.id,index:0,action:'leave'});
 
     // P1-B3: History clue-boundary anti-spoofing prevents claiming stage 3 after seeing stage 4 choices.
     const histOwner={guestId:'hist-anti-spoof',accountId:null,account:null};

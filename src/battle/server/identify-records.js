@@ -7,7 +7,6 @@ const CASUAL_TYPES = ['match', 'reverse'];
 const VISUAL_TYPES = ['ears', 'ornament', 'tail', 'eyes', 'hair', 'shoes', 'silhouette', 'colors'];
 const ALL_TYPES = new Set([...FORMAL_TYPES, ...CASUAL_TYPES]);
 const MAX_HISTORY = 100;
-const MAX_DAYS = 120;
 const MAX_STREAK = 100000;
 const SCORE_VERSION = 2;
 
@@ -26,10 +25,6 @@ function account(value) {
 function run(value) {
   const text = value == null ? '' : String(value).trim();
   return /^[A-Za-z0-9._:-]{1,200}$/.test(text) ? text : '';
-}
-
-function dateAt(at) {
-  return new Date(Number(at) + 8*3600000).toISOString().slice(0,10);
 }
 
 function blank() {
@@ -100,34 +95,16 @@ function mergedView(current, legacy) {
   return data;
 }
 
-function trimDays(data, today) {
-  const days = Object.keys(data.daily).sort();
-  while (days.length > MAX_DAYS) delete data.daily[days.shift()];
-  // A player can still be finishing yesterday's last attempt across midnight.
-  const yesterday = dateAt(Date.parse(today+'T00:00:00+08:00') - 86400000);
-  for (const key of Object.keys(data.reservations)) if (key.slice(0,10) < yesterday) delete data.reservations[key];
-}
-
 function typeScores(data) {
   const result = {};
   for (const type of FORMAL_TYPES) {
     const row = data.types[type] || {};
-    const seven = Math.min(7000, data.bestSevenDayByType[type] || 0);
-    result[type] = Math.round(score(row.best) * 0.6 + (seven / 7000) * 10000 * 0.4);
+    // Keep an already-published score as a floor when the retired arena's
+    // former component is no longer calculated.
+    const ordinary = score(row.best), published = score(row.score);
+    result[type] = Math.max(ordinary, published);
   }
   return result;
-}
-
-function sevenDayBestForType(data, type) {
-  const days = Object.keys(data.daily).sort();
-  let best = 0;
-  for (const day of days) {
-    const end = new Date(`${day}T00:00:00+08:00`);
-    let sum = 0;
-    for (let i = 0; i < 7; i++) sum += score(data.daily[dateAt(end.getTime() - i * 86400000)]?.[type]);
-    best = Math.max(best, Math.min(7000, sum));
-  }
-  return best;
 }
 
 function domainScores(data) {
@@ -149,12 +126,7 @@ function publicProfile(data, at = Date.now()) {
   let level = levels[0]?.level || 'G';
   for (const row of levels) if (average >= row.threshold) level = row.level;
   const points = value(average, 'evaluation');
-  const today = dateAt(at);
-  return { level, points, domains: values, scores: domains,
-    dailyTypes: Object.fromEntries(FORMAL_TYPES.map(type => {
-      const reservation = Object.keys(data.reservations).some(key => key.startsWith(`${today}:${type}:`));
-      return [type, { score: data.daily[today]?.[type] ?? null, reserved: reservation || data.daily[today]?.[type] != null }];
-    })) };
+  return { level, points, domains: values, scores: domains };
 }
 
 function badgesFor(data) {
@@ -162,7 +134,6 @@ function badgesFor(data) {
   const attempts = FORMAL_TYPES.filter(type => data.types[type].attempts > 0).length;
   if (data.history.length) badges.add('identify-first');
   if (attempts === FORMAL_TYPES.length) badges.add('identify-all-types');
-  if (consecutiveDays(data.daily) >= 7) badges.add('identify-seven-days');
   if (Object.values(data.types).some(row => row.best >= 9000)) badges.add('identify-master');
   if (data.bestStreak >= 10) badges.add('identify-ten-streak');
   if (data.history.some(row => row.won)) badges.add('identify-first-win');
@@ -207,38 +178,22 @@ function createRecords(options = {}) {
     });
     return output?.save === false ? output.value : output;
   }
-  function reserveDaily(input = {}) {
-    const id = account(input.accountId), type = input.type, runId = run(input.runId);
-    if (!id || !FORMAL_TYPES.includes(type) || !runId || input.room) return false;
-    const day = dateAt(input.startedAt ?? input.at ?? now()), key = `${day}:${type}:${runId}`;
-    return transaction(id, (data,legacy,receipt) => {
-      const sameDay = Object.keys(data.reservations).some(value => value.startsWith(`${day}:${type}:`));
-      if (sameDay || Object.hasOwn(data.daily[day] || {}, type)) return { save: false, value: false };
-      if(input.snapshot && receipt)input.snapshot(receipt);
-      data.reservations[key] = { runId };
-      trimDays(data, day);
-      return true;
-    });
-  }
   function finish(input = {}) {
     const id = account(input.accountId), type = input.type, runId = run(input.runId);
-    if (!id || !runId || input.practice || !FORMAL_TYPES.includes(type) || input.completed !== true) return null;
-    const at = integer(input.finishedAt ?? now()), startedAt = integer(input.startedAt ?? at), day = dateAt(startedAt);
-    const formal = FORMAL_TYPES.includes(type), daily = Boolean(input.daily) && formal && !input.practice && !input.room;
-    const points = integer(input.score,0,daily?1000:10000), rounds = Array.isArray(input.rounds) ? input.rounds : [];
+    if (!id || !runId || input.practice || input.daily || !FORMAL_TYPES.includes(type) || input.completed !== true) return null;
+    const at = integer(input.finishedAt ?? now()), startedAt = integer(input.startedAt ?? at);
+    const formal = FORMAL_TYPES.includes(type), points = integer(input.score,0,10000), rounds = Array.isArray(input.rounds) ? input.rounds : [];
     return transaction(id, (data,legacy,receipt) => {
       const receiptKey = 'receipt:'+profileKey+':'+id+':'+runId;
       const original = receipt?.get(receiptKey,now());
       if (original) return {save:false,value:original};
       if (data.history.some(row => row.runId === runId)) return { save: false, value: publicProfile(data, at) };
-      const reservation = `${day}:${type}:${runId}`;
-      if (daily && !data.reservations[reservation]) return {save:false,value:null};
       // A player can earn a competitive badge again, but a familiar costume
       // must never be announced as a first discovery after a rules change.
       if(version===SCORE_VERSION && legacy)data.collection=mergedView(data,legacy).collection;
       const before = publicProfile(data,at).points;
       const oldCount = Object.keys(data.collection).length;
-      const best = !daily && !input.room && points > data.types[type].best;
+      const best = !input.room && points > typeScores(data)[type];
       const correct = rounds.filter(row => row && row.correct === true).length;
       let chain = 0, bestChain = 0, running = data.currentStreak || 0, peakRunning = data.bestStreak || 0;
       for (const round of rounds) {
@@ -249,7 +204,7 @@ function createRecords(options = {}) {
           chain = 0; running = 0;
         }
       }
-      const row = { runId, at, type, score: points, daily, room: Boolean(input.room), completed: true, correct, played: rounds.length, won: Boolean(input.room && input.won), bestChain };
+      const row = { runId, at, type, score: points, room: Boolean(input.room), completed: true, correct, played: rounds.length, won: Boolean(input.room && input.won), bestChain };
       row.startedAt = startedAt;
       if (rounds.length && rounds.every(r=>Number.isFinite(r?.elapsed)))
         row.elapsed = rounds.reduce((sum,r)=>sum+integer(r.elapsed),0);
@@ -257,11 +212,9 @@ function createRecords(options = {}) {
       const contributes = formal && !input.room;
       if (contributes) {
         const target = data.types[type] ??= { best: 0, dailyBest: 0, score: 0, attempts: 0, correct: 0, wins: 0 };
-        target.attempts++; target.correct += correct; if (!daily) target.best = Math.max(target.best, points);
-        if (daily) { data.daily[day] ??= {}; data.daily[day][type] = points; target.dailyBest = Math.max(target.dailyBest, points); }
+        target.attempts++; target.correct += correct; target.best = Math.max(target.best, points);
         data.hasFormal = true;
       }
-      if (daily) delete data.reservations[reservation];
 
       const discoveries=[];
       for (const round of rounds) {
@@ -294,12 +247,9 @@ function createRecords(options = {}) {
       data.bestStreak = Math.max(data.bestStreak, bestChain, peakRunning);
       data.currentStreak = running;
       if (input.room) { data.roomWinStreak = input.won ? data.roomWinStreak + 1 : 0; data.bestRoomWinStreak = Math.max(data.bestRoomWinStreak, data.roomWinStreak); }
-      if (daily) {
-        data.bestSevenDayByType[type] = Math.max(data.bestSevenDayByType[type], sevenDayBestForType(data, type));
-      }
       if (contributes) data.types[type].score = typeScores(data)[type];
       const prior=data.badges;
-      data.badges = badgesFor(data); trimDays(data, day);
+      data.badges = badgesFor(data);
       const result=publicProfile(data,at);
       const response = {...result,earned:data.badges.filter(b=>!prior.includes(b)),best,
         discoveries,gain:result.points-before,collected:Object.keys(data.collection).length-oldCount};
@@ -311,7 +261,7 @@ function createRecords(options = {}) {
     const data = view(account(id));
     const result = publicProfile(data, now());
     return { ...result, typeScores: typeScores(data), winStreak: data.currentStreak, roomWinStreak: data.roomWinStreak,
-      records: Object.fromEntries(FORMAL_TYPES.map(type=>[type,{best:data.types[type].best,week:data.bestSevenDayByType[type]}])),
+      records: Object.fromEntries(FORMAL_TYPES.map(type=>[type,{best:data.types[type].best}])),
       history: data.history,
       collection: Object.keys(data.collection), discoveries:data.collection, badges: data.badges, featured: data.featured };
   }
@@ -334,9 +284,10 @@ function createRecords(options = {}) {
   let standings;
   function ranking(input = {}) {
     const {type, board = 'overall'} = input;
-    const viewerId = account(input.viewerId), at = now(), day = input.date || dateAt(at);
+    if (board === 'daily') return [];
+    const viewerId = account(input.viewerId), at = now();
     const revision = store.identifyRevision?.() ?? store.revision?.();
-    if (revision == null || revision !== standings?.revision || day !== standings.day) {
+    if (revision == null || revision !== standings?.revision) {
       const rows = store.identificationRows?.(profileKey) ??
         (store.identifyAccounts?.(profileKey) || store.careers?.()?.map(row => row[0]) || []).map(id => [id,store.identificationProfile(id, profileKey)]);
       const players = [];
@@ -346,15 +297,15 @@ function createRecords(options = {}) {
         const {level,points} = publicProfile(data,at);
         const scores = typeScores(data);
         for (const key of FORMAL_TYPES) if (!data.types[key].attempts) delete scores[key];
-        players.push({id:String(id),level,points,scores,daily:data.daily[day] || {}});
+        players.push({id:String(id),level,points,scores});
       }
-      standings = {revision,day,players,boards:new Map()};
+      standings = {revision,players,boards:new Map()};
     }
     const key = board==='overall' ? board : board+':'+type;
     if (!standings.boards.has(key)) {
       const rows = [];
       for (const p of standings.players) {
-        const n = board==='overall' ? p.points : board==='daily' ? p.daily[type] : p.scores[type];
+        const n = board==='overall' ? p.points : p.scores[type];
         if (Number.isFinite(n)) rows.push({accountId:p.id,level:p.level,score:n});
       }
       rows.sort((a,b)=>b.score-a.score || a.accountId.localeCompare(b.accountId));
@@ -392,7 +343,7 @@ function createRecords(options = {}) {
       stage: row?.stage ?? (input.type==='history'?Math.min(5,1+Math.floor(row.elapsed/4000)):0),
       offered: (input.question.choices||[]).filter(id=>typeof id==='string'&&id!==question),
     }));
-    const source = ['guest','daily'].includes(input.source) ? input.source+'-' : '';
+    const source = input.source === 'guest' ? 'guest-' : '';
     const event=input.runId && Number.isInteger(input.index) ? input.runId+':'+input.index : null;
     return store.observeIdentify({ type:source+input.type, question, rows, event, at:now() });
   }
@@ -410,14 +361,8 @@ function createRecords(options = {}) {
     const attempts = Number(row?.attempts || 0);
     return attempts >= 25 && offered >= 25 ? Math.max(0, Math.min(1, wrong / offered)) : 0;
   }
-  return { reserveDaily, finish, profile, card, ranking, feature, observe, feedback,
+  return { finish, profile, card, ranking, feature, observe, feedback,
     version, types: FORMAL_TYPES.slice(), casualTypes: CASUAL_TYPES.slice() };
-}
-
-function consecutiveDays(daily) {
-  const days = Object.keys(daily).sort(); let best = 0, run = 0, previous = null;
-  for (const day of days) { const current = new Date(`${day}T00:00:00+08:00`).getTime(); if (previous != null && current - previous !== 86400000) run = 0; run++; best = Math.max(best, run); previous = current; }
-  return best;
 }
 
 module.exports = { FORMAL_TYPES, CASUAL_TYPES, SCORE_VERSION, createRecords };

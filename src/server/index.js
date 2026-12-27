@@ -112,7 +112,6 @@ services.battle = require("./server-battle.js").createService({
   battlePlayers: services.account.battlePlayers,
   nameTaken: services.account.nameTaken,
   isDraining: () => Boolean(process.env.UMA_ACTIVE_FILE && autoCrawlDisabled()),
-  dailySecret: process.env.UMA_IDENTIFY_DAILY_SECRET || '',
   devAssets: process.env.NODE_ENV !== 'production',
 });
 services.scheduler = require("./server-scheduler.js").createService({

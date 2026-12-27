@@ -362,20 +362,9 @@ function stageIdentify(incomingRoot,liveRoot,candidateRoot) {
   const voiceFile=path.join(candidate,'sources/battle/identify-voice-lines.json');
   if (fs.existsSync(voiceFile) && fs.existsSync(path.join(candidate,'generated/racing/detail-index.json'))) {
     run(process.execPath,[path.join(builders,'build-identify-history.js'),candidate],{stdio:'inherit'});
-    // A replacement line can change the daily draw even with an identical
-    // seed. Keep just the changed speakers for the ongoing cutover.
-    const prior=JSON.parse(fs.readFileSync(voiceFile,'utf8'));
     run(process.execPath,[path.join(builders,'build-identify-quotes.js'),candidate],{
       stdio:'inherit',env:{...process.env,UMA_BATTLE_ASSETS_DIR:fs.existsSync(assets)?assets:''},
     });
-    const previous=path.join(candidate,'generated/identify-previous-lines.json');
-    if(Date.now()<Date.parse('2026-12-29T00:00:00+08:00')){
-      const current=JSON.parse(fs.readFileSync(voiceFile,'utf8'));
-      const changed=fs.existsSync(previous)?JSON.parse(fs.readFileSync(previous,'utf8')):{};
-      for(const [id,lines] of Object.entries(prior))
-        if(JSON.stringify(lines)!==JSON.stringify(current[id]))changed[id]??=lines;
-      fs.writeFileSync(previous,JSON.stringify(changed));
-    } else fs.rmSync(previous,{force:true});
     const descriptors=path.join(candidate,'generated/identify-visual-descriptors.json');
     // update.sh moves the applied manifest next to its source directory.
     const delta=path.resolve(incomingRoot,'../../applied-delta.json');

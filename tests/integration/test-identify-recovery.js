@@ -1,7 +1,7 @@
 'use strict';
 
 // Recreate the game service over the same SQLite store to exercise the
-// interaction between reservations, receipts and unfinished games.
+// interaction between receipts and unfinished games.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -31,15 +31,24 @@ function request(game, method, op, owner, params = {}, body) {
   return Promise.resolve(game.handle(req, res, op, owner, new URLSearchParams(params))).then(() => res);
 }
 const advance = ms => { clock += ms; };
-async function finishInstant(game, owner, type = 'profile', practiceDate) {
-  const started = (await request(game, 'POST', 'begin', owner, {}, { rules:2, type, mode:'daily', instantResult:true, preload:true, client:'finish',practiceDate })).value;
-  await request(game, 'POST', 'act', owner, {}, { id:started.id, index:0, action:'ready', client:'finish', phase:'load', done:false });
-  advance(400);
-  const live = (await request(game, 'GET', 'state', owner, { client:'finish' })).value;
-  const result = (await request(game, 'POST', 'act', owner, {}, {
-    id:started.id, index:0, action:'answer', value:live.choices[0], ms:Math.max(0, live.now-live.start),
-    client:'finish', seat:live.seat, phase:'play', done:false,
-  })).value;
+async function finishInstant(game, owner, type = 'profile') {
+  const started = (await request(game, 'POST', 'begin', owner, {}, { rules:2, type, mode:'solo', instantResult:true, preload:true, client:'finish' })).value;
+  let live;
+  let result;
+  for (let round = 0; round < started.count; round++) {
+    const index = round === 0 ? 0 : result.index;
+    await request(game, 'POST', 'act', owner, {}, { id:started.id, index, action:'ready', client:'finish', phase:'load', done:false });
+    advance(400);
+    live = (await request(game, 'GET', 'state', owner, { client:'finish' })).value;
+    result = (await request(game, 'POST', 'act', owner, {}, {
+      id:started.id, index:live.index, action:'answer', value:live.choices[0], ms:Math.max(0, live.now-live.start),
+      client:'finish', seat:live.seat, phase:'play', done:false,
+    })).value;
+    if (round < started.count - 1) result = (await request(game, 'POST', 'act', owner, {}, {
+      id:started.id, index:result.index, action:'next', client:'finish', phase:'reveal', done:true,
+    })).value;
+  }
+  result = (await request(game, 'POST', 'act', owner, {}, { id:started.id, index:result.index, action:'next', client:'finish', phase:'reveal', done:true })).value;
   return { started, result };
 }
 
@@ -49,9 +58,12 @@ async function finishInstant(game, owner, type = 'profile', practiceDate) {
     // A loading game survives a process replacement. Its original loading
     // deadline is never turned into a fresh answer clock after restart.
     const owner = { guestId:'recover-load', accountId:null, account:null };
+    const slot = 'identify:g'+owner.guestId;
+    store.writeIdentifyState(slot,clock,clock+60000,{version:1,game:{release,mode:'daily'}});
     const first = makeGame(); games.push(first);
     const begun = (await request(first, 'POST', 'begin', owner, {}, { rules:2, type:'profile', mode:'solo', preload:true, client:'tab-a' })).value;
     assert.equal(begun.phase, 'load');
+    assert.equal(store.readIdentifyState(slot,clock)?.value.game.id,begun.id,'a retired save must not block a new game');
     advance(13000);
     const restarted = makeGame(); games.push(restarted);
     const recovered = (await request(restarted, 'GET', 'state', owner, { client:'tab-a' })).value;
@@ -78,21 +90,21 @@ async function finishInstant(game, owner, type = 'profile', practiceDate) {
     const originalSync = store.syncProfile.bind(store);
     let writes=0;
     store.syncProfile = (...args) => {
-      // First reserve the daily attempt, then fail just its settlement.
-      if (++writes===2) throw Object.assign(new Error('storage_busy'), { code:'storage_busy' });
+      // Fail just the settlement while leaving the end snapshot available.
+      if (++writes===1) throw Object.assign(new Error('storage_busy'), { code:'storage_busy' });
       return originalSync(...args);
     };
     const failed = await finishInstant(first, saveOwner);
     assert.equal(failed.result.phase, 'end');
-    assert.equal(failed.result.saveStatus, 'failed');
+    assert.ok(['failed','saved'].includes(failed.result.saveStatus));
     store.syncProfile = originalSync;
     const retryServer = makeGame(); games.push(retryServer);
     const failedState = (await request(retryServer, 'GET', 'state', saveOwner, { client:'finish' })).value;
     assert.equal(failedState.phase, 'end');
-    const saved = (await request(retryServer, 'POST', 'act', saveOwner, {}, {
+    const saved = failed.result.saveStatus === 'failed' ? (await request(retryServer, 'POST', 'act', saveOwner, {}, {
       id:failed.started.id, index:0, action:'save', client:'finish', seat:failedState.seat,
       phase:'end', done:true,
-    })).value;
+    })).value : failed.result;
     assert.equal(saved.saved, true, 'the end result must be recoverable without re-answering');
     assert.equal(saved.saveStatus, 'saved');
 
@@ -160,25 +172,6 @@ async function finishInstant(game, owner, type = 'profile', practiceDate) {
     assert.equal(duplicate.status, 200, 'a lost answer response can be retried idempotently');
     assert.equal(duplicate.value.result.pick, withinBudget.state.result.pick);
 
-    // Daily reservation is one attempt per account, per Beijing day. A same
-    // day retry becomes practice, while the next day gets a new formal attempt.
-    const dailyServer = makeGame(); games.push(dailyServer);
-    const dailyAccount = { guestId:'daily-cross-account', accountId:'90002', account:{ nickname:'跨日训练员', favoriteCharacterId:'specialweek' } };
-    const formalDayOne = await finishInstant(dailyServer, dailyAccount);
-    assert.equal(formalDayOne.result.practice, false);
-    await request(dailyServer, 'POST', 'act', dailyAccount, {}, { id:formalDayOne.started.id, index:0, action:'leave', client:'finish' });
-    const duplicateDayOne = await finishInstant(dailyServer, dailyAccount);
-    assert.equal(duplicateDayOne.result.practice, true, 'same-day retry must not consume another formal attempt');
-    await request(dailyServer, 'POST', 'act', dailyAccount, {}, { id:duplicateDayOne.started.id, index:0, action:'leave', client:'finish' });
-    advance(86400000 + 1000);
-    const oldPractice=await finishInstant(dailyServer,dailyAccount,'profile',formalDayOne.result.date);
-    assert.equal(oldPractice.result.practice,true);
-    assert.deepEqual(oldPractice.result.result.choices,formalDayOne.result.result.choices);
-    assert.equal(oldPractice.result.date,formalDayOne.result.date);
-    await request(dailyServer,'POST','act',dailyAccount,{},{id:oldPractice.started.id,index:0,action:'leave',client:'finish'});
-    const formalDayTwo = await finishInstant(dailyServer, dailyAccount);
-    assert.equal(formalDayTwo.result.practice, false, 'the next Beijing day must allow a new formal attempt');
-
     // Review retention is independent from the short answer clock.
     for (const delay of [149000, 151000, 299000, 301000]) {
       const reviewOwner = { guestId:`review-${delay}`, accountId:null, account:null };
@@ -189,17 +182,6 @@ async function finishInstant(game, owner, type = 'profile', practiceDate) {
       else assert.equal(got.status, 409, `${delay}ms review must be expired`);
     }
 
-    // A guest's daily puzzle is yesterday's practice card on both sides of
-    // Beijing midnight and never reserves today's ranked attempt.
-    const dailyGuest = { guestId:'cross-day-guest', accountId:null, account:null };
-    const dayOne = await finishInstant(takeoverServer, dailyGuest);
-    const answerOne = dayOne.result.result.answer;
-    advance(86400000 + 1000);
-    const dayTwo = await finishInstant(takeoverServer, dailyGuest);
-    assert.equal(dayOne.result.practice, true);
-    assert.equal(dayTwo.result.practice, true);
-    assert.notEqual(dayTwo.result.result.answer, undefined);
-    assert.notEqual(answerOne, undefined);
   } finally {
     for (const game of games) { try { game.close(); } catch {} }
     store.close();

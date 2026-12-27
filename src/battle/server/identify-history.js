@@ -6,7 +6,6 @@ const ids = playableUma.filter(id => horses[id]);
 if (ids.length !== playableUma.length || Object.keys(horses).some(id => !playableUma.includes(id)))
   throw new Error('identify history roster does not match playableUma');
 const index = new Map();
-const legacyIndex = new Map();
 const clues = new Map();
 const born = h => h.year+' 年 '+h.month+' 月 '+h.day+' 日出生';
 const record = h => '生涯共出赛 '+h.runs+' 次，取得 '+h.wins+' 胜';
@@ -31,13 +30,13 @@ const gradeName = value => ({
   JpnI:'日本地方一级赛', JpnII:'日本地方二级赛', JpnIII:'日本地方三级赛',
 }[String(value || '').replaceAll('Ⅰ','I').replaceAll('Ⅱ','II').replaceAll('Ⅲ','III')] || '分级赛');
 const result = r => r.date.slice(0,4)+' 年《'+raceName(r.name)+'》'+gradeName(r.grade)+' 第 '+r.place+' 名';
-function evidenceFor(id,text,lookup=index) {
+function evidenceFor(id,text) {
   const h=horses[id];
-  if(lookup.has(text))return lookup.get(text).has(id);
+  if(index.has(text))return index.get(text).has(id);
   if(text===record(h))return true;
   if(text.includes('年获得'))return !!h.award && text===h.award.year+' 年获得「'+awardName(h.award.title)+'」';
   if(text.startsWith('赢过'))return h.races.some(r=>r.place===1&&text==='赢过《'+raceName(r.name)+'》，生涯共 '+h.wins+' 胜');
-  return text==='生涯共出赛 '+h.runs+' 次，曾战分级赛 '+(lookup===legacyIndex?h.races:(h.starts||h.races)).length+' 场'
+  return text==='生涯共出赛 '+h.runs+' 次，曾战分级赛 '+(h.starts||h.races).length+' 场'
     || text==='生涯 '+h.runs+' 战未尝一胜' && h.wins===0;
 }
 for (const [id,h] of Object.entries(horses)) {
@@ -50,18 +49,9 @@ for (const [id,h] of Object.entries(horses)) {
     if(race.distance)hints.add('曾出赛 '+race.distance+' 米的'+race.surface+'分级赛');
   }
   clues.set(id, [...hints]);
-  const legacyHints = new Set([h.year+' 年出生','毛色为'+coatName(h.coat),'出生于'+h.country+'的'+h.sex,h.month+' 月出生']);
-  for (const race of h.races) {
-    if (race.course && placeName(race.course)) legacyHints.add('曾在'+placeName(race.course)+'出战分级赛');
-    if (race.distance) legacyHints.add('曾出赛 '+race.distance+' 米的'+race.surface+'分级赛');
-  }
   for(const hint of [...hints,...h.races.map(result),born(h)]) {
     if(!index.has(hint))index.set(hint,new Set());
     index.get(hint).add(id);
-  }
-  for(const hint of [...legacyHints,...h.races.map(result),born(h)]) {
-    if(!legacyIndex.has(hint))legacyIndex.set(hint,new Set());
-    legacyIndex.get(hint).add(id);
   }
 }
 
@@ -89,21 +79,10 @@ function buildOpenings(factMap,lookup) {
   return output;
 }
 const openings = buildOpenings(clues,index);
-const legacyClues = new Map();
-for (const [id,h] of Object.entries(horses)) {
-  const hints = new Set([h.year+' 年出生','毛色为'+coatName(h.coat),'出生于'+h.country+'的'+h.sex,h.month+' 月出生']);
-  for (const race of h.races) {
-    if (race.course) hints.add('曾在'+placeName(race.course)+'出战分级赛');
-    if (race.distance) hints.add('曾出赛 '+race.distance+' 米的'+race.surface+'分级赛');
-  }
-  legacyClues.set(id,[...hints]);
-}
-const legacyOpenings = buildOpenings(legacyClues,legacyIndex);
 const tier={G1:1,'JpnⅠ':1,G2:2,'JpnⅡ':2,G3:3,'JpnⅢ':3};
-function question(id,rnd,{legacyDaily=false,excluded}={}) {
+function question(id,rnd,{excluded}={}) {
   const h=horses[id];
-  const starts=legacyDaily ? legacyOpenings.get(id) : openings.get(id);
-  const lookup=legacyDaily ? legacyIndex : index;
+  const starts=openings.get(id);
   if(!starts.length)throw new Error('Missing history intersection: '+id);
   const start=Math.floor(rnd()*starts.length);
   let {a,b}=starts[start];
@@ -111,18 +90,18 @@ function question(id,rnd,{legacyDaily=false,excluded}={}) {
   if(excluded?.size){
     for(let offset=0;offset<starts.length;offset++){
       const pair=starts[(start+offset)%starts.length];
-      const pool=[...lookup.get(pair.a)].filter(k=>k!==id&&!excluded.has(k));
-      const same=pool.filter(k=>lookup.get(pair.b).has(k)).length;
+      const pool=[...index.get(pair.a)].filter(k=>k!==id&&!excluded.has(k));
+      const same=pool.filter(k=>index.get(pair.b).has(k)).length;
       if(pool.length<3||!same||same===pool.length)continue;
       a=pair.a;b=pair.b;eligible=pool;break;
     }
   }
-  const others=shuffle(eligible||[...lookup.get(a)].filter(k=>k!==id),rnd);
-  const same=others.filter(k=>lookup.get(b).has(k));
-  const different=others.filter(k=>!lookup.get(b).has(k));
+  const others=shuffle(eligible||[...index.get(a)].filter(k=>k!==id),rnd);
+  const same=others.filter(k=>index.get(b).has(k));
+  const different=others.filter(k=>!index.get(b).has(k));
   const n=different.length<2?2:same.length<2?1:rnd()<.5?1:2;
   const choices=shuffle([id,...same.slice(0,n),...different.slice(0,3-n)],rnd);
-  const unique=text=>choices.filter(k=>lookup.get(text)?.has(k)).length===1;
+  const unique=text=>choices.filter(k=>index.get(text)?.has(k)).length===1;
   const races=shuffle(h.races,rnd);
   // Save a signature win for the easier fourth clue. Break ties by race
   // grade, with the seeded shuffle choosing among equally strong results.
@@ -141,20 +120,19 @@ function question(id,rnd,{legacyDaily=false,excluded}={}) {
     fourth ? record(h) : null,
     g1Wins.length ? '赢过《'+raceName(g1Wins[0].name)+'》，生涯共 '+h.wins+' 胜' : null,
     born(h),
-    !legacyDaily&&!h.wins?'生涯 '+h.runs+' 战未尝一胜':null,
-    '生涯共出赛 '+h.runs+' 次，曾战分级赛 '+(legacyDaily?h.races:(h.starts||h.races)).length+' 场',
+    !h.wins?'生涯 '+h.runs+' 战未尝一胜':null,
+    '生涯共出赛 '+h.runs+' 次，曾战分级赛 '+(h.starts||h.races).length+' 场',
   ].filter(Boolean);
   const fifthText=fifthCandidates.find(text=>text!==thirdText && text!==fourthText && text!==a && text!==b) || fifthCandidates[0];
   const clueList=[a,b,thirdText,fourthText,fifthText];
   return {type:'history',answer:id,choices,clues:clueList,
     reveal:{horseId:id,raceId:third?.id,
-      evidence:Object.fromEntries(choices.map(choice=>[choice,clueList.map(text=>evidenceFor(choice,text,lookup))]))}};
+      evidence:Object.fromEntries(choices.map(choice=>[choice,clueList.map(text=>evidenceFor(choice,text))]))}};
 }
 
-function historyDeck({count=10,seed,legacyDaily=false,balance=count===10}){
+function historyDeck({count=10,seed,balance=count===10}){
   const rnd=rng(seed);
   const deck=shuffle(ids,rnd).slice(0,count);
-  return deck.map((id,i)=>question(id,rnd,{legacyDaily,
-    excluded:balance&&!legacyDaily?new Set(deck.slice(0,i)):null}));
+  return deck.map((id,i)=>question(id,rnd,{excluded:balance?new Set(deck.slice(0,i)):null}));
 }
 module.exports={historyDeck, raceName, placeName, gradeName, awardName, coatName};

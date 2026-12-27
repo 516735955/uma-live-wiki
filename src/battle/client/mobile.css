@@ -169,12 +169,12 @@ html[data-client] .shoe-loader .beat-symbol { position:relative;width:40%;backgr
   html[data-client] .shoe-loader { view-transition-name:listening-disc }
   html[data-client] .hall-return .hall-symbol { view-transition-name:tracen-home }
   ::view-transition-group(*) { animation-duration:260ms;animation-timing-function:cubic-bezier(.22,.75,.25,1) }
-  html[data-client] .bg-viewport[data-shift="1"] { --tab-offset:14px }
-  html[data-client] .bg-viewport[data-shift="-1"] { --tab-offset:-14px }
-  html[data-client] .bg-app:not(:has(.bg-stage-loading)) .bg-viewport[data-shift] > :is(.bg-multi-grid,.bg-lobby-grid,.bg-rank-panel,.bg-honor-layout) {
-    animation:tracen-tab .2s cubic-bezier(.22,.75,.25,1)
+  .bg-viewport[data-shift="1"] { --tab-offset:14px }
+  .bg-viewport[data-shift="-1"] { --tab-offset:-14px }
+  .bg-app:not(:has(.bg-stage-loading)) .bg-viewport[data-shift] > :is(.bg-multi-grid,.bg-lobby-grid,.bg-rank-panel,.bg-honor-layout,.identify .library) {
+    animation:tracen-tab .2s var(--ease-uma,cubic-bezier(.22,.75,.25,1))
   }
-  html[data-client] .bg-tabs button.active::after { animation:tracen-underline .2s ease-out }
+  .bg-tabs button.active::after { animation:tracen-underline .2s ease-out }
   html[data-client] .hall-return:active { transform:scale(.94) }
   @keyframes tracen-tab { from { opacity:.35;translate:var(--tab-offset,0px) 0 } }
   @keyframes tracen-underline { from { opacity:.25;scale:.45 1 } }

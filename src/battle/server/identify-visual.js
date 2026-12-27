@@ -203,20 +203,18 @@ function balancedDistractors(type,rows,random,exposure){
   return chosen;
 }
 
-function buildVisual({type,count=10,seed,uniformOnly=false,feedback,legacyDaily=false,balance=count===10}={}){
+function buildVisual({type,count=10,seed,uniformOnly=false,feedback,balance=count===10}={}){
   const pool=pools.get(type);
   if(!pool)throw new TypeError('Unknown visual question');
   const rnd=rng(seed);
-  // Keep character draw order deterministic from the fixed playableUma roster so
-  // adding an optional alternate costume on disk never reshuffles daily picks.
+  // Keep character draw order deterministic from the fixed playableUma roster.
   const eligible = playableUma.filter(id => {
     const entries = pool.get(id);
     if (!entries?.length) return false;
     return uniformOnly ? entries.some(o => o.costumeId === 'school') : true;
   });
   const ordered = shuffle(eligible, rnd);
-  // The shuffle is complete. Keep its seeded stream for costumes so a
-  // deployment cannot change today's already issued illustration.
+  // Keep the seeded stream for costumes so a deployment remains reproducible.
   const answers=ordered.slice(0,count);
   const mix=rng('options:'+seed), neighbours=rng('neighbours:'+seed);
   const tiers=count===10?shuffle([0,0,1,1,1,1,1,2,2,2],mix):[];
@@ -240,7 +238,7 @@ function buildVisual({type,count=10,seed,uniformOnly=false,feedback,legacyDaily=
     const fresh=count===10?ranked.filter(row=>!issued.has(row.id)):ranked;
     const recent=(fresh.length>=3?fresh:ranked).slice(0,[10,7,4][tier]);
     const original=shuffle(recent,mix).slice(0,3);
-    const distractors=legacyDaily||!balance ? original
+    const distractors=!balance ? original
       : balancedDistractors(type,recent,neighbours,exposure);
     const choices=shuffle([answer,...distractors.map(row=>row.id)],mix);
     const choiceLooks=Object.fromEntries([[answer,costumeId],...distractors.map(row=>[row.id,row.look.costumeId])]);

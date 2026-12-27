@@ -81,12 +81,7 @@ for(const run of [first,historyDeck({count:138,seed:'alternate'})])for(const row
 assert.deepEqual(
   historyDeck({ count: 30, seed: 'same' }),
   historyDeck({ count: 30, seed: 'same' }),
-  'the same seed must reproduce the same daily deck',
-);
-assert.deepEqual(
-  historyDeck({ count: 30, seed: 'legacy-same', legacyDaily: true }),
-  historyDeck({ count: 30, seed: 'legacy-same', legacyDaily: true }),
-  'legacy daily history remains deterministic',
+  'the same seed must reproduce the same history deck',
 );
 assert.notDeepEqual(
   historyDeck({ count: 30, seed: 'alpha' }).map(row => row.answer),

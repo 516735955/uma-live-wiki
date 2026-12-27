@@ -1,5 +1,6 @@
 import { androidDownload, appleMobile, mobileBrowser, claimInstallNotice } from '/src/shared/tracen-install.js';
 import { device, external } from '/src/battle/client/device.js';
+import { returnFromLobby, setGameTheme, tabShift } from '../views/game-shell.js';
 import { timeoutSignal } from '../request-signal.js';
 import { accountModal, closeAccountModal } from '../account-state.js';
 import { createSelectionSearch } from '../selection-search.js';
@@ -26,6 +27,7 @@ import { usePlayer } from '/src/web/frontend/battle/player.js';
 import { createRoomController } from '/src/web/frontend/battle/room-controller.js';
 import { createQuestionPictures, PictureLoadError } from './question-pictures.js';
 import { relationEntries } from '/src/web/frontend/battle/relations.js';
+import { createCompanionStage } from '/src/web/frontend/battle/companion-stage.js';
 
 const { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } = Vue;
 
@@ -233,19 +235,7 @@ export function useBattleController(root) {
   });
   const activePetCharId = ref(null);
   let petStage = null;
-  let actorRequest = 0;
-  let idleTimer = 0;
-  function greetCompanion(actor) {
-    if (!actor || !petStage?.actors.includes(actor)) return;
-    const now = performance.now();
-    if (now - (actor.tappedAt ?? -Infinity) < 320) return;
-    actor.tappedAt = now;
-    const used = new Set(petStage.actors.map(a => a.motionUrl));
-    const moves = sampleAnims.value.filter(url => !used.has(url));
-    actor.hop = .9;
-    if (screen.value === 'lobby') petStage.applyExpression(actor, 'happy');
-    if (moves.length) void petStage.applyAnimation(actor, moves[Math.floor(Math.random() * moves.length)]);
-  }
+  function greetCompanion(actor) { companionStage.greet(actor); }
   let trophyStage = null;
   let visualizer = null;
 
@@ -432,9 +422,10 @@ export function useBattleController(root) {
     else if (locked.value) showToast('请等待本局结算完成');
     else if (screen.value === 'room' && roomState.value?.status === 'finished') void sendRoomAction('leave');
     else if (screen.value !== 'lobby') requestAction('leave');
-    else if (device.installed && tab.value === entryTab) return location.replace(device.hallPath);
-    else if (tab.value !== 'solo') tab.value = 'solo';
-    else if (device.installed) return location.replace(device.hallPath);
+    else returnFromLobby({
+      active:tab.value, initial:entryTab, installed:device.installed, hall:device.installed?device.hallPath:null,
+      visit:id=>{tab.value=id;},
+    });
     syncBattleHistory();
   }
   watch([displayQuestion, () => roomState.value?.round], () => { choiceCursor.value = -1; });
@@ -645,12 +636,7 @@ export function useBattleController(root) {
   function formatLyric(text) { return String(text || '').replace(/\s*\n+\s*/g, ' / '); }
 
   function toggleTheme() {
-    const next = theme.value === 'dark' ? 'light' : 'dark';
-    theme.value = next;
-    document.documentElement.setAttribute('data-theme', next);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#060b18' : '#f3f5fa');
-    try { localStorage.setItem('uma.battle.theme', next); } catch {}
+    setGameTheme(theme, theme.value === 'dark' ? 'light' : 'dark', true);
   }
 
   const compareTokens = computed(() => new Map(
@@ -708,40 +694,27 @@ export function useBattleController(root) {
     };
   }
 
+  const companionStage = createCompanionStage({
+    inLobby: () => screen.value === 'lobby',
+    canIdle: () => screen.value === 'lobby' && tab.value === 'solo',
+    loadStage,
+    getSpec: petSpecFor,
+    getAnimation: pickAnim,
+    getAnimations: () => sampleAnims.value,
+    beatClock: () => audio.beatClock?.(),
+    getContext: target => target === trophyStageEl.value ? 'trophy' : 'pet',
+    onStage: value => { petStage = value; },
+    onActive: id => { activePetCharId.value = id; },
+    onProgress: detail => {
+      if (stageProgress.value < 92) stageProgress.value = 68 + Math.floor(23 * detail.fraction);
+    },
+  });
+
   async function mountPetIn(target, id = lobbyCompanion.value, expression = 'normal', animation = 0) {
     if (!target?.isConnected || !modelCatalog.value.length) return;
-    const ticket = ++actorRequest;
-    const spec = petSpecFor(id || lobbyCompanion.value, expression, animation);
-    if (!spec) {
-      petStage?.clearActors();
-      activePetCharId.value = null;
-      return;
-    }
-    if (!petStage) {
-      let timeout;
-      const module = await Promise.race([
-        Promise.resolve(window.umaStageBoot).then(value => value || loadStage()),
-        new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('舞台加载超时')), 35000); }),
-      ]).finally(() => clearTimeout(timeout));
-      const { BattleStage3D } = module;
-      if (ticket !== actorRequest || !target.isConnected) return;
-      petStage = new BattleStage3D(target, { onTap: greetCompanion });
-      petStage.beatClock = () => audio.beatClock?.();
-    }
-    petStage.mode = target === trophyStageEl.value ? 'trophy' : 'pet';
-    petStage.reparent(target);
     if (stageProgress.value < 100) stageProgress.value = 68;
-    const progress = ({ detail }) => {
-      if (ticket === actorRequest && detail.url === spec.modelUrl && stageProgress.value < 92)
-        stageProgress.value = 68 + Math.floor(23 * detail.fraction);
-    };
-    window.addEventListener('uma-model-progress', progress);
-    try { await petStage.setActors([spec]); }
-    finally { window.removeEventListener('uma-model-progress', progress); }
-    if (ticket !== actorRequest) return;
-    if (!petStage.actors.length) throw new Error('角色暂时无法载入');
+    await companionStage.mount(target, id || lobbyCompanion.value, expression, animation);
     stageError.value = '';
-    activePetCharId.value = petStage.actors[0].characterId;
   }
 
   async function syncPetMount(id) {
@@ -764,18 +737,7 @@ export function useBattleController(root) {
   }
 
   async function revealActors(ids, mood, animation) {
-    if (!petStage) return;
-    const specs = ids.map((id, i) => petSpecFor(id, mood, animation + i)).filter(Boolean).slice(0, 2);
-    if (!specs.length) {
-      petStage.setMood(mood, pickAnim(animation));
-      return;
-    }
-    const ticket = ++actorRequest;
-    petStage.mode = specs.length === 2 ? 'duo' : 'pet';
-    await petStage.setActors(specs);
-    if (ticket === actorRequest) {
-      activePetCharId.value = petStage.actors[0]?.characterId;
-    }
+    await companionStage?.reveal(ids, mood, animation);
   }
 
   async function mountTrophyStage() {
@@ -858,7 +820,7 @@ export function useBattleController(root) {
     reactLobbyPanel();
   }
   function reactLobbyPanel() {
-    petStage?.reactPanel?.(-1);
+    companionStage.reactPanel();
   }
 
   function reactTrophyAchievement(ach) {
@@ -924,41 +886,24 @@ export function useBattleController(root) {
       return;
     }
     const target = arenaPetEl.value;
-    if (!petStage) {
-      let BattleStage3D;
-      try {
-        ({ BattleStage3D } = await loadStage());
-        if (!target.isConnected || roomState.value?.code !== room.code) return;
-        if (!petStage) {
-          petStage = new BattleStage3D(target, { onTap: greetCompanion });
-          petStage.beatClock = () => audio.beatClock?.();
-        }
-      } catch {
-        if (screen.value === 'room' && roomState.value?.code === room.code) {
-          stageError.value = '3D 角色加载失败';
-          if (finish) roomCtrl.skipRoomFinish();
-        }
-        return;
-      }
+    if (roomState.value?.code !== room.code || target !== arenaPetEl.value) return;
+    let activeStage;
+    try {
+      activeStage = await companionStage.setActors(target, specs, 'room');
+      if (!activeStage) return;
     }
-    if (!petStage || roomState.value?.code !== room.code || target !== arenaPetEl.value) return;
-    const ticket = ++actorRequest;
-    petStage.setFinishTrack(false);
-    petStage.mode = 'room';
-    petStage.reparent(target);
-    try { await petStage.setActors(specs); }
     catch {
-      if (ticket === actorRequest && screen.value === 'room' && roomState.value?.code === room.code) {
+      if (screen.value === 'room' && roomState.value?.code === room.code) {
         stageError.value = '3D 角色加载失败';
         if (finish) roomCtrl.skipRoomFinish();
       }
       return;
     }
-    if (ticket !== actorRequest || !finish || !roomFinishIntro.value || roomState.value?.code !== room.code) return;
-    if (!petStage.actors.length) return roomCtrl.skipRoomFinish();
+    if (!finish || !roomFinishIntro.value || roomState.value?.code !== room.code) return;
+    if (!activeStage.actors.length) return roomCtrl.skipRoomFinish();
     const gaps = seats.map(lane => lane.behindLengths ?? 0);
     const elapsed = roomCtrl.finishElapsed();
-    petStage.setFinishTrack(true, { dark: theme.value === 'dark', gaps, elapsed });
+    activeStage.setFinishTrack(true, { dark: theme.value === 'dark', gaps, elapsed });
     roomCtrl.armFinish(3540 - elapsed);
   }, { flush: 'post' });
   let reviewPlayback;
@@ -2009,7 +1954,7 @@ export function useBattleController(root) {
     startTicket++;
     playSeq++;
     petStage?.retainDownloads();
-    actorRequest++;
+    companionStage.cancel();
     petStage?.setFinishTrack?.(false);
     clearTimeout(finishTimer);
     pendingSubmission = null;
@@ -2151,7 +2096,7 @@ export function useBattleController(root) {
 
   // ---- Leaderboard & Export ----
   async function loadLeaderboard() {
-    if (rankBox.value) rankBox.value.scrollTop=0;
+    rankBox.value?.reset();
     rankLoading.value = true;
     rankError.value = '';
     rankAbort?.abort();
@@ -2288,7 +2233,7 @@ export function useBattleController(root) {
     [track.value, charaSource.value] = modes[nextTab] || ['chara', 'chara-solo'];
     if (nextTab !== 'rank') { rankRequest++; rankAbort?.abort(); rankLoading.value = false; }
     if (loading.value) return;
-    tabDirection.value = Math.sign(tabs.indexOf(nextTab) - tabs.indexOf(previous));
+    tabDirection.value = tabShift(tabs, nextTab, previous);
     if (screen.value === 'lobby') device.pulse('tap');
     if (nextTab === 'multi') loadPublicRooms();
     else if (nextTab === 'rank') {
@@ -2390,12 +2335,6 @@ export function useBattleController(root) {
     }
     measureViewport();
     window.visualViewport?.addEventListener('resize', measureViewport);
-    let idleMotion = Math.floor(Math.random() * 11);
-    idleTimer = window.setInterval(() => {
-      if (document.hidden || screen.value !== 'lobby' || tab.value !== 'solo' || !petStage?.visible) return;
-      idleMotion += 1 + Math.floor(Math.random() * Math.max(1, sampleAnims.value.length - 1));
-      petStage.setMood('normal', pickAnim(idleMotion));
-    }, 8500);
     window.addEventListener('keydown', onKeydown);
     window.addEventListener('pointerdown', onGlobalPointerDown);
     window.addEventListener('popstate', onBattlePopState, true);
@@ -2423,7 +2362,6 @@ export function useBattleController(root) {
     window.visualViewport?.removeEventListener('resize', measureViewport);
     trophyRequest++;
     rankAbort?.abort();
-    clearInterval(idleTimer);
     clearInterval(practiceTimer);
     clearTimeout(toastTimer);
     clearTimeout(warmTimer);
@@ -2437,7 +2375,8 @@ export function useBattleController(root) {
     window.removeEventListener('pointerdown', onGlobalPointerDown);
     window.removeEventListener('popstate', onBattlePopState, true);
     roomCtrl.dispose();
-    petStage?.dispose();
+    companionStage?.dispose();
+    petStage = null;
     visualizer?.dispose();
     audio.dispose();
     reviewAudio.dispose();

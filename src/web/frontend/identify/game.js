@@ -1,34 +1,28 @@
 import { account, accountModal, openAccountModal, closeAccountModal, startAccount, refreshSession } from '../account-state.js';
 import { registerAccountControls } from '../account-controls.js';
 import { createSelectionSearch } from '../selection-search.js';
-import { kinds, visual, casual, duration, points } from './rules.js';
-import { drawPortrait, decodeLayer, sizeLayer } from './portrait.js';
+import { kinds, visual, casual, duration } from './rules.js';
+import { drawPortrait, decodeLayer, GamePortrait } from './portrait.js';
 import { transfer, rememberRelease, savedRelease } from './connection.js';
 import { useAlbum } from './album.js';
 import { Glyph } from './glyph.js';
 import { device, external } from '/src/battle/client/device.js';
-import { prefetchBattleAsset } from '../battle/asset-cache.js';
+import '/src/battle/client/anti-copy.js';
+import { gameShell, returnFromLobby, setGameTheme, tabShift } from '../views/game-shell.js';
+import { createCompanionStage } from '../battle/companion-stage.js';
 
 const { ref, computed, watch, nextTick, onMounted, onUnmounted } = Vue;
-const tabs = {solo:'单人',daily:'每日擂台',room:'联机',rank:'排行',album:'图鉴'};
-const titles = {solo:'单人挑战',daily:'每日擂台',room:'好友对战'};
+const tabs = {solo:'单人',room:'联机',rank:'排行',album:'图鉴'};
+const titles = {solo:'单人挑战',room:'好友对战'};
 const domains = {visual:'视觉',quote:'台词',profile:'档案',history:'史实'};
-const boards = {overall:'综合榜',type:'题型榜',daily:'今日榜'};
+const boards = {overall:'综合榜',type:'题型榜'};
 const shelves = {album:'角色图鉴',badges:'徽章',history:'战绩'};
 const fields = {height:'身高',birth:'生日',weight:'体重'};
 const swatchLabels = ['发色 1','发色 2','衣装 1','衣装 2','衣装 3','衣装 4','配饰'];
-const intros = {
-  quote:'读中日双语留言，猜她是谁',
-  match:'把三封留言分别交还给写信人',
-  reverse:'四段话里，哪句是她说的？',
-  history:'每 4 秒揭示一条原型马线索，越早认出得分越高',
-  profile:'从身高、生日和体重里认出她',
-};
 const awards = Object.fromEntries(Object.entries({
   first:['初次报到','完成首场比赛'],
   'all-types':['全能训练员','参加全部正式题型'],
-  'seven-days':['一周全勤','连续七天参与擂台'],
-  master:['首席观察员','单人挑战达到 9000 分'],
+  master:['首席观察员','单人挑战达到9000分'],
   'ten-streak':['一气呵成','连续答对十题'],
   'first-win':['初露锋芒','首次赢得联机比赛'],
   perfect:['火眼金睛','单局十题全部答对'],
@@ -39,19 +33,20 @@ const api = '/api/battle/identify/';
 const badge = level=>'/media/battle/ranks/'+String(level||'g').toLowerCase()+'.png';
 const link = id=>'/zh-Hans/database/characters/'+encodeURIComponent(id);
 const first = id=>Array.isArray(id)?id[0]:id;
-const abc = i=>String(i+1);
 const dateLabel = at=>new Date(at).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai',month:'short',day:'numeric'});
 const session = startAccount();
 const dark = matchMedia('(prefers-color-scheme: dark)');
+const theme=ref('light');
+function paintTheme(next,remember=false) {
+  setGameTheme(theme,next,remember);
+  device.post('edge',document.querySelector('meta[name="theme-color"]').content);
+}
 function syncTheme() {
   let preference;
   try {preference=localStorage.getItem('uma.battle.theme');} catch {}
-  const night=preference==='dark'||preference!=='light'&&dark.matches;
-  const color=night?'#142c30':'#f5faf7';
-  document.documentElement.dataset.theme=night?'dark':'light';
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',color);
-  device.post('edge',color);
+  paintTheme(preference==='dark'||preference!=='light'&&dark.matches?'dark':'light');
 }
+const toggleTheme=()=>paintTheme(theme.value==='light'?'dark':'light',true);
 syncTheme();
 function tabId() {
   const fresh=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
@@ -62,22 +57,12 @@ function tabId() {
   } catch {return fresh;}
 }
 const client=tabId();
-const companionAnimation='/api/battle/stage/anm_min_eve_type00_music01_loop.umac';
 const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
 
-function withRetryParam(url, count) {
-  if (!url || !count) return url;
-  try {
-    const parsed = new URL(url, location.origin);
-    if (parsed.origin !== location.origin) return url;
-    parsed.searchParams.set('_r', String(count));
-    return parsed.pathname + parsed.search;
-  } catch { return url; }
-}
 
 function setup() {
   const home=ref(), g=ref(), tab=ref('solo'), type=ref('colors'), code=ref(''), board=ref('overall'), shelf=ref('album');
-  const rankType=ref('colors'), rankFailed=ref(false), ready=ref(false), recovering=ref(false);
+  const rankType=ref(''), rankFiltersOpen=ref(false), rankFailed=ref(false), ready=ref(false), recovering=ref(false);
   const pending=ref(''), sending=ref(null), leaving=ref(''), imageError=ref(false), painted=ref(false);
   const review=ref(null), fetchingReview=ref(-1), reviewClue=ref(), answerIndex=ref(0);
   const ranking=ref([]), card=ref(), cardLoading=ref(false), loadingBoard=ref(false), error=ref(''), toastTone=ref('info');
@@ -85,23 +70,22 @@ function setup() {
   const clue=ref(null), revealClue=ref(null), pet=ref(), loadFailed=ref(false), model=ref(false);
   const canvas=ref(), meterBar=ref();
   const letter=ref(0), playing=ref(false);
-  const compareId=ref(null), portraitRetry=ref(0), compareFailed=ref(false);
+  const compareId=ref(null), compareFailed=ref(false), picked=ref(null);
+  const shift=ref(0), hasStage=ref(true), rankList=ref(null);
   const mine=computed(()=>home.value?.mine);
   const favorite=computed(()=>home.value?.favorite || home.value?.pet?.companionCharacterId || 'daringtact');
-  const takeover=ref(null), parked=ref(null);
+  const takeover=ref(null);
   let invitation='';
   const unsaved=computed(()=>!!(g.value?.phase==='end' && home.value?.accountId && !g.value.practice && !g.value.saved));
   const collection=computed(()=>mine.value?.collection || []);
   const menu=computed(()=>Object.hasOwn(titles,tab.value));
   const group=computed(()=>visual.includes(type.value)?'visual':casual.includes(type.value)?'quote':type.value);
-  const used=t=>mine.value?.dailyTypes[t]?.reserved;
-  const cta=computed(()=>parked.value?'继续首战':tab.value==='room'?'创建房间':tab.value==='daily'?
-    (!mine.value?'游客练习':used(type.value)?'再次练习':'今日首战'):casual.includes(type.value)?'开始专题':'开始挑战');
-  let index=new Map(), stage, audio, notice, boardRequest=0, watcher, generation=0, homeRequest=0;
-  let cardRequest=0, reviewRequest, midnight, animation, retryTimer, returnReset, guestName='';
-  let outlineBlob=null, outlineRequest=null, revealClueRequest=null, boardController=null, cardController=null;
+  const cta=computed(()=>tab.value==='room'?'创建房间':casual.includes(type.value)?'开始练习':'开始挑战');
+  let index=new Map(), audio, notice, boardRequest=0, watcher, generation=0, homeRequest=0;
+  let cardRequest=0, reviewRequest, animation, retryTimer, returnReset, guestName='';
+  let revealClueRequest=null, boardController=null, cardController=null;
   let recoverAttempts=0, sharing=false, lastFocused=null, pendingBacks=0, toastId=0;
-  const searchFn=ref(null);
+  const searchFn=ref(null), dictionaryLoading=ref(false);
   const person=id=>index.get(id)||{id,zh:'未知角色'};
   const name=id=>Array.isArray(id)?id.map(name).join('、'):person(id).zh;
   const own=computed(()=>g.value?.players.find(t=>t.id===g.value.me));
@@ -113,63 +97,46 @@ function setup() {
     const previous=g.value.players.filter(o=>o.total-o.score>p.total-p.score).length+1;
     return previous>position(p)?'升'+(previous-position(p)):'';
   }
-  const r=computed(()=>review.value||g.value?.result);
+  const r=computed(()=>review.value||(g.value?.phase==='reveal'?g.value.result:null));
   const reviewing=computed(()=>!!review.value);
-  function letterResult(i){
-    const row=r.value;
-    return i===row?.correctIndex?'right':i===row?.pick?'wrong':'';
-  }
   const firstLetter=row=>row.type==='reverse'?row.correctIndex:0;
   function selectCompare(id){
     compareId.value=id;
     compareFailed.value=false;
   }
-  watch(r,row=>{
+  const sample=ref(0);
+  watch([()=>!!r.value,()=>g.value?.id,()=>g.value?.index,answerIndex],()=>{
+    const row=r.value;
+    sample.value=0;
     if(!row)return;
     selectCompare(row.pick!=null&&!row.correct?row.pick:row.choices?.find(id=>id!==row.answer));
   },{flush:'sync'});
   const canCompare=computed(()=>!!(r.value?.alternatives||r.value?.reveal?.profiles||r.value?.reveal?.evidence));
   const comparison=computed(()=>r.value?.alternatives?.find(a=>a.id===compareId.value));
   const line=computed(()=>(r.value||g.value)?.lines?.[letter.value]);
-  const hero=computed(()=>person(line.value?.characterId||first(r.value?.answer)));
-  const album=useAlbum({home,g,r,hero,answerIndex,reviewing,request,find:q=>searchFn.value?searchFn.value(q):[],tell});
-  const sample=ref(0), ratio=ref(0), outlineMask=ref('');
-  const dailyResult=computed(()=>g.value?.phase==='end'&&g.value.mode==='daily'&&!review.value);
-  const baseArt=computed(()=>r.value?.reveal?.full||hero.value.img);
-  const art=computed(()=>withRetryParam(baseArt.value, portraitRetry.value));
-  const fullBodyArt=computed(()=>Boolean(r.value?.reveal?.fullBody));
-  const portraitFailed=ref(false);
-
+  const hero=computed(()=>person((r.value&&line.value?.characterId)||first(r.value?.answer)));
+  const album=useAlbum({home,request,find:q=>searchFn.value?searchFn.value(q):[],tell});
+  let albumScroll=0;
+  watch(()=>album.page,(page,previous)=>{
+    if(page && !previous)albumScroll=document.querySelector('.album')?.scrollTop||0;
+    if(!page && previous)nextTick(()=>{
+      const list=document.querySelector('.album');
+      if(list){
+        list.scrollTop=albumScroll;
+        list.querySelector('[data-character="'+CSS.escape(previous)+'"]')?.focus({preventScroll:true});
+      }
+    });
+  });
   function announce(msg) {
     if (!msg) return;
     announcement.value = '';
     nextTick(() => { announcement.value = msg; });
-  }
-  function revokeOutline() {
-    outlineRequest?.abort();
-    outlineRequest=null;
-    if (outlineBlob) { URL.revokeObjectURL(outlineBlob); outlineBlob=null; }
-    outlineMask.value='';
   }
   function revokeRevealClue() {
     revealClueRequest?.abort();
     revealClueRequest=null;
     if (revealClue.value) { URL.revokeObjectURL(revealClue.value); revealClue.value=null; }
   }
-
-  watch(baseArt,()=>{ratio.value=0;portraitFailed.value=false;portraitRetry.value=0;compareFailed.value=false;},{flush:'sync'});
-  watch([baseArt,()=>r.value?.answer],()=>{sample.value=0;},{flush:'sync'});
-  watch(()=>r.value?.outline, async (url) => {
-    revokeOutline();
-    if (!url) return;
-    const ctrl = outlineRequest = new AbortController();
-    try {
-      const img = await decodeLayer(url, ctrl.signal);
-      if (ctrl.signal.aborted) { URL.revokeObjectURL(img.src); return; }
-      outlineBlob = img.src;
-      outlineMask.value = 'url("' + img.src + '")';
-    } catch { /* Keep the unmasked full-body illustration if silhouette fails. */ }
-  }, { immediate: true });
   // When reloading directly onto reveal, decode the no-store clue image once
   // into a blob URL so traced + compare share it instead of fetching twice.
   watch([()=>r.value?.visual?.asset, ()=>clue.value, ()=>review.value], async ([asset, liveClue, rev]) => {
@@ -183,50 +150,6 @@ function setup() {
     } catch {}
   }, { immediate: true });
 
-  function measure({target}){
-    if(target.isConnected && target.naturalWidth && target.naturalHeight) {
-      ratio.value=target.naturalWidth/target.naturalHeight;
-    }
-  }
-  function portraitError({target}){
-    if(!target?.isConnected)return;
-    // The locator belongs to this exact costume. A different portrait would
-    // put the answer marker on an unrelated part of the illustration.
-    ratio.value=0;
-    portraitFailed.value=true;
-  }
-  function retryPortrait(){
-    portraitRetry.value++;
-    portraitFailed.value=false;
-  }
-  const originalStyle=computed(()=>outlineMask.value ? {
-    maskImage: outlineMask.value,
-    WebkitMaskImage: outlineMask.value,
-    maskSize: '100% 100%',
-    WebkitMaskSize: '100% 100%',
-  } : null);
-
-  const frame=computed(()=>ratio.value?{
-    aspectRatio:String(ratio.value),width:'min(100cqw,'+(100*ratio.value)+'cqh)'
-  }:null);
-  const locate=computed(()=>{
-    const box=r.value?.reveal?.locator?.box;
-    if(!box||!ratio.value)return;
-    const [x,y,w,h]=box;
-    return {left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%',
-      '--tx':(0.5-x-w/2)*100+'cqw','--ty':(0.5-y-h/2)*100+'cqh',
-      '--zoom':Math.max(1,Math.min(6,.78/w,.48/h))};
-  });
-  // Keep a crisp locator bracket on the portrait after the 0.9s trace animation
-  // settles (for non-full-frame crops) so players can always inspect the part.
-  const locatorBox=computed(()=>{
-    const box=r.value?.reveal?.locator?.box;
-    if(!box||!ratio.value||box[2]>=0.98)return null;
-    return {left:box[0]*100+'%',top:box[1]*100+'%',width:box[2]*100+'%',height:box[3]*100+'%'};
-  });
-  const marker=computed(()=>r.value?.reveal?.locator?.samples?.[sample.value]);
-  const spot=computed(()=>marker.value&&{left:marker.value[0]*100+'%',top:marker.value[1]*100+'%',
-    '--sample':r.value.reveal.locator.colors[sample.value]});
   const horseLink=computed(()=>'/zh-Hans/database/horses/'+encodeURIComponent(r.value.reveal.horseId||hero.value.id));
   const canExit=computed(()=>g.value && g.value.phase!=='end'&&
     !(g.value.index+1===g.value.count&&(sending.value||g.value.submitted||g.value.phase==='reveal')));
@@ -247,8 +170,22 @@ function setup() {
   const started=computed(()=>g.value?.phase==='play'&&clock.value>=g.value.start&&hasClueData.value);
   const observing=computed(()=>started.value&&!sending.value&&!g.value.submitted&&clock.value<g.value.until);
   const pressing=ref(false);
-  const showAnswers=computed(()=>g.value?.start!=null && !g.value.submitted && !sending.value &&
-    hasClueData.value && (clock.value<g.value.until || pressing.value));
+  const options=computed(()=>r.value?.choices || (started.value && g.value.choices) || []);
+  const winner=id=>!!r.value&&id===(r.value.type==='reverse'?r.value.correctIndex:r.value.answer);
+  function feedback(id) {
+    const row=r.value;
+    return {
+      'is-correct':winner(id),
+      'is-wrong':!!row&&id===row.pick&&!row.correct,
+      'held-choice':!row&&picked.value===id,
+      'inspecting':!!row&&(canCompare.value&&compareId.value===id||row.type==='reverse'&&letter.value===id),
+    };
+  }
+  function viewOption(id) {
+    if(!r.value)return;
+    if(r.value.type==='reverse')switchLine(id);
+    else if(canCompare.value&&!winner(id))selectCompare(id);
+  }
   const deadline=computed(()=>{
     const state=g.value;
     if(!state)return null;
@@ -263,16 +200,6 @@ function setup() {
     return '';
   });
   const seconds=computed(()=>remaining.value==null?'':(Math.ceil(remaining.value/100)/10).toFixed(1));
-  // History follows the five score bands. Other modes use the remaining
-  // observation time so sand is already visibly falling in the first second.
-  const sandLevel=computed(()=>{
-    const {type,start}=g.value;
-    const elapsed=clock.value-start;
-    const span=duration(type);
-    const floor=points(type,span);
-    const fill=type==='history'?(points(type,elapsed)-floor)/(1000-floor):1-elapsed/span;
-    return Math.min(1,Math.max(0,fill));
-  });
   const roundKey=computed(()=>g.value?g.value.id+':'+g.value.index:'');
 
   function syncMeter(now = time()) {
@@ -326,15 +253,6 @@ function setup() {
     return transfer(url,{body,signal,decode:res=>res.json(),retry:replayable||op==='home'||op==='review',
       limit:op==='watch'?17000:replayable?2400:8000});
   }
-  function scheduleMidnight(nowMs) {
-    clearTimeout(midnight);
-    midnight=setTimeout(()=>{
-      if(!g.value)refresh().then(()=>{if(tab.value==='rank')rank();}).catch(()=>{
-        tell('未能刷新今日擂台');
-        scheduleMidnight(Date.now());
-      });
-    },86400000-(nowMs+28800000)%86400000+100);
-  }
   let homeController;
   async function refresh() {
     const token=++homeRequest;
@@ -366,7 +284,7 @@ function setup() {
       };
     }
     if(home.value?.accountId!==h.accountId){
-      album.close(); dismiss(); takeover.value=null;parked.value=null;boardController?.abort();
+      album.close(); dismiss(); takeover.value=null;boardController?.abort();
       if(home.value)rememberAnswer(null);
       ranking.value=[]; boardRequest++;loadingBoard.value=false;
     }
@@ -374,10 +292,11 @@ function setup() {
     if(h.activeRelease&&h.active&&!g.value)rememberRelease(h.activeRelease);
     // The public reading dictionary only enhances album search.
     if(window.UmaSearch && !searchFn.value?.indexed) {
+      dictionaryLoading.value=true;
       Promise.resolve().then(()=>window.UmaSearch.ready()).then(()=>{
         if(token!==homeRequest)return;
         searchFn.value=Object.assign(createSelectionSearch(h.roster),{indexed:true});
-      }).catch(()=>{});
+      }).catch(()=>{}).finally(()=>{if(token===homeRequest)dictionaryLoading.value=false;});
     }
     // Keep account-state synchronized with server cookie identity so retrying
     // after offline boot never produces split-brain login state.
@@ -386,7 +305,6 @@ function setup() {
     if (account.ready && (account.sessionError || accountUserId !== serverAccountId)) {
       void refreshSession();
     }
-    scheduleMidnight(h.now);
   }
   async function boot() {
     error.value='';
@@ -406,49 +324,32 @@ function setup() {
       else if(tab.value==='rank')rank();
     }).catch(()=>tell('账号同步失败'));
   });
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const anyModalOpen = computed(() => Boolean(accountModal.open || album.preview || card.value || cardLoading.value || confirm.value || takeover.value));
-  watch(anyModalOpen, paused => { stage?.setPaused?.(paused||!menu.value||document.hidden); });
-  // Load 3D companion non-blockingly and only when a lobby tab is actually visible.
-  watch([()=>pet.value,()=>home.value?.pet?.modelUrl,()=>menu.value],async ([target,url,isMenu],previous,onCleanup)=>{
-    const preload=new AbortController();
-    let cancelled=false;
-    onCleanup(()=>{cancelled=true;preload.abort();});
-    if(!target||!url||!isMenu) {
-      if(!target||!url){ stage?.dispose(); stage=null; model.value=false; loadFailed.value=false; }
-      else stage?.setPaused?.(true);
-      return;
-    }
-    if (stage && stage.container === target && stage._modelUrl === url) {
-      stage.setPaused(anyModalOpen.value);
-      return;
-    }
-    stage?.dispose(); stage=null; model.value=false; loadFailed.value=false;
-    const timer=setTimeout(()=>preload.abort(),12000);
-    for(const asset of [url,companionAnimation]){
-      prefetchBattleAsset(asset,{priority:'low',signal:preload.signal}).catch(()=>{});
-    }
+  const getAnimations=()=>home.value?.animations||[];
+  const getAnimation=i=>getAnimations()[i % getAnimations().length];
+  const inLobby=()=>!g.value&&menu.value&&hasStage.value;
+  const stage=createCompanionStage({
+    loadStage:()=>import('../battle/stage-3d.js'),getAnimations,getAnimation,inLobby,
+    canIdle:()=>inLobby()&&!anyModalOpen.value,
+    getSpec:(id,expression,i)=>({id,characterId:id,label:name(id),modelUrl:home.value.pet.modelUrl,
+      expression,animUrl:getAnimation(i)}),
+    onContextLost:()=>{model.value=false;loadFailed.value=true;},
+  });
+  const syncPause=()=>stage.setPaused(!inLobby()||anyModalOpen.value||document.hidden);
+  watch(anyModalOpen,syncPause);
+  watch([pet,()=>home.value?.pet?.modelUrl,menu,hasStage],async ([target,url],_,cleanup)=>{
+    let canceled=false;
+    cleanup(()=>{canceled=true;stage.cancel();});
+    syncPause();
+    if(!target||!url||!inLobby())return;
+    if(stage.stage?.container===target && stage.stage.actors[0]?.characterId===favorite.value)return;
+    model.value=loadFailed.value=false;
     try {
-      const {BattleStage3D}=await import('../battle/stage-3d.js');
-      if(cancelled||target!==pet.value||!menu.value)return;
-      const current=stage=new BattleStage3D(target,{
-        mode:'feature',
-        reducedMotion,
-        onTap:()=>current.triggerReadyPose(),
-        onContextLost:()=>{ if(current===stage){ model.value=false; loadFailed.value=true; } },
-      });
-      current._modelUrl = url;
-      const id=home.value.pet.companionCharacterId;
-      await current.setActors([{id,characterId:id,label:name(id),modelUrl:url,expression:'happy',
-        animUrl:companionAnimation}]);
-      if(current===stage){
-        model.value=!!stage.actors.length;
-        loadFailed.value=!model.value;
-        if (reducedMotion) current.renderStill();
-        current.setPaused(anyModalOpen.value || !menu.value);
-      }
-    } catch { if(!cancelled&&target===pet.value)loadFailed.value=true; }
-    finally {clearTimeout(timer);preload.abort();}
+      const active=await stage.mount(target,home.value.pet.companionCharacterId);
+      if(!active||canceled)return;
+      model.value=true;
+      syncPause();
+    } catch {if(!canceled)loadFailed.value=true;}
   },{flush:'post'});
 
   const choices = {};
@@ -459,23 +360,29 @@ function setup() {
     choices[mode]=t;
     try {localStorage.setItem('identify.type.'+mode,t);}catch{}
   }
-  let lastVisual=preference('visual');
-  if(!visual.includes(lastVisual))lastVisual='colors';
+  const allowedTypes=mode=>mode==='room'?formal:Object.keys(kinds);
   function restoreType(mode) {
     if(!Object.hasOwn(titles,mode))return;
     const saved=preference(mode);
-    if(formal.includes(saved)||mode==='solo'&&casual.includes(saved))type.value=saved;
-    else if(saved!=null||mode!=='solo'&&casual.includes(type.value))type.value='colors';
+    type.value=allowedTypes(mode).includes(saved)?saved:'colors';
   }
-  watch(type,t=>{
-    if(visual.includes(t))lastVisual=t;
-    if(g.value||!menu.value)return;
-    remember(tab.value,t);
-    if(visual.includes(t))remember('visual',t);
-  });
-  function selectGroup(id){type.value=id==='visual'?lastVisual:id;}
+  function selectType(id) {
+    if(!menu.value||g.value||busy.value||id===type.value||!allowedTypes(tab.value).includes(id))return;
+    type.value=id;
+    remember(tab.value,id);
+    remember(tab.value+'.'+group.value,id);
+    stage.reactPanel();
+  }
+  function selectGroup(id){
+    if(group.value===id)return;
+    const saved=preference(tab.value+'.'+id);
+    if(id==='visual')selectType(visual.includes(saved)?saved:'colors');
+    else if(id==='quote')selectType(tab.value==='solo'&&casual.includes(saved)?saved:'quote');
+    else selectType(id);
+  }
   function visit(id) {
-    if(busy.value||g.value)return;
+    if(busy.value||g.value||tab.value===id||!Object.hasOwn(tabs,id))return;
+    shift.value=tabShift(Object.keys(tabs),id,tab.value);
     if(id!=='rank'){boardController?.abort();boardRequest++;loadingBoard.value=false;}
     if(id!=='room')invitation='';
     dismiss();
@@ -483,7 +390,11 @@ function setup() {
     roomError.value='';
     tab.value=id;
     restoreType(id);
-    if(id==='rank'){rankType.value=casual.includes(type.value)?'quote':type.value;rank();}
+    rankFiltersOpen.value=false;
+    if(id==='rank'){
+      rankType.value||=casual.includes(type.value)?'quote':type.value;
+      rank();
+    }
   }
   function tabKeydown(event, keys, current, onSelect) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -531,7 +442,21 @@ function setup() {
     });
   }
 
+  function selectBoard(id){
+    rankFiltersOpen.value=false;
+    if(board.value===id)return;
+    board.value=id;
+    rank();
+  }
+  function filterRank(id){
+    if(!formal.includes(id))return;
+    rankType.value=id;
+    rankFiltersOpen.value=false;
+    rank();
+    nextTick(()=>document.querySelector('.rank-toggle')?.focus({preventScroll:true}));
+  }
   async function rank(){
+    rankList.value?.reset();
     boardController?.abort();
     const ctrl = boardController = new AbortController();
     const token=++boardRequest;
@@ -664,11 +589,6 @@ function setup() {
       sharing = false;
     }
   }
-  function shareDaily(){
-    if(!dailyResult.value||g.value.practice)return;
-    const text=`托雷纳识马挑战 ${g.value.date} ${kinds[g.value.type]} ${own.value.total}分`;
-    return shareText(text, location.origin+location.pathname, '今日成绩已复制');
-  }
   function shareFinal(){
     if(!g.value||g.value.phase!=='end')return;
     const summary=g.value.code
@@ -728,14 +648,6 @@ function setup() {
     }finally{busy.value=false;}
   }
   function deferControl(){takeover.value=null;}
-  function parkDaily(){
-    if(g.value?.mode!=='daily'||g.value.practice||g.value.phase!=='load'||pending.value)return;
-    parked.value=g.value.id;
-    cancelWatch();candidateCancel();stop();dismiss();
-    if(clue.value)URL.revokeObjectURL(clue.value);
-    clue.value=null;painted.value=false;imageError.value=false;g.value=null;
-    tell('首战已保留，开局后一小时内可继续','info');
-  }
   async function follow(){
     const game=g.value;
     if(!game)return;
@@ -764,7 +676,6 @@ function setup() {
   }
   async function receive(next, sent, retryReady=true){
     const prev=g.value;
-    parked.value=null;
     cancelWatch();
     recovering.value=false;
     recoverAttempts=0;
@@ -772,7 +683,7 @@ function setup() {
       const summary=next;
       if(prev){
         operation?.abort();operation=null;pending.value='';
-        closeReview(false);stop();candidateCancel();dismiss();revokeOutline();revokeRevealClue();
+        closeReview(false);stop();candidateCancel();dismiss();revokeRevealClue();
         if(clue.value)URL.revokeObjectURL(clue.value);
         clue.value=null; painted.value=false;g.value=null;
       }
@@ -789,17 +700,23 @@ function setup() {
     }
     takeover.value=null;
     if(next && prev && prev.id===next.id && next.version<prev.version)return follow();
-    const changed=!prev||!next||prev.id!==next.id||prev.index!==next.index;
+    const changed=!prev||!next||prev.id!==next.id||prev.index!==next.index||prev.me!==next.me;
+    if(!changed && next.phase==='play'&&next.submitted&&prev.choices) {
+      // Retain only the clue the player has seen while waiting for the room.
+      for(const key of ['choices','visual','lines','target','clues','profile'])next[key]=prev[key];
+    }
     if(changed){
+      picked.value=null;
       candidateCancel();sending.value=null;
       closeReview(false);painted.value=false;imageError.value=false;
       revokeRevealClue();
       if(clue.value){URL.revokeObjectURL(clue.value);clue.value=null;}
       canvas.value?.replaceChildren();
     }
+    if(next?.phase==='play' && next.submitted && next.lockedPick!=null)picked.value=next.lockedPick;
     if(!next){
       rememberAnswer(null);
-      g.value=null;rememberRelease(null);revokeOutline();revokeRevealClue();
+      g.value=null;rememberRelease(null);revokeRevealClue();
       if(invitation){tab.value='room';code.value=invitation;restoreType('room');}
       if(prev) {
         stop();dismiss();
@@ -837,7 +754,7 @@ function setup() {
     }
     clock.value=time();
     const needPaint = Boolean(
-      (next.phase==='load'||next.phase==='play') && next.visual && !next.submitted &&
+      (next.phase==='load'||next.phase==='play') && next.visual &&
       (!canvas.value?.firstChild || !painted.value)
     );
     if (needPaint) painted.value = false;
@@ -845,6 +762,7 @@ function setup() {
     if(!canExit.value||confirm.value&&confirmation!==progressKey(next))dismiss();
     const retained=pendingAnswer(next);
     if(retained&&!pending.value&&!retained.retried){
+      picked.value=retained.value;
       rememberAnswer({...retained,retried:true});
       return act('answer',retained.value,retained.ms);
     }
@@ -918,15 +836,14 @@ function setup() {
       retryTimer=setTimeout(()=>{if(token===generation)recover();},delay);
     }
   }
-  async function begin(joinCode,restart=false,practiceDate){
+  async function begin(joinCode,restart=false){
     if(busy.value||g.value||!ready.value||recovering.value||album.preview)return;
-    if(parked.value)return recover();
     busy.value=true;error.value='';roomError.value='';
     if(restart)leaving.value='正在重开';
     let next;
     const sent=performance.now();
     try{
-      next=await request('begin',{}, {rules:2,client,preload:true,practiceDate,type:type.value,mode:tab.value,instantResult:true,code:joinCode,favorite:favorite.value,nickname:guestName});
+      next=await request('begin',{}, {rules:2,client,preload:true,type:type.value,mode:tab.value,code:joinCode,favorite:favorite.value,nickname:guestName});
       code.value=invitation='';
     }catch(e){
       if (!e.status || e.status>=500 || e.status === 409 || savedRelease()) await recover();
@@ -945,7 +862,7 @@ function setup() {
   function join(){
     roomError.value='';
     if(/^\d{6}$/.test(code.value))return begin(code.value);
-    roomError.value='请输入六位数字房间号';
+    roomError.value='请输入六位房间号';
   }
   let operation,pressed;
   async function act(action,value,ms){
@@ -984,7 +901,9 @@ function setup() {
     return (Number.isFinite(ts)&&ts>0&&ts<=now+1?Math.min(ts,now):now)+offset;
   }
   function candidateDown(id,event){
-    if(pressed||!event.isPrimary||event.button!==0||!observing.value||pending.value||confirm.value)return;
+    event.currentTarget.dataset.opened=r.value?'yes':'no';
+    if(!event.isPrimary){candidateCancel();return;}
+    if(pressed||event.button!==0||!observing.value||pending.value||confirm.value)return;
     const at=eventTime(event);
     if(at<g.value.start||at>=g.value.until)return;
     pressed={id,round:roundKey.value,pointer:event.pointerId,target:event.currentTarget,
@@ -1001,6 +920,10 @@ function setup() {
   }
   function chooseCandidate(id,event){
     if(event.type==='click'){
+      if(r.value){
+        if(!event.detail||event.currentTarget.dataset.opened==='yes')viewOption(id);
+        return;
+      }
       if(!pressed&&!event.detail&&!event.pointerType)answer(id,eventTime(event));
       return;
     }
@@ -1017,23 +940,28 @@ function setup() {
     if(confirm.value||leaving.value||!started.value||pending.value||sending.value||g.value.submitted||
        !g.value.choices?.includes(value)||at<g.value.start||at>=g.value.until||time()>g.value.until+350)return;
     const attempt=sending.value=Symbol();
+    picked.value=value;
     candidateCancel();
     const game=g.value, ms=Math.max(0,Math.floor(at-game.start));
     rememberAnswer({id:game.id,index:game.index,seat:game.me,value,ms,client,account:home.value?.accountId});
     try{
       await act('answer',value,ms);
-    }finally{if(sending.value===attempt)sending.value=null;}
+    }finally{
+      if(sending.value===attempt){
+        sending.value=null;
+        if(!g.value?.submitted&&!r.value)picked.value=null;
+      }
+    }
   }
   async function leave(restart=false){
     if(leaving.value||!g.value||(!canExit.value&&g.value.phase!=='end'))return;
     if(unsaved.value)return tell('成绩还没保存，请重试保存');
     if(confirm.value&&confirmation!==progressKey(g.value)){dismiss();return recover();}
-    const practiceDate=g.value.mode==='daily'?g.value.date:undefined;
     leaving.value=restart?'正在重开':'正在退出';
     candidateCancel();
     dismiss();stop();
     try{await act('leave');}finally{leaving.value='';}
-    if(!g.value&&restart)return begin(undefined,true,practiceDate);
+    if(!g.value&&restart)return begin(undefined,true);
   }
   function again(){
     if(!g.value||leaving.value)return;
@@ -1047,13 +975,15 @@ function setup() {
     fetchingReview.value=-1;
     if(reviewClue.value && reviewClue.value!==clue.value)URL.revokeObjectURL(reviewClue.value);
     reviewClue.value=null;
-    portraitFailed.value=false;
     compareFailed.value=false;
     if(!review.value)return;
     stop();review.value=null;letter.value=0;
     if(restore)nextTick(()=>{
       const list=document.querySelector('.review-list');
-      if(list)list.scrollTop=reviewScroll;
+      if(list){
+        list.scrollTop=reviewScroll;
+        list.querySelectorAll('.recap')[answerIndex.value]?.focus({preventScroll:true});
+      }
     });
   }
   async function inspect(i){
@@ -1063,8 +993,6 @@ function setup() {
     reviewScroll=document.querySelector('.review-list')?.scrollTop||0;
     const ctrl=reviewRequest=new AbortController();
     fetchingReview.value=i;
-    portraitFailed.value=false;
-    portraitRetry.value=0;
     compareFailed.value=false;
     try{
       const isLast = i===game.count-1;
@@ -1097,12 +1025,12 @@ function setup() {
   }
 
   // Modal focus trap & focus restoration for confirm, card, and album.preview.
-  const localModal = computed(() => Boolean(confirm.value || card.value || album.preview || takeover.value));
+  const localModal = computed(() => Boolean(card.value || album.preview));
   watch(localModal, (open, wasOpen) => {
     if (open && !wasOpen) {
       lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       nextTick(() => {
-        const dialog = document.querySelector('.veil:not(.arriving) [role="dialog"], .veil:not(.arriving) [role="alertdialog"], .veil.photo-zoom');
+        const dialog = document.querySelector('.bg-modal-mask [role="dialog"]');
         const firstEl = dialog?.querySelector(FOCUSABLE) || dialog;
         if (firstEl instanceof HTMLElement) {
           if (!firstEl.hasAttribute('tabindex') && firstEl === dialog) firstEl.setAttribute('tabindex', '-1');
@@ -1120,7 +1048,7 @@ function setup() {
 
   // Keep one browser entry for a match or overlay. Browser back follows the
   // same exit rules as the on-screen controls, including the last-round lock.
-  const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value||cardLoading.value||album.page||album.preview||takeover.value));
+  const layered=computed(()=>!!(g.value||leaving.value||accountModal.open||card.value||cardLoading.value||album.page||album.preview||takeover.value||rankFiltersOpen.value));
   function writeEntry(overlay,replace=false){
     const url=new URL(location.href);
     // Keep ?room= until the user joins or switches away from the room tab.
@@ -1137,9 +1065,7 @@ function setup() {
   restoreType(tab.value);
   const disconnectDevice = device.connect(action=>{
     if(action!=='back')return;
-    if(layered.value||confirm.value)return back();
-    if(tab.value!=='solo')return visit('solo');
-    location.replace(hall);
+    back();
   });
   watch([ready,layered,tab],()=>{
     if(!ready.value)return;
@@ -1167,8 +1093,11 @@ function setup() {
     if(album.preview){album.closePreview();return;}
     if(card.value||cardLoading.value||confirm.value)return cancelDialog();
     if(album.page)return album.close();
+    if(rankFiltersOpen.value){rankFiltersOpen.value=false;return;}
     if(review.value||fetchingReview.value>=0)return closeReview();
-    if(!g.value)return;
+    if(!g.value){
+      return returnFromLobby({active:tab.value,initial:initialTab,installed:device.installed,hall,visit});
+    }
     if(g.value.phase==='end')return leave();
     if(canExit.value)ask('exit');
     else if(g.value.phase==='reveal'&&!g.value.code)next();
@@ -1192,7 +1121,7 @@ function setup() {
   function onKeyDown(e){
     if(e.isComposing||e.keyCode===229||e.defaultPrevented||accountModal.open||leaving.value||e.metaKey||e.ctrlKey||e.altKey)return;
     if (e.key === 'Tab' && localModal.value) {
-      const dialog = document.querySelector('.veil:not(.arriving) [role="dialog"], .veil:not(.arriving) [role="alertdialog"], .veil.photo-zoom');
+      const dialog = document.querySelector('.bg-modal-mask [role="dialog"]');
       const items = dialog ? [...dialog.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null) : [];
       if (items.length) {
         const firstEl = items[0], lastEl = items[items.length - 1];
@@ -1205,20 +1134,26 @@ function setup() {
       return;
     }
     if(e.key==='Escape'){
-      if(e.target?.matches?.('input') && e.target.value) return;
+      if(e.target?.matches?.('input') && e.target.value){
+        if(e.target.matches('.join input')){
+          e.preventDefault();
+          code.value=roomError.value=invitation='';
+        }
+        return;
+      }
       e.preventDefault();
       if(!e.repeat)back();
       return;
     }
     if(e.target.matches('input,select,textarea,[contenteditable]')||confirm.value||card.value||cardLoading.value||album.preview||takeover.value)return;
-    if((e.key==='r'||e.key==='R') && !e.repeat && (reviewing.value||g.value?.phase==='reveal'||dailyResult.value) && line.value?.voiceId) {
+    if((e.key==='r'||e.key==='R') && !e.repeat && (reviewing.value||g.value?.phase==='reveal') && line.value?.voiceId) {
       e.preventDefault();
       listen();
       return;
     }
     if(e.key==='Enter'){
       if(e.repeat){e.preventDefault();return;}
-      if(e.target.matches('.answer')){
+      if(e.target.matches('.bg-choice')&&!r.value){
         e.preventDefault();
         const i=Array.from(document.querySelectorAll('.answers button')).indexOf(e.target);
         if(!pressed&&observing.value&&i>=0)answer(g.value.choices[i],eventTime(e));
@@ -1230,7 +1165,6 @@ function setup() {
       e.preventDefault();
       if(!g.value)return tab.value==='room'&&code.value?join():begin();
       if(reviewing.value||g.value.phase==='reveal')return next();
-      if(g.value.phase==='end')return g.value.code&&g.value.me!==g.value.host?null:again();
       if(g.value.phase==='lobby'&&g.value.me===g.value.host&&g.value.players.length>1)return act('start');
     }
     const choice=Number(e.key)-1;
@@ -1249,10 +1183,9 @@ function setup() {
       if(!pressed)return answer(g.value.choices[choice],eventTime(e));
       return;
     }
-    const list=window.matchMedia('(orientation:landscape) and (max-height:650px)').matches
-      ? g.value.type!=='reverse'
-      : g.value.type==='reverse' && innerWidth<=740;
-    const movement={ArrowRight:1,ArrowLeft:-1,ArrowDown:list?1:2,ArrowUp:list?-1:-2}[e.key];
+    const cells=document.querySelectorAll('.answers button');
+    const cols=Array.from(cells).filter(btn=>btn.offsetTop===cells[0].offsetTop).length||1;
+    const movement={ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols}[e.key];
     if(movement){
       e.preventDefault();
       const buttons=Array.from(document.querySelectorAll('.answers button'));
@@ -1268,8 +1201,9 @@ function setup() {
       root.style.setProperty('--screen',h+'px');
       root.style.setProperty('--pan',Math.round(viewport?.offsetTop||0)+'px');
     }
-    root.classList.toggle('compact',h<540);
-    root.classList.toggle('keyboard',h<innerHeight-100||h<330||(h<540&&innerWidth<640));
+    const keyboard=document.activeElement?.matches('input,textarea')&&(h<innerHeight-100||h<360);
+    root.classList.toggle('keyboard',keyboard);
+    hasStage.value=!keyboard&&!(h<=540&&innerWidth>h);
   }
   function resume(){
     if(document.hidden||busy.value||pending.value||!ready.value)return;
@@ -1278,7 +1212,7 @@ function setup() {
     size();
     if(g.value||recovering.value)recover();
     else refresh().then(()=>{
-      if(home.value.active&&!g.value&&!parked.value)recover();
+      if(home.value.active&&!g.value)recover();
       else if(tab.value==='rank')rank();
     }).catch(()=>tell('网络连接已断开'));
   }
@@ -1319,7 +1253,6 @@ function setup() {
     cancelWatch();
     cancelAnimationFrame(animation);
     clearTimeout(notice);
-    clearTimeout(midnight);
     clearTimeout(returnReset);
     operation?.abort();
     homeController?.abort();
@@ -1328,7 +1261,6 @@ function setup() {
     cardController?.abort();
     disconnectDevice?.();
     stop();
-    revokeOutline();
     revokeRevealClue();
     if(clue.value)URL.revokeObjectURL(clue.value);
     if(reviewClue.value && reviewClue.value!==clue.value)URL.revokeObjectURL(reviewClue.value);
@@ -1345,25 +1277,38 @@ function setup() {
     window.removeEventListener('offline',onOffline);
   });
 
+  const reviewSeconds=ref(0);
+  watch(()=>g.value?.phase==='end'?g.value.until:null,(until,_,cleanup)=>{
+    reviewSeconds.value=0;
+    if(!until)return;
+    let timer;
+    const update=()=>{
+      const left=Math.max(0,until-time());
+      reviewSeconds.value=left<=60000?Math.ceil(left/1000):0;
+      if(left>0)timer=setTimeout(update,left>60000?left-60000:1000);
+    };
+    update();
+    cleanup(()=>clearTimeout(timer));
+  });
   const totalCorrect=computed(()=>g.value?.review?.filter(row=>row.correct).length||0);
   const spent=ms=>(ms/1000).toFixed(2)+'秒';
 
   return {
     hall,home,g,clue,tab,type,code,board,shelf,ranking,card,cardLoading,loadingBoard,error,toastTone,roomError,announcement,
-    confirm,busy,pet,model,album,showAnswers,pressing,unsaved,takeover,takeControl,deferControl,parkDaily,parked,
-    art,fullBodyArt,frame,portraitFailed,retryPortrait,compareFailed,measure,sizeLayer,originalStyle,marker,locate,locatorBox,
-    spot,sample,dailyResult,loadFailed,canvas,meterBar,comparison,canCompare,compareId,selectCompare,
+    confirm,busy,pet,model,album,unsaved,takeover,takeControl,deferControl,
+    theme,toggleTheme,shift,hasStage,reviewSeconds,dictionaryLoading,selectBoard,filterRank,rankFiltersOpen,anyModalOpen,rankList,duration,selectType,options,winner,feedback,pressing,
+    sample,loadFailed,canvas,meterBar,comparison,canCompare,compareId,selectCompare,compareFailed,
     letter,playing,rankType,rankFailed,ready,pending,sending,painted,imageError,recovering,
     inspect,reviewing,fetchingReview,answerIndex,closeReview,inset,next,totalCorrect,spent,
-    mine,favorite,collection,menu,group,used,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,
-    canExit,started,observing,remaining,meterTone,seconds,sandLevel,roundKey,letterResult,
+    mine,favorite,collection,menu,group,cta,person,name,own,podium,position,place,delta,r,line,hero,horseLink,
+    canExit,started,observing,remaining,meterTone,seconds,roundKey,
     boot,visit,selectGroup,tabKeydown,rank,showCard,feature,dismiss,switchLine,listen,invite,recover,begin,join,act,
     candidateDown,candidateMove,candidateCancel,chooseCandidate,ask,cancelDialog,leaving,leave,again,
-    account,accountModal,openAccountModal,openProfileModal,internalLink,navNavigate,appLink,portraitError,shareDaily,shareFinal,
-    kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,swatchLabels,intros,awards,formal,badge,link,first,abc,dateLabel,
+    account,accountModal,openAccountModal,openProfileModal,internalLink,navNavigate,appLink,shareFinal,
+    kinds,visual,casual,tabs,titles,domains,boards,shelves,fields,swatchLabels,awards,formal,badge,link,first,dateLabel,
   };
 }
-const app=Vue.createApp({setup,components:{Glyph}});
+const app=Vue.createApp({setup,components:{...gameShell,Glyph,GamePortrait}});
 registerAccountControls(app,window.UmaRoutes);
 app.provide('umaAccount',{account,openAccountModal,session});
 app.mount('#issue');

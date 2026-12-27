@@ -386,6 +386,9 @@ html[data-theme="dark"] .bg-life-meter { --life: #ff6582; }
   transition: transform 160ms var(--ease-uma), box-shadow 180ms ease, filter 160ms ease;
 }
 
+html[data-theme="light"] .bg-btn-primary {
+  background: linear-gradient(135deg, #087665, var(--turf-deep));
+}
 html[data-theme="dark"] .bg-btn-primary {
   color: #06131c;
 }
