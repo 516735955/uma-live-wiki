@@ -35,17 +35,16 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,.12); color: #fff; text-decoration: none;
     transition: background 200ms ease,border-color 200ms ease,box-shadow 200ms ease,transform 200ms ease;
 }
-.footer-friends a { padding: 10px 14px; }
+.footer-friends a { padding: 11px 14px; }
 .footer-friends a + a { margin-top: 8px; }
 .footer-friends a:hover,
 .footer-community a:hover { background: rgba(255,255,255,.18); border-color: rgba(255,255,255,.45); box-shadow: 0 12px 26px rgba(8,16,42,.28); transform: translateY(-2px); }
 .footer-community b { font-size: .94rem; }
 .footer-friends b { font-size: .88rem; letter-spacing: .02em; }
-.footer-community-note { grid-column: 1; color: #f5f7ff; font-size: .78rem; line-height: 1.5; }
+.footer-community-note,
+.footer-friend-note { grid-column: 1; color: #f5f7ff; font-size: .78rem; line-height: 1.5; }
 .footer-friends svg,
-.footer-community svg { grid-column: 2; align-self: center; width: 20px; fill: none; stroke: var(--ui-orange); stroke-width: 2.3; transition: transform 240ms var(--ui-ease); }
-.footer-friends svg { grid-row: 1; }
-.footer-community svg { grid-row: 1 / 3; }
+.footer-community svg { grid-column: 2; grid-row: 1 / 3; align-self: center; width: 20px; fill: none; stroke: var(--ui-orange); stroke-width: 2.3; transition: transform 240ms var(--ui-ease); }
 .footer-friends a:hover svg,
 .footer-community a:hover svg { transform: translateX(5px); }
 .footer-copy { margin-top: 14px; font-size: .76em; color: #f5f7ff; letter-spacing: .02em; }
