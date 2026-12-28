@@ -15,6 +15,17 @@ def item(title, body='', source='cygames-press', language='ja'):
 
 
 class EditorialRulesTest(unittest.TestCase):
+    def test_press_domain_move_keeps_archived_articles_and_rejects_foreign_links(self):
+        from pipelines.shared.news_source_adapters import prtimes_detail, prtimes_page
+        source = {'id': 'cygames-press', 'url': 'https://prtimes.com/api/company_content.php/companies/5593/press_releases'}
+        archived = replace(item('公演'), url='https://prtimes.jp/main/html/rd/p/000001342.000005593.html')
+        def fetch(url):
+            self.assertEqual(url, 'https://prtimes.com/main/html/rd/p/000001342.000005593.html')
+            return '<meta property="og:title" content="公演"><article><div id="press-release-body">情報</div></article>', {}
+        self.assertEqual(prtimes_detail(archived, source, fetch), '情報')
+        with self.assertRaisesRegex(ValueError, 'Unexpected PR TIMES'):
+            prtimes_page('{"status":200,"data":{"total":1,"data":[{"url":"https://prtimes.jp.example.org/"}]}}', source, 0)
+
     def test_embed_without_closing_frame_keeps_following_caption_and_video(self):
         row = item('動画')
         html = '<article><div><iframe src="/first"></div><p>原画</p><iframe src="/next"></iframe></article>'

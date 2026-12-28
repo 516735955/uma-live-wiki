@@ -10,6 +10,30 @@
     "global-portal:1116": "update-global-portal-1117"
   },
   "reviewed": {
+    "global-portal:1232": {
+      "title": "An Agnes Tachyon's Sparks for Science event is coming soon!",
+      "published": "2026-12-19",
+      "url": "https://umamusume.com/news/1232/",
+      "revision": "12295117d8bca4f7c762baa1e75ec78d4ffa6a7122caad093e658d6f67eca2dd",
+      "kind": "rejected",
+      "reason": "国际服例行因子研究活动预告，没有新增剧情或玩法。"
+    },
+    "global-portal:1233": {
+      "title": "Agnes Tachyon's Sparks for Science now available!",
+      "published": "2026-12-20",
+      "url": "https://umamusume.com/news/1233/",
+      "revision": "0bb448ffc68c4be3ab452befb9b0ff322df71363a4ccb67990a37b7fcbaec17f",
+      "kind": "rejected",
+      "reason": "国际服例行因子研究活动规则与奖励领取说明。"
+    },
+    "global-portal:1674": {
+      "title": "How inquiries will be handled during the end of the year",
+      "published": "2026-12-24",
+      "url": "https://umamusume.com/news/1674/",
+      "revision": "517354bebd59e1064a7584fc059b490e4fc6fe8b7b2c16c0c45da2216ab81642",
+      "kind": "rejected",
+      "reason": "国际服年末客服回复时间说明。"
+    },
     "anime-season-one:20180331-03": {
       "title": "「マチ★アソビ vol.20」参戦決定！",
       "published": "2018-03-31",

@@ -20,6 +20,10 @@ function numericFacts(value) {
 
 function restoreDateBoundaries(source, translated) {
   let candidate = String(translated || '');
+  // A list marker followed by a date can otherwise look like a decimal.
+  const list = String(source || '').match(/^(\d+)\.\s+((?:\d{4}\/)?\d{1,2}\/\d{1,2})\s+\d{1,2}:\d{2}/);
+  if (list && candidate.startsWith(list[1] + '.' + list[2]))
+    candidate = list[1] + '. ' + candidate.slice(list[1].length + 1);
   // Restore only a date/time boundary explicitly present in the source.
   // Baidu can join "11/6 12:00" as "11/612:00"; guessing the split
   // from the translated digits alone can instead read it as "11/61 2:00".
@@ -75,7 +79,7 @@ function bounds(value) {
     const after = text.slice(match.index + match[0].length).replace(/^\s*(?:万円|万日元|日元|円|元|個|个|頭|匹|人|名|回|次|歳|岁|%|件|枚|张)?\s*/, '');
     if (/(?:最多|最大|上限(?:为)?|不超过)\s*$/.test(before) || /^以下/.test(after)) facts.push('max:' + match[0]);
     if (/(?:至少|最少|最低|不低于)\s*$/.test(before) || /^以上/.test(after)) facts.push('min:' + match[0]);
-    if (/(?:约|約|大约|大概)\s*$/.test(before) || /^(?:程度|左右|頃)/.test(after)) facts.push('approx:' + match[0]);
+    if (/(?:约|約|大约|大概)\s*$/.test(before) || /^(?:程度|左右|頃|ごろ)/.test(after)) facts.push('approx:' + match[0]);
   }
   return facts.join('|');
 }
@@ -98,8 +102,14 @@ function translationFactsMatch(source, translated) {
   if (bounds(source) !== bounds(candidate)) return false;
   if (percentageChanges(source) !== percentageChanges(candidate)) return false;
   if (!/\d|[千万萬億亿]|ZXQNAME/i.test(visible(source))) return true;
-  const signature = value => quantitativeTerms.flatMap(([pattern, kind]) =>
-    Array.from(visible(value).matchAll(pattern), () => kind)).sort().join('|');
+  // 下記 is often translated as 以下 introducing a list. Keep actual
+  // limits, including those following a protected value, in the signature.
+  const signature = value => {
+    let text = visible(value);
+    if (/下記/.test(source)) text = text.replace(/(?<![\dA-Za-z★个次人枚张名元])以下(?=问题|内容|更新|情况|商品|道具|对象|赛马娘|ZXQNAME)/g, '下記');
+    return quantitativeTerms.flatMap(([pattern, kind]) =>
+      Array.from(text.matchAll(pattern), () => kind)).sort().join('|');
+  };
   return signature(source) === signature(candidate);
 }
 function starFactsMatch(source, translated) {

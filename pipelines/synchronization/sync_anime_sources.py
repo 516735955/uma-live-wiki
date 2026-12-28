@@ -26,6 +26,7 @@ from pipelines.shared.anime_web import episode_records, work_metadata
 from pipelines.localization.anime_credit_text import staff_text_rows, entity_kind, affiliated_person
 
 DATA = ROOT / 'data/sources/anime'
+VOICE_ONLY_ROLES = {'ナレーション': ('narration', '旁白'), 'ユキトンマーチャン': ('yukiton-machan', '雪雕真弓快车')}
 
 
 def normalized(value):
@@ -248,13 +249,21 @@ def publish_episode(row, documents, characters, voices, *, save_image=write_cove
             signature = BeautifulSoup(cast.get('title', ''), 'html.parser').get_text('', strip=True)
             actor = BeautifulSoup(cast.get('name', ''), 'html.parser').get_text('', strip=True)
             character, voice = characters.get(person_name_key(signature)), voices.get(person_name_key(actor))
-            if not character or not voice:
+            voice_role = VOICE_ONLY_ROLES.get(signature) if not character else None
+            if not voice or not (character or voice_role):
                 continue
+            # A performer can have a regular character and a separate voice-only
+            # credit in the same episode. Keep the published role on the latter.
+            target = character['id'] if character else voice['id']
             relations = documents['relations']['relations']
-            if any(item['source_id'] == uid and item.get('relation_type') == 'credited_cast' and item.get('target_id') == character['id'] and item.get('voice_actor_id') == voice['id'] for item in relations):
+            if any(item['source_id'] == uid and item.get('relation_type') == 'credited_cast'
+                   and item.get('target_id') == target and item.get('voice_actor_id') == voice['id']
+                   and (character or item.get('signature') == signature) for item in relations):
                 continue
-            relations.append({'id': f"{uid}-auto-cast-{character['id']}-{voice['id']}", 'source_type': 'anime_unit', 'source_id': uid,
-                'relation_type': 'credited_cast', 'target_type': 'character', 'target_id': character['id'],
+            role_id = target if character else voice_role[0]
+            relations.append({'id': f"{uid}-auto-cast-{role_id}-{voice['id']}", 'source_type': 'anime_unit', 'source_id': uid,
+                'relation_type': 'credited_cast', 'target_type': 'character' if character else 'voice_actor', 'target_id': target,
+                **({'label': voice_role[1], 'role_name': voice_role[1]} if voice_role else {}),
                 'voice_actor_id': voice['id'], 'signature': signature, 'display_order': order, 'evidence_refs': [evidence]})
     if checked.get('staff_status') == 'complete':
         return

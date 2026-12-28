@@ -13,6 +13,13 @@ SPEC.loader.exec_module(SYNC)
 
 
 class MusicMetadataSyncTest(unittest.TestCase):
+    def test_overdue_timeouts_progress_without_starving_unchecked_metadata(self):
+        from pipelines.music_pipeline.cli import metadata_batch
+        rows = [(str(i), {}) for i in range(12)]
+        result = metadata_batch(rows, {'7', '8', '9', '10'}, 6)
+        self.assertEqual([row[0] for row in result], ['7', '8', '9', '0', '1', '2'])
+        self.assertEqual(metadata_batch(rows, {'0', '2'}, 4), [rows[i] for i in (0, 2, 1, 3)])
+
     def test_split_refrain_uses_first_real_timestamp_and_retains_repeat_order(self):
         from pipelines.music_pipeline.lyrics import align_provider_lines
         source = [{"text": text, "start_ms": index * 1500}

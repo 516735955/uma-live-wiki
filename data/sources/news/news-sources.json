@@ -75,7 +75,7 @@
       "id": "cygames-press",
       "name": "Cygames 官方发布",
       "adapter": "prtimes",
-      "url": "https://prtimes.jp/api/company_content.php/companies/5593/press_releases",
+      "url": "https://prtimes.com/api/company_content.php/companies/5593/press_releases",
       "interval_minutes": 60,
       "detail_budget": 12
     },

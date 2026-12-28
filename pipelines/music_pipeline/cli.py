@@ -64,6 +64,17 @@ def repair_lyrics(version_id, result, lyrics, timings):
     return True
 
 
+def metadata_batch(candidates, deferred, limit):
+    """Reserve up to half the batch for overdue retries, keeping the rest in age order."""
+    if limit <= 0:
+        return []
+    if not deferred:
+        return candidates[:limit]
+    retry = [row for row in candidates if row[0] in deferred][:limit // 2]
+    reserved = {row[0] for row in retry}
+    return retry + [row for row in candidates if row[0] not in reserved][:limit - len(retry)]
+
+
 def lyrimuse_engine_status(binary=None):
     """Return a small persisted health record for the optional engine."""
     return {
@@ -414,13 +425,17 @@ def main(argv: list[str] | None = None) -> int:
             # refreshes always bypass the cooldown.
             if not args.recheck_missing and version_id not in refresh:
                 checked_at = float(previous.get("checked_at") or 0)
-                if checked_at and now - checked_at < 6 * 60 * 60:
+                cooldown = 3600 if version_id in deferred else 6 * 3600
+                if checked_at and now - checked_at < cooldown:
                     continue
             candidates.append((version_id, recording))
         candidates.sort(key=lambda item: (item[0] not in refresh,
                          (source_results.get("lyrimuse:" + item[0]) or {}).get("checked_at", 0)))
         if args.limit:
-            candidates = candidates[:max(0, args.limit if args.lyrimuse_only else min(6, args.limit))]
+            if args.lyrimuse_only or refresh or args.recheck_missing:
+                candidates = candidates[:max(0, args.limit if args.lyrimuse_only else min(6, args.limit))]
+            else:
+                candidates = metadata_batch(candidates, deferred, min(6, args.limit))
         engine = args.lyrimuse_bin or None
         source_results["lyrimuse:engine"] = lyrimuse_engine_status(engine)
         if source_results["lyrimuse:engine"]["status"] != "available":
@@ -433,6 +448,7 @@ def main(argv: list[str] | None = None) -> int:
                     pipeline_lyrimuse.search,
                     recording,
                     binary=engine,
+                    timeout=75 if version_id in deferred else 35,
                     expected_lines=pipeline_lyrics.lyric_document_lines(lyrics, version_id),
                 ): version_id
                 for version_id, recording in candidates

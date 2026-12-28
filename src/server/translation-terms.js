@@ -17,6 +17,7 @@ function loadTerms(root, options = {}) {
   const names = new Map([
     ['ウマ娘 プリティーダービー', '赛马娘 Pretty Derby'],
     ['ウマ娘', '赛马娘'],
+    ['ユキトンマーチャン', '雪雕真弓快车'],
     ['ぱかチューブっ！', 'PakaTube'],
     ['ぱかチューブっ!', 'PakaTube'],
     ['レジェンドレース', '传奇赛事'],
@@ -89,7 +90,7 @@ function createTerms(terms) {
   const facts = '(?:\\d{4}/)?\\d{1,2}/\\d{1,2}\\s+\\d{1,2}:\\d{2}|[+-]?\\d+(?:[,./:]\\d+)*';
   const namesAndUrls = new RegExp('https?:\\/\\/[^\\s<>"“”「」（）()，。]+|\\d+(?:st|nd|rd|th) EVENT\\b|' + pattern.source, 'g');
   const protectedPattern = new RegExp(namesAndUrls.source + '|' + facts, 'g');
-  const revision = crypto.createHash('sha256').update('editorial-date-v7:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
+  const revision = crypto.createHash('sha256').update('editorial-date-v8:' + JSON.stringify(terms)).digest('hex').slice(0, 12);
   const weekdays = { 月: '一', 火: '二', 水: '三', 木: '四', 金: '五', 土: '六', 日: '日' };
   function formatDates(value) {
     return value.replace(/(\d{1,2}\s*月\s*\d{1,2}\s*日|\d{1,2}\/\d{1,2})\s*[（(]([月火水木金土日])(?:曜日)?[）)]/g,
@@ -103,6 +104,12 @@ function createTerms(terms) {
   return {
     revision,
     localJapanese(source) {
+      const episode = source.match(/^第(\d+)話$/u);
+      if (episode) return '第' + episode[1] + '话';
+      const added = source.match(/^【((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})追記】$/u);
+      if (added) return '【' + added[1] + '补充】';
+      const opened = source.match(/^((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})から、「ピックアップ プリティーダービーガチャ」と「ピックアップ サポートカードガチャ」が開催しました。$/u);
+      if (opened) return opened[1] + '起，“精选育成赛马娘招募”和“精选支援卡招募”正式开启。';
       const winner = source.match(/^(・?)当選は、お一人様(\d+)回限りです。$/u);
       if (winner) return winner[1] + '每人中奖仅限' + winner[2] + '次。';
       const pickup = source.match(/^((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})から、「ピックアップ プリティーダービーガチャ」と「ピックアップ サポートカードガチャ」の開催が決定しました。$/u);

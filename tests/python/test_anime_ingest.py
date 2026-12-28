@@ -212,6 +212,20 @@ class AnimeIngestTests(unittest.TestCase):
         self.assertEqual(anime_credit_text.entity_kind({'title':'制作協力','@type':'Person'},'個人',set(),set()),'person')
         self.assertEqual(anime_credit_text.entity_kind({'title':'原作'},'既知の作者',{'既知の作者'},set()),'person')
 
+    def test_official_cast_keeps_two_roles_for_the_same_performer(self):
+        documents = {'works': {'works': [{'id': 'work'}]}, 'relations': {'relations': []},
+                     'units': {'series': [{'work_id': 'work', 'released_count': 1}]},
+                     'ending_credits': {'episodes': []}, 'source_registry': {'sources': []},
+                     'staff': {'credits': []}, 'people': {'people': []}}
+        row = {'work_id': 'work', 'number': 1, 'title_ja': '第一話', 'source_url': 'https://example.test/1',
+               'cast': [{'title': name, 'name': '井上ほの花'} for name in ('アストンマーチャン', 'ユキトンマーチャン', '未確認')]}
+        for _ in range(2):
+            source.publish_episode(row, documents, {source.person_name_key('アストンマーチャン'): {'id': 'astonmachan'}},
+                                   {source.person_name_key('井上ほの花'): {'id': 'va-0016'}})
+        cast = documents['relations']['relations']
+        self.assertEqual([r['target_id'] for r in cast], ['astonmachan', 'va-0016'])
+        self.assertEqual(cast[1]['role_name'], '雪雕真弓快车')
+
     def test_refresh_resolves_parenthesized_staff_affiliation_without_duplicate_credit(self):
         previous = {'work_id': 'work', 'unit_id': 'work-e01', 'role': '音楽', 'name': '田山里奈(イマジン)',
                     'auto_source': True, 'entity_type': 'unresolved'}

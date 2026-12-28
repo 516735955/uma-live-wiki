@@ -202,6 +202,12 @@ def candidate(source, key, title, url, published, **extra):
     return Candidate(source['id'], str(key), clean(title), canonical_url(url), iso_day(published), **extra)
 
 
+def prtimes_url(url):
+    # Older archived rows and absolute publisher links predate the domain move.
+    prefix = 'https://prtimes.jp/main/html/rd/p/'
+    return 'https://prtimes.com/main/html/rd/p/' + url[len(prefix):] if url.startswith(prefix) else url
+
+
 def prtimes_page(body, source, offset):
     response = json.loads(body)
     data = response.get('data')
@@ -213,8 +219,8 @@ def prtimes_page(body, source, offset):
         raise ValueError('PR TIMES publisher page ended before its reported total')
     rows = []
     for item in items:
-        url = urljoin(source['url'], item['url'])
-        if urlsplit(url).hostname != urlsplit(source['url']).hostname:
+        url = prtimes_url(urljoin(source['url'], item['url']))
+        if urlsplit(url).netloc != urlsplit(source['url']).netloc:
             raise ValueError('Unexpected PR TIMES publisher link')
         rows.append(candidate(source, item['id'], item['title'], url, item['release_comple_date']))
     return rows, offset + len(items) < total
@@ -565,6 +571,11 @@ def global_pages(source, fetch, previous, since):
     return list(found.values()), {}
 
 
+def prtimes_detail(row, source, fetch):
+    body, _ = fetch(prtimes_url(row.url))
+    return press_detail(body, row, source)
+
+
 def html_detail(read):
     def load(row, source, fetch):
         body, _ = fetch(row.url)
@@ -573,7 +584,7 @@ def html_detail(read):
 
 
 ADAPTERS = {
-    'prtimes': Adapter(prtimes_pages, html_detail(press_detail)),
+    'prtimes': Adapter(prtimes_pages, prtimes_detail),
     'magazine': Adapter(magazine_pages, magazine_detail),
     'radio': Adapter(radio_pages, radio_detail),
     'film': Adapter(single_page(film)),

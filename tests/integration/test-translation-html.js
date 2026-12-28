@@ -11,6 +11,15 @@ const { splitHtmlText } = require('../../src/shared/html-text.js');
 
 async function main() {
   const { translationFactsMatch } = require('../../src/server/translation-facts.js');
+  assert(translationFactsMatch('4. 12/28 12:00より前', '4.12/2812:00之前'));
+  assert(!translationFactsMatch('4. 12/28 12:00より前', '4.12/2812:01之前'));
+  assert(translationFactsMatch('12/28 12:00ごろに下記アップデート', '12/28 12:00左右实施以下更新'));
+  assert(!translationFactsMatch('下記の2個以下', '以下商品至少2个'));
+  assert(!translationFactsMatch('下記の2個以下', '以下商品2个'));
+  const local = createTerms([]);
+  assert.equal(local.localJapanese('第13話'), '第13话');
+  assert.equal(local.localJapanese('【12/28 15:00追記】'), '【12/28 15:00补充】');
+  assert.equal(local.localJapanese('第13話は延期'), '');
   assert(translationFactsMatch('【11/6 18:40追記】', '【11/618:40补充】'), 'a source date/time boundary survives omitted whitespace');
   assert(!translationFactsMatch('【11/6 18:40追記】', '【11/618:41补充】'), 'changed minutes are still rejected');
   assert(!translationFactsMatch('11/6 12:00', '11/61 2:00'), 'a different date and hour are not accepted');
