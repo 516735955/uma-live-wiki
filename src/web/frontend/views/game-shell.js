@@ -1,5 +1,8 @@
 // The two games supply their own rules, media and commands. Keep one layout
 // and one navigation order for pointer, keyboard and native clients.
+import { isIdentify } from '/src/web/frontend/battle/game-mode.js';
+import { IdentifyMark } from '../identify/glyph.js';
+
 export function tabShift(tabs, next, previous) {
   return Math.sign(tabs.indexOf(next) - tabs.indexOf(previous));
 }
@@ -8,7 +11,8 @@ export function setGameTheme(theme, next, remember = false) {
   theme.value = next;
   document.documentElement.dataset.theme = next;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content',
-    next === 'dark' ? '#060b18' : '#f3f5fa');
+    isIdentify ? (next === 'dark' ? '#0b171b' : '#f6f9f6')
+      : (next === 'dark' ? '#060b18' : '#f3f5fa'));
   if (remember) try { localStorage.setItem('uma.battle.theme', next); } catch {}
 }
 
@@ -61,11 +65,14 @@ const GameShell = {
 };
 
 const GameLobby = {
+  components: { IdentifyMark },
   props: ['title', 'hasStage', 'name'],
+  setup: () => ({ isIdentify }),
   template: `
     <section class="bg-lobby-grid" :class="{ 'no-stage': !hasStage }">
       <div class="bg-title-lockup">
-        <i class="bg-beat-mark beat-symbol" aria-hidden="true"></i>
+        <identify-mark v-if="isIdentify" class="bg-beat-mark"/>
+        <i v-else class="bg-beat-mark beat-symbol" aria-hidden="true"></i>
         <h1 class="bg-lobby-title">托雷纳<span>{{title}}</span></h1>
       </div>
       <div class="bg-console-card"><slot/></div>

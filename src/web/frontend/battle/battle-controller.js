@@ -1,5 +1,4 @@
-import { groups as identifyGroups } from '../identify/rules.js';
-import { isIdentify, gameName, identifyLabel, identifyTypes, timeLabel } from './game-mode.js';
+import { isIdentify, gameName, identifyLabel, identifyGroups, identifyTypes, identifyTimeLimits, identifyDefaultTimeLimit } from './game-mode.js';
 import { androidDownload, appleMobile, mobileBrowser, claimInstallNotice } from '/src/shared/tracen-install.js';
 import { device, external } from '/src/battle/client/device.js';
 import { returnFromLobby, setGameTheme, tabShift } from '../views/game-shell.js';
@@ -74,6 +73,7 @@ export function useBattleController(root) {
   const stageProgress = ref(12);
   const stageError = ref('');
   const busy = ref(false);
+  const closingSolo = ref(false);
   const errorMsg = ref('');
   const finishError = ref('');
 
@@ -130,7 +130,7 @@ export function useBattleController(root) {
 
   // Active solo round state
   const run = ref(null);
-  const soloTimeLimits = [10, 5, 2, 0];
+  const soloTimeLimits = computed(() => isIdentify ? identifyTimeLimits(activeMode.value) : [10, 5, 2, 0]);
   const practiceMode = computed(() => run.value ? run.value.config.timeLimit === 0 : soloCfg.timeLimit === 0);
   const soloHasOke = computed(() => run.value?.config?.mode === 'chara-solo' && Boolean(run.value?.question?.okeToken));
   const displayQuestion = ref(null); // stays populated during reveal so 4 choices stay in place!
@@ -145,6 +145,9 @@ export function useBattleController(root) {
   const lastReveal = ref(null);
   const remainingSec = ref(0);
   const totalAnswerSec = ref(10);
+  const historyLoading = ref(false);
+  let historyTicket = 0;
+  let historyTimer = 0;
   const listenProgress = ref(0);
   const audioLoading = ref(false);
   const soloCanAnswer = computed(() => !busy.value && ['listen', 'answer'].includes(phase.value) &&
@@ -172,6 +175,8 @@ export function useBattleController(root) {
 
   // Leaderboard
   const rankQuery = reactive({ mode: 'overall', play: 'standard', timeLimit: 10, answerMode: 'choice', count: 10, lives: 1 });
+  const rankTimeLimits = computed(() => isIdentify && rankQuery.mode !== 'overall'
+    ? identifyTimeLimits(rankQuery.mode).filter(Boolean) : [10, 5, 2]);
   const rankRows = ref([]);
   const rankBox = ref(null);
   const rankLoading = ref(false);
@@ -244,7 +249,10 @@ export function useBattleController(root) {
 
   // ---- Computed helpers ----
   const activeMode = computed(() => (track.value === 'song' ? 'song' : charaSource.value));
-  const identifyType = computed(() => (screen.value === 'room' && roomState.value?.config?.mode || activeMode.value).slice('identify-'.length));
+  const identifyType = computed({
+    get: () => (screen.value === 'room' && roomState.value?.config?.mode || activeMode.value).slice('identify-'.length),
+    set: type => setIdentifyType(type),
+  });
   function setIdentifyType(type) {
     if (!isIdentify || !identifyTypes.includes(type) || screen.value !== 'lobby') return;
     charaSource.value = 'identify-' + type;
@@ -255,6 +263,10 @@ export function useBattleController(root) {
     if (type === 'overall') rankQuery.mode = type;
     else if (identifyTypes.includes(type)) rankQuery.mode = 'identify-' + type;
   }
+  watch(() => rankQuery.mode, mode => {
+    if (isIdentify && mode !== 'overall' && !rankTimeLimits.value.includes(rankQuery.timeLimit))
+      rankQuery.timeLimit = identifyDefaultTimeLimit(mode);
+  }, { flush: 'sync' });
   const poolStats = computed(() => bootstrap.value?.pools || {});
   const activePoolCount = computed(() => {
     const mode = activeMode.value;
@@ -351,6 +363,29 @@ export function useBattleController(root) {
   const showInstall = ref(false);
   const phoneWeb = !device.installed && mobileBrowser();
   Vue.provide('battleBackPanels', localPanels);
+  const identifyDemo = ref(null);
+  const closeIdentifyDemo = () => { identifyDemo.value = null; };
+  async function openIdentifyDemo(type) {
+    if (!isIdentify) return;
+    identifyDemo.value = { type, loading:true };
+    const request = identifyDemo.value;
+    try { request.demo = await api.identifyExample(type); }
+    catch { request.error = true; }
+    finally { request.loading = false; }
+  }
+  watch(identifyDemo, (demo, _, cleanup) => {
+    if (!demo) return;
+    localPanels.add(closeIdentifyDemo);
+    cleanup(() => localPanels.delete(closeIdentifyDemo));
+  }, { flush:'sync' });
+  const loadAlbum = id => api.identifyAlbum(id);
+  const loadExample = (type, id) => api.identifyExample(type, id);
+  const discoveries = computed(() => {
+    if (!userIdentity.value.account_id) return {};
+    if (profile.discoveries) return profile.discoveries;
+    const boot = bootstrap.value;
+    return boot?.identity?.account_id === userIdentity.value.account_id ? boot.discoveries || {} : {};
+  });
   const joinPanel = computed(() => screen.value === 'lobby' && tab.value === 'multi' &&
     multiPanel.value === 'join' && matchMedia('(max-width:820px)').matches);
   const hasPanel = computed(() => Boolean(showInstall.value || localPanels.size || player.panel || player.picture ||
@@ -462,7 +497,10 @@ export function useBattleController(root) {
       try {
         const saved = JSON.parse(localStorage.getItem(key()) || '{}');
         for (const [field, allowed] of Object.entries(fields)) {
-          state[field] = allowed.includes(saved?.[field]) ? saved[field] : defaults[field];
+          const values = Vue.unref(allowed);
+          const fallback = isIdentify && field === 'timeLimit'
+            ? identifyDefaultTimeLimit(activeMode.value, group === 'multi') : defaults[field];
+          state[field] = values.includes(saved?.[field]) ? saved[field] : fallback;
         }
         if (group === 'solo' && state.play === 'race' && activeMode.value !== 'chara-solo') state.play = 'standard';
       } catch {
@@ -489,6 +527,9 @@ export function useBattleController(root) {
     try { localStorage.setItem('uma.battle.listed', String(value)); } catch {}
   }, {flush:'sync'});
   preferences('multi', roomCreate, {...common, timeLimit:roomTimeLimits, capacity:[2,3,4]});
+  watch(soloTimeLimits, limits => {
+    if (!limits.includes(soloCfg.timeLimit)) soloCfg.timeLimit = identifyDefaultTimeLimit(activeMode.value);
+  }, { immediate: true, flush: 'sync' });
 
   const splitClock = computed(() => {
     const room = screen.value === 'room';
@@ -515,8 +556,8 @@ export function useBattleController(root) {
     if (!isIdentify || !bootstrap.value) return null;
     if (lineSearch.value) return lineSearch.value;
     const mode = screen.value === 'room' ? roomState.value?.config?.mode : activeMode.value;
-    const roles = (poolStats.value[mode]?.answers || []).map(({id}) => charInfo(id)).filter(Boolean);
-    return createSelectionSearch(roles.map(({id, zh, ja, en, av, main}) => ({id, zh, ja, en, av, main})));
+    const roles = (poolStats.value[mode]?.answers || []).map(({ id }) => charInfo(id)).filter(Boolean);
+    return createSelectionSearch(roles.map(({ id, zh, ja, en, av, main }) => ({ id, zh, ja, en, av, main })));
   });
   const blindCandidates = computed(() => {
     const indexes = blindIndexes.value;
@@ -546,6 +587,7 @@ export function useBattleController(root) {
     const describe = (id, label) => {
       const phrase = result?.detail?.type === 'reverse' && result.detail.lines?.find(line => line.id === id);
       if (phrase) return {id, label:phrase.zh || phrase.ja, sub:charName(phrase.characterId)};
+      if (isIdentify && /^line-/.test(id)) return {id, label:player.answerLabel(id,result)};
       const meta = album ? songInfo(id) : charInfo(id);
       return { id, album, label:gameText(label || (album ? meta?.title : charName(id)) || id),
         image:pictures.attrs(album ? meta?.cover : meta?.av, album ? null : id), sub:gameText(album ? meta?.zh : isIdentify ? meta?.ja : meta?.cv_zh) };
@@ -605,7 +647,7 @@ export function useBattleController(root) {
       const cur = row.correct ? acc.cur + 1 : 0;
       return { cur, max: Math.max(acc.max, cur) };
     }, { cur: 0, max: 0 }).max;
-    const maxSec = Math.max(timeLabel(cfg), ...roundHistory.value.map(r => (r.elapsedMs || 0) / 1000));
+    const maxSec = Math.max(cfg.timeLimit, ...roundHistory.value.map(r => (r.elapsedMs || 0) / 1000));
     return {
       config: cfg,
       title: `${modeLabel} ${playLabel}`,
@@ -822,7 +864,7 @@ export function useBattleController(root) {
         await syncPetMount();
         if (phase.value === 'reveal' && lastReveal.value) {
           const res = lastReveal.value;
-          const ids = res.detail?.answer ? [res.detail.answer] : activeMode.value === 'song' ? res.detail?.characters?.map(c => c.character_id) : res.expected?.map(e => e.id);
+          const ids = res.detail?.answer ? [res.detail.answer].flat() : activeMode.value === 'song' ? res.detail?.characters?.map(c => c.character_id) : res.expected?.map(e => e.id);
           if (ids?.length) await revealActors(ids, res.correct ? 'starry' : 'dizzy', res.correct ? 1 : 2);
         }
       }
@@ -853,8 +895,8 @@ export function useBattleController(root) {
     const round = room?.roundHistory?.find(row => row.round === n);
     const own = room?.personalReviews?.[n];
     if (!round || !own) return round;
-    return { ...round, answers:own.answers, correct:own.correct, timedOut:own.timedOut,
-      detail:{...round.detail, alternatives:own.alternatives, lines:own.lines || round.detail?.lines} };
+    return { ...round, answers:own.answers, correct:own.correct, timedOut:own.timedOut, rejection:own.rejection, stage:own.stage,
+      detail:{...round.detail, alternatives:own.alternatives, lines:own.lines || round.detail?.lines, pairResults:own.pairResults} };
   });
 
   async function trainMode(index) {
@@ -1341,14 +1383,14 @@ export function useBattleController(root) {
   }
 
   function setSoloTimeLimit(seconds) {
-    if (!soloTimeLimits.includes(seconds)) return false;
+    if (!soloTimeLimits.value.includes(seconds)) return false;
     soloCfg.timeLimit = seconds;
     return true;
   }
 
   let startTicket = 0;
   async function startSoloGame() {
-    if (busy.value || soloRecovery.value || soloNotice.value || loading.value) return;
+    if (busy.value || closingSolo.value || soloRecovery.value || soloNotice.value || loading.value) return;
     const origin = screen.value;
     if (origin !== 'lobby' && origin !== 'result') return;
     const previousRelease = api.sessionRelease;
@@ -1421,6 +1463,77 @@ export function useBattleController(root) {
     const state = await api.soloState(round.runId);
     if (sameRound(question, state.question)) Object.assign(question, state.question);
     return state;
+  }
+
+  const historyClue = computed(() => {
+    const question = screen.value === 'room' ? roomState.value?.question || roomState.value?.submittedQuestion : displayQuestion.value;
+    return question?.clue?.type === 'history' ? question.clue : null;
+  });
+  const historyCount = computed(() => historyClue.value?.clues.length || 0);
+  const historyHint = computed(() => {
+    const clue = historyClue.value;
+    if (!clue) return '';
+    return '线索 ' + historyCount.value + ' / ' + clue.clueCount + (clue.stepMs ? ' · 速度奖励' : '');
+  });
+  const historyScore = computed(() => {
+    const clue = historyClue.value;
+    if (!clue?.stepMs) return;
+    const remaining = screen.value === 'room' ? roomRemainingSec.value : remainingSec.value;
+    const fraction = Math.min(1, remaining * 1000 / (clue.stepMs * clue.clueCount));
+    return Math.round(69 * (.6 * (clue.clueCount - historyCount.value) / (clue.clueCount - 1) + .4 * fraction));
+  });
+
+  function clearHistoryClues() {
+    clearTimeout(historyTimer);
+    historyTicket++;
+    historyLoading.value = false;
+  }
+
+  function scheduleHistoryClue(retry = false) {
+    const clue = historyClue.value;
+    if (!clue?.stepMs || historyCount.value >= clue.clueCount) return;
+    // Schedule against the round clock so a slow response cannot delay later steps.
+    const delay = roundStartedAt + historyCount.value * clue.stepMs - performance.now();
+    historyTimer = window.setTimeout(nextHistoryClue, retry ? 450 : Math.max(100, delay + 25));
+  }
+
+  async function nextHistoryClue() {
+    const question = displayQuestion.value;
+    if (screen.value !== 'arena' || phase.value !== 'answer' || historyLoading.value ||
+        question?.clue?.type !== 'history' || !run.value?.runId || historyCount.value >= question.clue.clueCount) return;
+    const ticket = ++historyTicket;
+    historyLoading.value = true;
+    try {
+      const result = await api.identifyClue({
+        runId:run.value.runId, questionId:question.questionId, roundNonce:question.roundNonce,
+        ...(run.value.practice ? { next:1 } : {}),
+      });
+      if (ticket !== historyTicket || result.questionId !== question.questionId || result.roundNonce !== question.roundNonce) return;
+      if (result.clue.clues.length > historyCount.value) question.clue = result.clue;
+      scheduleHistoryClue();
+    } catch (error) {
+      if (ticket !== historyTicket || error.code === 'stale_round') return;
+      if (run.value.practice) showToast('线索加载失败，请重试');
+      else scheduleHistoryClue(true);
+    } finally {
+      if (ticket === historyTicket) historyLoading.value = false;
+    }
+  }
+
+  function searchIdentify(query) {
+    return (identifySearch.value?.(query) || []).map(({row}) => ({id:row.id, label:row.zh || row.ja, av:row.av}));
+  }
+
+  function matchElapsedMs() { return screen.value === 'room' ? roomCtrl.elapsedMs() : soloElapsedMs(); }
+  function submitMatch(ids, pressedMs) {
+    if (!isIdentify || identifyType.value !== 'match' || !Array.isArray(ids) || ids.length !== 3 || new Set(ids).size !== 3) return false;
+    const elapsed = pressedMs ?? matchElapsedMs();
+    if (screen.value === 'room') {
+      submitRoomAnswer(ids, elapsed);
+    } else {
+      submitSoloAnswer(ids, elapsed);
+    }
+    return true;
   }
 
   async function playCurrentQuestion(question, config, replacements = 0) {
@@ -1593,6 +1706,7 @@ export function useBattleController(root) {
     }
 
     roundStartedAt = resumedAt ?? playbackStartedAt ?? performance.now();
+    if (isIdentify && question.clue?.type === 'history') scheduleHistoryClue();
     remainingSec.value = Math.max(0, answerSec - Math.max(0, performance.now() - roundStartedAt) / 1000);
     const submitAtMs = answerMs;
     const next = run.value.nextPrefetch;
@@ -1718,6 +1832,7 @@ export function useBattleController(root) {
 
   function toggleOption(optionId, pressedMs) {
     if (!soloCanAnswer.value) return;
+    if (isIdentify && identifyType.value === 'match') return;
     const need = displayQuestion.value?.answerCount || 1;
     if (need === 1) {
       selectedIds.value = [optionId];
@@ -1776,6 +1891,7 @@ export function useBattleController(root) {
 
   function onBlindKeydown(e) {
     if (e.isComposing || e.keyCode === 229 || e.repeat) return;
+    if (isIdentify && identifyType.value === 'match') return;
     const list = blindCandidates.value;
     if (e.key === 'Escape') { blindOpen.value = false; return; }
     if (e.key === 'ArrowDown' && list.length) {
@@ -1917,7 +2033,7 @@ export function useBattleController(root) {
 
 
       // Morph 3D companion smoothly to answered Uma character
-      const revealedIds = res.detail?.answer ? [res.detail.answer] : data.config.mode !== 'song'
+      const revealedIds = res.detail?.answer ? [res.detail.answer].flat() : data.config.mode !== 'song'
         ? (res.expected || []).map(item => item.id)
         : (res.detail?.characters || []).map(ch => ch.character_id);
       // Release bandwidth for the following clip as soon as the answer is known.
@@ -2054,6 +2170,7 @@ export function useBattleController(root) {
     playingCompareId.value = '';
     if (abandon && abandoned?.status === 'running') {
       const release = api.sessionRelease;
+      closingSolo.value = isIdentify;
       try {
         await api.finishSolo({ runId: abandoned.runId, abandon: true }, release);
         clearReleaseHint(release);
@@ -2064,6 +2181,8 @@ export function useBattleController(root) {
           await restoreFailedExit(abandoned);
           return false;
         }
+      } finally {
+        closingSolo.value = false;
       }
     }
     syncPetMount(lobbyCompanion.value);
@@ -2211,6 +2330,7 @@ export function useBattleController(root) {
     clearTimeout(burstTimer);
     clearTimeout(finishTimer);
     clearTimeout(warmTimer);
+    clearHistoryClues();
   }
 
   function onGlobalPointerDown(e) {
@@ -2275,6 +2395,7 @@ export function useBattleController(root) {
       }
       if (roomFinishIntro.value) return skipRoomFinish();
     }
+    if (isIdentify && identifyType.value === 'match') return;
     if (!isIdentify && arena && e.key.toLowerCase() === 'r' && soloCanAnswer.value) return replayQuestionAudio();
     const options = room ? roomReveal.value?.options ?? (roomLive.value && room.question?.options) :
       arena && phase.value !== 'prepare' && displayQuestion.value?.options;
@@ -2342,7 +2463,8 @@ export function useBattleController(root) {
   if (device.android) {
     let interrupted = false;
     const syncDevice = () => device.post('match', ['room','arena'].includes(screen.value) ? 'active' : 'idle');
-    const paintEdge = () => device.post('edge', theme.value === 'dark' ? '#0c1426' : '#f3f5fa');
+    const paintEdge = () => device.post('edge', isIdentify ? (theme.value === 'dark' ? '#0b171b' : '#f6f9f6')
+      : theme.value === 'dark' ? '#0c1426' : '#f3f5fa');
     watch(theme, paintEdge);
     watch(screen, next => {
       syncDevice();
@@ -2484,14 +2606,15 @@ export function useBattleController(root) {
   }
   watch([tab, needsLayer, () => roomState.value?.code], syncBattleHistory, { flush:'post' });
   return {
-    isIdentify, gameName, identifyType, identifyLabel, timeLabel, setIdentifyType, setRankMode, cluePicture,
+    isIdentify, gameName, identifyType, identifyLabel, setRankMode, cluePicture,
+    identifyDemo, openIdentifyDemo, closeIdentifyDemo, discoveries, loadAlbum, loadExample,
     choose, picture: pictures.attrs, retryPictures, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,
     device, player, phoneWeb, showInstall, appleMobile, installURL:androidDownload, roomAvatar, roomAnswerArt, outfits, selectedOutfit, dress, rankFiltersOpen, multiPanel,
     hasStage: computed(() => !stageError.value && (screen.value === 'lobby' ? outfits(lobbyCompanion.value).length > 0 : modelCatalog.value.length > 0)),
     preloadCharacter: id => petStage?.preload(petSpecFor(id)?.modelUrl),
-    splitClock, viewportHeight, theme, tab, tabDirection, screen, track, charaSource, showFormula, toast, loading, busy, errorMsg, finishError,
+    splitClock, viewportHeight, theme, tab, tabDirection, screen, track, charaSource, showFormula, toast, loading, busy, closingSolo, errorMsg, finishError,
     profile, userIdentity, soloCfg, loadVoiceSummary, soloTimeLimits, setSoloTimeLimit, practiceMode, activeMode, activePoolCount,
     achievementList, unlockedAchievements, highestRankLevel, activePetInfo, stageProgress, stageError, enterStage, lobbyCompanion, greetCompanion, trophyReady, race,
     run, soloHasOke, displayQuestion, phase, selectedIds, blindQuery, blindCursor, blindOpen, blindShake, blindCandidates, blindInputEl, blindResult,
@@ -2504,6 +2627,7 @@ export function useBattleController(root) {
     roomCreate, nicknameDraft, guestFavoriteDraft, nicknameError, nicknamePrompt, savingNickname, rankQuery, rankRows, rankLoading, rankError, roomReady,
     lobbyPetEl, arenaPetEl, trophyStageEl, vizCanvasEl,
     rankIconFor, charInfo, charName, songInfo, voiceCatLabel, formatLyric, optionStateClass, compareTokens,
+    historyCount, historyScore, historyHint, nextHistoryClue, historyLoading, submitMatch, matchElapsedMs, searchIdentify, rankTimeLimits,
     toggleTheme, toggleOkeMix, startSoloGame, replayQuestionAudio, playCompareToken, replayRound,
     toggleOption, beginBlindPress, moveBlindPress, cancelBlindPress, finishBlindPress, pickBlindCandidate, onBlindKeydown, advanceNextSoloRound, exitSoloGame,
     roomSeats, raceRows, roomHasModels, finalists, finalizeSoloRun, showFinishedResult,

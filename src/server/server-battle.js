@@ -4,7 +4,7 @@ const { pipeline } = require('node:stream');
 const zlib = require('node:zlib');
 const { promisify } = require('node:util');
 const { createStore, configFrom, assetPath, assetTypes, fail } = require('../battle/server/battle-store.js');
-const { createGuard, createDeck, randomId } = require('../battle/server/battle-anti-cheat.js');
+const { createGuard, createDeck, randomId, scoringElapsed } = require('../battle/server/battle-anti-cheat.js');
 const { createRooms, nickname } = require('../battle/server/battle-rooms.js');
 const { listeningScore, publicAbility } = require('../web/frontend/battle/rating-and-achievements.js');
 const { sliceAudio, sendSlice } = require('../battle/server/battle-audio-slice.js');
@@ -20,6 +20,9 @@ const decompressBrotli = promisify(zlib.brotliDecompress);
 const runLifetime = 30 * 60_000;
 const recoveryLifetime = 24 * 60 * 60_000;
 const messages = {
+  image_not_ready: '题图尚未准备好，请稍后重试', image_unavailable: '题图暂不可用，请重试',
+  image_required: '请先加载本题图片', media_unavailable: '回看资源暂不可用',
+  invalid_character: '请选择有效角色', part_locked: '该部位尚未点亮', pool_too_small: '当前题库不足',
   media_not_ready: '音频尚未准备好，请稍后重试',
   storage_busy: '战绩保存繁忙，请稍后重试', sqlite_unavailable: '战绩存储暂不可用',
   invalid_config: '比赛设置无效', invalid_filters: '筛选条件无效', pool_unavailable: '当前题库不足',
@@ -165,7 +168,8 @@ function matchesTag(header, tag) {
 }
 
 function serveAsset(req, res, asset, onFirstByte, options = {}) {
-  if (!asset) fail(404, 'audio_unavailable');
+  const unavailable = options.unavailable || 'audio_unavailable';
+  if (!asset) fail(404, unavailable);
   const { file, size, type } = asset;
   const headers = { 'Content-Type': type, 'Cache-Control': options.cacheControl || 'private, no-store', 'Accept-Ranges': 'bytes',
     'X-Content-Type-Options': 'nosniff', 'Cross-Origin-Resource-Policy': 'same-origin' };
@@ -212,7 +216,7 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
       res.writeHead(200, headers);
       if (onFirstByte) onFirstByte();
       res.end(buffer);
-    }).catch(() => { if (!res.headersSent) json(res, 404, { error: 'audio_unavailable', message: messages.audio_unavailable }); });
+    }).catch(() => { if (!res.headersSent) json(res, 404, { error: unavailable, message: messages[unavailable] }); });
   }
   headers['Content-Length'] = end - start + 1;
   if (req.method === 'HEAD') {
@@ -224,7 +228,7 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
   source.once('error', () => {
     if (res.destroyed) return;
     if (res.headersSent) res.destroy();
-    else json(res, 404, { error: 'audio_unavailable', message: messages.audio_unavailable });
+    else json(res, 404, { error: unavailable, message: messages[unavailable] });
   });
   source.once('end', () => {
     if (source.bytesRead !== end - start + 1 && !res.destroyed) res.destroy();
@@ -238,13 +242,6 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
 }
 
 function createServiceInstance(options) {
-  const gameMessages = options.identify ? {
-    ...messages,
-    media_not_ready:'题目尚未准备好，请稍后重试',
-    invalid_audio_token:'题目已过期', expired_audio_token:'题目已过期',
-    audio_unavailable:'题目暂不可用', invalid_audio_track:'题目素材不存在',
-    audio_required:'题目未加载完成', media_unavailable:'题目素材暂不可用',
-  } : messages;
   const now = options.now ?? Date.now;
   const store = createStore(options.DATA_DIR, options);
   let club, identifyProvider;
@@ -318,6 +315,7 @@ function createServiceInstance(options) {
     const key = pauseKey(owner, run.practice);
     const payload = {
       progress, deck: deck.snapshot(), question: round.question, prefetch: prefetch?.question,
+      maxExposedStep: round.maxExposedStep,
       device: owner.key, issuedAt: round.issuedAt, anchors: [...round.anchors], renewals: round.renewals,
       replays: [...(replayRounds || [])].map(([id, r]) => [id, r.question, r.nonce]),
     };
@@ -344,7 +342,9 @@ function createServiceInstance(options) {
       run.deck = /^identify-[a-z0-9_-]+$/i.test(config.mode)
         ? provider().deck(config, saved.deck)
         : createDeck(store.pool(config), config, config.mode === 'song' ? [] : store.umaAnswers(), saved.deck);
-      run.round = guard.issue(saved.question, config, run.owner, run.played + 1, true);
+      // Older saved history questions exposed their entire clue list on issue.
+      const exposed = saved.maxExposedStep ?? (saved.question.clue?.clues?.length || 1) - 1;
+      run.round = guard.issue(saved.question, config, run.owner, run.played + 1, true, exposed);
       if (saved.issuedAt != null) guard.activate(run.round, saved.issuedAt);
       run.round.anchors = new Map(saved.anchors);
       run.round.renewals = saved.renewals;
@@ -428,6 +428,7 @@ function createServiceInstance(options) {
   }
 
   function runView(run) {
+    if (!run.done && run.config.mode === 'identify-history') guard.exposeClue(run.round);
     return {
       firstResult: run.firstResult, awards: run.awards, improvedRating: run.improvedRating,
       reason: run.ranked ? null : run.practice ? '练习模式' : !run.owner.accountId ? '游客对局' :
@@ -485,7 +486,7 @@ function createServiceInstance(options) {
       name: nickname(owner.account?.nickname || input.nickname), practice, ranked, touchedAt: now() };
     if (eligible && !ranked) run.reason = '开局过于频繁';
     if (eligible && !ranked) guard.flag(owner, 'multi_session_rate');
-    if (owner.accountId && !practice) run.beforeAwards = archive.honors(store.profile(owner.accountId));
+    if (owner.accountId && !practice) run.beforeAwards = archive.honors(store.profile(owner.accountId), options.identify);
     next(run);
     runs.set(run.id, run);
     trackRun(run, true);
@@ -521,8 +522,9 @@ function createServiceInstance(options) {
         run.history?.[input.roundNonce - 1]?.questionId === input.questionId) fail(409, 'stale_round');
     if (run.round.issuedAt === null || run.round.issuedAt > now()) fail(409, 'round_not_running');
     const { id, correct } = run.round.question;
-    if (options.identify && run.config.answerMode === 'blind' && input.answers?.length &&
-        !provider().validAnswer(run.round.question, input.answers[0])) fail(400, 'invalid_answers');
+    if (options.identify && run.config.answerMode === 'blind' &&
+        (!Array.isArray(input.answers) || !input.answers.every(id => provider().validAnswer(run.round.question, id))))
+      fail(400, 'invalid_answers');
     const result = guard.submit(run.round, input, owner, run, row => {
       if (!run.practice && !run.switched && owner.accountId && run.owner.accountId === owner.accountId && !row.rejection) {
         const started = performance.now();
@@ -537,6 +539,9 @@ function createServiceInstance(options) {
     run.elapsedMs += run.practice ? result.elapsedMs : Math.min(limitMs, result.elapsedMs);
     if (result.correct) {
       run.correct++;
+      if (run.config.mode === 'identify-history') {
+        run.scoringMs = (run.scoringMs ?? run.correctElapsedMs) + scoringElapsed(run.config, result.elapsedMs);
+      }
       run.correctElapsedMs += result.elapsedMs;
       run.streak = (run.streak || 0) + 1;
       run.longest = Math.max(run.longest || 0, run.streak);
@@ -544,7 +549,7 @@ function createServiceInstance(options) {
       run.streak = 0;
       if (run.lives !== null) run.lives--;
     }
-    run.score = run.practice ? run.correct * 500 : listeningScore(run.correct, run.correctElapsedMs, run.longest, limitMs);
+    run.score = run.practice ? run.correct * 500 : listeningScore(run.correct, run.scoringMs ?? run.correctElapsedMs, run.longest, limitMs);
     // A timing rejection affects scoring, but the listened round is already closed.
     const canReveal = !result.rejection || result.rejection === 'answer_late' || result.rejection === 'answer_too_fast';
     let revealedDetail;
@@ -565,7 +570,7 @@ function createServiceInstance(options) {
     run.lastResult = { questionId: id, roundNonce: run.round.nonce, ...result,
       ...(run.practice ? { playToEnd: true, startSec: run.round.question.startSec, durationSec: run.round.question.durationSec,
         ...(revealedDetail?.okeToken ? { okeToken: revealedDetail.okeToken } : {}) } : {}),
-      ...(result.rejection ? { message: gameMessages[result.rejection] } : {}),
+      ...(result.rejection ? { message: messages[result.rejection] } : {}),
       ...(canReveal ? { expected: correct, detail: revealedDetail, replayTokens } : {}) };
     if (!run.practice && !run.switched && owner.accountId) (run.clips ??= []).push(archive.clipFor(run.round.question, run.config.mode));
     (run.history ??= []).push({ ...run.lastResult, index: run.played, options: run.round.question.options?.map(({ id, label }) => ({ id, label })) });
@@ -712,6 +717,27 @@ function createServiceInstance(options) {
 
   let compactCatalog;
   let roomDirectory;
+  function collectionFor(owner) {
+    if (!options.identify) return {};
+    const discoveries = owner.accountId ? store.discoveries(owner.accountId) : {};
+    return { discoveries, collection:Object.keys(discoveries) };
+  }
+
+  async function clueView(input, owner) {
+    if (guard.limited('clue:' + owner.key, 360, 60000)) fail(429, 'rate_limited');
+    input.roundNonce = Number(input.roundNonce);
+    if (input.room) return { ...rooms.clue(input, owner), serverTime:now() };
+    await loadPaused(owner, input.runId);
+    const run = soloRun(input, owner, true);
+    const { round } = run;
+    if (run.owner.accountId !== owner.accountId || input.questionId !== round.question.id ||
+        input.roundNonce !== round.nonce) fail(409, 'stale_round');
+    const step = Number(input.step ?? (input.next === '1' ? round.maxExposedStep + 1 : 0));
+    if (!Number.isInteger(step) || step < 0) fail(400, 'invalid_config');
+    const clue = guard.exposeClue(round, step);
+    return { questionId:round.question.id, roundNonce:round.nonce, clue,
+      maxExposedStep:round.maxExposedStep, serverTime:now() };
+  }
   function sendRooms(res, owner) {
     const items = rooms.list();
     if (roomDirectory?.items !== items) {
@@ -731,7 +757,7 @@ function createServiceInstance(options) {
       compactCatalog={data,prefix:Buffer.from(JSON.stringify(payload).slice(0,-1)+',')};
     }
     const tail=Buffer.from(JSON.stringify({identity:identityFor(owner),roomTypes:['race'],serverTime:now(),
-      soloRecovery:recoveryView(owner)}).slice(1));
+      soloRecovery:recoveryView(owner), ...collectionFor(owner)}).slice(1));
     res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',
       'Content-Length':compactCatalog.prefix.length+tail.length});
     res.write(compactCatalog.prefix);
@@ -743,7 +769,7 @@ function createServiceInstance(options) {
     card: (_, owner) => records.mine(owner),
     bootstrap: (input, owner) => ({ ...store.bootstrap({ compact: input.shape === 'compact', deferVoice: input.deferVoice === '1' }), identity: identityFor(owner), roomTypes: ['race'], serverTime: now(), soloRecovery: recoveryView(owner) }),
     profile: (input, owner) => owner.accountId ?
-      { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest' },
+      { kind: 'account', account_id: owner.accountId, ...store.profile(owner.accountId) } : { kind: 'guest', ...collectionFor(owner) },
     'solo/state': stateSolo,
     room: (input, owner) => rooms.get(input.room, owner, input.compact==='1'),
     leaderboard(input, owner) {
@@ -843,10 +869,17 @@ function createServiceInstance(options) {
         });
         const source = grant.source;
         if (source?.identify) return await provider().media(req, res, source, grant);
-        fail(404, 'audio_unavailable');
+        fail(404, 'image_unavailable');
       }
       if (identifyNamespace && (endpoint === 'art' || endpoint === 'voice'))
         return await provider().handle(req, res, endpoint, params, owner);
+      if (identifyNamespace && ['example', 'album', 'clue'].includes(endpoint)) {
+        if (req.method !== 'GET') fail(405, 'method_not_allowed');
+        const input = Object.fromEntries(params);
+        if (endpoint === 'clue') return json(res, 200, await clueView(input, owner));
+        if (guard.limited(endpoint + ':' + owner.ip, 90, 60000)) fail(429, 'rate_limited');
+        return json(res, 200, provider()[endpoint](input, owner));
+      }
       if (identifyNamespace && (audioToken || ['history/replay','solo/replay','voice-summary','stream/token'].includes(endpoint)))
         fail(404, 'unknown_endpoint');
       if (!identifyNamespace && endpoint.startsWith('club/')) {
@@ -883,13 +916,13 @@ function createServiceInstance(options) {
         }
         if (endpoint === 'bootstrap' && params.get('shape')==='compact' && params.get('deferVoice')==='1')
           return sendLobby(res,owner);
-        if (endpoint === 'bootstrap' && params.get('deferVoice') !== '1') await store.prepareVoice();
+        if (!identifyNamespace && endpoint === 'bootstrap' && params.get('deferVoice') !== '1') await store.prepareVoice();
         if (Object.hasOwn(get, endpoint)) {
           const queryInput = Object.fromEntries(params);
           if (endpoint === 'leaderboard' && queryInput.mode && queryInput.mode !== 'overall' &&
               identifyNamespace !== queryInput.mode.startsWith('identify-')) fail(400,'invalid_config');
           const result = get[endpoint](queryInput, owner);
-          if (identifyNamespace && endpoint === 'bootstrap') result.pools = provider().pools();
+          if (identifyNamespace && endpoint === 'bootstrap') Object.assign(result, { pools:provider().pools() }, collectionFor(owner));
           if (identifyNamespace && endpoint === 'history')
             for (const row of result.rounds || []) provider().remember(row.clip?.detail);
           return json(res, 200, result);
@@ -938,7 +971,12 @@ function createServiceInstance(options) {
         return json(res, 503, { error: 'service_unavailable', message: label });
       }
       if (error.status === 413) res.setHeader('Connection', 'close');
-      return json(res, error.status, { error: error.code, message: gameMessages[error.code] ?? '服务暂不可用' });
+      const code = options.identify && ({
+        media_not_ready:'image_not_ready', audio_unavailable:'image_unavailable',
+        invalid_audio_token:'image_unavailable', expired_audio_token:'image_unavailable',
+        invalid_audio_track:'image_unavailable', audio_required:'image_required',
+      })[error.code] || error.code;
+      return json(res, error.status, { error: code, message: messages[code] ?? '服务暂不可用' });
     }
   }
 

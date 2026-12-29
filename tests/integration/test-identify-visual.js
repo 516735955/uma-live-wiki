@@ -62,6 +62,13 @@ for (const type of TYPES) {
     assert.equal(new Set(row.choices).size, 4, `${type} choices must be unique`);
     assert.ok(row.choices.includes(row.answer));
     assert.deepEqual(Object.keys(row.choiceLooks).sort(), row.choices.slice().sort());
+    if (type === 'colors' || type === 'shoes') {
+      for (const id of row.choices) {
+        assert.notEqual(row.choiceLooks[id], 'school', `${type} must exclude school distractors`);
+        assert.notEqual(compareVisual(type, id, row.choiceLooks[id])?.costumeId, 'school',
+          `${type} choice ${id} resolves to school uniform`);
+      }
+    }
     for (const prior of answers) assert.ok(!row.choices.includes(prior), `${type} reused prior answer ${prior}`);
     answers.add(row.answer);
   }

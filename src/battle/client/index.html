@@ -11,6 +11,26 @@
   <link rel="icon" href="/media/battle/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" sizes="192x192" href="/media/battle/mark-192.png">
   <link rel="manifest" href="/src/battle/client/manifest.webmanifest">
+  <script>
+    (function () {
+      const identify = /\/games\/identify\/?$/.test(location.pathname);
+      document.documentElement.classList.toggle('is-identify', identify);
+      if (identify && 'virtualKeyboard' in navigator) {
+        document.querySelector('meta[name="viewport"]').content += ',interactive-widget=resizes-content';
+      }
+      let theme;
+      try { theme = localStorage.getItem('uma.battle.theme'); } catch {}
+      if (theme !== 'dark' && theme !== 'light') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = identify
+        ? (theme === 'dark' ? '#0b171b' : '#f6f9f6') : (theme === 'dark' ? '#060b18' : '#f3f5fa');
+      if (identify && document.title !== '托雷纳识马挑战') {
+        document.title = '托雷纳识马挑战';
+        document.querySelector('link[rel="icon"]').href = document.querySelector('link[rel="apple-touch-icon"]').href = '/src/battle/client/identify-mark.svg';
+        document.querySelector('link[rel="manifest"]').href = '/src/battle/client/identify.webmanifest';
+      }
+    })();
+  </script>
   <script src="/src/battle/client/connect.js"></script>
   <link rel="modulepreload" href="/src/web/frontend/battle/asset-cache.js">
   <link rel="modulepreload" href="/src/web/frontend/battle/api-client.js">
@@ -34,17 +54,6 @@
     // The controller awaits this same request. It may settle before Vue mounts.
     window.umaBattleBoot.catch(() => {});
     window.umaStageBoot = rankOnly ? null : import('/src/web/frontend/battle/stage-3d.js').catch(() => null);
-    (function () {
-      try {
-        var t = localStorage.getItem('uma.battle.theme');
-        if (t !== 'dark' && t !== 'light') {
-          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        document.documentElement.setAttribute('data-theme', t);
-        var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', t === 'dark' ? '#060b18' : '#f3f5fa');
-      } catch (e) {}
-    })();
   </script>
   <link rel="stylesheet" href="/src/web/frontend/styles/tokens.css">
   <link rel="stylesheet" href="/src/web/frontend/styles/account.css">
@@ -66,6 +75,13 @@
     <div class="shoe-loader" aria-hidden="true"><i class="beat-symbol"></i></div>
     <strong>托雷纳听音挑战</strong>
   </div></div>
+  <script>
+    if (document.documentElement.classList.contains('is-identify')) {
+      document.querySelectorAll('[data-identify-style]').forEach(link => link.media = 'all');
+      document.querySelector('.shoe-loader i').className = 'identify-symbol';
+      document.querySelector('.bg-stage-loading strong').textContent = document.title;
+    }
+  </script>
   <noscript>请启用JavaScript进入托雷纳听音挑战。</noscript>
 </body>
 </html>

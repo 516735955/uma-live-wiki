@@ -6,7 +6,19 @@ const networkGrace = 750;
 const minimumAnswerMs = 180;
 const practiceTokenLifetime = 30 * 60_000;
 const randomId = () => randomBytes(18).toString('base64url');
-const { answerLimit } = require('../../web/frontend/battle/rating-and-achievements.js');
+const answerLimit = config => config.timeLimit === 0 || config.mode?.startsWith('identify-')
+  ? config.timeLimit : config.timeLimit + (config.answerMode === 'blind' ? 10 : 0);
+
+const historyStep = (elapsedMs, stepMs) => Math.max(0, Math.min(4, Math.floor(elapsedMs / stepMs)));
+
+// Split the existing speed budget between deduction (60%) and the clock (40%).
+// Keep real input times for records, ties and ratings.
+function scoringElapsed(config, elapsedMs) {
+  if (config.mode !== 'identify-history' || !config.timeLimit) return elapsedMs;
+  const limit = config.timeLimit * 1000;
+  const stage = historyStep(elapsedMs, limit / 5);
+  return Math.round(.6 * limit * stage / 4 + .4 * Math.min(limit, elapsedMs));
+}
 
 function shuffle(items) {
   const copies = [...items];
@@ -331,7 +343,7 @@ function createGuard({ now, audit }) {
     return result;
   }
 
-  function issue(question, config, owner, nonce, dormant = false) {
+  function issue(question, config, owner, nonce, dormant = false, exposedStep = 0) {
     const round = { question, config, owner, nonce, issuedAt: null, anchors: new Map(), capabilities: new Map(),
       renewals: 0, consumed: false, answerLimitMs: answerLimit(config) * 1000 };
     const audioTokens = question.picked.map((row, index) =>
@@ -340,6 +352,7 @@ function createGuard({ now, audit }) {
     round.public = {
       questionId: question.id, roundNonce: nonce, options: question.options,
       answerCount: question.correct.length, audioToken: audioTokens[0], audioTokens,
+      ...(question.orderedMatch ? { orderedMatch:true } : {}),
       answerLimitSec: round.answerLimitMs / 1000,
       ...(question.clue ? { clue: question.clue } : {}),
       ...(question.picked[0]?.tempo ? { tempo: question.picked[0].tempo } : {}),
@@ -347,8 +360,26 @@ function createGuard({ now, audit }) {
       startSec: question.startSec, durationSec: question.durationSec,
       ...(question.playToEnd ? { playToEnd: true } : {}),
     };
+    if (config.mode === 'identify-history') {
+      round.maxExposedStep = exposedStep;
+      exposeClue(round);
+    }
     if (!dormant) activate(round);
     return round;
+  }
+
+  function exposeClue(round, requestedStep = 0) {
+    if (!round || round.config.mode !== 'identify-history' || round.consumed) fail(409, 'stale_round');
+    const { question, issuedAt } = round;
+    const clues = question.item.clues;
+    const stepMs = round.config.timeLimit * 1000 / clues.length;
+    const unlocked = issuedAt === null ? 0 : stepMs
+      ? historyStep(now() - issuedAt, stepMs) : Math.min(clues.length - 1, requestedStep);
+    // A room shares the private question. Visibility always belongs to a single seat.
+    const step = Math.max(round.maxExposedStep, unlocked);
+    round.maxExposedStep = step;
+    round.public.clue = { ...question.clue, clues:clues.slice(0, step + 1), clueCount:clues.length, stepMs };
+    return round.public.clue;
   }
 
   function activate(round, at = now()) {
@@ -510,6 +541,8 @@ function createGuard({ now, audit }) {
         picked.some(id => typeof id !== 'string' || id.length > 180 ||
           (round.config.answerMode === 'choice' && !round.question.options.some(option => option.id === id)))) fail(400, 'invalid_answers');
 
+    const identify = round.config.mode?.startsWith('identify-');
+    if (identify && (round.issuedAt == null || at < round.issuedAt)) fail(409, 'round_not_running');
     const noMedia = round.question.picked.length > 0 && round.question.picked.every(row => row.source?.identify && !row.source.asset);
     const anchored = noMedia || round.anchors.size === round.question.correct.length;
     const audioAt = noMedia ? round.issuedAt : anchored ? Math.max(...round.anchors.values()) : 0;
@@ -525,18 +558,26 @@ function createGuard({ now, audit }) {
     // A client timestamp alone cannot extend the competitive scoring window.
     const expired = timed && (!picked.length
       ? (anchored ? measuredMs >= round.answerLimitMs : at >= round.issuedAt + round.answerLimitMs)
-      : late && !press);
-    const elapsedMs = press
+      : late && (identify || !press));
+    const stepMs = round.public.clue?.stepMs;
+    const exposedMs = stepMs ? round.maxExposedStep * stepMs : 0;
+    const inputMs = press
       ? Math.min(round.answerLimitMs, Math.max(measuredMs - networkGrace, Math.round(input.answerMs)))
       : !picked.length && expired ? round.answerLimitMs : measuredMs;
+    const elapsedMs = Math.max(exposedMs, inputMs);
     const partial = expired && !picked.length && round.question.correct.length === 2 &&
       typeof input.partial === 'string' && (round.config.answerMode === 'choice'
         ? round.question.options.some(o => o.id === input.partial) : /^[a-z0-9_-]{1,64}$/i.test(input.partial));
     if (!picked.length && !expired) fail(409, 'round_still_open');
-    const rejection = !picked.length ? null : !anchored ? 'audio_required' :
-      timed && elapsedMs < minimumAnswerMs ? 'answer_too_fast' : expired ? 'answer_late' : null;
-    const result = round.pendingResult ?? { correct: Boolean(picked.length && !rejection && round.question.correct.every(answer => picked.includes(answer.id))),
-      elapsedMs, rejection, answers: expired ? (partial ? [input.partial] : []) : picked, timedOut: expired };
+    const rejection = !picked.length ? null : !anchored ? (identify ? 'image_required' : 'audio_required') :
+      timed && (elapsedMs < minimumAnswerMs || identify && measuredMs < minimumAnswerMs) ? 'answer_too_fast' :
+        expired ? 'answer_late' : null;
+    const ordered = round.question.orderedMatch || round.config.mode === 'identify-match';
+    const correct = Boolean(picked.length && !rejection && round.question.correct.every((answer, i) =>
+      ordered ? picked[i] === answer.id : picked.includes(answer.id)));
+    const result = round.pendingResult ?? { correct, elapsedMs, rejection,
+      ...(round.config.mode === 'identify-history' ? { stage:stepMs ? historyStep(elapsedMs, stepMs) : round.maxExposedStep } : {}),
+      answers: expired ? (partial ? [input.partial] : []) : picked, timedOut: expired };
     if (persist) {
       round.pendingResult = result;
       if (late && press && run) run.ranked = false;
@@ -561,7 +602,7 @@ function createGuard({ now, audit }) {
     for (const [key, slot] of traffic) if (slot.until <= at) traffic.delete(key);
     for (const [key, grant] of capabilities) if (grant.expires <= at) capabilities.delete(key);
   }
-  return { compare, refreshMedia, issue, activate, activatePrepared, prepared, claim, submit, reveal, replay, flag, revoke, renew, sweep, limited };
+  return { compare, refreshMedia, issue, exposeClue, activate, activatePrepared, prepared, claim, submit, reveal, replay, flag, revoke, renew, sweep, limited };
 }
 
-module.exports = { commonWindows, playbackWindow, createGuard, createDeck, shuffle, randomId, answerLimit };
+module.exports = { commonWindows, playbackWindow, createGuard, createDeck, shuffle, randomId, answerLimit, scoringElapsed };

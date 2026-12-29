@@ -1,4 +1,4 @@
-import { isIdentify } from './game-mode.js';
+import { isIdentify, identifyTimeLimits, identifyDefaultTimeLimit } from './game-mode.js';
 import { retryDelay } from '/src/web/frontend/battle/api-client.js';
 
 const { ref, reactive, computed, watch } = Vue;
@@ -96,8 +96,13 @@ export function createRoomController({
   const roomNeedsGesture = ref(false);
   const spectatorMuted = ref(false);
   const botActionPending = ref(false);
-  const roomTimeLimits = [10, 5];
+  const roomTimeLimits = computed(() => isIdentify
+    ? identifyTimeLimits(activeMode.value, true)
+    : [10, 5]);
   const roomCreate = reactive({ capacity: 4, listed: true, count: 10, answerMode: 'choice', timeLimit: 10 });
+  watch(roomTimeLimits, limits => {
+    if (!limits.includes(roomCreate.timeLimit)) roomCreate.timeLimit = identifyDefaultTimeLimit(activeMode.value, true);
+  }, { immediate: true, flush: 'sync' });
   const nicknameDraft = ref(profile.nickname || '');
   const guestFavoriteDraft = ref('');
   const nicknameError = ref('');
@@ -206,7 +211,8 @@ export function createRoomController({
     if (start == null) return;
     // Later heartbeat samples refine the next round, never the running clock.
     const localStart = roomAudio.localStart ?? performance.now() + start - serverNow();
-    const limitSec = next.answerLimitSec ?? next.question?.answerLimitSec ?? (next.config.timeLimit + (next.config.answerMode === 'blind' ? 10 : 0));
+    if (isIdentify) roomAudio.localStart = localStart;
+    const limitSec = next.answerLimitSec ?? next.question?.answerLimitSec ?? (next.config.timeLimit + (!isIdentify && next.config.answerMode === 'blind' ? 10 : 0));
     const update = () => {
       const elapsedMs = performance.now() - localStart;
       roomLive.value = elapsedMs >= 0;
@@ -384,6 +390,14 @@ export function createRoomController({
     if (isIdentify && next.lastResult?.questionId) {
       next.revealedQuestion = [previous.question,previous.submittedQuestion,previous.revealedQuestion]
         .find(q => q?.questionId === next.lastResult.questionId);
+    }
+    if (isIdentify && previous.question && previous.question.questionId === next.question?.questionId) {
+      const oldClue = previous.question.clue;
+      const newClue = next.question.clue;
+      if (oldClue?.type === 'history' && newClue?.type === 'history' &&
+          Array.isArray(oldClue.clues) && oldClue.clues.length > (newClue.clues?.length || 0)) {
+        next.question.clue = { ...newClue, clues: oldClue.clues };
+      }
     }
     roomState.value = next;
     recordVisits(next);
@@ -625,6 +639,8 @@ export function createRoomController({
   }
   async function submitRoomAnswer(answers, pressedMs) {
     if (!roomCanAnswer.value) return;
+    if (isIdentify && roomState.value?.config?.mode === 'identify-match' &&
+        (!Array.isArray(answers) || answers.length !== 3 || new Set(answers).size !== 3)) return;
     const question = roomAudio;
     roomPending.value = true;
     roomState.value.submittedId = answers[0];

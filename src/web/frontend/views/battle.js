@@ -4,9 +4,9 @@ import { SearchLabel } from '../selection-search.js';
 import { playerPanels } from '/src/web/frontend/battle/player-view.js';
 import { useBattleController } from '/src/web/frontend/battle/battle-controller.js';
 import { BattleRelations, gameText } from '/src/web/frontend/battle/relations.js';
-import { groups as identifyGroups } from '/src/web/frontend/identify/rules.js';
-import { isIdentify as identifying, identifyKinds } from '/src/web/frontend/battle/game-mode.js';
-import { GamePortrait } from '/src/web/frontend/identify/portrait.js';
+import { isIdentify as identifying } from '/src/web/frontend/battle/game-mode.js';
+import { IdentifyTypePicker, IdentifyClueStage, IdentifyDemoModal, IdentifyAlbumPanel } from '../identify/components.js';
+import { IdentifyMark, Glyph } from '../identify/glyph.js';
 
 // Panels owned by child components participate in the same Back gesture.
 function backPanel(field, closed = false) {
@@ -66,10 +66,11 @@ const BlindResult = {
 };
 
 const AbilityChart = {
+  components: { Glyph },
   mixins: [backPanel('selected', -1)],
   props:{ ability:Object, compact:Boolean, coach:Boolean },
   emits:['train'],
-  data:()=>({selected:-1, identifying, sources:identifying ? identifyGroups.map(group => group.label) : ['歌曲','Solo','语音','合唱']}),
+  data:()=>({selected:-1, identifying}),
   computed:{
     axes(){ return this.ability?.dimensions?.length===5 ? this.ability.dimensions :
       ['速度','耐力','力量','根性','智力'].map(label=>({label,value:0,tested:false})); },
@@ -77,8 +78,8 @@ const AbilityChart = {
     solid(){ return this.axes.every(d=>d.tested); },
     sourceMax(){ return Math.max(1,...(this.focus?.parts||[]).map(Number)); },
     explanation(){ if (identifying) return [
-      '作答速度占 75%，短时限表现占 25%。','后半程表现占 65%，30 题后半程占 35%。','看答对率，扣除随机猜中的影响。',
-      '看答错后的恢复和挑战赛表现。','识别广度占 60%，盲选表现占 40%。'][this.selected];
+      '看作答速度和短时间内的表现。','看后半程的正确率和速度。','看答对率，扣除随机猜中的影响。',
+      '看答错后的恢复和挑战赛表现。','看识别广度和盲选表现。'][this.selected];
       return this.coach ? [
       '速度越高，听出答案后交卷越快。',
       '耐力越高，后半程的正确率和速度越稳定。',
@@ -114,7 +115,8 @@ const AbilityChart = {
               :stroke-dasharray="d.tested && axes[(i+1)%5].tested ? null : '4 5'"/>
             <circle :cx="dot(i)[0]" :cy="dot(i)[1]" :r="selected===i?6:4" :fill="d.tested?'currentColor':'none'" stroke="currentColor" stroke-width="1.6"/>
           </g>
-          <path d="M88 100h3m3-6v12m6-16v20m6-16v12m3-6h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <path v-if="identifying" d="M100 87Q101 99 113 100Q101 101 100 113Q99 101 87 100Q99 99 100 87" fill="currentColor"/>
+          <path v-else d="M88 100h3m3-6v12m6-16v20m6-16v12m3-6h3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
         </svg>
         <button v-for="(d,i) in compact ? [] : axes" class="axis" :key="d.label" :aria-pressed="selected===i" @click="toggle(i)">
           <span>{{d.label}}</span><b>{{d.tested?d.value:'未测'}}</b>
@@ -127,15 +129,10 @@ const AbilityChart = {
             <button class="axis-breakdown-close" aria-label="返回五维能力" @click="selected=-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg></button>
           </div>
           <p class="axis-breakdown-note">{{explanation}}</p>
-          <button v-for="(label,i) in sources" type="button" class="axis-source" :key="label" :disabled="coach" @click="$emit('train',i+1)">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <g v-if="identifying">
-                <path v-if="i===0" d="M2 12Q12-2 22 12Q12 26 2 12Z M8 12a4 4 0 1 0 8 0 4 4 0 0 0-8 0"/>
-                <path v-else-if="i===1" d="M3 10a7 7 0 1 0 14 0 7 7 0 0 0-14 0Zm12 5 6 6M7 10h6m-3-3v6"/>
-                <path v-else-if="i===2" d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>
-                <path v-else d="M3 4h18v13H11l-5 4v-4H3zM7 9h10M7 13h6"/>
-              </g>
-              <path v-else-if="i===0" d="M9 17V6l11-3v11M9 10l11-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m11-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/>
+          <button v-for="(label,i) in (identifying ? ['造型','细节','资料','台词'] : ['歌曲','Solo','语音','合唱'])" type="button" class="axis-source" :key="label" :disabled="coach" @click="$emit('train',i+1)">
+            <glyph v-if="identifying" :name="['silhouette','eyes','profile','quote'][i]"/>
+            <svg v-else viewBox="0 0 24 24" aria-hidden="true">
+              <path v-if="i===0" d="M9 17V6l11-3v11M9 10l11-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0m11-3a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0"/>
               <path v-else-if="i===1" d="M9 6a3 3 0 0 1 6 0v6a3 3 0 1 1-6 0zM5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-3 0h6"/>
               <path v-else-if="i===2" d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/>
               <path v-else d="M4 8a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M1.5 20a6 6 0 0 1 12 0M15 5a3.5 3.5 0 0 1 0 7m1 2a6 6 0 0 1 6 6"/>
@@ -153,7 +150,6 @@ const AbilityChart = {
 };
 
 const Medal = {
-  data:()=>({identifying}),
   props:{id:String,lit:Boolean},
   computed:{family(){return /^(room|race|spectator)/.test(this.id)?1:/^(axis|career)/.test(this.id)?2:/^(duet|harmony|chorus)/.test(this.id)?3:0;}},
   template:`<svg class="listen-medal" :class="{lit}" :data-family="family" viewBox="0 0 56 60" aria-hidden="true">
@@ -163,10 +159,6 @@ const Medal = {
     <g stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path v-if="family===2" d="M28 11 42 22 37 37H19L14 22Z M28 17 36 24 33 32H23L20 24Z"/>
       <path v-else-if="family===1" d="M19 38V15Q26 11 31 15T41 15V28Q35 31 30 28T19 28"/>
-      <g v-else-if="identifying">
-        <path d="M12 26Q28 5 44 26Q28 47 12 26Z"/>
-        <circle cx="28" cy="26" r="6"/>
-      </g>
       <path v-else-if="family===3" d="M24 32V18L37 14V29M24 23L37 19M24 32a4 3 0 1 1-8 0 4 3 0 1 1 8 0M37 29a4 3 0 1 1-8 0 4 3 0 1 1 8 0"/>
       <path v-else d="M15 24v4m6-10v16m7-21v26m7-20v14m6-9v4"/>
     </g>
@@ -231,8 +223,9 @@ const CareerGain = {
 
 const BattlePhases = {
   props: { clock: Object },
+  setup: () => ({ identifying }),
   template: `
-    <div class="bg-phases num" :class="{ 'is-answer': !clock.listening }">
+    <div v-if="!identifying" class="bg-phases num" :class="{ 'is-answer': !clock.listening }">
       <div :aria-current="clock.listening ? 'step' : null">
         <span>听音</span><strong>{{ clock.listen }}秒</strong>
         <i :style="{ '--left': (clock.listening ? clock.percent : 0) + '%' }"></i>
@@ -286,110 +279,6 @@ const Dialogue = {
   </div>`,
 };
 
-const IdentifyPicker = {
-  props:{type:String, ranking:Boolean},
-  emits:['pick'],
-  data:()=>({groups:identifyGroups, labels:identifyKinds, last:{}}),
-  computed:{
-    group() { return this.groups.find(group => group.types.includes(this.type)); },
-  },
-  watch:{
-    type:{immediate:true, handler(value) { if (this.group) this.last[this.group.label] = value; }},
-  },
-  template:`
-    <div class="bg-console-head">
-      <div class="bg-hero-switch identify-groups" role="tablist" aria-label="题型分类">
-        <button v-if="ranking" type="button" role="tab" :aria-selected="type==='overall'" :class="{active:type==='overall'}" @click="$emit('pick','overall')">综合</button>
-        <button v-for="item in groups" :key="item.label" type="button" role="tab" :aria-selected="group===item"
-          :class="{active:group===item}" @click="$emit('pick',last[item.label] || item.types[0])">{{item.label}}</button>
-      </div>
-    </div>
-    <div v-if="group" class="bg-source-pills identify-types" role="group" aria-label="识马题型">
-      <button v-for="key in group.types" :key="key" type="button" :data-type="key" :aria-pressed="type===key"
-        :class="{active:type===key}" @click="$emit('pick',key)">{{labels[key]}}</button>
-    </div>`,
-};
-
-const IdentifyClue = {
-  data:()=>({playing:false, failed:false}),
-  watch:{
-    'line.voiceUrl'() { this.playing = this.failed = false; },
-  },
-  methods:{
-    async toggleVoice() {
-      const audio = this.$refs.voice;
-      if (!audio.paused) return audio.pause();
-      if (this.failed) audio.load();
-      this.failed = false;
-      try { await audio.play(); } catch (error) {
-        if (audio === this.$refs.voice && error.name !== 'AbortError') this.failed = true;
-      }
-    },
-  },
-  beforeUnmount() { this.$refs.voice?.pause(); },
-  components: { GamePortrait },
-  props: ['question','reveal','outcome','charName','cluePicture','charInfo','compact'],
-  computed: {
-    clue() { return (this.reveal && this.outcome?.detail) || this.reveal?.detail || this.question?.clue || {}; },
-    actual() { return this.outcome || this.reveal; },
-    layer() {
-      const current = this.question?.questionId === this.actual?.questionId ? this.question : null;
-      return this.clue.image && this.cluePicture(current, this.clue.image)?.src;
-    },
-    answer() { return this.clue.answer || this.reveal?.expected?.[0]?.id; },
-    wrong() { return this.actual?.correct === false && !this.actual?.timedOut && this.actual?.answers?.[0]; },
-    other() { return this.clue.alternatives?.find(item => item.id === this.wrong); },
-    line() { return this.clue.lines?.find(item => item.id === 'line-' + this.clue.correctIndex) || this.clue.lines?.[0]; },
-    otherLine() { return this.clue.lines?.find(item => item.id === this.wrong); },
-    status() { return this.actual?.timedOut ? '超时' : this.actual?.correct ? '答对了' : this.wrong ? '答错了' : '答案'; },
-    facts() {
-      const p = this.clue.profile;
-      return p ? [p.height && p.height+' cm', p.birth, p.weight].filter(Boolean) : [];
-    },
-  },
-  template: `
-    <section class="identify-clue" :class="{'is-review':compact, 'is-solution':reveal}">
-      <template v-if="!reveal">
-        <img v-if="clue.kind==='layer'" class="identify-layer" v-bind="cluePicture(question)" alt="本题图像">
-        <div v-else-if="clue.colors" class="identify-strip"><i v-for="(color,i) in clue.colors" :key="i" :style="{background:color}"></i></div>
-        <div v-else-if="clue.target" class="identify-quote">
-          <img v-bind="cluePicture(question)" alt=""><strong>{{charName(clue.target)}}</strong>
-          <span>{{clue.prompt || '哪一句是她说的？'}}</span>
-        </div>
-        <div v-else-if="line" class="identify-quote"><strong>{{line.zh}}</strong><span lang="ja">{{line.ja}}</span></div>
-        <ol v-else-if="clue.clues" class="identify-facts"><li v-for="fact in clue.clues" :key="fact">{{fact}}</li></ol>
-        <div v-else class="identify-quote"><strong v-for="fact in facts" :key="fact">{{fact}}</strong></div>
-      </template>
-      <template v-else>
-        <game-portrait v-if="clue.full" :type="clue.type" :full="clue.full" :layer="layer" :locator="clue.locator" :name="charName(answer)"/>
-        <div class="identify-proof">
-          <div class="identify-verdict"><span :class="actual?.correct ? 'ok':'bad'">{{status}}</span><strong>{{charName(answer)}}</strong></div>
-          <span v-if="clue.outfit" class="identify-look">{{clue.outfit}}</span>
-          <div v-if="clue.image || clue.colors" class="identify-proof-images">
-            <div v-if="clue.colors" class="identify-strip"><i v-for="(color,i) in clue.colors" :key="i" :style="{background:color}"></i></div>
-            <img v-else-if="clue.type!=='silhouette' || other?.asset" :src="layer" alt="出题部位">
-            <img v-if="other?.asset" :src="other.asset" :alt="charName(wrong)">
-            <div v-else-if="other?.colors" class="identify-strip"><i v-for="(color,i) in other.colors" :key="i" :style="{background:color}"></i></div>
-          </div>
-          <div v-else-if="line" class="identify-quote">
-            <strong>{{line.zh}}</strong><span lang="ja">{{line.ja}}</span>
-            <template v-if="line.voiceUrl && !compact">
-              <audio ref="voice" :key="line.voiceUrl" preload="none" :src="line.voiceUrl" @playing="playing=true" @pause="playing=false" @error="failed=true"></audio>
-              <button type="button" class="bg-chip is-play" @click="toggleVoice">{{failed ? '重试' : playing ? '暂停' : '听原声'}}</button>
-            </template>
-          </div>
-          <ol v-else-if="clue.clues" class="identify-facts">
-            <li v-for="(fact,i) in clue.clues" :key="fact" :class="{bad:wrong && clue.evidence?.[wrong]?.[i]===false}">{{fact}}</li>
-          </ol>
-          <strong v-else-if="facts.length">{{facts.join(' · ')}}</strong>
-          <span v-if="wrong && (!compact || !outcome)" class="identify-mistake">你选了{{clue.type==='reverse' ? (otherLine ? charName(otherLine.characterId)+'的台词' : '另一句台词') : charName(wrong)}}
-            <template v-if="clue.profiles?.[wrong]"> · {{clue.profiles[wrong].height}} cm · {{clue.profiles[wrong].birth}} · {{clue.profiles[wrong].weight}}</template>
-          </span>
-          <slot/>
-        </div>
-      </template>
-    </section>`,
-};
 
 const BattlePages = {
   props:{rows:Array,cell:Number,current:Number,reset:String,grid:String,position:Number},
@@ -409,7 +298,7 @@ const BattlePages = {
 };
 
 export const component = {
-  components: { ...gameShell, CharacterPicker, SearchLabel, GamePortrait, IdentifyPicker, IdentifyClue, CareerGain, Medal, BlindResult, AbilityChart, BattleAwards, BattleRelations, BattlePhases, BattlePages, Dialogue },
+  components: { ...gameShell, CharacterPicker, SearchLabel, IdentifyTypePicker, IdentifyClueStage, IdentifyDemoModal, IdentifyAlbumPanel, IdentifyMark, Glyph, CareerGain, Medal, BlindResult, AbilityChart, BattleAwards, BattleRelations, BattlePhases, BattlePages, Dialogue },
   setup() {
     const instance = Vue.getCurrentInstance();
     const ctrl = useBattleController(instance?.proxy?.$root);
@@ -429,7 +318,8 @@ export const component = {
         return { ...lane, rounds, hits:hits.length, average };
       });
     });
-    return { ...ctrl, gameText, verdict, podium };
+    const pairing = Vue.computed(() => identifying && ctrl.identifyType.value === 'match');
+    return { ...ctrl, gameText, verdict, podium, pairing };
   },
   template: `
 <game-shell :theme="theme" @theme="toggleTheme" :active="tab" @visit="tab=$event"
@@ -530,10 +420,13 @@ export const component = {
       <div class="bg-modal-actions"><button class="bg-btn-primary" @click="soloNotice=''">返回大厅</button></div>
     </section>
   </div>
+  <identify-demo-modal v-if="identifyDemo" :demo="identifyDemo.demo" :title="identifyLabel(identifyDemo.type)"
+    :loading="identifyDemo.loading" :error="identifyDemo.error" :char-name="charName" :char-info="charInfo"
+    @close="closeIdentifyDemo" @retry="openIdentifyDemo(identifyDemo.type)"/>
   <div v-if="reviewDetail" class="bg-modal-mask" @click.self="expandedReviewIndex=null">
     <section class="bg-modal song-info" role="dialog">
       <header><h2>第 {{reviewDetail.round||reviewDetail.index}} 题</h2><button class="bg-icon-btn" aria-label="关闭详情" @click="expandedReviewIndex=null">×</button></header>
-      <identify-clue v-if="isIdentify" :reveal="reviewDetail" :clue-picture="cluePicture" :char-name="charName" :char-info="charInfo"/>
+      <identify-clue-stage v-if="isIdentify" :reveal="reviewDetail" :clue-picture="cluePicture" :char-name="charName" :char-info="charInfo"/>
       <strong v-else>{{gameText(reviewDetail.expected?.map(r=>r.label).join('、'))}}</strong>
       <p v-if="!isIdentify && reviewDetail.answers">你的答案　{{gameText(reviewDetail.answers.map(id=>songInfo(id)?.title || charName(id)).join('、') || '未作答')}}</p>
       <div class="review-results" v-for="o in reviewDetail.outcomes" :key="o.id">
@@ -555,7 +448,7 @@ export const component = {
   <button class="bg-chip resume-seat" v-if="screen==='lobby' && resumable" :disabled="roomBusy" @click="restoreRoomFromUrl(resumable.code,resumable.mediaRelease)">重连房间 {{resumable.code}}</button>
 
   <div v-if="stageProgress < 100" class="bg-stage-loading" role="status">
-    <div class="shoe-loader" :style="{'--fill':stageProgress+'%'}"><i class="beat-symbol" aria-hidden="true"></i></div>
+    <div class="shoe-loader" :style="{'--fill':stageProgress+'%'}"><identify-mark v-if="isIdentify"/><i v-else class="beat-symbol" aria-hidden="true"></i></div>
     <strong>{{gameName}}</strong>
     <strong class="num">{{ stageProgress }}%</strong>
   </div>
@@ -594,7 +487,7 @@ export const component = {
     <div v-if="loading" class="bg-center-state">加载中…</div>
 
     <game-lobby v-else-if="screen === 'lobby' && tab === 'solo'" :title="isIdentify ? '识马挑战' : '听音挑战'" :has-stage="hasStage" :name="activePetInfo.name">
-        <identify-picker v-if="isIdentify" :type="identifyType" @pick="setIdentifyType"/>
+        <identify-type-picker v-if="isIdentify" v-model="identifyType" :show-example="true" @example="openIdentifyDemo"/>
         <div v-else class="bg-console-head">
           <div class="bg-hero-switch" role="tablist">
             <button type="button" role="tab" :aria-selected="track === 'chara'" :class="{ active: track === 'chara' }" @click="track = 'chara'; reactLobbyPanel()">猜角色</button>
@@ -629,7 +522,7 @@ export const component = {
           <div class="bg-set-row">
             <span class="bg-set-label">作答</span>
             <div class="bg-seg">
-              <button type="button" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'; reactLobbyPanel()">{{ soloCfg.play === 'race' ? '四选二' : '四选一' }}</button>
+              <button type="button" :class="{ active: soloCfg.answerMode === 'choice' }" @click="soloCfg.answerMode = 'choice'; reactLobbyPanel()">{{ pairing ? '配对' : soloCfg.play === 'race' ? '四选二' : '四选一' }}</button>
               <button type="button" :class="{ active: soloCfg.answerMode === 'blind' }" @click="soloCfg.answerMode = 'blind'; reactLobbyPanel()">盲选</button>
             </div>
           </div>
@@ -637,14 +530,14 @@ export const component = {
           <div class="bg-set-row">
             <span class="bg-set-label">{{ isIdentify ? '时限' : '试听' }}</span>
             <div class="bg-seg">
-              <button v-for="sec in soloTimeLimits" :key="sec" type="button" :class="{ active: soloCfg.timeLimit === sec, 'is-practice': sec === 0 }" @click="setSoloTimeLimit(sec); reactLobbyPanel()">{{ sec === 0 ? '不计时' : timeLabel(soloCfg,sec) + '秒' }}</button>
+              <button v-for="sec in soloTimeLimits" :key="sec" type="button" :class="{ active: soloCfg.timeLimit === sec, 'is-practice': sec === 0 }" @click="setSoloTimeLimit(sec); reactLobbyPanel()">{{ sec === 0 ? '不计时' : sec + '秒' }}</button>
             </div>
           </div>
         </div>
 
-        <button type="button" v-if="!isIdentify && bootstrap?.pools?.[activeMode]?.failed" class="bg-btn-primary bg-launch-cta" @click="loadVoiceSummary">重新加载语音题库</button>
-        <button v-else type="button" class="bg-btn-primary bg-launch-cta" :disabled="busy || activePoolCount === 0" @click="startSoloGame">
-          {{ busy ? '正在入闸…' : bootstrap?.pools?.[activeMode]?.pending ? '准备中…' : activePoolCount === 0 ? '暂无可用题目' : practiceMode ? '开始练习（不计排名）' : player.account ? '出闸开赛' : '出闸开赛（游客不计排行）' }}
+        <button type="button" v-if="bootstrap?.pools?.[activeMode]?.failed" class="bg-btn-primary bg-launch-cta" @click="loadVoiceSummary">重新加载语音题库</button>
+        <button v-else type="button" class="bg-btn-primary bg-launch-cta" :disabled="busy || closingSolo || activePoolCount === 0" @click="startSoloGame">
+          {{ closingSolo ? '正在退出上局…' : busy ? '正在入闸…' : bootstrap?.pools?.[activeMode]?.pending ? '准备中…' : activePoolCount === 0 ? '暂无可用题目' : practiceMode ? '开始练习（不计排名）' : player.account ? '出闸开赛' : '出闸开赛（游客不计排行）' }}
         </button>
       <template #stage><div ref="lobbyPetEl" class="bg-pet-canvas"></div></template>
     </game-lobby>
@@ -659,9 +552,7 @@ export const component = {
           <div>
             <h2>创建冲线赛房间</h2>
           </div>
-          <div v-if="isIdentify" class="identify-chooser">
-            <identify-picker :type="identifyType" @pick="setIdentifyType"/>
-          </div>
+          <identify-type-picker v-if="isIdentify" v-model="identifyType" compact/>
           <div class="bg-seg" v-else>
             <button type="button" :class="{ active: track === 'chara' && charaSource === 'chara-solo' }" @click="track = 'chara'; charaSource = 'chara-solo'">Solo</button>
             <button type="button" :class="{ active: track === 'chara' && charaSource === 'chara-voice' }" @click="track = 'chara'; charaSource = 'chara-voice'">语音</button>
@@ -685,14 +576,14 @@ export const component = {
           <div class="bg-set-row">
             <span class="bg-set-label">作答</span>
             <div class="bg-seg">
-              <button type="button" :class="{ active: roomCreate.answerMode === 'choice' }" @click="roomCreate.answerMode = 'choice'">四选一</button>
+              <button type="button" :class="{ active: roomCreate.answerMode === 'choice' }" @click="roomCreate.answerMode = 'choice'">{{pairing ? '配对' : '四选一'}}</button>
               <button type="button" :class="{ active: roomCreate.answerMode === 'blind' }" @click="roomCreate.answerMode = 'blind'">盲选</button>
             </div>
           </div>
           <div class="bg-set-row">
             <span class="bg-set-label">{{ isIdentify ? '时限' : '试听' }}</span>
             <div class="bg-seg">
-              <button v-for="sec in roomTimeLimits" :key="sec" type="button" :class="{ active: roomCreate.timeLimit === sec }" @click="roomCreate.timeLimit = sec">{{ timeLabel(roomCreate,sec) }}秒</button>
+              <button v-for="sec in roomTimeLimits" :key="sec" type="button" :class="{ active: roomCreate.timeLimit === sec }" @click="roomCreate.timeLimit = sec">{{ sec }}秒</button>
             </div>
           </div>
         </div>
@@ -736,9 +627,8 @@ export const component = {
           <h2>特雷森排行榜</h2>
         </div>
         <div class="bg-rank-filters">
-          <div v-if="isIdentify" class="identify-chooser">
-            <identify-picker ranking :type="rankQuery.mode.replace(/^identify-/, '')" @pick="setRankMode($event);loadLeaderboard()"/>
-          </div>
+          <identify-type-picker v-if="isIdentify" :model-value="rankQuery.mode.replace(/^identify-/, '')" allow-overall compact
+            @update:model-value="setRankMode($event);loadLeaderboard()"/>
           <div v-else class="bg-seg">
             <button type="button" :class="{active:rankQuery.mode==='overall'}" @click="rankQuery.mode='overall';loadLeaderboard()">综合</button>
             <button type="button" :class="{ active: rankQuery.mode === 'chara-solo' }" @click="rankQuery.mode = 'chara-solo'; loadLeaderboard()">Solo</button>
@@ -756,7 +646,7 @@ export const component = {
             <button v-if="rankQuery.mode === 'chara-solo'" type="button" :class="{ active: rankQuery.play === 'race' }" @click="rankQuery.play = 'race'; loadLeaderboard()">合唱赛</button>
           </div>
           <div class="bg-seg">
-            <button v-for="s in [10, 5, 2]" :key="s" type="button" :class="{ active: rankQuery.timeLimit === s }" @click="rankQuery.timeLimit = s; loadLeaderboard()">{{ timeLabel(rankQuery,s) }}秒</button>
+            <button v-for="s in rankTimeLimits" :key="s" type="button" :class="{ active: rankQuery.timeLimit === s }" @click="rankQuery.timeLimit = s; loadLeaderboard()">{{ s }}秒</button>
           </div>
           <div v-if="rankQuery.play !== 'challenge'" class="bg-seg">
             <button v-for="n in [10, 30]" :key="n" type="button" :class="{ active: rankQuery.count === n }" @click="rankQuery.count = n; loadLeaderboard()">{{ n }}题</button>
@@ -765,13 +655,13 @@ export const component = {
             <button v-for="n in [1, 3]" :key="n" type="button" :class="{ active: rankQuery.lives === n }" @click="rankQuery.lives = n; loadLeaderboard()">{{ n }}命</button>
           </div>
           <div class="bg-seg">
-            <button type="button" :class="{ active: rankQuery.answerMode === 'choice' }" @click="rankQuery.answerMode = 'choice'; loadLeaderboard()">{{rankQuery.play==='race'?'四选二':'四选一'}}</button>
+            <button type="button" :class="{ active: rankQuery.answerMode === 'choice' }" @click="rankQuery.answerMode = 'choice'; loadLeaderboard()">{{rankQuery.mode==='identify-match'?'配对':rankQuery.play==='race'?'四选二':'四选一'}}</button>
             <button type="button" :class="{ active: rankQuery.answerMode === 'blind' }" @click="rankQuery.answerMode = 'blind'; loadLeaderboard()">盲选</button>
           </div>
           </div>
         </div>
       </template>
-        <div v-if="rankLoading" class="league-wait" role="status" aria-label="正在加载排行榜"><i class="beat-symbol" aria-hidden="true"></i></div>
+        <div v-if="rankLoading" class="league-wait" role="status" aria-label="正在加载排行榜"><identify-mark v-if="isIdentify"/><i v-else class="beat-symbol" aria-hidden="true"></i></div>
         <div v-else-if="rankError" class="bg-empty">{{ rankError }} <button type="button" class="bg-link-btn" @click="loadLeaderboard()">重试</button></div>
         <div v-else-if="!rankRows.length" class="bg-empty">该分组暂无上榜记录</div>
         <template v-else>
@@ -815,7 +705,8 @@ export const component = {
     <section v-else-if="screen === 'lobby' && tab === 'achievements'" class="bg-honor-layout exhibition" :class="{'wall-open':collectionOpen}">
       <nav class="exhibit-nav bg-seg">
         <button :class="{active:!collectionOpen}" @click="collectionOpen=false">个人展台</button>
-        <button :class="{active:collectionOpen}" @click="collectionOpen=true">成就收藏</button>
+        <button :class="{active:collectionOpen===true}" @click="collectionOpen=true">成就收藏</button>
+        <button v-if="isIdentify" :class="{active:collectionOpen==='album'}" @click="collectionOpen='album'">角色图鉴</button>
       </nav>
       <div class="bg-honor-stage-card">
         <div v-if="player.account" class="bg-honor-header">
@@ -850,12 +741,19 @@ export const component = {
         </div>
         <div class="collection" v-if="player.account && player.featured.length">
           <button v-for="id in player.featured" :key="id" @click="player.badge=achievementList.find(a=>a.id===id);player.panel='badge'">
-            <medal :id="id" :lit="true"/>{{player.badgeName(id)}}
+            <component :is="isIdentify ? player.identifyMedal : 'medal'" :id="id" :lit="true"/>{{player.badgeName(id)}}
           </button>
         </div>
       </div>
 
       <div class="bg-panel bg-scroll-panel bg-honor-list-panel">
+        <nav v-if="isIdentify" class="id-exhibit-tabs bg-seg">
+          <button :class="{active:collectionOpen!=='album'}" @click="collectionOpen=false">成就收藏</button>
+          <button :class="{active:collectionOpen==='album'}" @click="collectionOpen='album'">角色图鉴</button>
+        </nav>
+        <identify-album-panel v-if="isIdentify && collectionOpen==='album'" :characters="bootstrap?.umaRoster || []"
+          :collection="discoveries" :logged-in="player.account" :load-album="loadAlbum" :load-example="loadExample"/>
+        <template v-else>
         <div class="bg-honor-filter-bar">
           <div class="bg-seg">
             <button type="button" :class="{ active: achFilter === 'all' }" aria-label="全部类别" @click="achFilter = 'all'">全部</button>
@@ -870,7 +768,7 @@ export const component = {
             <button v-for="a in items" :key="a.id" type="button"
               class="bg-ach-card" :class="{ unlocked: a.unlocked, fun: a.kind === 'fun', selected: activeAchievement?.id === a.id }"
               @click="reactTrophyAchievement(a);player.badge=a;player.panel='badge'">
-              <medal :id="a.id" :lit="a.unlocked"/>
+              <component :is="isIdentify ? player.identifyMedal : 'medal'" :id="a.id" :lit="a.unlocked"/>
               <div class="bg-ach-top">
                 <strong class="bg-ellipsis">{{ a.name }}</strong>
                 <span v-if="player.account && !a.unlocked" class="num">{{ a.progress }}/{{ a.target }}</span>
@@ -880,6 +778,7 @@ export const component = {
             </button>
           </battle-pages>
         </div>
+        </template>
       </div>
     </section>
 
@@ -912,7 +811,7 @@ export const component = {
       </div>
       </template>
       <template #default>
-        <div v-if="judgeBurst" class="bg-burst" :class="'g-' + judgeBurst.grade.toLowerCase()">
+        <div v-if="judgeBurst && !isIdentify" class="bg-burst" :class="'g-' + judgeBurst.grade.toLowerCase()">
           <span class="bg-burst-grade">{{ judgeBurst.grade }}</span>
           <span v-if="judgeBurst.streak >= 3" class="bg-burst-combo">{{ judgeBurst.streak }}连击</span>
         </div>
@@ -921,9 +820,13 @@ export const component = {
             <button v-if="needsPlaybackGesture" class="bg-tool-pill" @click="replayQuestionAudio()">重新加载</button>
             <span v-else role="status">题目加载中…</span>
           </div>
-          <identify-clue v-else :question="displayQuestion" :reveal="phase==='reveal' ? lastReveal : null" :clue-picture="cluePicture" :char-name="charName" :char-info="charInfo">
+          <identify-clue-stage v-else :question="displayQuestion" :reveal="phase==='reveal' ? lastReveal : null"
+            :clue-picture="cluePicture" :char-name="charName" :char-info="charInfo" :history-count="historyCount"
+            :history-score="historyScore" :history-hint="historyHint" :history-loading="historyLoading" @next-clue="nextHistoryClue"
+            :candidates="displayQuestion.options" :blind="run.config.answerMode==='blind'" :disabled="!soloCanAnswer"
+            :search="searchIdentify" :elapsed-ms="matchElapsedMs" @submit="submitMatch">
             <button type="button" class="bg-btn-primary bg-next-btn" @click="advanceNextSoloRound">{{ run.status === 'finished' ? '冲线' : '下一题' }}</button>
-          </identify-clue>
+          </identify-clue-stage>
           <template v-if="!run.practice && phase!=='reveal' && phase!=='prepare'">
             <span class="identify-clock num" :class="{bad:isUrgent}">{{clockText(remainingSec)}}</span>
             <div class="bg-deck-progress"><i :class="{urgent:isUrgent}" :style="{width:timeProgressPct+'%'}"></i></div>
@@ -1031,7 +934,8 @@ export const component = {
       </template>
       <template #stage><div ref="arenaPetEl" class="bg-pet-canvas"></div></template>
       <template #answers>
-          <div v-if="phase === 'prepare'" aria-hidden="true"></div>
+          <template v-if="pairing"></template>
+          <div v-else-if="phase === 'prepare'" aria-hidden="true"></div>
           <div v-else-if="run.config.answerMode === 'choice'" class="bg-choices">
             <game-choice :index="idx" v-for="(opt, idx) in displayQuestion.options" :key="opt.id"
               :class="[ optionStateClass(opt.id), {aim:idx===choiceCursor,playing:playingCompareId===opt.id}]"
@@ -1057,14 +961,13 @@ export const component = {
           <blind-result v-else-if="phase==='reveal' && lastReveal" :groups="blindResult" :playing="playingCompareId" @listen="choose"/>
           <div v-else class="bg-blind">
             <div class="bg-blind-field" :class="{ shake: blindShake, disabled: busy }">
-              <span v-for="sid in (isIdentify ? [] : selectedIds)" :key="sid" class="bg-blind-chip" @click="phase !== 'reveal' && toggleOption(sid)">
+              <span v-for="sid in selectedIds" :key="sid" class="bg-blind-chip" @click="phase !== 'reveal' && toggleOption(sid)">
                 <img v-if="charInfo(sid)?.av" v-bind="picture(charInfo(sid).av, sid)" alt="">
-                {{ gameText(run.config.mode === 'song' ? (songInfo(sid)?.title || sid) : charName(sid)) }} ×
+                {{ gameText(isIdentify ? player.answerLabel(sid, displayQuestion) : run.config.mode === 'song' ? (songInfo(sid)?.title || sid) : charName(sid)) }} ×
               </span>
               <input ref="blindInputEl" class="bg-blind-input" v-model="blindQuery"
                 :disabled="busy"
-                :aria-busy="busy"
-                :placeholder="isIdentify && busy ? '提交中…' : isIdentify ? (identifyType==='reverse' ? '搜索台词' : '搜索马娘、拼音或日文') : run.config.mode === 'song' ? '搜索曲名或拼音首字母' : '搜索马娘、拼音或声优'"
+                :placeholder="isIdentify ? (identifyType==='reverse' ? '搜索台词' : '搜索马娘、拼音或日文') : run.config.mode === 'song' ? '搜索曲名或拼音首字母' : '搜索马娘、拼音或声优'"
                 autocomplete="off" autocapitalize="off" spellcheck="false"
                 @focus="blindOpen = true" @input="!$event.isComposing && (blindOpen = true)" @keydown="onBlindKeydown">
             </div>
@@ -1075,19 +978,15 @@ export const component = {
                   @pointerup="finishBlindPress" @click="!$event.detail && pickBlindCandidate(c)">
                 <img v-if="c.cover" loading="lazy" class="is-cover" v-bind="picture(c.cover)" alt="">
                 <img v-else-if="c.av" loading="lazy" v-bind="picture(c.av, c.id)" alt="">
-                <strong :class="identifyType==='reverse' ? 'identify-line' : 'bg-ellipsis'"><search-label :text="gameText(c.label)" :range="c.labelRange"/></strong>
+                <strong class="bg-ellipsis"><search-label :text="gameText(c.label)" :range="c.labelRange"/></strong>
                 <span v-if="c.sub" class="bg-ellipsis"><search-label :text="gameText(c.sub)" :range="c.subRange"/></span>
               </button>
             </div>
             <button v-else-if="!busy && !blindQuery" type="button" class="blind-focus" aria-label="输入答案" @click="blindInputEl?.focus()">
-              <svg viewBox="0 0 280 88" aria-hidden="true">
-                <g v-if="isIdentify">
-                  <path d="M56 31V20h14m16 0h14v11m0 26v11H86m-16 0H56V57M180 31V20h14m16 0h14v11m0 26v11h-14m-16 0h-14V57"/>
-                  <path d="M62 44q16-21 32 0-16 21-32 0Zm124 0q16-21 32 0-16 21-32 0Z"/>
-                  <circle cx="78" cy="44" r="5"/><circle cx="202" cy="44" r="5"/>
-                </g>
-                <g v-else id="listen-line"><path d="M5 42v4m10-12v20m10-29v38m10-30v22m10-14v6m10-22v38m10-45v52m10-36v20m10-14v8m10-16v24"/></g>
-                <use v-if="!isIdentify" href="#listen-line" transform="translate(280 0) scale(-1 1)"/>
+              <glyph v-if="isIdentify" name="observation"/>
+              <svg v-else viewBox="0 0 280 88" aria-hidden="true">
+                <g id="listen-line"><path d="M5 42v4m10-12v20m10-29v38m10-30v22m10-14v6m10-22v38m10-45v52m10-36v20m10-14v8m10-16v24"/></g>
+                <use href="#listen-line" transform="translate(280 0) scale(-1 1)"/>
                 <circle cx="140" cy="44" r="32"/><circle cx="137" cy="41" r="11"/><path d="m145 49 9 9"/>
               </svg>
             </button>
@@ -1102,9 +1001,9 @@ export const component = {
             <div class="bg-share-card">
               <div class="bg-share-head room-podium-head">
                 <div>
-                  <h2>{{ roomState.finishReason === 'not_enough_players' ? '人数不足，本局不计成绩' : roomState.finishReason ? (isIdentify ? '题目加载失败，本局不计成绩' : '音频不可用，本局不计成绩') : player.headline(player.roomMatch()).split('　')[0] }}</h2>
+                  <h2>{{ roomState.finishReason === 'not_enough_players' ? '人数不足，本局不计成绩' : roomState.finishReason ? (isIdentify ? '题图不可用，本局不计成绩' : '音频不可用，本局不计成绩') : player.headline(player.roomMatch()).split('　')[0] }}</h2>
                 </div>
-                <span class="bg-rule-pill num">{{ roomState.roundHistory?.length || 0 }}题 {{ timeLabel(roomState.config) }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span>
+                <span class="bg-rule-pill num">{{ roomState.roundHistory?.length || 0 }}题 {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span>
               </div>
               <div v-if="!roomState.finishReason" class="bg-podium-list">
                 <div v-for="lane in podium" :key="'fin-'+lane.id" class="bg-podium-row" :class="{ 'is-self': lane.id === roomState.clientId, 'is-winner': lane.place === 1 }">
@@ -1182,15 +1081,15 @@ export const component = {
         <div class="bg-panel bg-room-top" :class="{ 'has-lineup': roomHasModels }">
           <div class="bg-room-meta-row">
             <span class="bg-gate-pill num">{{ roomState.status === 'waiting' ? '等待出闸 ' + roomState.players + '/' + roomState.capacity : ('第' + (roomReveal?.round || roomState.round) + '/' + roomState.roundCount + '题') }}</span>
-            <span class="bg-rule-pill">{{ isIdentify ? identifyLabel(roomState.config.mode) : roomState.config.mode === 'song' ? '猜歌曲' : roomState.config.mode === 'chara-solo' ? 'Solo' : '语音' }} {{ roomState.config.answerMode === 'blind' ? '盲选' : '四选一' }}<span class="room-rule-extra"> {{ timeLabel(roomState.config) }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span></span>
-            <span v-if="roomLive && roomState.phase === 'playing'" class="bg-room-clock num">{{ splitClock ? (splitClock.listening ? '听音 ' : '作答 ') : '' }}{{ clockText(splitClock?.seconds ?? roomRemainingSec) }}s</span>
+            <span class="bg-rule-pill">{{ isIdentify ? identifyLabel(roomState.config.mode) : roomState.config.mode === 'song' ? '猜歌曲' : roomState.config.mode === 'chara-solo' ? 'Solo' : '语音' }} {{ roomState.config.answerMode === 'blind' ? '盲选' : pairing ? '配对' : '四选一' }}<span class="room-rule-extra"> {{ roomState.config.timeLimit }}秒{{ roomState.practice ? ' 不计排名' : '' }}</span></span>
+            <span v-if="roomLive && roomState.phase === 'playing'" class="bg-room-clock num">{{ splitClock ? (splitClock.listening ? (isIdentify ? '看题 ' : '听音 ') : '作答 ') : '' }}{{ clockText(splitClock?.seconds ?? roomRemainingSec) }}s</span>
             <strong v-if="roomState.phase === 'preparing' && roomState.reconnectUntil">等待选手重连</strong>
             <strong v-else-if="roomReveal" class="bg-room-verdict">本题揭晓</strong>
             <strong v-else-if="!roomLive && roomState.status === 'running'">正在入闸…</strong>
             <div v-if="roomState.status==='waiting'||isRoomSpectator" class="bg-room-btns">
               <button type="button" class="bg-btn-soft is-xs" @click="copyRoomInvite">复制房间号</button>
               <button type="button" class="bg-btn-soft is-xs" @click="player.share('invite',roomState)">分享</button>
-              <button v-if="!isIdentify && isRoomSpectator" type="button" class="bg-btn-soft is-xs" @click="spectatorMuted = !spectatorMuted">{{ spectatorMuted ? '取消静音' : '观战静音' }}</button>
+              <button v-if="isRoomSpectator && !isIdentify" type="button" class="bg-btn-soft is-xs" @click="spectatorMuted = !spectatorMuted">{{ spectatorMuted ? '取消静音' : '观战静音' }}</button>
             </div>
           </div>
 
@@ -1228,7 +1127,14 @@ export const component = {
 
           <template v-else>
             <div class="race-summary">
-              <identify-clue v-if="isIdentify && (roomReveal || roomLive)" :question="roomReveal ? roomState.revealedQuestion : roomState.question || roomState.submittedQuestion" :reveal="roomReveal" :outcome="roomState.lastResult" :clue-picture="cluePicture" :char-name="charName" :char-info="charInfo" :compact="true"/>
+              <identify-clue-stage v-if="isIdentify && (roomReveal || roomLive)" compact
+                :question="roomReveal ? roomState.revealedQuestion : roomState.question || roomState.submittedQuestion"
+                :reveal="roomReveal" :outcome="roomReveal ? roomState.lastResult : null"
+                :clue-picture="cluePicture" :char-name="charName" :char-info="charInfo"
+                :history-count="historyCount" :history-score="historyScore" :history-hint="historyHint"
+                :candidates="roomReveal?.options || roomState.question?.options || roomState.submittedOptions"
+                :blind="roomState.config.answerMode==='blind'" :disabled="!roomCanAnswer"
+                :search="searchIdentify" :elapsed-ms="matchElapsedMs" @submit="submitMatch"/>
               <div v-else-if="roomReveal" class="race-answer">
                 <img v-if="roomAnswerArt" v-bind="picture(roomAnswerArt, roomState.config.mode==='song' ? null : roomReveal.expected[0].id)" alt="" :class="{album:roomState.config.mode==='song'}">
                 <div>
@@ -1264,8 +1170,8 @@ export const component = {
         </div>
 
         <div class="bg-room-action" :class="{'is-answered':roomConfirmed && roomLive}">
-          <button v-if="roomNeedsGesture && (!isRoomSpectator || !spectatorMuted)" type="button" class="bg-btn-primary" @click="resumeRoomAudio">{{ isIdentify ? '重新加载' : '恢复声音，继续本轮' }}</button>
-          <div v-if="roomLive && roomConfirmed && !isRoomSpectator && !roomState.submittedOptions?.length" key="waiting-for-players" class="bg-room-wait">
+          <button v-if="roomNeedsGesture && (!isRoomSpectator || !spectatorMuted)" type="button" class="bg-btn-primary" @click="resumeRoomAudio">{{ isIdentify ? '重新加载本题' : '恢复声音，继续本轮' }}</button>
+          <div v-if="!pairing && roomLive && roomConfirmed && !isRoomSpectator && !roomState.submittedOptions?.length" key="waiting-for-players" class="bg-room-wait">
             <strong>已提交</strong>
             <span class="num">{{ roomState.lanes.filter(l => l.role === 'player' && l.answered).length }} / {{ roomState.players }}</span>
           </div>
@@ -1274,8 +1180,8 @@ export const component = {
             <button v-if="roomState.hostId === roomState.clientId" type="button" class="bg-btn-primary" :disabled="!canStartRoom" @click="sendRoomAction('start')">出闸开跑</button>
           </div>
 
-          <blind-result v-else-if="!isRoomSpectator && roomReveal && roomState.config.answerMode==='blind'" :groups="blindResult" :playing="playingCompareId" @listen="choose"/>
-          <div v-else-if="!isRoomSpectator && (roomReveal?.options?.length || roomState.status === 'running' && roomLive && roomState.phase === 'playing' && (roomState.question||roomState.submittedOptions?.length))" class="bg-answer-deck">
+          <blind-result v-else-if="!pairing && !isRoomSpectator && roomReveal && roomState.config.answerMode==='blind'" :groups="blindResult" :playing="playingCompareId" @listen="choose"/>
+          <div v-else-if="!pairing && !isRoomSpectator && (roomReveal?.options?.length || roomState.status === 'running' && roomLive && roomState.phase === 'playing' && (roomState.question||roomState.submittedOptions?.length))" class="bg-answer-deck">
             <div v-if="roomState.config.answerMode === 'choice'" class="bg-choices">
               <game-choice :index="idx" v-for="(opt, idx) in (roomReveal?.options || roomState.question?.options || roomState.submittedOptions)" :key="opt.id"
                 :class="[{aim:idx===choiceCursor,playing:playingCompareId===opt.id,
@@ -1305,7 +1211,7 @@ export const component = {
                   @pointerup="finishBlindPress" @click="!$event.detail && pickBlindCandidate(c)">
                   <img v-if="c.cover" loading="lazy" class="is-cover" v-bind="picture(c.cover)" alt="">
                   <img v-else-if="c.av" loading="lazy" v-bind="picture(c.av, c.id)" alt="">
-                  <strong :class="identifyType==='reverse' ? 'identify-line' : 'bg-ellipsis'"><search-label :text="gameText(c.label)" :range="c.labelRange"/></strong>
+                  <strong class="bg-ellipsis"><search-label :text="gameText(c.label)" :range="c.labelRange"/></strong>
                   <span v-if="c.sub" class="bg-ellipsis"><search-label :text="gameText(c.sub)" :range="c.subRange"/></span>
                 </button>
               </div>

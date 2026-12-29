@@ -2,12 +2,12 @@ import { account, openAccountModal, closeAccountModal, updateAccountProfile } fr
 import { BattleApiClient } from './api-client.js';
 
 const storageKey = 'uma.battle.profile.v1';
-const shared = ['achievements', 'collection', 'confusion', 'best', 'stats'];
+const shared = ['achievements', 'collection', 'discoveries', 'confusion', 'best', 'stats'];
 const fields = [...shared, 'nickname', 'mistakes', 'stageModel'];
 const copy = value => JSON.parse(JSON.stringify(value));
 const pick = (value, keys) => Object.fromEntries(keys.filter(key => Object.prototype.hasOwnProperty.call(value, key)).map(key => [key, copy(value[key])]));
 const blank = () => ({ nickname: '', guestFavorite: '', achievements: {}, collection: {}, confusion: {}, mistakes: [],
-  stageModel: null, best: {}, stats: {} });
+  stageModel: null, best: {}, stats: {}, discoveries: null });
 import { nicknamePattern } from '../nickname.js';
 
 function browserStorage() {

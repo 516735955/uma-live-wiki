@@ -4,8 +4,8 @@
   "lang": "zh-Hans",
   "start_url": "/zh-Hans/games/identify",
   "display": "standalone",
-  "background_color": "#060b18",
-  "theme_color": "#f3f5fa",
+  "background_color": "#f6f9f6",
+  "theme_color": "#f6f9f6",
   "icons": [
     { "src": "/src/battle/client/identify-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]

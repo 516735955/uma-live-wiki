@@ -72,9 +72,35 @@ function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, bala
   const all = [...chars.keys()];
   const eligible = type === 'profile' ? all : all.filter(id => lines.has(id));
   const random = rng(seed);
-  const ids = shuffle(eligible, random).slice(0, Math.max(0, Math.min(eligible.length, Number(count) || 0)));
+  const size = Math.max(0, Math.min(eligible.length, Number(count) || 0));
+  const ordered = shuffle(eligible, random);
+  if (type === 'match') {
+    // Each lap of the shuffled roster uses every writer once. In longer
+    // challenge batches, vary the next lap and keep each triple distinct.
+    let writers = ordered;
+    const previous = new Set();
+    return Array.from({length:size}, (_, n) => {
+      if (writers.length < 3) {
+        const remaining = writers;
+        writers = remaining.concat(shuffle(eligible.filter(id => !remaining.includes(id)), random));
+      }
+      const answer = writers.splice(0, 3);
+      const letters = answer.map(id => compactLine(lines.get(id), random));
+      const others = eligible.filter(id => !answer.includes(id));
+      const fresh = balance ? others.filter(id => !previous.has(id)) : others;
+      const pool = fresh.length ? fresh : others;
+      const ranked = shuffle(pool, random).map(id => {
+        const sample = compactLine(lines.get(id), random);
+        return { id, similarity:Math.max(...letters.map(line => lineSimilarity(line, sample))) };
+      }).sort((a, b) => b.similarity - a.similarity);
+      const choices = shuffle([...answer, ranked[0].id], random);
+      for (const id of answer) previous.add(id);
+      return { id:`identify-match-${seed}-${n + 1}`, type, answer, choices, lines:letters,
+        correctIndex:answer.map(id => choices.indexOf(id)), reveal:{ pair:answer } };
+    });
+  }
+  const ids = ordered.slice(0, size);
   const profiles=type==='profile'?new Map(all.map(id=>[id,profile(chars.get(id))])):null;
-  let matchRoster;
   return ids.map((target, n) => {
     const excluded=balance?new Set(ids.slice(0,n)):null;
     const character = chars.get(target);
@@ -98,16 +124,6 @@ function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, bala
         return value;
       },excluded);
       return { ...common, choices, lines: [line], correctIndex: choices.indexOf(target) };
-    }
-    if (type === 'match') {
-      if (n % 3 === 0) {
-        const group = ids.slice(n,n+3);
-        const extras = shuffle(eligible.filter(id=>!group.includes(id)), random);
-        matchRoster = shuffle([...group,...extras.slice(0,4-group.length)],random);
-      }
-      const line = chooseLine(lines.get(target), random);
-      return { ...common, answer: target, choices: matchRoster.slice(), lines: [line],
-        reveal: { pair: [target] } };
     }
     const targetLine = compactLine(lines.get(target), random);
     const representatives = new Map(eligible.map(id => [id, compactLine(lines.get(id), random)]));

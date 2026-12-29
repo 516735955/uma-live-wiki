@@ -1,17 +1,36 @@
-import { gameName as game, identifyLabel, isIdentify, timeLabel } from './game-mode.js';
+import { gameName as game, gamePath, identifyLabel, isIdentify } from './game-mode.js';
+import { IdentifyMark, IdentifyMedal } from '../identify/glyph.js';
 import { poster, preparePoster } from './poster-export.js';
 import { device } from '/src/battle/client/device.js';
 import { mobileBrowser } from '/src/shared/tracen-install.js';
 import { rateListening, isIdentifyConfig } from './rating-and-achievements.js';
 
 const { ref, reactive, computed, watch, onBeforeUnmount } = Vue;
-export function titleOf(cfg, omitMode=false) {
+const cardTitle = isIdentify ? '识马训练员名片' : '训练员名片';
+const honorTitle = isIdentify ? '识马荣誉展台' : '特雷森荣誉展台';
+
+export function titleOf(cfg, short=false) {
   if (!cfg) return game;
-  const identify = isIdentifyConfig(cfg);
-  const mode = identify ? identifyLabel(cfg.mode)
-    : { song: '猜歌曲', 'chara-voice': '语音', 'chara-solo': 'Solo' }[cfg.mode];
-  const play = cfg.play === 'room' || (identify && cfg.play === 'race') ? '冲线赛' : { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
-  return [!omitMode && mode, play, cfg.play === 'challenge' ? cfg.lives+'命' : cfg.count && cfg.count+'题', cfg.timeLimit ? timeLabel(cfg)+'秒' : '练习', cfg.answerMode==='blind'?'盲选':!identify && cfg.play==='race'?'四选二':'四选一'].filter(Boolean).join(' ');
+  if (isIdentify || isIdentifyConfig(cfg)) {
+    const mode = identifyLabel(cfg.mode) || '识马挑战';
+    const blind = cfg.answerMode === 'blind';
+    if (short) return mode+' · '+(blind ? '盲选' : cfg.mode === 'identify-match' ? '配对' : '四选一');
+    const count = cfg.count ? cfg.count+'题' : '';
+    const play = cfg.play === 'room' || cfg.play === 'race' ? '冲线赛'+count :
+      cfg.play === 'challenge' ? '挑战'+(cfg.lives ? cfg.lives+'命' : '') :
+      cfg.play === 'standard' ? '常规'+count : count;
+    const clock = cfg.timeLimit === 0 ? '练习' : cfg.timeLimit && cfg.timeLimit+'秒';
+    return [mode, play, clock, blind && '盲选'].filter(Boolean).join(' · ');
+  }
+  const mode = { song: '猜歌曲', 'chara-voice': '语音', 'chara-solo': 'Solo' }[cfg.mode];
+  const play = cfg.play === 'room' ? '冲线赛' : { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
+  return [!short && mode, play, cfg.play === 'challenge' ? cfg.lives+'命' : cfg.count && cfg.count+'题', cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':cfg.play==='race'?'四选二':'四选一'].filter(Boolean).join(' ');
+}
+
+function identifyMedal({ id, lit }) {
+  const category = /^(room|race|spectator)/.test(id) ? 'room' : /^(axis|career|rating)/.test(id) ? 'career' :
+    /^(challenge|blind|perfect|short)/.test(id) ? 'deduction' : 'visual';
+  return Vue.h(IdentifyMedal, { category, lit, style:{ height:'auto' } });
 }
 
 export function usePlayer(c, api) {
@@ -126,6 +145,25 @@ export function usePlayer(c, api) {
     return { '--oshi':role?.main || 'var(--turf)', '--oshi-sub':role?.sub || 'var(--aqua)' };
   });
   const badgeName = id => c.achievementList.value.find(item => item.id === id)?.name || '';
+  const cardBadges = computed(() => {
+    const ids = openCard.value?.badges || [];
+    return isIdentify ? ids.filter(badgeName) : ids;
+  });
+  function answerLabel(value, row) {
+    if (Array.isArray(value)) return value.map(item => answerLabel(item, row) || '未作答').join('、');
+    const id = value?.id ?? value?.characterId ?? value;
+    if (!id) return '';
+    const detail = row?.clip?.detail || row?.detail;
+    const option = row?.options?.find(item => item.id === id) || row?.expected?.find(item => item.id === id);
+    const label = [value?.zh, option?.zh, value?.label, option?.label].find(text => text && text !== id);
+    if (/^line-/.test(id) || detail?.type === 'reverse') {
+      // Blind reviews only contain disclosed lines, so their indexes can be sparse.
+      const line = detail?.lines?.find(item => item.id === id) || row?.clue?.bank?.find(item => item.id === id);
+      return line?.zh || label || line?.ja || value?.ja || option?.ja || '台词未收录';
+    }
+    const role = c.charInfo(id);
+    return role?.zh || label || role?.ja || '未知马娘';
+  }
   let retry;
   async function load(page, fn) {
     const id = ++sequence;
@@ -211,18 +249,22 @@ export function usePlayer(c, api) {
     const id=type==='card' ? row.oshi : oshi.value;
     const role = c.charInfo(id);
     const face = avatar(type === 'card' ? row : c.userIdentity.value) || role?.av;
-    const base={art:art(id) === face ? '' : art(id), color:role?.main, role:role?.zh, name:name.value, type,
-      avatar:face, gameName:game};
-    if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, ability:row.ability, rank:row.level && c.rankIconFor(row.level),
-      headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : (isIdentify ? '识马等级' : '听力等级'),
-      badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score, gameName:game});
-    if(type==='badge') Object.assign(base,{title:'特雷森荣誉展台', headline:row.name,sub:row.desc,rank:'/media/battle/cup.svg'});
+    const portrait = isIdentify ? role?.stand : art(id);
+    const base={art:portrait === face ? '' : portrait, color:role?.main, role:role?.zh, name:name.value, type,
+      avatar:face, gameName:game, shareUrl:gamePath};
+    if(type==='card') Object.assign(base,{title:cardTitle, name:row.nickname, ability:row.ability, rank:row.level && c.rankIconFor(row.level),
+      headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : isIdentify ? '识马综合评级' : '听力等级',
+      badges:(row.badges || []).map(badgeName).filter(Boolean), score:row.result?.score});
+    if(type==='badge') {
+      const award = isIdentify ? c.achievementList.value.find(item => item.id === row.id) : row;
+      Object.assign(base,{title:honorTitle, headline:award?.name || honorTitle,sub:award?.desc || '',rank:'/media/battle/cup.svg'});
+    }
     if(type==='invite') Object.assign(base,{title:'冲线赛',headline:row.code, sub:'房间号', invite:row.code,
       detail:titleOf({...row.config,play:'room'})});
     if(type==='match') {
       if(row.kind==='room') Object.assign(base,{ title:'冲线赛',headline:headline(row),sub:titleOf({...row.config,play:'room'}),
         lanes:row.lanes,rounds:row.rounds });
-      else Object.assign(base,{title:row.title || titleOf(row.config), headline:headline(row),
+      else Object.assign(base,{title:isIdentify ? titleOf(row.config) : row.title || titleOf(row.config), headline:headline(row),
         sub:row.practice?'不计时练习':row.score+' 分',rank:row.rankIconUrl || (row.correctElapsedMs!=null && c.rankIconFor(rateListening({...row,...row.config}).level)),
         rounds:row.rounds, note:row.dateText || date(row.finishedAt), streak:row.bestStreak, personalBest:row.personalBest});
     }
@@ -238,11 +280,8 @@ export function usePlayer(c, api) {
     try { shareable.value = !device.android && !!navigator.share && !!navigator.canShare?.({ files: [posterFile] }); }
     catch { shareable.value = false; }
   }
-  function answerLabel(id, row) {
-    return row?.options?.find(option => option.id === id)?.label ||
-      row?.clip?.detail?.lines?.find(line => line.id === id)?.zh || c.charInfo(id)?.zh || c.charInfo(id)?.ja || '';
-  }
   return reactive({panel, contacts, credits, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, picture, badge,
     own, name, featured, roster, showWait, close, backHistory, closePreview, art, avatar, badgeName, card, save, recent, detail,
-    place, titleOf, toggleBadge, share, shareable, sendPoster, headline, answerLabel, date, roomMatch, retry:()=>retry?.()});
+    cardTitle, honorTitle, cardBadges, answerLabel, identifyMedal, identifyMark:() => Vue.h(IdentifyMark),
+    place, titleOf, toggleBadge, share, shareable, sendPoster, headline, date, roomMatch, retry:()=>retry?.()});
 }

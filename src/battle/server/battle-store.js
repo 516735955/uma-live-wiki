@@ -7,8 +7,10 @@ const { mergeProfile } = require('./battle-profile.js');
 
 const manifestNames = { song: 'song-pool', 'chara-solo': 'solo-manifest', 'chara-voice': 'voice-manifest', models: 'model-manifest' };
 const modes = ['chara-solo', 'chara-voice', 'song'];
-const { kinds } = require('../../web/frontend/identify/rules.js');
+const { kinds, visual, timeLimitsFor, defaultTimeLimitFor } = require('../../web/frontend/identify/rules.js');
 const identifyModes = new Set(Object.keys(kinds).map(type => 'identify-' + type));
+const visualModes = visual.map(type => 'identify-' + type);
+const identifyLimits = [...new Set([...identifyModes].flatMap(mode => timeLimitsFor(mode)))].sort((a,b) => b-a);
 const plays = ['standard', 'challenge', 'race'];
 const timeLimits = [10, 5, 2, 0];
 const answerModes = ['choice', 'blind'];
@@ -39,10 +41,15 @@ function configFrom(input, base = {}) {
   const requestedMode = input.mode === undefined ? undefined : String(input.mode);
   const mode = requestedMode === undefined ? base.mode ?? 'song' :
     identifyModes.has(requestedMode) || modes.includes(requestedMode) ? requestedMode : fail(400, 'invalid_config');
+  const play = enumValue(plays, input.play, base.play ?? 'standard');
+  const identify = identifyModes.has(mode);
+  // Listening also uses "race" for solo duets. Its room restriction lives in roomSettings.
+  const allowedTimes = identify ? timeLimitsFor(mode, play === 'race') : timeLimits;
+  const defaultClock = identify ? defaultTimeLimitFor(mode, play === 'race') : 10;
+  const keepClock = (!identify || base.mode === mode) && allowedTimes.includes(base.timeLimit);
   const config = {
-    mode,
-    play: enumValue(plays, input.play, base.play ?? 'standard'),
-    timeLimit: enumValue(timeLimits, input.timeLimit, base.timeLimit ?? 10),
+    mode, play,
+    timeLimit: enumValue(allowedTimes, input.timeLimit, keepClock ? base.timeLimit : defaultClock),
     answerMode: enumValue(answerModes, input.answerMode, base.answerMode ?? 'choice'),
     count: enumValue([10, 30, 50], input.count, base.count ?? 10),
     lives: enumValue([1, 3], input.lives, base.lives ?? 1),
@@ -262,7 +269,47 @@ function legacyScore(match) {
     (timeLimit + (answerMode === 'blind' ? 10 : 0)) * 1000);
 }
 
-function jsonRuntime(file) {
+// The independent identify profile already owns a collection column. Keep
+// wardrobe updates in the same transaction as the corresponding match.
+function collectVisual(collection, {config, practice, abandoned}, rounds) {
+  if (!visualModes.includes(config?.mode) || !config.timeLimit || practice || abandoned) return false;
+  const type = config.mode.slice('identify-'.length);
+  let changed = false;
+  for (const round of rounds || []) {
+    if (!round.correct || round.rejection || round.timedOut) continue;
+    const detail = round.clip?.detail ?? round.detail;
+    const id = detail?.answer ?? round.expected?.[0]?.id;
+    if (typeof id !== 'string' || !/^[a-z0-9_-]+$/i.test(id) || id in Object.prototype) continue;
+    // Pre-collection replays identify the exact outfit in the issued portrait URL.
+    const look = detail?.costumeId ?? detail?.full?.match(/[?&]look=([\w-]+)/)?.[1];
+    const entry = collection[id] ??= { parts:[], outfits:[], lastByPart:{} };
+    if (!entry.parts.includes(type)) entry.parts.push(type);
+    if (look) {
+      if (!entry.outfits.includes(String(look))) entry.outfits.push(String(look));
+      entry.lastByPart[type] = String(look);
+    }
+    changed = true;
+  }
+  return changed;
+}
+
+// Only an empty wardrobe needs the older, per-match evidence. Never open
+// the listening database or infer a default costume for a missing look.
+function restoreVisual(profile, matches) {
+  if (Object.keys(profile.collection).length) return;
+  for (const legacy of [profile.stats.identify, profile.stats.identifyV2]) {
+    for (const [id, record] of Object.entries(legacy?.collection || {})) {
+      if (id in Object.prototype || !record?.parts?.length) continue;
+      const entry = profile.collection[id] ??= {parts:[], outfits:[], lastByPart:{}};
+      entry.parts = [...new Set([...entry.parts, ...record.parts.filter(type=>visual.includes(type))])];
+      entry.outfits = [...new Set([...entry.outfits, ...(record.outfits || []).map(String)])];
+      Object.assign(entry.lastByPart,record.lastByPart);
+    }
+  }
+  for (const match of matches()) collectVisual(profile.collection, match, match.rounds);
+}
+
+function jsonRuntime(file, identify) {
   function read() {
     try { return JSON.parse(fs.readFileSync(file, 'utf8')); }
     catch (error) {
@@ -286,6 +333,12 @@ function jsonRuntime(file) {
       } finally { fs.rmSync(temporary, { force: true }); }
     }
     fail(503, 'storage_busy');
+  }
+  function profileFor(data, id) {
+    const profile = mergeProfile(data.profiles?.[id]);
+    if (identify) restoreVisual(profile, () =>
+      Object.values(data.matches?.[id] || {}).sort((a,b) => a.finishedAt - b.finishedAt));
+    return profile;
   }
   return {
     readIdentifyState(key, at) {
@@ -398,7 +451,13 @@ function jsonRuntime(file) {
     archive(id, match) {
       update(data => {
         data.matches ??= {};
-        (data.matches[id] ??= {})[match.runId] ??= match;
+        const matches = data.matches[id] ??= {};
+        if (matches[match.runId]) return;
+        if (identify && visualModes.includes(match.config?.mode)) {
+          const profile = profileFor(data,id);
+          if (collectVisual(profile.collection, match, match.rounds)) (data.profiles ??= {})[id] = profile;
+        }
+        matches[match.runId] = match;
       });
     },
     matches(id, offset, runId) {
@@ -439,7 +498,7 @@ function jsonRuntime(file) {
       }
       return [...groups].map(([id, matches]) => [id, personalRating(matches)]);
     },
-    profile(id) { return mergeProfile(read().profiles?.[id]); },
+    profile(id) { return profileFor(read(),id); },
     syncProfile(id, incoming) {
       let profile;
       update(data => {
@@ -465,7 +524,7 @@ function jsonRuntime(file) {
   };
 }
 
-function sqliteRuntime(file, DatabaseSync, legacyFile) {
+function sqliteRuntime(file, DatabaseSync, legacyFile, identify) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec(`
@@ -610,9 +669,18 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
       db.exec('COMMIT');
     } catch (error) { db.exec('ROLLBACK'); db.close(); throw error; }
   }
+  const priorVisual = identify && db.prepare(`SELECT summary, rounds FROM battle_matches
+    WHERE account_id=? AND json_extract(summary, '$.config.mode') IN (SELECT value FROM json_each(?))
+    ORDER BY finished_at, run_id`);
+  const visualKeys = JSON.stringify(visualModes);
   function profile(id) {
     const row = readProfile.get(id);
-    return row ? Object.fromEntries(Object.entries(row).map(([key, value]) => [key, JSON.parse(value)])) : mergeProfile();
+    const profile = row ? Object.fromEntries(Object.entries(row).map(([key, value]) => [key, JSON.parse(value)])) : mergeProfile();
+    if (priorVisual) restoreVisual(profile, function* () {
+      for (const match of priorVisual.iterate(id, visualKeys))
+        yield { ...JSON.parse(match.summary), rounds:JSON.parse(match.rounds) };
+    });
+    return profile;
   }
   // Preserve the submitted score in the original match report. Use comparable points on every board.
   const migrate = db.prepare("UPDATE battle_scores SET score=?, payload=? WHERE run_id=? AND json_extract(payload,'$.scoring') IS NULL");
@@ -759,13 +827,16 @@ function sqliteRuntime(file, DatabaseSync, legacyFile) {
     archive(id, { rounds, ...summary }) {
       db.exec('BEGIN IMMEDIATE');
       try {
+        const current = identify && visualModes.includes(summary.config?.mode) ? profile(id) : null;
         const inserted = db.prepare('INSERT OR IGNORE INTO battle_matches VALUES (?, ?, ?, ?, ?)')
           .run(id, summary.runId, summary.finishedAt, JSON.stringify(summary), JSON.stringify(rounds));
+        if (inserted.changes && current && collectVisual(current.collection, summary, rounds))
+          writeProfile.run(id, ...Object.values(current).map(value => JSON.stringify(value)));
         if (inserted.changes && summary.ranked) for (const r of rounds) {
           if (!r.clip || r.rejection) continue;
           const {mode,play,timeLimit,answerMode} = summary.config;
           const item = JSON.stringify([mode, play, timeLimit, answerMode, r.clip.key,
-            r.expected.map(a=>a.id).sort(), Math.floor(r.clip.at/2000)]);
+            mode === 'identify-match' ? r.expected.map(a=>a.id) : r.expected.map(a=>a.id).sort(), Math.floor(r.clip.at/2000)]);
           difficulty.run(item, Number(r.correct), Number(Boolean(r.timedOut)), r.correct ? r.elapsedMs : 0);
         }
         db.exec('COMMIT');
@@ -1020,8 +1091,8 @@ function createStore(dataDir, options = {}) {
       catch (error) { if (error.code !== 'ERR_UNKNOWN_BUILTIN_MODULE') throw error; }
     }
     if (dbPath && !dbPath.endsWith('.json') && !DatabaseSync) fail(503, 'sqlite_unavailable');
-    runtime = DatabaseSync ? sqliteRuntime(dbPath ?? path.join(runtimeDir, 'battle_runtime.sqlite'), DatabaseSync, dbPath ? null : legacyPath) :
-      jsonRuntime(dbPath ?? path.join(runtimeDir, 'battle_runtime.json'));
+    runtime = DatabaseSync ? sqliteRuntime(dbPath ?? path.join(runtimeDir, 'battle_runtime.sqlite'), DatabaseSync, dbPath ? null : legacyPath, options.identify) :
+      jsonRuntime(dbPath ?? path.join(runtimeDir, 'battle_runtime.json'), options.identify);
     return runtime;
   }
   function load(mode) {
@@ -1278,7 +1349,8 @@ function createStore(dataDir, options = {}) {
     const practiceSongPool = compact && pools.song?.answers
       ? { ...pools.song, answers: undefined, casts: undefined, answerIds: pools.song.answers.map(a => a.id) }
       : pools.song;
-    const data = { modes:options.identify ? [...identifyModes] : modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
+    const data = { modes:options.identify ? [...identifyModes] : modes, plays, timeLimits:options.identify ? identifyLimits : timeLimits,
+      answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
       selfPickRoster,
       umaRoster: selfPickRoster.filter(row => options.identify ? rosterRules.canPlay(row.id) : catalog.umaWithModel.has(row.id)),
       models: describedModels() };
@@ -1412,6 +1484,7 @@ function createStore(dataDir, options = {}) {
     hasIdentifyProfile: (id, key = 'identify') => persist().hasIdentifyProfile?.(id, key) ?? persist().identifyAccounts(key).includes(String(id)),
     identificationRows: key => persist().identificationRows?.(key),
     identificationProfile: (id, key = 'identify') => persist().profile(id).stats[key],
+    ...(options.identify ? { discoveries:id => persist().profile(id).collection } : {}),
     readIdentifyState: (key, at) => persist().readIdentifyState(key, at),
     writeIdentifyState: (key, at, expires, value, expectedRev = null) =>
       persist().writeIdentifyState(key, at, expires, value, expectedRev),
@@ -1436,6 +1509,10 @@ function createStore(dataDir, options = {}) {
       delete profile.stats.identify;
       delete profile.stats.identifyV2;
       profile.stats.ability = persist().ability(id);
+      if (options.identify) {
+        profile.discoveries = profile.collection;
+        profile.collection = Object.keys(profile.discoveries);
+      }
       return profile;
     },
     syncProfile: (id, input) => persist().syncProfile(id, input),

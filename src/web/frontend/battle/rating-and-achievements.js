@@ -1,4 +1,4 @@
-import { groups as identifyGroups } from '../identify/rules.js';
+import { groups as identifyGroups, timeLimitsFor, visual } from '../identify/rules.js';
 
 export const ratingLevels = [
   ['G', 0], ['F', 100], ['E', 200], ['D', 300], ['C', 400], ['B', 500],
@@ -21,11 +21,14 @@ const targets = {
   three: [0,2,4,6,8,10,15,20,40,70,110,150],
 };
 
-export function rateListening({ correct = 0, played = 0, elapsedMs = 0, correctElapsedMs, lives = 1,
-  timeLimit = 10, answerMode = 'choice', play = 'standard', kind } = {}) {
+export function rateListening(result = {}) {
+  const config = isIdentifyConfig(result.config) ? { ...result, ...result.config } : result;
+  const { correct = 0, played = 0, elapsedMs = 0, correctElapsedMs, lives = 1,
+    timeLimit = 10, answerMode = 'choice', play = 'standard', kind } = config;
   const accuracy = played ? bounded(correct / played) : 0;
   const averageMs = correct ? (correctElapsedMs ?? elapsedMs) / correct : null;
-  if (!timeLimit || kind === 'room') return { level:'', index:0, accuracy, averageMs };
+  if (!timeLimit || kind === 'room' || (isIdentifyConfig(config) && !identifyLimits.includes(timeLimit)))
+    return { level:'', index:0, accuracy, averageMs };
   const table = play === 'challenge' ? (lives === 3 ? targets.three : targets.one)
     : played >= 30 ? targets.thirty : targets.ten;
   const fast = answerMode === 'blind' ? 5000 : 2400;
@@ -61,22 +64,40 @@ export function careerValue(value,scale='stat') {
 const axes = ['速度','耐力','力量','根性','智力'];
 const weights = [[200,200,150,250,200],[400,400,550,250,400]];
 const modes = ['song','chara-solo','chara-voice','chorus'];
+// Archived matches include the original 2/5/10-second clocks on every type.
+const identifyLimits = [2,5,10,15,20,30];
+const shortest = new Map(identifyGroups.flatMap(group => group.types.map(type =>
+  ['identify-'+type, Math.min(...timeLimitsFor(type).filter(seconds => seconds > 0))])));
 export const isIdentifyConfig = config => String(config?.mode || '').startsWith('identify-');
-export function answerLimit({timeLimit, answerMode}) {
-  return timeLimit && answerMode === 'blind' ? timeLimit + 10 : timeLimit;
-}
-
-function recognizedIds(mode, round) {
-  if (mode === 'identify-reverse') {
-    const role = (round.clip?.detail || round.detail)?.answer;
-    return role ? [role] : [];
-  }
-  return (round.expected || []).map(a => a.id ?? a).filter(Boolean);
-}
-
-const isIdentifyStats = stats => (stats?.modesPlayed || []).some(mode => isIdentifyConfig({mode}));
+const isIdentifyStats = stats => (stats?.modesPlayed || []).some(mode => isIdentifyConfig({mode})) ||
+  (stats?.runs || []).some(isIdentifyConfig);
 export function identifyGroup(mode) {
-  return identifyGroups.findIndex(group => group.types.some(type => mode === 'identify-' + type));
+  const type = String(mode).replace(/^identify-/, '');
+  return identifyGroups.findIndex(group => group.types.includes(type));
+}
+
+function shortClock({ mode, timeLimit }) {
+  return timeLimit > 0 && timeLimit <= shortest.get(mode);
+}
+
+function identifiedRoles(round, mode) {
+  const expected = round.expected || [];
+  const detail = round.clip?.detail || round.detail;
+  if (mode === 'identify-reverse') {
+    const line = expected[0];
+    const id = line?.characterId || detail?.target || detail?.answer ||
+      detail?.lines?.find(item => item.id === (line?.id ?? line))?.characterId;
+    return typeof id === 'string' && !id.startsWith('line-') ? [id] : [];
+  }
+  const answers = expected.length ? expected : [detail?.answer].flat();
+  return answers.map(a => a?.id ?? a?.characterId ?? a).filter(id => typeof id === 'string' && id);
+}
+
+function photoFinish(round, config) {
+  const identify = isIdentifyConfig(config);
+  const extra = !identify && config.answerMode === 'blind' ? 10 : 0;
+  const left = (config.timeLimit + extra) * 1000 - round.elapsedMs;
+  return (!identify || Number.isFinite(round.elapsedMs)) && left >= 0 && left <= 100;
 }
 
 function survival(correct,lives) {
@@ -151,11 +172,11 @@ export function personalRating(matches) {
   }
   for (const m of [...matches].sort((a,b)=>a.finishedAt-b.finishedAt || String(a.runId).localeCompare(String(b.runId)))) {
     const {mode,play,timeLimit,answerMode,count,lives,filters}=m.config||{};
-    const duo=play==='race', challenge=play==='challenge', blind=answerMode==='blind';
     const identify = isIdentifyConfig(m.config);
+    const duo=!identify && play==='race', challenge=play==='challenge', blind=answerMode==='blind';
     const i=identify ? identifyGroup(mode) : modes.indexOf(duo?'chorus':mode);
     if (i<0 || (!identify && duo && mode!=='chara-solo') || (!identify && !duo && i===3) || m.kind==='room' || m.ranked===false ||
-        m.practice || m.abandoned || Object.keys(filters||{}).length || ![2,5,10].includes(timeLimit) ||
+        m.practice || m.abandoned || Object.keys(filters||{}).length || !(identify ? identifyLimits : [2,5,10]).includes(timeLimit) ||
         !['choice','blind'].includes(answerMode) || !['standard','challenge','race'].includes(play) ||
         !Number.isSafeInteger(m.played) || m.played<1 || !Number.isInteger(m.correct) || m.correct<0 || m.correct>m.played ||
         (challenge ? ![1,3].includes(lives) : ![10,30].includes(count) || m.played!==count) ||
@@ -173,8 +194,14 @@ export function personalRating(matches) {
     const rows=Array.from({length:m.played},(_,j)=>{
       const r=details?m.rounds[j]:null;
       const hit=details?Number(Boolean(r?.correct && !r.timedOut && !r.rejection)):m.correct/m.played;
-      const ids=hit && r ? recognizedIds(mode, r) : [];
-      return {hit,chance,ids,extra:0};
+      let ids=[];
+      if (hit && r) {
+        if (identify) ids=identifiedRoles(r,mode);
+        else ids=(r.expected||[]).map(a=>a.id??a).filter(Boolean);
+      }
+      // Three ordered picks from four candidates have 24 possible outcomes.
+      const triple = mode==='identify-match' && r?.expected?.length===3;
+      return {hit,chance:triple && !blind ? 1/24 : chance,ids,extra:0};
     });
     add('power',rows);
     if (blind) add('blind',rows);
@@ -190,7 +217,8 @@ export function personalRating(matches) {
         return {...t,extra:t.hit && Number.isFinite(ms) && ms>0 ? bounded((base/ms)**.6) : 0};
       });
       add('speed',timed);
-      if (timeLimit<=5) add('rapid',timed,'speed');
+      // Keep the 2s/5s speed samples and include the shortest reasoning clocks.
+      if (timeLimit<=5 || (identify && shortClock(m.config))) add('rapid',timed,'speed');
       if (!challenge) {
         const late=rows.slice(count/2);
         add('late',late);
@@ -334,40 +362,90 @@ export const achievements = [
   fun('all-modes', '题库巡游', '体验3种题库', 3, setSize('modesPlayed')),
 ];
 
+// Only explicitly named entries appear in the observation room. Shared IDs keep
+// existing unlocks, progress, featured badges and tier thresholds intact.
+const identifyCopy = {
+  'first-hit':['初露眼力','首次答对识马题'],
+  'hits-50':['观察室常客','累计答对50题'],
+  'hits-250':['明察秋毫','累计答对250题'],
+  'hits-1000':['特雷森名侦探','累计答对1000题'],
+  'streak-3':['接连看穿','连续答对3题'],
+  'streak-10':['目不转睛','连续答对10题'],
+  'streak-30':['势不可挡','连续答对30题'],
+  'perfect-10':['十拿十稳','常规赛10题全对'],
+  'perfect-30':['一题不漏','常规赛30题全对'],
+  'perfect-50':['双料满分','在两种不同题型的常规赛中各答对全部30题'],
+  'perfect-all':['举一反三','在三种不同题型的常规赛中各答对全部10题'],
+  'short-chain':['眼疾手快','选用题型的最短时限，单局连对20题'],
+  'blind-chain':['过目不忘','盲选单局连对20题'],
+  'blind-sprint':['盲识神眼','选用题型的最短时限，盲选常规赛10题全对'],
+  'challenge-one30':['一命到底','1命挑战赛单局答对30题'],
+  'challenge-one50':['眼力过人','1命挑战赛单局答对50题'],
+  'challenge-three50':['长途健将','3命挑战赛单局答对50题'],
+  'challenge-century':['百题不倦','挑战赛单局答对100题'],
+  'challenge-last':['背水一战','3命挑战赛只剩最后一命时连对15题'],
+  'room-four':['四人齐聚','完成一场四人冲线赛'],
+  'room-four-win':['一马当先','在四人冲线赛中独得第一'],
+  'room-lead':['一路领放','冲线赛从首题到终点始终独占第一'],
+  'room-overtake':['末脚爆发','冲线赛在最后一题反超夺冠'],
+  'room-tie':['并肩冲线','冲线赛并列第一'],
+  'room-50':['赛场熟面孔','累计完成50场真人冲线赛'],
+  'roles-100':['特雷森百人册','认出100位不同的马娘'],
+  'oshi-first':['一眼就是她','认出本命马娘，或在同一位本命马娘的应援下答对10题'],
+  'oshi-twenty':['心有灵犀','认出本命马娘20次，或在同一位本命马娘的应援下答对200题'],
+  'photo-finish':['压线命中','在倒计时最后0.1秒内答对'],
+  'room-only':['只有我知道','四人冲线赛中有一题只有自己答对'],
+  'blind-20':['不看选项','盲选累计答对20题'],
+  'short-20':['转瞬识马','选用题型的最短时限，累计答对20题'],
+  'fast-10':['一眼锁定','用时不到1秒答对，累计10次'],
+  'challenge-10':['独闯十关','1命挑战赛单局答对10题'],
+  'challenge-30':['耐力试炼','3命挑战赛单局答对30题'],
+  'race-win':['率先冲线','首次获得冲线赛第一名'],
+  'race-wins-5':['常胜骑手','累计5次获得冲线赛第一名'],
+  'blind-perfect':['火眼金睛','盲选常规赛10题全对'],
+  'short-perfect':['电光石火','选用题型的最短时限，常规赛10题全对'],
+  'rating-s':['王牌观察员','单局评级达到S或以上'],
+  'rating-ue':['识马达人','单局获得UE评级'],
+  'collect-30':['我的马娘图鉴','在图鉴中收集30位不同的马娘'],
+  'career-four':['四域通晓','造型、细节、资料、台词四类各有一局答对至少5题'],
+  'career-300':['全面开花','五维能力均达到'+careerValue(300)+'分'],
+  'career-700':['全能主将','五维能力均达到'+careerValue(700)+'分'],
+  'career-ue':['首席观察员','个人综合评级达到UE'],
+  'spectator':['看台初体验','首次观战冲线赛'],
+  'spectator-5':['看台常客','累计观战5场冲线赛'],
+  'room-host':['好友召集令','首次创建冲线赛房间'],
+  'all-modes':['初探特雷森','体验3种不同的识马题型'],
+};
+const identifyAxes = ['先人一步','长程不倦','洞若观火','逆境突围','博闻强记'];
+const identifyAchievements = achievements.flatMap(item => {
+  if (item.id.startsWith('axis-')) {
+    const [,axis,tier] = item.id.split('-');
+    return [{ ...item, name:identifyAxes[axis]+' '+['Ⅰ','Ⅱ','Ⅲ'][tier], desc:axes[axis]+'达到'+item.target+'分' }];
+  }
+  const copy = identifyCopy[item.id];
+  if (!copy) return [];
+  const progress = item.id === 'short-perfect'
+    ? runCount(run => run.play === 'standard' && shortClock(run) && perfect(run, 10))
+    : item.progress;
+  return [{ ...item, name:copy[0], desc:copy[1], progress }];
+});
+
 export function evaluateAchievements(stats = {}, previous = {}, isIdentify = isIdentifyStats(stats)) {
-  const blocked = isIdentify && /^(songs?|voice|solo|duet|chorus|harmony)-|^collect-30$/;
-  const identifyNames = {
-    'short-chain':['一眼识破','最短时限下单局连对20题'], 'oshi-first':['一眼就知道','认出本命马娘或在同一本命应援下答对10题'],
-    'blind-perfect':['火眼金睛','盲选常规赛10题全对'], 'blind-sprint':['目光如炬','12秒盲选常规赛10题全对'],
-    'blind-20':['独具慧眼','盲选累计答对20题'], 'first-hit':['初次识马','首次答对识马题'], 'hits-50':['识马常客','累计答对50题'], 'hits-250':['识马训练家','累计答对250题'],
-    'hits-1000':['识马名家','累计答对1000题'], 'roles-100':['角色档案库','正确辨认100位不同角色'], 'all-modes':['题型巡游','体验3种识马题型'],
-    'perfect-10':['十全十美','识马常规赛10题全对'], 'perfect-30':['三十连中','识马常规赛30题全对'],
-    'perfect-50':['题型通晓','两种不同题型常规赛30题全对'], 'perfect-all':['识马全能手','三种题型各完成常规赛10题全对'],
-    'short-20':['限时辨认','最短时限下累计答对20题'], 'fast-10':['眼疾手快','累计10次在1秒内答对'],
-    'short-perfect':['分秒必争','最短时限下常规赛10题全对'],
-    'rating-s':['S级观察员','单局获得 S 或以上评级'], 'rating-ue':['UE级观察员','单局获得 UE 评级'],
-  };
-  const identifyAxisNames = ['反应','持久','辨别','应变','熟识'];
-  return achievements.filter(item => !blocked || !blocked.test(item.id)).map(({ progress: measure, ...item }) => {
-    const axis = isIdentify && /^axis-(\d+)-(\d+)$/.exec(item.id);
-    const copy = isIdentify && (identifyNames[item.id] || (axis && [
-      identifyAxisNames[Number(axis[1])] + ' ' + ['Ⅰ','Ⅱ','Ⅲ'][Number(axis[2])], item.desc,
-    ]) || (item.id === 'career-four' && ['四类识马','四类各有一局答对至少5题']));
-    const measured = isIdentify && item.id === 'roles-100'
-      ? (stats.knownRoles || []).filter(id => !/^line-\d+$/.test(id)).length
-      : measure(stats);
-    const progress = bounded(Math.max(measured, previous[item.id]?.progress ?? 0), item.target);
-    return { ...item, ...(copy ? {name:copy[0],desc:copy[1]} : {}), progress, unlocked: progress >= item.target || previous[item.id]?.unlocked === true };
+  return (isIdentify ? identifyAchievements : achievements).map(({ progress: measure, ...item }) => {
+    const progress = bounded(Math.max(measure(stats), previous[item.id]?.progress ?? 0), item.target);
+    return { ...item, progress, unlocked: progress >= item.target || previous[item.id]?.unlocked === true };
   });
 }
 
 export function recordListeningRound(stats = {}, result, config) {
   const previous = stats.roundIds ?? [];
   if (result.rejection || previous.includes(result.questionId)) return stats;
+  const identify = isIdentifyConfig(config);
+  if (identify && (config.practice || !identifyLimits.includes(config.timeLimit))) return stats;
   const next = { ...stats, roundIds: [...previous, result.questionId].slice(-200),
     modesPlayed: [...new Set([...(stats.modesPlayed ?? []), config.mode])] };
   function increment(key) { next[key] = (next[key] ?? 0) + 1; }
-  if (result.correct) {
+  if (result.correct && !(identify && result.timedOut)) {
     increment('correct');
     increment('streak');
     next.missStreak = 0;
@@ -375,9 +453,10 @@ export function recordListeningRound(stats = {}, result, config) {
     const mode = { 'chara-solo': 'soloCorrect', 'chara-voice': 'voiceCorrect', song: 'songCorrect' }[config.mode];
     if (mode) increment(mode);
     if (config.answerMode === 'blind') increment('blindCorrect');
-    if (config.timeLimit === 2) increment('shortCorrect');
-    if (result.elapsedMs < 1000) increment('fastCorrect');
-    if (config.play === 'race' && result.expected?.length === 2) increment('chorusCorrect');
+    if (identify ? shortClock(config) : config.timeLimit === 2) increment('shortCorrect');
+    if (result.elapsedMs < 1000 && (!identify || result.elapsedMs > 0)) increment('fastCorrect');
+    if (identify && photoFinish(result, config)) next.photoFinish = 1;
+    if (!identify && config.play === 'race' && result.expected?.length === 2) increment('chorusCorrect');
   } else {
     increment('missStreak');
     increment(result.timedOut ? 'timeouts' : 'wrong');
@@ -391,6 +470,7 @@ export function recordListeningRun(stats = {}, run) {
   const previous = stats.runs ?? [];
   if (!run.runId || run.status !== 'finished' || previous.some(item => item.id === run.runId)) return stats;
   if (run.ranked === false || run.practice || !run.config.timeLimit) return stats;
+  if (isIdentifyConfig(run.config) && (!identifyLimits.includes(run.config.timeLimit) || run.abandoned)) return stats;
   const ratingIndex = rateListening({ ...run, ...run.config }).index;
   const { mode, play, lives, answerMode, timeLimit } = run.config;
   const result = { id: run.runId, ratingIndex, mode, play, lives, answerMode, timeLimit, played: run.played, correct: run.correct };
@@ -404,33 +484,37 @@ export function recordListeningRun(stats = {}, run) {
 export function recordMilestones(stats, run) {
   const next = { ...stats };
   const { mode, play, lives, answerMode, timeLimit } = run.config;
+  const identify = isIdentifyConfig(run.config);
+  if (identify && (!identifyLimits.includes(timeLimit) || run.practice || run.abandoned || run.ranked === false)) return stats;
+  const short = identify ? shortClock(run.config) : timeLimit === 2;
   const max = (key, n) => { next[key] = Math.max(next[key] || 0, n || 0); };
   const add = (key, values) => { next[key] = [...new Set([...(next[key] || []), ...values])]; };
+  if (identify) add('modesPlayed',[mode]);
   if (run.kind !== 'room') {
     if (play === 'standard' && perfect(run,30)) add('perfectThirty',[mode]);
     if (play === 'standard' && perfect(run,10)) {
       add('perfectTen',[mode]);
-      if (timeLimit === 2 && answerMode === 'blind') next.blindSprint = 1;
+      if (short && answerMode === 'blind') next.blindSprint = 1;
     }
     if (play === 'challenge') max(lives === 1 ? 'oneBest' : 'threeBest',run.correct);
-    if (play === 'race' && perfect(run,30)) next.duetPerfect = 1;
+    if (!identify && play === 'race' && perfect(run,30)) next.duetPerfect = 1;
   }
   const known = new Set();
   let chain = 0, misses = 0;
   for (const r of run.rounds || []) {
-    if (!r.correct) { chain = 0; misses++; continue; }
+    if (!r.correct || (identify && (r.timedOut || r.rejection))) { chain = 0; misses++; continue; }
     chain++;
-    if (timeLimit === 2) max('shortChain',chain);
+    if (short) max('shortChain',chain);
     if (answerMode === 'blind') max('blindChain',chain);
     if (play === 'challenge' && lives === 3 && misses === 2) max('lastChain',chain);
-    const left = answerLimit(run.config) * 1000 - r.elapsedMs;
-    if (left >= 0 && left <= 100) next.photoFinish = 1;
-    const ids = recognizedIds(mode, r);
+    if (photoFinish(r,run.config)) next.photoFinish = 1;
+    const ids = identify ? identifiedRoles(r,mode) : (r.expected || []).map(a => a.id ?? a);
     for (const id of ids) known.add(id);
     if (run.oshi && mode !== 'song' && ids.includes(run.oshi)) next.oshiHits = (next.oshiHits || 0) + 1;
   }
   if (run.oshi) next.support = { ...next.support, [run.oshi]: (next.support?.[run.oshi] || 0) + run.correct };
   add(mode === 'song' ? 'knownSongs' : 'knownRoles',known);
+  if (identify && visual.includes(mode.slice('identify-'.length))) add('collected',known);
   return next;
 }
 

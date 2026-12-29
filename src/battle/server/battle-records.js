@@ -3,8 +3,8 @@
 const { evaluateAchievements, recordListeningRun, recordMilestones, rateListening, publicAbility } = require('../../web/frontend/battle/rating-and-achievements.js');
 const { fail } = require('./battle-store.js');
 
-function honors(profile) {
-  const items = evaluateAchievements({ ...profile.stats, confusion: profile.confusion }, profile.achievements);
+function honors(profile, identify) {
+  const items = evaluateAchievements({ ...profile.stats, confusion: profile.confusion }, profile.achievements, identify);
   return items.filter(item => item.unlocked).map(item => item.id);
 }
 
@@ -24,10 +24,10 @@ function finishSolo(store, run) {
   const summary = { kind: 'solo', runId: run.id, config, score, played, correct, elapsedMs, correctElapsedMs,
     finishedAt, personalBest, ranked: run.recorded === true };
   let streak = 0;
-  const rounds = run.history.map(({ expected, answers, correct, elapsedMs, timedOut, options, rejection }, index) => {
+  const rounds = run.history.map(({ expected, answers, correct, elapsedMs, timedOut, options, rejection, stage }, index) => {
     streak = correct ? streak + 1 : 0;
     summary.bestStreak = Math.max(summary.bestStreak || 0, streak);
-    return { clip: run.clips?.[index], index: index + 1, correct, elapsedMs, timedOut, expected, answers, options, rejection };
+    return { clip: run.clips?.[index], index: index + 1, correct, elapsedMs, timedOut, expected, answers, options, rejection, stage };
   });
   store.archive(id, { ...summary, rounds });
   store.syncProfile(id, profile => {
@@ -35,7 +35,7 @@ function finishSolo(store, run) {
     profile.stats = recordListeningRun(profile.stats, { ...summary, rounds,
       oshi:run.owner.account?.favoriteCharacterId, status: 'finished' });
     run.improvedRating = peak != null && profile.stats.highestRating > peak;
-    const current = honors({...profile,stats:{...profile.stats,ability:store.ability(id)}});
+    const current = honors({...profile,stats:{...profile.stats,ability:store.ability(id)}}, config.mode.startsWith('identify-'));
     run.awards = current.filter(key => !run.beforeAwards?.includes(key));
     for (const key of current) profile.achievements[key] ??= { unlocked: true };
     return profile;
@@ -48,10 +48,13 @@ function finishRoom(store, room, person, now) {
   const rounds = room.history.map(({ round, expected, outcomes, options }) => {
     const mine = outcomes.find(x => person.id === x.id);
     const clip = clipFor(room.reviewQuestions.get(round),room.config.mode);
+    const answers = person.picks?.[round];
     const own = person.personalReviews?.[round];
     if (own && clip.detail) clip.detail = { ...clip.detail, alternatives:own.alternatives, lines:own.lines || clip.detail.lines };
+    if (room.config.mode === 'identify-match' && clip.detail)
+      clip.detail = { ...clip.detail, pairResults:expected.map(({id}, i) => id === answers?.[i]) };
     return { index: round, clip, expected, options, rejection:mine?.rejection, correct: mine?.correct, elapsedMs: mine?.elapsedMs, timedOut: mine?.timedOut,
-      answers: person.picks?.[round], opponents: outcomes.filter(x => x.id !== person.id).map(x => x.correct) };
+      answers, stage:mine?.stage, opponents: outcomes.filter(x => x.id !== person.id).map(x => x.correct) };
   });
   const lanes = room.finalStandings.map(({ id, name, meters }) => ({ mine: person.id === id, name, meters }));
   const match = { kind:'room', ranked:true, runId:'room-' + room.matchId + '-' + person.id,
@@ -71,7 +74,7 @@ function finishRoom(store, room, person, now) {
     if (win && person.ledEvery) stats.ledEvery = 1;
     if (win && person.wasBehind) stats.overtook = 1;
     if (!room.winner && person.meters === lanes[0].meters) stats.sharedWin = 1;
-    const keys = honors(profile);
+    const keys = honors(profile, room.config.mode.startsWith('identify-'));
     person.awards = keys.filter(key => !person.beforeAwards?.includes(key));
     for (const key of keys) profile.achievements[key] = {unlocked:true};
     return profile;
@@ -94,7 +97,7 @@ function records(store, options) {
     if (revision != null && cards.has(id)) return { ...identity, ...cards.get(id) };
     const profile = store.profile(id);
     const item = profile.stats.card || {};
-    const unlocked = honors(profile);
+    const unlocked = honors(profile, options.identify);
     const ability = publicAbility(profile.stats.ability);
     const featured = item.runId && store.matchSummary(id, item.runId);
     const result = featured?.kind === 'solo' && featured.ranked ? { config: featured.config, correct: featured.correct, played: featured.played, score: store.scoreForRun(featured.runId)?.score ?? featured.score } : null;
@@ -129,7 +132,7 @@ function records(store, options) {
       if (!match?.ranked || match.kind !== 'solo') fail(400, 'invalid_config');
     }
     store.syncProfile(id, profile => {
-      const unlocked = honors({...profile,stats:{...profile.stats,ability:store.ability(id)}});
+      const unlocked = honors({...profile,stats:{...profile.stats,ability:store.ability(id)}}, options.identify);
       const settings = profile.stats.card ??= {};
       if (Array.isArray(input.badges)) settings.badges = [...new Set(input.badges)].filter(key => unlocked.includes(key)).slice(0,3);
       if (Object.hasOwn(input, 'runId')) settings.runId = input.runId || null;

@@ -3,7 +3,7 @@ const { ref, computed, watch, onBeforeUnmount } = Vue;
 
 // Decoding is part of preparation. Never put a stale response in the next round.
 function decodeLayer(url, signal, alt = '本题视觉线索图') {
-  return transfer(url,{signal,limit:5200,retry:true,async decode(res,attempt){
+  return transfer(url,{body:null,signal,limit:5200,retry:true,async decode(res,attempt){
     const declared=Number(res.headers?.get('content-length'));
     if(Number.isFinite(declared)&&declared>32*1024*1024)throw new Error('题图文件过大');
     const blob=await res.blob();
@@ -92,6 +92,10 @@ export const GamePortrait = {
       const signal = controller.signal;
       const loaded = [];
       const decode = (url, alt) => decodeSource(url, signal, alt).then(result => {
+        if (signal.aborted) {
+          if (result.owned) URL.revokeObjectURL(result.image.src);
+          throw new Error('题图已失效');
+        }
         loaded.push(result);
         return result.image;
       });
@@ -135,6 +139,7 @@ export const GamePortrait = {
       height: 'min(100cqh, ' + (100 / ratio.value) + 'cqw)',
     } : null);
     const locatorStyle = computed(() => relativeStyle(props.locator, ratio.value, props.sample, props.type));
+    const settled = computed(() => !!source.value && !!locatorStyle.value);
     const detailStyle = computed(() => {
       if (!props.locator?.box || props.type === 'silhouette') return null;
       const box = props.locator.box;
@@ -151,14 +156,14 @@ export const GamePortrait = {
       maskSize: '100% 100%',
       WebkitMaskSize: '100% 100%',
     } : null);
-    watch(() => [props.full, props.outline, props.layer, props.type, retry.value], load, { immediate: true });
+    watch([() => props.full, () => props.outline, () => props.layer, () => props.type, retry], load, { immediate: true });
     onBeforeUnmount(() => { controller?.abort(); release(); });
-    return { source, detail, partial, loading, failed, frameStyle, locatorStyle, detailStyle, maskStyle, retryLoad };
+    return { source, detail, partial, loading, failed, frameStyle, locatorStyle, settled, detailStyle, maskStyle, retryLoad };
   },
-  template: '<div class="game-portrait" :class="{\'is-bust\': bust, \'is-loading\': loading, \'is-failed\': failed}" :aria-label="name" role="img">' +
+  template: '<div class="game-portrait" :class="{\'is-bust\': bust, \'is-loading\': loading, \'is-failed\': failed}" :aria-label="name" role="group">' +
     '<div v-if="loading" class="game-portrait__loading" role="status" aria-label="立绘加载中"><img v-if="partial && partial.startsWith(\'blob:\')" class="game-portrait__partial" :src="partial" alt=""><i v-else aria-hidden="true"></i></div>' +
     '<div v-else-if="failed" class="game-portrait__error" role="alert"><img v-if="partial" class="game-portrait__partial" :src="partial" alt=""><span>图片加载失败</span><button type="button" @click="retryLoad">重新加载</button></div>' +
     '<div v-else class="game-portrait__frame" :style="frameStyle"><img class="game-portrait__original" :src="source.src" :alt="name" :style="maskStyle">' +
     '<div v-if="detail" class="game-portrait__detail" :style="detailStyle"><img :src="detail.src" alt=""></div>' +
-    '<i v-if="locatorStyle" class="game-portrait__locator" :class="{\'is-sample\': locator?.samples?.[sample]}" :style="locatorStyle" aria-hidden="true"></i></div></div>',
+    '<i v-if="locatorStyle" class="game-portrait__locator" :class="{\'is-sample\': locator?.samples?.[sample], \'is-settled\': settled}" :style="locatorStyle" aria-hidden="true"></i></div></div>',
 }

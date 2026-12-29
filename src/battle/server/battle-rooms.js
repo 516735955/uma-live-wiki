@@ -1,6 +1,7 @@
 const { randomInt } = require('node:crypto');
 const { configFrom, fail } = require('./battle-store.js');
-const { createDeck, randomId, answerLimit } = require('./battle-anti-cheat.js');
+const { createDeck, randomId, answerLimit, scoringElapsed } = require('./battle-anti-cheat.js');
+const { timeLimitsFor } = require('../../web/frontend/identify/rules.js');
 
 const idleRoomMs = 30 * 60_000;
 const prepareWaitMs = 16_000;
@@ -36,10 +37,25 @@ function botAbility(id) {
 }
 
 function planBotAnswer(bot, question, config, index, roll = sample) {
-  // Song credits may include performers who aren't shown on the stage.
-  const own = question.clue ? question.item.answer === bot.characterId : config.mode === 'song'
+  // Song credits may include performers who aren't shown on the stage. Match
+  // questions are ordered triples, so a bot owns the prompt when it appears
+  // in any of the three answer positions.
+  const own = question.clue ? (Array.isArray(question.item.answer)
+    ? question.item.answer.includes(bot.characterId) : question.item.answer === bot.characterId) : config.mode === 'song'
     ? question.picked.some(row => row.detail?.character_ids?.includes(bot.characterId))
     : question.correct.some(answer => answer.id === bot.characterId);
+  const expected = question.correct.map(answer => answer.id);
+  if (config.mode === 'identify-history') {
+    const ratio = own ? roll(.13, .38) : roll(.24, .94);
+    const elapsedMs = Math.round(answerLimit(config) * 1000 * ratio);
+    // Later clues narrow the field, with less help from the blind roster.
+    const stage = Math.min(4, Math.floor(ratio * 5));
+    const chance = [.25, .38, .55, .70, .85][stage] - (config.answerMode === 'blind' ? .18 : 0);
+    const correct = own || roll(0, 1) < chance;
+    const others = question.item.choices.filter(id => id !== expected[0]);
+    const answers = correct ? expected : [others[Math.min(others.length - 1, Math.floor(roll(0, others.length)))]];
+    return { correct, elapsedMs, stage, rejection:null, timedOut:false, answers };
+  }
   let correct = own;
   let elapsedMs;
   if (own) {
@@ -58,8 +74,17 @@ function planBotAnswer(bot, question, config, index, roll = sample) {
     const ratio = roll(.845, .89) - .017 * speed + .007 * fatigue;
     elapsedMs = Math.round(answerLimit(config) * 1000 * ratio);
   }
-  return { correct, elapsedMs, rejection: null, timedOut: false,
-    answers: correct ? question.correct.map(answer => answer.id) : [] };
+  let answers = correct ? expected : [];
+  if (question.orderedMatch) {
+    elapsedMs = Math.round(answerLimit(config) * 1000 * (own ? roll(.31, .56) : roll(.52, .94)));
+    // A wrong pairing still assigns three different writers, including in blind play.
+    if (!correct) {
+      const i = Math.min(2, Math.floor(roll(0, 3))), j = (i + 1) % 3;
+      answers = expected.slice();
+      [answers[i], answers[j]] = [answers[j], answers[i]];
+    }
+  }
+  return { correct, elapsedMs, rejection: null, timedOut: false, answers };
 }
 
 function nickname(value) {
@@ -97,7 +122,8 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
     }
     const config = configFrom({ ...input, play: 'race' }, base.config);
     if (Boolean(/^identify-[a-z0-9_-]+$/i.test(config.mode)) !== identify) fail(400, 'invalid_room_config');
-    if (config.timeLimit === 0 || config.timeLimit === 2 || ![10, 30].includes(config.count)) fail(400, 'invalid_room_config');
+    const validRoomLimits = identify ? timeLimitsFor(config.mode, true) : [5, 10];
+    if (!validRoomLimits.includes(config.timeLimit) || ![10, 30].includes(config.count)) fail(400, 'invalid_room_config');
     return { kind, capacity, config, goalMeters: config.count * baseRoundMeters + speedBudget + streakBudget,
       listed: base.legacyPractice ? false : (input.listed ?? base.listed ?? true),
       open: base.legacyPractice ? false : (input.open ?? base.open ?? true) };
@@ -117,6 +143,8 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
   function personalSnapshot(room, owner) {
     const self = room.members.get(owner.key);
     if (!self) fail(403, 'room_membership_required');
+    if (room.config.mode === 'identify-history' && room.phase === 'playing' && !self.result)
+      guard.exposeClue(self.round);
     return {
       clientId:self.id, awards:self.awards,
       question: room.status === 'running' && (self.role === 'spectator' || !self.result)
@@ -372,7 +400,7 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
     for (const [seat,person] of lineup.entries()) {
       person.seat = seat;
       person.ledEvery = true;
-      if (person.owner.accountId) person.beforeAwards = require('./battle-records.js').honors(store.profile(person.owner.accountId));
+      if (person.owner.accountId) person.beforeAwards = require('./battle-records.js').honors(store.profile(person.owner.accountId), identify);
     }
     for (const member of room.members.values()) {
       if (member.role === 'spectator') recordSpectator(room, member.owner);
@@ -416,6 +444,7 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
       if (person.role === 'spectator' && person.round) guard.activate(person.round, at);
     }
     room.phase = 'playing';
+    if (room.config.mode === 'identify-history') room.clueStep = 0;
     const bot = botEntry(room)?.[1];
     room.botAnswer = bot ? planBotAnswer(bot, room.question, room.config, room.index) : null;
     // Allow the last press one second in transit. The input clock itself
@@ -464,7 +493,7 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
 
   function redraw(room) {
     if (++room.redraws >= 3) {
-      room.finishReason = 'audio_unavailable';
+      room.finishReason = identify ? 'image_unavailable' : 'audio_unavailable';
       finish(room, null);
       return publish(room);
     }
@@ -474,8 +503,9 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
 
   function settle(room) {
     const lineup = players(room);
-    const mediaFailures = lineup.filter(person => person.result?.rejection === 'audio_unavailable');
-    if (mediaFailures.length && lineup.every(person => person.bot || person.result?.rejection === 'audio_unavailable')) {
+    const mediaFailureCode = identify ? 'image_unavailable' : 'audio_unavailable';
+    const mediaFailures = lineup.filter(person => person.result?.rejection === mediaFailureCode);
+    if (mediaFailures.length && lineup.every(person => person.bot || person.result?.rejection === mediaFailureCode)) {
       return redraw(room);
     }
     const limit = answerLimit(room.config);
@@ -495,36 +525,42 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
       : store.detail;
     const raw = revealDetail(room.config.mode, room.question, () => null);
     const { replayToken, replayTokens, ...historyDetail } = raw;
-    if (/^identify-[a-z0-9_-]+$/i.test(room.config.mode)) room.question.archivedDetail = historyDetail;
+    // The shared reveal has no player's picks. Each seat receives its own
+    // positional result, and archives reconstruct it from that seat's picks.
+    if (room.question.orderedMatch) delete historyDetail.pairResults;
+    if (identifyMode) room.question.archivedDetail = historyDetail;
     (room.reviewQuestions ??= new Map()).set(room.index, room.question);
     const outcomes = lineup.map(person => {
       if (!person.bot) guard.revoke(person.round);
       const result = person.result ?? { correct: false, elapsedMs: limit * 1000, timedOut: true, answers: [] };
       person.lastResult = {
         questionId: room.question.id, ...result,
-        ...(!person.bot && result.rejection !== 'audio_unavailable' ? {
+        ...(!person.bot && result.rejection !== mediaFailureCode ? {
           expected: room.question.correct,
           detail: person.result ? guard.reveal(person.round, identifyMode
             ? (mode, question) => identifyProvider().detail(mode, question, result.answers)
-            : revealDetail) : historyDetail,
+            : revealDetail) : raw.pairResults ? raw : historyDetail,
         } : {}),
       };
       (person.picks ??= {})[room.index] = result.answers;
       if (identifyMode && !person.bot) {
-        // Keep each player's choice and comparison out of the shared room event.
+        // Only this seat may see its mistakes and the lines it selected.
         const detail = person.lastResult.detail;
         (person.personalReviews ??= {})[room.index] = {
           answers:result.answers, correct:result.correct, timedOut:result.timedOut,
+          stage:result.stage, rejection:result.rejection, pairResults:detail?.pairResults,
           alternatives:detail?.alternatives, lines:detail?.type === 'reverse' ? detail.lines : undefined,
         };
       }
-      const mediaFailed = result.rejection === 'audio_unavailable';
+      const mediaFailed = result.rejection === mediaFailureCode;
       if (!mediaFailed) person.streak = result.correct ? person.streak + 1 : 0;
       person.spurt = person.streak >= 3;
       person.wasBehind = person.meters < previousBest;
-      person.deltaMeters = Math.round(distanceFor(!mediaFailed && result.correct, result.elapsedMs, limit, person.streak, room.config.count) * 100) / 100;
+      const scoredElapsed = scoringElapsed(room.config, result.elapsedMs);
+      person.deltaMeters = Math.round(distanceFor(!mediaFailed && result.correct, scoredElapsed, limit, person.streak, room.config.count) * 100) / 100;
       person.meters = Math.round((person.meters + person.deltaMeters) * 100) / 100;
       return { id: person.id, name: person.name, answerOrder:person.answerOrder, correct: result.correct, timedOut: Boolean(result.timedOut), rejection: result.rejection ?? null, elapsedMs: result.elapsedMs,
+        ...(room.config.mode === 'identify-history' ? { stage:Math.min(4, Math.floor(result.elapsedMs / room.question.clue.stepMs)) } : {}),
         meters: person.deltaMeters, deltaMeters: person.deltaMeters, spurt: person.spurt };
     });
     for (const person of lineup) person.ledEvery &&= lineup.every(p=>p===person || p.meters < person.meters);
@@ -615,8 +651,9 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
           return view();
         if (room.status !== 'running' || room.phase !== 'playing' || member.role !== 'player') fail(409, 'round_not_running');
         if (room.startAt > now()) fail(409, 'round_not_running');
-        if (identify && room.config.answerMode === 'blind' && input.answers?.length &&
-            !identifyProvider().validAnswer(room.question, input.answers[0])) fail(400, 'invalid_answers');
+        if (identify && room.config.answerMode === 'blind' &&
+            (!Array.isArray(input.answers) || !input.answers.every(id => identifyProvider().validAnswer(room.question, id))))
+          fail(400, 'invalid_answers');
         member.result = guard.submit(member.round, input, owner, member);
         if (!member.result.timedOut && !member.result.rejection && !member.answerOrder)
           member.answerOrder = 1 + Math.max(0,...players(room).map(p=>p.answerOrder || 0));
@@ -639,7 +676,7 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
         if (room.status !== 'running' || member.result || member.role !== 'player') fail(409, 'round_not_running');
         if (input.questionId !== member.round.question.id || input.roundNonce !== member.round.nonce) fail(409, 'stale_round');
         member.mediaFailed = true;
-        member.result = { correct: false, elapsedMs: 0, rejection: 'audio_unavailable', answers: [], timedOut: false };
+        member.result = { correct: false, elapsedMs: 0, rejection: identify ? 'image_unavailable' : 'audio_unavailable', answers: [], timedOut: false };
         const version = room.version;
         if (room.phase === 'playing' && humans(room).every(person => person.result)) settle(room);
         else advance(room);
@@ -720,6 +757,13 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
     const at = now();
     for (const room of rooms.values()) {
       advance(room);
+      if (room.phase === 'playing' && room.config.mode === 'identify-history') {
+        const step = Math.min(4, Math.floor((at - room.startAt) / room.question.clue.stepMs));
+        if (step > room.clueStep) {
+          room.clueStep = step;
+          publish(room);
+        }
+      }
       if (room.status === 'waiting') {
         for (const viewer of room.listeners.values()) {
           const member = room.members.get(viewer.key);
@@ -759,6 +803,16 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
       const round = room.members.get(owner.key)?.round;
       if (!round) fail(409, 'round_not_running');
       return guard.renew(round, input);
+    },
+    clue(input, owner) {
+      const room = get(input.room, owner, input.clientId);
+      advance(room);
+      const member = room.members.get(owner.key);
+      const round = member?.round;
+      if (room.status !== 'running' || !round || member.result || input.questionId !== round.question.id ||
+          input.roundNonce !== round.nonce) fail(409, 'stale_round');
+      return { questionId: round.question.id, roundNonce: round.nonce, clue:guard.exposeClue(round),
+        maxExposedStep: round.maxExposedStep };
     },
     recovery: owner => {
       const room = currentRoom(owner);

@@ -17,23 +17,18 @@
       M313 24L340 20M320 5C320 36 330 58 337 58Q340 58 342 48M336 30Q328 48 312 57M332 6L337 11
       M355 21H407M381 6Q382 46 353 59M382 22Q387 48 408 59
       M477 8H428V32Q428 51 421 59M439 26H476M458 27V55Q458 59 447 58"/>
-    <g id="type" stroke="currentColor" stroke-linecap="square" stroke-linejoin="round">
-      <use xlink:href="#academy"/>
-      <use xlink:href="#hall"/>
-    </g>
   </defs>
-  <g transform="translate(17 10) skewX(-10)">
-    <path fill="#fff" d="M0 17H25L22 24H4ZM7 30H24L22 37H12Z"/>
-    <path fill="#ffcc45" d="M17 5H37L33 18L29 20C22 42 32 55 48 55S74 42 67 20L63 18L59 5H78C93 42 78 72 48 72S3 42 17 5Z"/>
-    <path fill="#fff6c1" d="M17 5H37L36 10H15ZM59 5H78L80 10H60Z"/>
-    <path stroke="#fff" stroke-width="6" stroke-linecap="round" d="M35 30H47M41 24V36"/>
-    <g fill="#fff"><circle cx="59" cy="27" r="4"/><circle cx="55" cy="37" r="4"/></g>
-    <path fill="#fff" d="M83 30Q84 19 95 18Q84 17 83 6Q82 17 71 18Q82 19 83 30Z"/>
-  </g>
-  <g transform="translate(114 14) skewX(-9)" stroke-linecap="square" stroke-linejoin="round">
-    <use xlink:href="#type" color="#29215f" stroke-width="13" y="4"/>
-    <use xlink:href="#type" color="#30266c" stroke-width="12"/>
-    <use xlink:href="#academy" stroke="#fff" stroke-width="6.9"/>
-    <use xlink:href="#hall" stroke="#ffdd72" stroke-width="7.4"/>
+  <g color="#0f7e68">
+    <g transform="translate(10 9) skewX(-7)">
+      <path fill="#d69b27" d="M0 17H25L22 24H4ZM7 30H24L22 37H12Z"/>
+      <path fill="currentColor" d="M17 5H37L33 18L29 20C22 42 32 55 48 55S74 42 67 20L63 18L59 5H78C93 42 78 72 48 72S3 42 17 5Z"/>
+      <path stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M35 30H47M41 24V36"/>
+      <g fill="currentColor"><circle cx="59" cy="27" r="4"/><circle cx="55" cy="37" r="4"/></g>
+      <path fill="#d69b27" stroke="#f3f6f4" stroke-width="2" d="M85 33Q86 19 99 18Q86 17 85 3Q84 17 71 18Q84 19 85 33Z"/>
+    </g>
+    <g transform="translate(116 16) skewX(-5)" stroke-linecap="square" stroke-linejoin="round">
+      <use xlink:href="#academy" stroke="currentColor" stroke-width="7.5"/>
+      <use xlink:href="#hall" stroke="#122f37" stroke-width="7.1"/>
+    </g>
   </g>
 </svg>

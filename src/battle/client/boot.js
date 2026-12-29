@@ -5,6 +5,18 @@ import { component } from '/src/web/frontend/views/battle.js';
 
 import { installed, external } from './device.js';
 
+import { isIdentify, gameName } from '/src/web/frontend/battle/game-mode.js';
+
+if (isIdentify) {
+  document.documentElement.classList.add('is-identify');
+  document.title = gameName;
+  const loader = document.querySelector('.bg-stage-loading');
+  if (loader) {
+    loader.querySelector('strong').textContent = gameName;
+    loader.querySelector('i').className = 'identify-symbol';
+  }
+}
+
 const root = Vue.createApp({
   components: { BattlePage: component },
   setup() {

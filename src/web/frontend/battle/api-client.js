@@ -1,4 +1,4 @@
-import { checkCancelled } from '../request-signal.js';
+import { checkCancelled, timeoutSignal } from '../request-signal.js';
 import { gameApi, gameName } from './game-mode.js';
 
 export class BattleApiError extends Error {
@@ -97,6 +97,13 @@ export class BattleApiClient {
 
   bootstrap(signal) { return this.request('bootstrap', { query: { shape: 'compact', deferVoice: 1 }, signal }); }
   profile(signal) { return this.request('profile', { signal }); }
+  identifyRequest(path, query, release = this.sessionRelease) {
+    const route = this.base.endsWith('/identify') ? path : 'identify/' + path;
+    return this.request(route, { query, release, signal: timeoutSignal(path === 'clue' ? 5000 : 10000) });
+  }
+  identifyClue(params, release) { return this.identifyRequest('clue', params, release); }
+  identifyExample(type, character, release) { return this.identifyRequest('example', { type, character }, release); }
+  identifyAlbum(character, release) { return this.identifyRequest('album', { character }, release); }
   async soloRound(path, body) {
     const begin = path === 'solo/start';
     return this.request(path, { body, begin, release: begin ? undefined : this.sessionRelease });

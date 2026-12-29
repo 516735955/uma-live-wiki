@@ -1,14 +1,13 @@
 import './anti-copy.js';
-import { gameShelf, prepareCovers } from '/src/shared/game-catalog.js';
-import { androidVersionCode, androidVersion, androidDownload } from '/src/shared/tracen-install.js';
+import { gameShelf } from '/src/shared/game-catalog.js';
+import { androidVersionCode, androidVersion, androidDownload, appleMobile } from '/src/shared/tracen-install.js';
 import { timeoutSignal } from '/src/web/frontend/request-signal.js';
 import { device } from './device.js';
 
 const dialog = document.querySelector('dialog');
 const settings = document.getElementById('settings');
-const shelf = document.getElementById('shelf');
-shelf.innerHTML = gameShelf;
-prepareCovers(shelf);
+document.getElementById('shelf').innerHTML = gameShelf;
+const syncEdge = () => device.post('edge', document.querySelector('meta[name="theme-color"]').content);
 // Keep link navigation immediate, including on a fast connection.
 let departing;
 function clearDeparture() {
@@ -24,10 +23,11 @@ document.addEventListener('click', event => {
   device.pulse('tap');
   departing = setTimeout(clearDeparture, 5000);
 });
-window.addEventListener('pageshow', clearDeparture);
+window.addEventListener('pageshow', event => {
+  clearDeparture();
+  if (event.persisted) syncEdge();
+});
 const installBanner = document.getElementById('install');
-const appleMobile = /iPad|iPhone|iPod/.test(navigator.userAgent)
-  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (!device.installed && appleMobile) {
   const nonSafari = /CriOS|FxiOS|EdgiOS|OPiOS|MicroMessenger|QQ\//.test(navigator.userAgent);
   installBanner.textContent = nonSafari
@@ -87,7 +87,7 @@ for (const field of dialog.querySelectorAll('fieldset')) {
   paint();
 }
 device.connect((type, value) => {
-  if (type === 'connected') device.post('edge', document.querySelector('meta[name="theme-color"]').content);
+  if (type === 'connected') syncEdge();
   if (nativeUpdates && type === 'connected' && newer) device.post('update', 'available');
   if (nativeUpdates && type === 'update') showUpdate(JSON.parse(value));
   if (type === 'back') {

@@ -53,11 +53,13 @@ exports.createService = function (deps) {
       html = await deps.fs.promises.readFile(index, 'utf8');
       if (identify) {
         html = html.replaceAll('托雷纳听音挑战', '托雷纳识马挑战')
+          .replace('<html lang="zh-Hans" data-theme="light">', '<html lang="zh-Hans" data-theme="light" class="is-identify">')
           .replaceAll(' media="not all" data-identify-style', '')
-          .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" type="image/svg+xml" href="/src/battle/client/identify-mark.svg">')
-          .replace(/<link rel="apple-touch-icon"[^>]*>/, '<link rel="apple-touch-icon" href="/src/battle/client/identify-mark.svg">')
+          .replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="/src/battle/client/identify-mark.svg" type="image/svg+xml">')
+          .replace(/<link rel="apple-touch-icon"[^>]*>/, '<link rel="apple-touch-icon" sizes="any" href="/src/battle/client/identify-mark.svg">')
           .replace('/src/battle/client/manifest.webmanifest', '/src/battle/client/identify.webmanifest')
-          .replace('viewport-fit=cover', 'viewport-fit=cover,interactive-widget=resizes-content');
+          .replace('content="#f3f5fa"', 'content="#f6f9f6"')
+          .replace('class="beat-symbol"', 'class="identify-symbol"');
       } else {
         html = html.replace(/<link [^>]*data-identify-style>/g, '');
       }

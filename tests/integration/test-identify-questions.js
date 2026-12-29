@@ -39,12 +39,18 @@ for (const type of ['match','reverse']) {
   const deck = buildQuestions({type, count:30, seed:`${type}-quality`});
   assert.equal(deck.length, 30);
   assert.equal(new Set(deck[0].choices).size, 4, `${type} keeps four distinct choices`);
-  assert.equal(new Set(deck.map(row=>row.answer)).size, deck.length);
-  if (type === 'match') deck.forEach((row, i) => assert.deepEqual(row.choices, deck[i-i%3].choices));
+  assert.equal(new Set(deck.flatMap(row=>row.answer)).size, deck.length * (type === 'match' ? 3 : 1));
   for (const row of deck) {
-    assert.equal(typeof row.answer, 'string');
-    assert.equal(row.lines.length, type === 'match' ? 1 : 4);
-    if (type === 'match') assert.ok(row.choices.includes(row.answer));
+    assert.equal(new Set(row.choices).size, 4);
+    assert.equal(row.lines.length, type === 'match' ? 3 : 4);
+    if (type === 'match') {
+      assert.ok(Array.isArray(row.answer) && row.answer.length === 3);
+      assert.ok(row.answer.every(id => row.choices.includes(id)));
+      assert.equal(new Set(row.answer).size, 3);
+      assert.deepEqual(row.correctIndex, row.answer.map(id => row.choices.indexOf(id)));
+      assert.ok(row.lines.every(line => line.zh && line.ja && line.voiceId));
+      assert.deepEqual(row.lines.map(line => line.characterId), row.answer);
+    }
     else {
       assert.deepEqual(row.choices, [0, 1, 2, 3]);
       assert.equal(row.choiceIds.length, 4);

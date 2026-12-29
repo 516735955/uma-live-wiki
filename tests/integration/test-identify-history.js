@@ -36,14 +36,21 @@ for (const row of first) {
   assert.equal(row.reveal.horseId, row.answer);
   assert.deepEqual(row.reveal.evidence[row.answer], [true, true, true, true, true]);
   assert.deepEqual(Object.keys(row.reveal.evidence).sort(), row.choices.slice().sort());
-  if (row.reveal.raceId) {
-    assert.ok(ranges.races[row.reveal.raceId]);
+  assert.ok(ranges.races[row.reveal.raceId]);
+  if (horses[row.answer].races.length) {
     const race=horses[row.answer].races.find(r=>r.id===row.reveal.raceId);
     assert.ok(race);
     assert.ok(row.clues[2].includes(race.date.slice(0,4)));
     assert.ok(row.clues[2].includes(raceName(race.name)));
     assert.ok(row.clues[2].includes(gradeName(race.grade)));
     if (['JpnⅢ','G3'].includes(race.grade))assert.equal(race.place,1);
+  } else {
+    const fs = require('node:fs');
+    const [start, length] = ranges.horses[row.answer];
+    const file = fs.openSync(require.resolve('../../data/generated/racing/catalog.json'), 'r');
+    const bytes = Buffer.alloc(length);
+    try { fs.readSync(file, bytes, 0, length, start); } finally { fs.closeSync(file); }
+    assert.ok(JSON.parse(bytes).records.some(r => r.id === row.reveal.raceId));
   }
 }
 const runners = Object.entries(horses);
@@ -68,15 +75,9 @@ for(const run of [first,historyDeck({count:138,seed:'alternate'})])for(const row
   const h=horses[row.answer];
   if (h.races.length>1 && h.races.some(r=>r.place===1 && ['G1','JpnⅠ'].includes(r.grade)))
     assert.match(row.clues[3],/(一级赛|日本地方一级赛) 第 1 名/);
-  // Regression P2-B6: Clue #5 must not repeat the exact race already revealed in clue #4.
-  const raceIn4 = row.clues[3].match(/《([^》]+)》/)?.[1];
   const raceIn5 = row.clues[4].match(/赢过《([^》]+)》/)?.[1];
-  if (raceIn4 && raceIn5) {
-    const distinctG1 = new Set(h.races.filter(r => r.place === 1 && ['G1', 'JpnⅠ'].includes(r.grade)).map(r => raceName(r.name)));
-    if (distinctG1.size > 1 || h.races.length > 1) {
-      assert.notEqual(raceIn5, raceIn4, `${row.answer} repeated G1 race ${raceIn4} in clues #4 and #5`);
-    }
-  }
+  if (raceIn5) for (const earlier of row.clues.slice(2,4))
+    assert.ok(!earlier.includes('《'+raceIn5+'》'), row.answer + ' repeated race ' + raceIn5);
 }
 assert.deepEqual(
   historyDeck({ count: 30, seed: 'same' }),

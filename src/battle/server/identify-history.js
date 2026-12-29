@@ -80,6 +80,9 @@ function buildOpenings(factMap,lookup) {
 }
 const openings = buildOpenings(clues,index);
 const tier={G1:1,'JpnⅠ':1,G2:2,'JpnⅡ':2,G3:3,'JpnⅢ':3};
+// These two careers have no graded result in the clue bank. Link to the
+// Asahi Hai victory and the Kochi start with Yutaka Take in the racing catalogue.
+const featuredRace = { maruzensky:'jbis-19761212-106-09', haruurara:'jbis-20040322-231-10' };
 function question(id,rnd,{excluded}={}) {
   const h=horses[id];
   const starts=openings.get(id);
@@ -110,23 +113,23 @@ function question(id,rnd,{excluded}={}) {
   const fourth=highlights.find(r=>r!==third);
   const g1Wins=h.races.filter(r=>r.place===1&&['G1','JpnⅠ'].includes(r.grade));
   // Prefer a G1/JpnI victory with a distinct race name not already revealed in clues #3 or #4.
-  const freshBest=g1Wins.filter(r=>r!==third && r!==fourth && r.name!==third?.name && r.name!==fourth?.name);
+  const usedRaceNames = new Set([third, fourth].filter(Boolean).map(r=>raceName(r.name)));
+  const freshBest=g1Wins.find(r=>!usedRaceNames.has(raceName(r.name)));
   const thirdText=third ? result(third) : born(h);
   if(!unique(thirdText))throw new Error('Ambiguous third clue: '+id);
   const fourthText=fourth ? result(fourth) : record(h);
   const fifthCandidates=[
     h.award && awardName(h.award.title) ? h.award.year+' 年获得「'+awardName(h.award.title)+'」' : null,
-    freshBest.length ? '赢过《'+raceName(freshBest[0].name)+'》，生涯共 '+h.wins+' 胜' : null,
+    freshBest ? '赢过《'+raceName(freshBest.name)+'》，生涯共 '+h.wins+' 胜' : null,
     fourth ? record(h) : null,
-    g1Wins.length ? '赢过《'+raceName(g1Wins[0].name)+'》，生涯共 '+h.wins+' 胜' : null,
     born(h),
     !h.wins?'生涯 '+h.runs+' 战未尝一胜':null,
     '生涯共出赛 '+h.runs+' 次，曾战分级赛 '+(h.starts||h.races).length+' 场',
   ].filter(Boolean);
-  const fifthText=fifthCandidates.find(text=>text!==thirdText && text!==fourthText && text!==a && text!==b) || fifthCandidates[0];
+  const fifthText=fifthCandidates.find(text=>text!==thirdText && text!==fourthText && text!==a && text!==b);
   const clueList=[a,b,thirdText,fourthText,fifthText];
   return {type:'history',answer:id,choices,clues:clueList,
-    reveal:{horseId:id,raceId:third?.id,
+    reveal:{horseId:id,raceId:third?.id ?? fourth?.id ?? featuredRace[id],
       evidence:Object.fromEntries(choices.map(choice=>[choice,clueList.map(text=>evidenceFor(choice,text))]))}};
 }
 

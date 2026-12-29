@@ -4,16 +4,17 @@ export const playerPanels = `
     <header>
       <button v-if="player.panel==='match'" @click="player.backHistory" class="history-back" aria-label="返回历史战绩">返回</button>
       <button v-if="player.panel==='card' && player.contacts.length" @click="player.credits" class="history-back">返回</button>
-      <i v-if="player.panel==='credits'" class="about-mark beat-symbol" aria-hidden="true"></i>
-      <h2>{{ ({credits:(isIdentify?'识马挑战':'托雷纳听音挑战'),card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
+      <component v-if="player.panel==='credits'" :is="isIdentify ? player.identifyMark : 'i'" class="about-mark"
+        :class="isIdentify ? 'identify-symbol' : 'beat-symbol'" aria-hidden="true"/>
+      <h2>{{ ({credits:gameName,card:player.cardTitle,history:'历史战绩',match:'答题复盘',badge:player.honorTitle,guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
       <button class="player-close" aria-label="关闭" @click="player.close">×</button>
     </header>
     <div v-if="player.busy" role="status" class="player-wait">加载中...</div>
     <button v-else-if="player.failed" class="bg-btn-soft" @click="player.retry">重试</button>
     <article v-else-if="player.panel==='credits'" class="about-game">
       <template v-if="isIdentify">
-        <p>从立绘、台词、档案与史实线索中认出马娘，练习观察和记忆。</p>
-        <p>所有题型均支持四选一和盲选。邀请好友参加冲线赛，比比谁认得准、答得快。</p>
+        <p>只看一双眼睛、一截尾巴，你能认出她吗？也可以跟着逐条揭开的史实线索推理，或把三封留言一一配给写下它们的马娘。</p>
+        <p>先试试四选一，再藏起选项挑战盲选。邀请好友来场冲线赛，看看谁先认出她！</p>
       </template>
       <template v-else>
         <p>听旋律猜歌名，凭歌声或台词认出马娘。合唱赛里，两位歌手都选对才算命中。</p>
@@ -25,7 +26,7 @@ export const playerPanels = `
             <dt>{{role}}</dt>
             <dd>
               <div v-for="i in indices" :key="i" class="profile-tag">
-                <button v-if="player.contacts[i]?.card" @click="player.card(player.contacts[i].card)" :aria-label="player.contacts[i].card.nickname+'的训练员名片'">
+                <button v-if="player.contacts[i]?.card" @click="player.card(player.contacts[i].card)" :aria-label="player.contacts[i].card.nickname+'的'+player.cardTitle">
                   <img :src="player.avatar(player.contacts[i].card) || '/media/battle/hall.svg'" alt="">
                   <span>{{player.contacts[i].card.nickname}}</span>
                 </button>
@@ -57,7 +58,7 @@ export const playerPanels = `
     </template>
     <template v-else-if="player.panel==='badge' && player.badge">
       <div class="award-focus">
-        <medal :id="player.badge.id" :lit="player.badge.unlocked"/>
+        <component :is="isIdentify ? player.identifyMedal : 'medal'" :id="player.badge.id" :lit="player.badge.unlocked"/>
         <nav class="badge-tiers" v-if="player.badge.id.startsWith('axis-')">
           <button v-for="item in axisTiers(player.badge.id)" :key="item.id" :class="{lit:item.unlocked,chosen:player.badge.id===item.id}" @click="player.badge=item">{{item.name}}</button>
         </nav>
@@ -85,7 +86,11 @@ export const playerPanels = `
           <span>{{player.titleOf(player.openCard.result.config)}}</span>
           <strong>{{player.headline(player.openCard.result)}}　{{player.openCard.result.score}}分</strong>
         </div>
-        <footer v-if="player.openCard.badges?.length"><span v-for="id in player.openCard.badges" :key="id"><medal :id="id" :lit="true"/>{{player.badgeName(id)}}</span></footer>
+        <footer v-if="player.cardBadges.length">
+          <span v-for="id in player.cardBadges" :key="id">
+            <component :is="isIdentify ? player.identifyMedal : 'medal'" :id="id" :lit="true"/>{{player.badgeName(id)}}
+          </span>
+        </footer>
       </article>
       <div class="player-actions">
         <button class="bg-btn-soft" v-if="player.own" @click="player.recent()">历史战绩</button>
@@ -117,16 +122,27 @@ export const playerPanels = `
         <button class="bg-btn-soft" v-if="player.result.ranked && player.result.kind==='solo'" @click="player.save({runId:player.result.runId})">展示在名片</button>
         <button class="bg-btn-primary" @click="player.share('match',player.result)">分享</button>
       </div>
-      <dialogue v-if="speechTrack?.key.startsWith('past-')" :detail="speechTrack.detail"/>
+      <dialogue v-if="!isIdentify && speechTrack?.key.startsWith('past-')" :detail="speechTrack.detail"/>
       <battle-pages v-if="player.result.rounds?.length" :rows="player.result.rounds" :tall="98" grid="past-recap" v-slot="{items}">
       <div class="past-round" v-for="r in items" :key="r.index">
-        <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>
-        <button v-if="isIdentify ? r.clip?.detail : r.clip" class="bg-chip" @click="playHistory(player.result,r)">{{ isIdentify ? '回看' : playingCompareId === 'past-'+player.result.runId+'-'+r.index ? '停止' : '重听' }}</button>
-        <span>{{r.expected?.map(a=>a.label||player.answerLabel(a.id,r)).join('、')||'—'}}
-          <b v-if="player.result.config.mode==='song'">{{songInfo(r.expected?.[0]?.id)?.zh}}</b>
-          <small v-if="r.rejection">{{verdict(r)}}</small>
-          <small v-else-if="!r.correct">{{gameText(r.timedOut?'超时':r.answers?.map(id=>player.answerLabel(id,r)||songInfo(id)?.title||'').join('、'))}}</small>
-        </span><span>{{(r.elapsedMs/1000).toFixed(1)}}秒</span>
+        <b :style="{color:r.correct?'var(--ok)':'var(--bad)',whiteSpace:isIdentify?'nowrap':null}">{{r.correct?'✓':'×'}} {{r.index}}</b>
+        <template v-if="isIdentify">
+          <button v-if="r.clip?.detail || r.detail" class="bg-chip"
+            @click="playHistory(player.result,r.clip?.detail ? r : {...r,clip:{detail:r.detail}})">回看</button>
+          <span style="min-width:0;overflow-wrap:anywhere;text-wrap:balance">{{gameText(player.answerLabel(r.expected,r) || '—')}}
+            <small v-if="r.rejection || r.timedOut">{{r.rejection==='audio_required'?'题图未加载':verdict(r)}}</small>
+            <small v-else-if="!r.correct">你的答案　{{gameText(player.answerLabel(r.answers,r) || '未作答')}}</small>
+          </span>
+        </template>
+        <template v-else>
+          <button v-if="r.clip" class="bg-chip" @click="playHistory(player.result,r)">{{ playingCompareId === 'past-'+player.result.runId+'-'+r.index ? '停止' : '重听' }}</button>
+          <span>{{r.expected?.map(a=>a.label).join('、')||'—'}}
+            <b v-if="player.result.config.mode==='song'">{{songInfo(r.expected?.[0]?.id)?.zh}}</b>
+            <small v-if="r.rejection">{{verdict(r)}}</small>
+            <small v-else-if="!r.correct">{{gameText(r.timedOut?'超时':r.answers?.map(id=>r.options?.find(o=>o.id===id)?.label||charInfo(id)?.zh||songInfo(id)?.title||'').join('、'))}}</small>
+          </span>
+        </template>
+        <span>{{isIdentify && !Number.isFinite(r.elapsedMs) ? '—' : (r.elapsedMs/1000).toFixed(1)+'秒'}}</span>
       </div>
       </battle-pages>
     </template>
@@ -148,5 +164,7 @@ export const playerPanels = `
     </div>
   </template>
 </div>
-<div v-if="player.showWait" class="slow-pulse" role="status"><i class="beat-symbol" aria-hidden="true"></i>加载中...</div>
+<div v-if="player.showWait" class="slow-pulse" role="status">
+  <component :is="isIdentify ? player.identifyMark : 'i'" :class="isIdentify ? 'identify-symbol' : 'beat-symbol'" aria-hidden="true"/>加载中...
+</div>
 `;
