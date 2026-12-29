@@ -155,7 +155,17 @@ async function round(host, guest, state, timeout) {
       roundNonce: s.question.roundNonce,
       answers: [s.question.options[0].id],
     });
-  return host.request("room?room=" + state.code);
+  const settled = await host.request("room?room=" + state.code);
+  if (state.round === 1 || settled.status === 'finished') {
+    const retry = await action(host,playing,"submit",{
+      questionId: playing.question.questionId, roundNonce: playing.question.roundNonce,
+      answers: [playing.question.options[0].id],
+    });
+    assert.equal(retry.version, settled.version);
+    assert.deepEqual(retry.lanes, settled.lanes);
+    assert.deepEqual(retry.lastResult, settled.lastResult);
+  }
+  return settled;
 }
 async function run(count, signedIn = false) {
   const host = client(),

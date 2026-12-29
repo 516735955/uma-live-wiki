@@ -597,6 +597,13 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
         remove(room, owner.key);
         return { left: true };
       case 'submit': {
+        // A slow acknowledgement may arrive after the last player has
+        // advanced the room. Only acknowledge this player's exact prior pick.
+        const last = member.lastResult;
+        if (member.role === 'player' && last?.answers?.length && last.questionId === input.questionId &&
+            room.lastRound?.round === input.roundNonce && Array.isArray(input.answers) &&
+            last.answers.length === input.answers.length && last.answers.every((id,i) => input.answers[i] === id))
+          return view();
         if (room.status !== 'running' || room.phase !== 'playing' || member.role !== 'player') fail(409, 'round_not_running');
         if (room.startAt > now()) fail(409, 'round_not_running');
         if (identify && room.config.answerMode === 'blind' && input.answers?.length &&
