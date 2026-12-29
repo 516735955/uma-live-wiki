@@ -13,7 +13,7 @@ export const playerPanels = `
     <article v-else-if="player.panel==='credits'" class="about-game">
       <template v-if="isIdentify">
         <p>从立绘、台词、档案与史实线索中认出马娘，练习观察和记忆。</p>
-        <p>单人挑战支持多种题型与反向练习，也可以邀请好友一起比拼。</p>
+        <p>所有题型均支持四选一和盲选。邀请好友参加冲线赛，比比谁认得准、答得快。</p>
       </template>
       <template v-else>
         <p>听旋律猜歌名，凭歌声或台词认出马娘。合唱赛里，两位歌手都选对才算命中。</p>
@@ -122,10 +122,10 @@ export const playerPanels = `
       <div class="past-round" v-for="r in items" :key="r.index">
         <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>
         <button v-if="isIdentify ? r.clip?.detail : r.clip" class="bg-chip" @click="playHistory(player.result,r)">{{ isIdentify ? '回看' : playingCompareId === 'past-'+player.result.runId+'-'+r.index ? '停止' : '重听' }}</button>
-        <span>{{r.expected?.map(a=>a.label).join('、')||'—'}}
+        <span>{{r.expected?.map(a=>a.label||player.answerLabel(a.id,r)).join('、')||'—'}}
           <b v-if="player.result.config.mode==='song'">{{songInfo(r.expected?.[0]?.id)?.zh}}</b>
           <small v-if="r.rejection">{{verdict(r)}}</small>
-          <small v-else-if="!r.correct">{{gameText(r.timedOut?'超时':r.answers?.map(id=>r.options?.find(o=>o.id===id)?.label||charInfo(id)?.zh||songInfo(id)?.title||'').join('、'))}}</small>
+          <small v-else-if="!r.correct">{{gameText(r.timedOut?'超时':r.answers?.map(id=>player.answerLabel(id,r)||songInfo(id)?.title||'').join('、'))}}</small>
         </span><span>{{(r.elapsedMs/1000).toFixed(1)}}秒</span>
       </div>
       </battle-pages>

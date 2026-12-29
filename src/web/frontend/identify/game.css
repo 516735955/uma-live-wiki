@@ -1,15 +1,29 @@
 /* Title, stage, setup, answers and transitions come from the battle shell. */
-.identify-picker {
-  min-width:0; max-width:100%; padding:0 14px; height:40px; font:inherit; font-weight:700;
-  cursor:pointer; color:var(--accent-ink); background:var(--turf-soft); border:1px solid var(--edge-accent);
-  border-radius:10px; text-align:center; color-scheme:light;
+.bg-app .beat-symbol,.bg-app .bg-multi-grid .bg-empty::before,.shoe-loader .beat-symbol {
+  -webkit-mask-image:url('/src/battle/client/identify-mark.svg');
+  mask-image:url('/src/battle/client/identify-mark.svg');
 }
-html[data-theme=dark] .identify-picker {color-scheme:dark}
-.identify-picker option {color:var(--ink-1); background:var(--bg-card)}
-.bg-source-pills .identify-picker {grid-column:1/-1}
+.bg-hero-switch.identify-groups,.bg-source-pills.identify-types {
+  grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;min-width:0;width:100%;
+}
+.bg-app .identify-groups button,.bg-app .identify-types button {min-width:0;padding-inline:0;white-space:nowrap}
+.identify-chooser {display:grid;gap:6px;min-width:0;flex:auto}
+.bg-panel-head:has(.identify-chooser) {container-type:inline-size}
+.bg-panel-head .identify-chooser {flex-basis:300px}
+.bg-rank-filters .identify-chooser {width:min(100%,350px)}
+.bg-app .identify-chooser :is(.identify-groups,.identify-types) button {height:36px;font-size:15px}
+@container (max-width:490px) {
+  .bg-panel-head:has(.identify-chooser) h2 {display:none}
+}
+@media (max-width:680px), (max-height:520px) {
+  .bg-app .identify-chooser :is(.identify-groups,.identify-types) button {height:30px;font-size:14px}
+  .bg-app .identify-types {gap:4px}
+}
 .bg-app .bg-viewport .bg-stage-deck:has(.identify-clue),
 .bg-app .bg-viewport .bg-stage-deck:has(.identify-prepare) {padding:12px; container-type:size}
 .identify-prepare {text-align:center;color:var(--ink-2)}
+.bg-app .bg-viewport .bg-blind-opt:has(.identify-line) {height:auto}
+.bg-app .bg-viewport .bg-blind-opt .identify-line {white-space:normal;line-height:1.4;overflow-wrap:anywhere}
 .identify-clue {display:grid;align-items:center;justify-items:center;min-width:0;min-height:0;
   grid-template: minmax(0,1fr) / minmax(0,1fr);width:100%;height:100%;flex:1;gap:12px;line-height:1.38}
 .identify-clue.is-solution:has(.game-portrait){grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
@@ -37,7 +51,7 @@ html[data-theme=dark] :is(.identify-layer,.identify-proof-images img) {filter:dr
 .identify-proof-images:empty {display:none}
 .identify-proof-images img {min-width:0;max-width:100%;height:100%;object-fit:contain}
 .identify-proof-images .identify-strip {height:70%}
-.identify-proof audio {display:block;width:min(100%,280px);height:32px}
+.identify-proof audio {display:none}
 .identify-proof :is(.identify-quote,.identify-facts) {font-size:15px;flex-shrink:1;min-height:40px}
 .bg-app .identify-proof .bg-next-btn {display:block;position:static;transform:none;flex:none;align-self:center;
   margin:0;width:min(100%,220px);height:clamp(36px,5.8dvh,50px);padding:0 12px;font-size:17px;grid-area:auto}
@@ -73,7 +87,6 @@ html[data-theme=dark] :is(.identify-layer,.identify-proof-images img) {filter:dr
   .identify-clue .identify-quote,.identify-clue .identify-facts {font-size:14px;gap:4px}
   .identify-proof .identify-verdict strong {font-size:16px}
   .identify-proof-images {min-height:24px}
-  .identify-proof audio {height:28px}
 }
 @media (max-width:680px) {
   .identify-clue {gap:6px}
@@ -81,8 +94,6 @@ html[data-theme=dark] :is(.identify-layer,.identify-proof-images img) {filter:dr
   .identify-proof .identify-strip {height:36px;border-radius:6px}
   .identify-quote {padding-inline:0}
   .identify-clue:not(.is-solution) :is(.identify-quote,.identify-facts) {padding-top:16px}
-  .identify-picker {height:34px;max-width:48vw;padding-inline:8px}
-  .bg-source-pills .identify-picker {max-width:100%}
 }
 .bg-app .bg-stage-deck:has(.identify-clue) .bg-burst {right:auto;left:6px;top:6px}
 .bg-choice-title [lang=ja] {display:block;color:var(--ink-2);font-size:.93em}

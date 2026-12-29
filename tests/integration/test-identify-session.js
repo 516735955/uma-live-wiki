@@ -82,6 +82,13 @@ function detailMedia(detail) {
       const ready = await request('/api/battle/identify/solo/ready', {runId:started.runId, questionId:question.questionId, roundNonce:question.roundNonce, anchors:[]});
       assert.equal(ready.question.questionId, question.questionId);
       const answer = {runId:started.runId, questionId:question.questionId, roundNonce:question.roundNonce, answers:[answerFor(question, pool)], answerMs:1};
+      if (answerMode === 'blind' && !question.clue.bank) {
+        const outside = bootstrap.umaRoster.find(person => !pool.answers.some(row => row.id === person.id));
+        if (outside) {
+          const rejected = await request('/api/battle/identify/solo/answer', {...answer, answers:[outside.id]}, 400);
+          assert.equal(rejected.error, 'invalid_answers');
+        }
+      }
       const answered = await request('/api/battle/identify/solo/answer', answer);
       assert.ok(answered.lastResult, `${mode} answer result missing`);
       const { detail, rejection, correct } = answered.lastResult;

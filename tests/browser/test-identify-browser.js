@@ -25,13 +25,15 @@ async function open(browser, width, height, colorScheme = 'light') {
 async function checkLayout(page) {
   const positions = new Set();
   let count = 0;
-  for (const name of ['看图识马','线索识马']) {
+  assert.equal(await page.locator('select:visible').count(), 0);
+  for (const name of ['造型','细节','资料','台词']) {
     await page.getByRole('tab',{name}).click();
-    const types = await page.locator('.identify-picker option').evaluateAll(rows=>rows.map(row=>row.value));
+    const types = await page.locator('.identify-types button').evaluateAll(rows=>rows.map(row=>row.dataset.type));
     for (const type of types) {
-      await page.locator('.identify-picker').selectOption(type);
+      await page.locator('[data-type='+type+']').click();
       for (const answer of ['盲选','四选一']) {
         await click(page,answer);
+        assert.equal(await page.getByRole('button',{name:answer==='盲选'?'12秒':'2秒',exact:true}).count(),1);
         const bounds = await page.evaluate(() => {
           const nodes = [document.querySelector('.bg-console-head').parentElement,document.querySelector('.bg-launch-cta')];
           return nodes.map(node=>{
@@ -52,8 +54,17 @@ async function checkLayout(page) {
 async function solo(browser) {
   const page = await open(browser,390,844,'dark');
   await checkLayout(page);
-  await page.getByRole('tab',{name:'看图识马'}).click();
-  await page.locator('.identify-picker').selectOption('ornament');
+  await page.getByText('荣誉展台',{exact:true}).first().click();
+  await click(page,'成就收藏');
+  await page.locator('.bg-ach-card').filter({hasText:'识马名家'}).first().click();
+  const badge = page.locator('.player-sheet');
+  await badge.getByText('累计答对1000题',{exact:true}).waitFor();
+  assert.equal(await badge.locator('svg.listen-medal g circle').count(),1);
+  assert.doesNotMatch(await badge.innerText(),/特雷森名耳|听音/);
+  await badge.getByRole('button',{name:'关闭'}).click();
+  await page.getByText('单人',{exact:true}).first().click();
+  await page.getByRole('tab',{name:'细节'}).click();
+  await page.locator('[data-type=ornament]').click();
   let failed = false;
   await page.route('**/api/battle/identify/stream?*', async route=>{
     if (failed) return route.continue();
@@ -97,7 +108,8 @@ async function race(browser) {
   const host = await open(browser,390,844);
   const guest = await open(browser,900,610,'dark');
   for (const page of [host,guest]) await page.getByText('联机',{exact:true}).first().click();
-  await host.locator('.identify-picker:visible').first().selectOption('eyes');
+  await host.getByRole('tab',{name:'细节'}).click();
+  await host.locator('[data-type=eyes]').click();
   await click(host,'盲选');
   const created = host.waitForResponse(r=>r.url().includes('rooms/create'));
   await click(host,'创建冲线赛房间');
@@ -108,11 +120,13 @@ async function race(browser) {
   await nickname(guest,'测试乙');
   await click(guest,'准备就绪');
   await click(host,'出闸开跑');
+  const firstPick = new Map();
   for (let i=0; i<10; i++) {
     for (const page of [host,guest]) {
       const field = page.locator('.bg-blind input:enabled');
-      await field.fill('天');
+      await field.fill(page===host?'天':'目白');
       await page.locator('.bg-blind-opt').first().waitFor();
+      if (i===0) firstPick.set(page,await page.locator('.bg-blind-opt strong').first().innerText());
       await page.waitForTimeout(360);
       const submit = page.waitForResponse(res=>res.url().includes('rooms/action') && res.request().postDataJSON()?.action === 'submit',{timeout:4500});
       await field.press('Enter');
@@ -132,6 +146,14 @@ async function race(browser) {
   assert.ok(titles.length);
   const peer = await answers(guest);
   assert.deepEqual(peer.slice(0,titles.length),titles.slice(0,peer.length));
+  assert.notEqual(firstPick.get(host),firstPick.get(guest));
+  for (const page of [host,guest]) {
+    await page.locator('.bg-review-row').first().click();
+    const modal = page.locator('.bg-modal .identify-clue');
+    await modal.locator('.identify-verdict').waitFor();
+    assert.ok((await modal.innerText()).includes(firstPick.get(page)), 'room review lost my answer');
+    await click(page,'关闭详情');
+  }
 }
 
 (async()=>{

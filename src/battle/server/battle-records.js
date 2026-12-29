@@ -47,7 +47,10 @@ function finishRoom(store, room, person, now) {
   if (!person.owner.accountId || room.practice || room.hasBot || room.finishReason) return;
   const rounds = room.history.map(({ round, expected, outcomes, options }) => {
     const mine = outcomes.find(x => person.id === x.id);
-    return { index: round, clip: clipFor(room.reviewQuestions.get(round),room.config.mode), expected, options, rejection:mine?.rejection, correct: mine?.correct, elapsedMs: mine?.elapsedMs, timedOut: mine?.timedOut,
+    const clip = clipFor(room.reviewQuestions.get(round),room.config.mode);
+    const own = person.personalReviews?.[round];
+    if (own && clip.detail) clip.detail = { ...clip.detail, alternatives:own.alternatives, lines:own.lines || clip.detail.lines };
+    return { index: round, clip, expected, options, rejection:mine?.rejection, correct: mine?.correct, elapsedMs: mine?.elapsedMs, timedOut: mine?.timedOut,
       answers: person.picks?.[round], opponents: outcomes.filter(x => x.id !== person.id).map(x => x.correct) };
   });
   const lanes = room.finalStandings.map(({ id, name, meters }) => ({ mine: person.id === id, name, meters }));

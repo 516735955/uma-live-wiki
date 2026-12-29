@@ -123,6 +123,7 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
         ? self.round?.public ?? null : null,
       answerStatus: self.result?.rejection ?? null,
       lastResult: self.lastResult ?? null,
+      personalReviews: identify && room.status === 'finished' ? self.personalReviews : undefined,
     };
   }
 
@@ -509,6 +510,14 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
         } : {}),
       };
       (person.picks ??= {})[room.index] = result.answers;
+      if (identifyMode && !person.bot) {
+        // Keep each player's choice and comparison out of the shared room event.
+        const detail = person.lastResult.detail;
+        (person.personalReviews ??= {})[room.index] = {
+          answers:result.answers, correct:result.correct, timedOut:result.timedOut,
+          alternatives:detail?.alternatives, lines:detail?.type === 'reverse' ? detail.lines : undefined,
+        };
+      }
       const mediaFailed = result.rejection === 'audio_unavailable';
       if (!mediaFailed) person.streak = result.correct ? person.streak + 1 : 0;
       person.spurt = person.streak >= 3;
@@ -589,7 +598,7 @@ function createRooms({ store, guard, now, identifyProvider, identify = false }) 
         for (const p of room.members.values()) {
           if (p.owner.accountId && p.role==='player') p.ability=publicAbility(store.ability(p.owner.accountId));
           Object.assign(p,{ready:p.bot,switched:false,round:null,result:null,lastResult:null,meters:0,streak:0,spurt:false,deltaMeters:0,
-            picks:{},awards:[],mediaReady:false,mediaFailed:false,seat:undefined,answerOrder:null});
+            picks:{},personalReviews:undefined,awards:[],mediaReady:false,mediaFailed:false,seat:undefined,answerOrder:null});
         }
         break;
       case 'leave':

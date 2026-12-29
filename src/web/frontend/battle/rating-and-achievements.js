@@ -1,3 +1,5 @@
+import { groups as identifyGroups } from '../identify/rules.js';
+
 export const ratingLevels = [
   ['G', 0], ['F', 100], ['E', 200], ['D', 300], ['C', 400], ['B', 500],
   ['A', 600], ['S', 700], ['SS', 790], ['UG', 860], ['UF', 920], ['UE', 970],
@@ -60,12 +62,21 @@ const axes = ['速度','耐力','力量','根性','智力'];
 const weights = [[200,200,150,250,200],[400,400,550,250,400]];
 const modes = ['song','chara-solo','chara-voice','chorus'];
 export const isIdentifyConfig = config => String(config?.mode || '').startsWith('identify-');
+export function answerLimit({timeLimit, answerMode}) {
+  return timeLimit && answerMode === 'blind' ? timeLimit + 10 : timeLimit;
+}
+
+function recognizedIds(mode, round) {
+  if (mode === 'identify-reverse') {
+    const role = (round.clip?.detail || round.detail)?.answer;
+    return role ? [role] : [];
+  }
+  return (round.expected || []).map(a => a.id ?? a).filter(Boolean);
+}
+
 const isIdentifyStats = stats => (stats?.modesPlayed || []).some(mode => isIdentifyConfig({mode}));
 export function identifyGroup(mode) {
-  if (['identify-silhouette','identify-colors','identify-shoes','identify-tail'].includes(mode)) return 0;
-  if (['identify-profile','identify-history'].includes(mode)) return 2;
-  if (['identify-match','identify-quote','identify-reverse'].includes(mode)) return 3;
-  return 1;
+  return identifyGroups.findIndex(group => group.types.some(type => mode === 'identify-' + type));
 }
 
 function survival(correct,lives) {
@@ -162,7 +173,7 @@ export function personalRating(matches) {
     const rows=Array.from({length:m.played},(_,j)=>{
       const r=details?m.rounds[j]:null;
       const hit=details?Number(Boolean(r?.correct && !r.timedOut && !r.rejection)):m.correct/m.played;
-      const ids=hit && r ? (r.expected||[]).map(a=>a.id??a).filter(Boolean) : [];
+      const ids=hit && r ? recognizedIds(mode, r) : [];
       return {hit,chance,ids,extra:0};
     });
     add('power',rows);
@@ -324,18 +335,28 @@ export const achievements = [
 ];
 
 export function evaluateAchievements(stats = {}, previous = {}, isIdentify = isIdentifyStats(stats)) {
-  const blocked = isIdentify && /^(songs?|voice|solo|duet|chorus|harmony)-/;
+  const blocked = isIdentify && /^(songs?|voice|solo|duet|chorus|harmony)-|^collect-30$/;
   const identifyNames = {
-    'short-chain':['一瞬千里','2秒看题单局连对20题'], 'oshi-first':['一眼就知道','认出本命马娘或在同一本命应援下答对10题'],
-    'blind-perfect':['火眼金睛','盲选常规赛10题全对'],
-    'first-hit':['初次认马','完成首题识马'], 'hits-50':['识马常客','累计答对50题'], 'hits-250':['识马训练家','累计答对250题'],
-    'roles-100':['角色档案库','正确辨认100位不同角色'], 'all-modes':['题型巡游','体验3种识马题型'],
+    'short-chain':['一眼识破','最短时限下单局连对20题'], 'oshi-first':['一眼就知道','认出本命马娘或在同一本命应援下答对10题'],
+    'blind-perfect':['火眼金睛','盲选常规赛10题全对'], 'blind-sprint':['目光如炬','12秒盲选常规赛10题全对'],
+    'blind-20':['独具慧眼','盲选累计答对20题'], 'first-hit':['初次识马','首次答对识马题'], 'hits-50':['识马常客','累计答对50题'], 'hits-250':['识马训练家','累计答对250题'],
+    'hits-1000':['识马名家','累计答对1000题'], 'roles-100':['角色档案库','正确辨认100位不同角色'], 'all-modes':['题型巡游','体验3种识马题型'],
     'perfect-10':['十全十美','识马常规赛10题全对'], 'perfect-30':['三十连中','识马常规赛30题全对'],
-    'blind-20':['盲选观察家','盲选累计答对20题'], 'rating-s':['S级观察员','单局获得S或以上评级'], 'rating-ue':['UE级观察员','单局获得UE评级'],
+    'perfect-50':['题型通晓','两种不同题型常规赛30题全对'], 'perfect-all':['识马全能手','三种题型各完成常规赛10题全对'],
+    'short-20':['限时辨认','最短时限下累计答对20题'], 'fast-10':['眼疾手快','累计10次在1秒内答对'],
+    'short-perfect':['分秒必争','最短时限下常规赛10题全对'],
+    'rating-s':['S级观察员','单局获得 S 或以上评级'], 'rating-ue':['UE级观察员','单局获得 UE 评级'],
   };
+  const identifyAxisNames = ['反应','持久','辨别','应变','熟识'];
   return achievements.filter(item => !blocked || !blocked.test(item.id)).map(({ progress: measure, ...item }) => {
-    const copy = isIdentify && identifyNames[item.id];
-    const progress = bounded(Math.max(measure(stats), previous[item.id]?.progress ?? 0), item.target);
+    const axis = isIdentify && /^axis-(\d+)-(\d+)$/.exec(item.id);
+    const copy = isIdentify && (identifyNames[item.id] || (axis && [
+      identifyAxisNames[Number(axis[1])] + ' ' + ['Ⅰ','Ⅱ','Ⅲ'][Number(axis[2])], item.desc,
+    ]) || (item.id === 'career-four' && ['四类识马','四类各有一局答对至少5题']));
+    const measured = isIdentify && item.id === 'roles-100'
+      ? (stats.knownRoles || []).filter(id => !/^line-\d+$/.test(id)).length
+      : measure(stats);
+    const progress = bounded(Math.max(measured, previous[item.id]?.progress ?? 0), item.target);
     return { ...item, ...(copy ? {name:copy[0],desc:copy[1]} : {}), progress, unlocked: progress >= item.target || previous[item.id]?.unlocked === true };
   });
 }
@@ -402,9 +423,9 @@ export function recordMilestones(stats, run) {
     if (timeLimit === 2) max('shortChain',chain);
     if (answerMode === 'blind') max('blindChain',chain);
     if (play === 'challenge' && lives === 3 && misses === 2) max('lastChain',chain);
-    const left = (timeLimit + (answerMode === 'blind' ? 10 : 0)) * 1000 - r.elapsedMs;
+    const left = answerLimit(run.config) * 1000 - r.elapsedMs;
     if (left >= 0 && left <= 100) next.photoFinish = 1;
-    const ids = (r.expected || []).map(a => a.id ?? a);
+    const ids = recognizedIds(mode, r);
     for (const id of ids) known.add(id);
     if (run.oshi && mode !== 'song' && ids.includes(run.oshi)) next.oshiHits = (next.oshiHits || 0) + 1;
   }

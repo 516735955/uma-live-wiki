@@ -167,7 +167,7 @@ function createProvider({ store, serveAsset, release, now = Date.now }) {
   }
 
   return { pool, pools:() => summaries, deck, detail, media, handle, remember, sweep,
-    validAnswer:(question, id) => question.clue.bank ? question.clue.bank.some(row => row.id === id) : names.has(id) };
+    validAnswer:({clue}, id) => (clue.bank || summaries['identify-' + clue.type]?.answers || []).some(row => row.id === id) };
 }
 
 module.exports = { createProvider };

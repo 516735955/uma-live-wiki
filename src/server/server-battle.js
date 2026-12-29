@@ -238,6 +238,13 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
 }
 
 function createServiceInstance(options) {
+  const gameMessages = options.identify ? {
+    ...messages,
+    media_not_ready:'题目尚未准备好，请稍后重试',
+    invalid_audio_token:'题目已过期', expired_audio_token:'题目已过期',
+    audio_unavailable:'题目暂不可用', invalid_audio_track:'题目素材不存在',
+    audio_required:'题目未加载完成', media_unavailable:'题目素材暂不可用',
+  } : messages;
   const now = options.now ?? Date.now;
   const store = createStore(options.DATA_DIR, options);
   let club, identifyProvider;
@@ -558,7 +565,7 @@ function createServiceInstance(options) {
     run.lastResult = { questionId: id, roundNonce: run.round.nonce, ...result,
       ...(run.practice ? { playToEnd: true, startSec: run.round.question.startSec, durationSec: run.round.question.durationSec,
         ...(revealedDetail?.okeToken ? { okeToken: revealedDetail.okeToken } : {}) } : {}),
-      ...(result.rejection ? { message: messages[result.rejection] } : {}),
+      ...(result.rejection ? { message: gameMessages[result.rejection] } : {}),
       ...(canReveal ? { expected: correct, detail: revealedDetail, replayTokens } : {}) };
     if (!run.practice && !run.switched && owner.accountId) (run.clips ??= []).push(archive.clipFor(run.round.question, run.config.mode));
     (run.history ??= []).push({ ...run.lastResult, index: run.played, options: run.round.question.options?.map(({ id, label }) => ({ id, label })) });
@@ -931,7 +938,7 @@ function createServiceInstance(options) {
         return json(res, 503, { error: 'service_unavailable', message: label });
       }
       if (error.status === 413) res.setHeader('Connection', 'close');
-      return json(res, error.status, { error: error.code, message: messages[error.code] ?? '服务暂不可用' });
+      return json(res, error.status, { error: error.code, message: gameMessages[error.code] ?? '服务暂不可用' });
     }
   }
 

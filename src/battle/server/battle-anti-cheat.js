@@ -6,7 +6,7 @@ const networkGrace = 750;
 const minimumAnswerMs = 180;
 const practiceTokenLifetime = 30 * 60_000;
 const randomId = () => randomBytes(18).toString('base64url');
-const answerLimit = config => config.timeLimit === 0 ? 0 : config.timeLimit + (config.answerMode === 'blind' ? 10 : 0);
+const { answerLimit } = require('../../web/frontend/battle/rating-and-achievements.js');
 
 function shuffle(items) {
   const copies = [...items];

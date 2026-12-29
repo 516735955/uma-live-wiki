@@ -1,4 +1,5 @@
-import { isIdentify, gameName, identifyLabel, identifyKinds, identifyTypes } from './game-mode.js';
+import { groups as identifyGroups } from '../identify/rules.js';
+import { isIdentify, gameName, identifyLabel, identifyTypes, timeLabel } from './game-mode.js';
 import { androidDownload, appleMobile, mobileBrowser, claimInstallNotice } from '/src/shared/tracen-install.js';
 import { device, external } from '/src/battle/client/device.js';
 import { returnFromLobby, setGameTheme, tabShift } from '../views/game-shell.js';
@@ -244,13 +245,8 @@ export function useBattleController(root) {
   // ---- Computed helpers ----
   const activeMode = computed(() => (track.value === 'song' ? 'song' : charaSource.value));
   const identifyType = computed(() => (screen.value === 'room' && roomState.value?.config?.mode || activeMode.value).slice('identify-'.length));
-  const pictureTypes = identifyTypes.slice(0, 8);
-  const textTypes = identifyTypes.slice(8);
-  const lastType = ['silhouette', 'quote'];
-  function selectGroup(group) { setIdentifyType(lastType[group]); }
   function setIdentifyType(type) {
     if (!isIdentify || !identifyTypes.includes(type) || screen.value !== 'lobby') return;
-    lastType[Number(textTypes.includes(type))] = type;
     charaSource.value = 'identify-' + type;
     reactLobbyPanel();
   }
@@ -497,7 +493,7 @@ export function useBattleController(root) {
   const splitClock = computed(() => {
     const room = screen.value === 'room';
     const config = room ? roomState.value?.config : run.value?.config;
-    if (config?.answerMode !== 'blind' || !config.timeLimit) return null;
+    if (isIdentify || config?.answerMode !== 'blind' || !config.timeLimit) return null;
     const total = room ? roomState.value.answerLimitSec : totalAnswerSec.value;
     const extra = total - config.timeLimit;
     if (!(extra > 0)) return null;
@@ -515,20 +511,27 @@ export function useBattleController(root) {
     const question = screen.value === 'room' ? roomState.value?.question : displayQuestion.value;
     return question?.clue?.bank ? createSelectionSearch(question.clue.bank) : null;
   });
+  const identifySearch = computed(() => {
+    if (!isIdentify || !bootstrap.value) return null;
+    if (lineSearch.value) return lineSearch.value;
+    const mode = screen.value === 'room' ? roomState.value?.config?.mode : activeMode.value;
+    const roles = (poolStats.value[mode]?.answers || []).map(({id}) => charInfo(id)).filter(Boolean);
+    return createSelectionSearch(roles.map(({id, zh, ja, en, av, main}) => ({id, zh, ja, en, av, main})));
+  });
   const blindCandidates = computed(() => {
     const indexes = blindIndexes.value;
     if (!indexes || !blindQuery.value.trim()) return [];
     const room = screen.value === 'room';
     const song = (room ? roomState.value?.config?.mode : activeMode.value) === 'song';
-    const search = song ? (!room && practiceMode.value ? indexes.practice : indexes.song) : lineSearch.value || indexes.roles;
+    const search = song ? (!room && practiceMode.value ? indexes.practice : indexes.song) : identifySearch.value || indexes.roles;
     const results = [];
     for (const { row, field, range } of search(blindQuery.value)) {
       if (!room && selectedIds.value.includes(row.id)) continue;
       results.push({
-        id:row.id, label:song ? row.label : row.zh || row.ja, sub:song ? row.zh || row.album_name : row.cv_zh,
+        id:row.id, label:song ? row.label : row.zh || row.ja, sub:song ? row.zh || row.album_name : isIdentify ? (row.ja !== row.zh ? row.ja : '') : row.cv_zh,
         av:row.av, cover:row.cover, color:row.main,
         labelRange:field === (song ? 'label' : 'zh') ? range : undefined,
-        subRange:field === (song ? 'zh' : 'cv_zh') ? range : undefined,
+        subRange:field === (song ? 'zh' : isIdentify ? 'ja' : 'cv_zh') ? range : undefined,
       });
     }
     return results;
@@ -545,7 +548,7 @@ export function useBattleController(root) {
       if (phrase) return {id, label:phrase.zh || phrase.ja, sub:charName(phrase.characterId)};
       const meta = album ? songInfo(id) : charInfo(id);
       return { id, album, label:gameText(label || (album ? meta?.title : charName(id)) || id),
-        image:pictures.attrs(album ? meta?.cover : meta?.av, album ? null : id), sub:gameText(album ? meta?.zh : meta?.cv_zh) };
+        image:pictures.attrs(album ? meta?.cover : meta?.av, album ? null : id), sub:gameText(album ? meta?.zh : isIdentify ? meta?.ja : meta?.cv_zh) };
     };
     const groups = [
       {title:'你的答案', time:!state?.practice && result?.elapsedMs && !result.timedOut ? (result.elapsedMs / 1000).toFixed(2)+' 秒' : '',
@@ -602,7 +605,7 @@ export function useBattleController(root) {
       const cur = row.correct ? acc.cur + 1 : 0;
       return { cur, max: Math.max(acc.max, cur) };
     }, { cur: 0, max: 0 }).max;
-    const maxSec = Math.max(cfg.timeLimit, ...roundHistory.value.map(r => (r.elapsedMs || 0) / 1000));
+    const maxSec = Math.max(timeLabel(cfg), ...roundHistory.value.map(r => (r.elapsedMs || 0) / 1000));
     return {
       config: cfg,
       title: `${modeLabel} ${playLabel}`,
@@ -845,14 +848,19 @@ export function useBattleController(root) {
     if (!key) return null;
     if (typeof key==='object') return key;
     const n = Number(key.slice(2));
-    return key.startsWith('r-') ? roomState.value?.roundHistory?.find(r=>r.round===n) :
-      roundHistory.value.find(row=>row.index===n);
+    if (!key.startsWith('r-')) return roundHistory.value.find(row=>row.index===n);
+    const room = roomState.value;
+    const round = room?.roundHistory?.find(row => row.round === n);
+    const own = room?.personalReviews?.[n];
+    if (!round || !own) return round;
+    return { ...round, answers:own.answers, correct:own.correct, timedOut:own.timedOut,
+      detail:{...round.detail, alternatives:own.alternatives, lines:own.lines || round.detail?.lines} };
   });
 
   async function trainMode(index) {
     tab.value='solo';
     await nextTick();
-    if (isIdentify) setIdentifyType(['silhouette','eyes','history','quote'][index-1]);
+    if (isIdentify) setIdentifyType(identifyGroups[index-1]?.types[0]);
     else if (index===1) track.value='song';
     else {
       charaSource.value=index===3?'chara-voice':'chara-solo';
@@ -2476,7 +2484,7 @@ export function useBattleController(root) {
   }
   watch([tab, needsLayer, () => roomState.value?.code], syncBattleHistory, { flush:'post' });
   return {
-    isIdentify, gameName, pictureTypes, textTypes, selectGroup, identifyType, identifyKinds, identifyTypes, identifyLabel, setIdentifyType, setRankMode, cluePicture,
+    isIdentify, gameName, identifyType, identifyLabel, timeLabel, setIdentifyType, setRankMode, cluePicture,
     choose, picture: pictures.attrs, retryPictures, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,

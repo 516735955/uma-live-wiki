@@ -3,4 +3,10 @@ export const kinds = {
   hair:'看刘海', shoes:'看鞋子', silhouette:'看剪影', quote:'匿名台词', profile:'角色档案',
   history:'史实推理', match:'三封留言', reverse:'她的那句话',
 };
-export const visual = Object.keys(kinds).slice(0,8);
+export const groups = [
+  { label:'造型', types:['silhouette','colors','shoes','tail'] },
+  { label:'细节', types:['eyes','hair','ears','ornament'] },
+  { label:'资料', types:['profile','history'] },
+  { label:'台词', types:['quote','match','reverse'] },
+];
+export const visual = groups.slice(0,2).flatMap(group => group.types);

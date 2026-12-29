@@ -1,4 +1,4 @@
-import { gameName as game, identifyLabel } from './game-mode.js';
+import { gameName as game, identifyLabel, isIdentify, timeLabel } from './game-mode.js';
 import { poster, preparePoster } from './poster-export.js';
 import { device } from '/src/battle/client/device.js';
 import { mobileBrowser } from '/src/shared/tracen-install.js';
@@ -11,7 +11,7 @@ export function titleOf(cfg, omitMode=false) {
   const mode = identify ? identifyLabel(cfg.mode)
     : { song: '猜歌曲', 'chara-voice': '语音', 'chara-solo': 'Solo' }[cfg.mode];
   const play = cfg.play === 'room' || (identify && cfg.play === 'race') ? '冲线赛' : { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
-  return [!omitMode && mode, play, cfg.play === 'challenge' ? cfg.lives+'命' : cfg.count && cfg.count+'题', cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':!identify && cfg.play==='race'?'四选二':'四选一'].filter(Boolean).join(' ');
+  return [!omitMode && mode, play, cfg.play === 'challenge' ? cfg.lives+'命' : cfg.count && cfg.count+'题', cfg.timeLimit ? timeLabel(cfg)+'秒' : '练习', cfg.answerMode==='blind'?'盲选':!identify && cfg.play==='race'?'四选二':'四选一'].filter(Boolean).join(' ');
 }
 
 export function usePlayer(c, api) {
@@ -214,7 +214,7 @@ export function usePlayer(c, api) {
     const base={art:art(id) === face ? '' : art(id), color:role?.main, role:role?.zh, name:name.value, type,
       avatar:face, gameName:game};
     if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, ability:row.ability, rank:row.level && c.rankIconFor(row.level),
-      headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : '听力等级',
+      headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : (isIdentify ? '识马等级' : '听力等级'),
       badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score, gameName:game});
     if(type==='badge') Object.assign(base,{title:'特雷森荣誉展台', headline:row.name,sub:row.desc,rank:'/media/battle/cup.svg'});
     if(type==='invite') Object.assign(base,{title:'冲线赛',headline:row.code, sub:'房间号', invite:row.code,
@@ -238,7 +238,11 @@ export function usePlayer(c, api) {
     try { shareable.value = !device.android && !!navigator.share && !!navigator.canShare?.({ files: [posterFile] }); }
     catch { shareable.value = false; }
   }
+  function answerLabel(id, row) {
+    return row?.options?.find(option => option.id === id)?.label ||
+      row?.clip?.detail?.lines?.find(line => line.id === id)?.zh || c.charInfo(id)?.zh || c.charInfo(id)?.ja || '';
+  }
   return reactive({panel, contacts, credits, account, oshi, colors, openCard, history, offset, historyTop, result, busy, failed, more, picture, badge,
     own, name, featured, roster, showWait, close, backHistory, closePreview, art, avatar, badgeName, card, save, recent, detail,
-    place, titleOf, toggleBadge, share, shareable, sendPoster, headline, date, roomMatch, retry:()=>retry?.()});
+    place, titleOf, toggleBadge, share, shareable, sendPoster, headline, answerLabel, date, roomMatch, retry:()=>retry?.()});
 }
