@@ -1069,7 +1069,7 @@
   .bg-lobby-grid:not(.no-stage) { grid-template-rows: clamp(86px, 100cqh - 372px, 164px) auto; }
   .bg-console-card { gap: 7px; padding: 5px 12px 14px; }
   .bg-console-card .bg-set-row { padding: 4px 0; }
-  .bg-console-card .bg-play-card, .bg-console-card .bg-source-pills button { height: 37px; }
+  .bg-console-card .bg-play-card, .bg-console-card .bg-source-pills :is(button,select) { height: 37px; }
   .bg-console-card .bg-launch-cta { height: 44px; }
   .bg-beat-mark { width: 24px; }
   .bg-arena-upper { min-height: 0; }

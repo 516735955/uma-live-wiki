@@ -6,7 +6,7 @@
 }
 html[data-theme=dark] .identify-picker {color-scheme:dark}
 .identify-picker option {color:var(--ink-1); background:var(--bg-card)}
-.bg-source-pills .identify-picker {grid-column:1/-1; height:clamp(40px,5.4dvh,54px); font-size:15px}
+.bg-source-pills .identify-picker {grid-column:1/-1}
 .bg-app .bg-viewport .bg-stage-deck:has(.identify-clue),
 .bg-app .bg-viewport .bg-stage-deck:has(.identify-prepare) {padding:12px; container-type:size}
 .identify-prepare {text-align:center;color:var(--ink-2)}
@@ -76,7 +76,6 @@ html[data-theme=dark] :is(.identify-layer,.identify-proof-images img) {filter:dr
   .identify-proof audio {height:28px}
 }
 @media (max-width:680px) {
-  .bg-source-pills .identify-picker {height:100%;min-height:32px;font-size:15px}
   .identify-clue {gap:6px}
   .identify-clock {font-size:14px;top:4px;right:6px}
   .identify-proof .identify-strip {height:36px;border-radius:6px}

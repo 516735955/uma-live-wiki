@@ -646,7 +646,7 @@ html[data-theme="dark"] .bg-btn-primary {
 
 .bg-launch-cta { width: 100%; height: 48px; }
 
-.bg-console-card .bg-source-pills button { height: clamp(40px, 5.4dvh, 54px); font-size: 15px; }
+.bg-console-card .bg-source-pills :is(button,select) { height: clamp(40px, 5.4dvh, 54px); font-size: 15px; }
 .bg-console-card .bg-play-card {
   display: flex;
   align-items: center;

@@ -307,7 +307,7 @@ html:not([data-theme="dark"]) .bg-app .bg-console-card .bg-play-card.active svg 
  .bg-lobby-grid .bg-console-card {grid-area:2/1;min-width:0}
  .bg-lobby-grid .bg-console-card .bg-launch-cta {height:42px}
  .bg-lobby-grid .bg-console-card .bg-source-pills,
- .bg-lobby-grid .bg-console-card .bg-source-pills button,
+ .bg-lobby-grid .bg-console-card .bg-source-pills :is(button,select),
  .bg-lobby-grid .bg-console-card .bg-play-card {height:36px}
  .bg-lobby-grid .bg-play-card svg {display:none}
  .bg-lobby-grid .bg-play-card {font-size:14px;padding:0 3px}
@@ -1776,7 +1776,7 @@ button.blind-card:is(:hover,.playing) {outline:2px solid var(--ok);outline-offse
  .bg-app .bg-viewport .bg-lobby-grid .bg-console-card,.bg-app .bg-viewport .bg-multi-grid>.bg-panel {gap:4px;padding:5px 9px;overflow-y:auto}
  .bg-app .bg-viewport .bg-multi-grid {grid-template-rows:auto minmax(0,1fr);gap:5px}
  .bg-app .bg-viewport :is(.bg-lobby-grid,.bg-multi-grid) .bg-set-row {padding-block:1px}
- .bg-app .bg-viewport :is(.bg-lobby-grid,.bg-multi-grid) :is(.bg-seg button,.bg-source-pills button,.bg-play-card) {height:30px;font-size:14px}
+ .bg-app .bg-viewport :is(.bg-lobby-grid,.bg-multi-grid) :is(.bg-seg button,.bg-source-pills :is(button,select),.bg-play-card) {height:30px;font-size:14px}
  .bg-app .bg-viewport :is(.bg-lobby-grid,.bg-multi-grid) .bg-launch-cta {height:36px;min-height:36px}
 }
 

@@ -144,7 +144,7 @@ html[data-client] .bg-app .bg-oshi-stage::after {
   .bg-app .bg-lobby-grid .bg-console-card:not(:has(.bg-source-pills)) .bg-play-row { grid-row:2/4; align-self:center }
   .bg-app .bg-lobby-grid .bg-console-card .bg-source-pills button { padding-inline:0; font-size:13px }
   .bg-app .bg-lobby-grid .bg-console-card .bg-play-card { font-size:14px }
-  .bg-app .bg-lobby-grid .bg-console-card :is(.bg-seg button,.bg-source-pills,.bg-source-pills button,.bg-play-card) {
+  .bg-app .bg-lobby-grid .bg-console-card :is(.bg-seg button,.bg-source-pills,.bg-source-pills :is(button,select),.bg-play-card) {
     height:clamp(32px,10vh,44px);
     height:clamp(32px,10dvh,44px);
   }
