@@ -1,15 +1,17 @@
+import { gameName as game, identifyLabel } from './game-mode.js';
 import { poster, preparePoster } from './poster-export.js';
 import { device } from '/src/battle/client/device.js';
 import { mobileBrowser } from '/src/shared/tracen-install.js';
-import { rateListening } from './rating-and-achievements.js';
+import { rateListening, isIdentifyConfig } from './rating-and-achievements.js';
 
 const { ref, reactive, computed, watch, onBeforeUnmount } = Vue;
-const game = '托雷纳听音挑战';
 export function titleOf(cfg, omitMode=false) {
   if (!cfg) return game;
-  const mode = { song: '猜歌曲', 'chara-voice': '语音', 'chara-solo': 'Solo' }[cfg.mode];
-  const play = cfg.play === 'room' ? '冲线赛' : { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
-  return [!omitMode && mode, play, cfg.play === 'challenge' ? cfg.lives+'命' : cfg.count && cfg.count+'题', cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':cfg.play==='race'?'四选二':'四选一'].filter(Boolean).join(' ');
+  const identify = isIdentifyConfig(cfg);
+  const mode = identify ? identifyLabel(cfg.mode)
+    : { song: '猜歌曲', 'chara-voice': '语音', 'chara-solo': 'Solo' }[cfg.mode];
+  const play = cfg.play === 'room' || (identify && cfg.play === 'race') ? '冲线赛' : { standard: '常规赛', challenge: '挑战赛', race: '合唱赛' }[cfg.play];
+  return [!omitMode && mode, play, cfg.play === 'challenge' ? cfg.lives+'命' : cfg.count && cfg.count+'题', cfg.timeLimit ? cfg.timeLimit+'秒' : '练习', cfg.answerMode==='blind'?'盲选':!identify && cfg.play==='race'?'四选二':'四选一'].filter(Boolean).join(' ');
 }
 
 export function usePlayer(c, api) {
@@ -210,10 +212,10 @@ export function usePlayer(c, api) {
     const role = c.charInfo(id);
     const face = avatar(type === 'card' ? row : c.userIdentity.value) || role?.av;
     const base={art:art(id) === face ? '' : art(id), color:role?.main, role:role?.zh, name:name.value, type,
-      avatar:face};
+      avatar:face, gameName:game};
     if(type==='card') Object.assign(base,{title:'训练员名片', name:row.nickname, ability:row.ability, rank:row.level && c.rankIconFor(row.level),
       headline:row.result ? headline(row.result) : row.level, sub:row.result ? titleOf(row.result.config) : '听力等级',
-      badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score});
+      badges:row.badges.map(badgeName).filter(Boolean), score:row.result?.score, gameName:game});
     if(type==='badge') Object.assign(base,{title:'特雷森荣誉展台', headline:row.name,sub:row.desc,rank:'/media/battle/cup.svg'});
     if(type==='invite') Object.assign(base,{title:'冲线赛',headline:row.code, sub:'房间号', invite:row.code,
       detail:titleOf({...row.config,play:'room'})});

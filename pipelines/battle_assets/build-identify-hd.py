@@ -24,21 +24,31 @@ LANCZOS = Image.Resampling.LANCZOS
 
 def inventory(project, shared):
     script = """
-    const {playableUma} = require('./data/sources/battle/allowlists');
     const v = require('./src/battle/server/identify-visual');
-    const rows = playableUma.flatMap(id => v.visualOptions(id).outfits.map(look => {
-      const parts = {};
-      for (const type of v.TYPES) {
-        const data = v.compareVisual(type, id, look.id);
-        if (data?.asset) parts[type] = {asset: data.asset, box: data.box};
-      }
-      const {colors, samples} = v.compareVisual('colors', id, look.id);
-      return {id, look:look.id, url:look.full, parts, colors, samples};
-    }));
-    process.stdout.write(JSON.stringify(rows));
+    process.stdout.write(JSON.stringify(v.sourceLooks()));
     """
     env = dict(os.environ, UMA_CHARACTER_ASSETS_DIR=str(shared / 'character_assets'))
     return json.loads(subprocess.check_output(['node', '-e', script], cwd=project, env=env))
+
+
+def read_or_write_inventory(path, project, shared):
+    """Use a saved source inventory, or create it once for reproducible runs."""
+    if path.is_file():
+        rows = json.loads(path.read_text())
+        if not isinstance(rows, list):
+            raise ValueError(f'Invalid inventory: {path}')
+        return rows
+    rows = inventory(project, shared)
+    # Keep the source dimensions with the inventory so downstream staging does
+    # not have to rediscover a changing media tree.
+    for item in rows:
+        with Image.open(source(shared, item)) as image:
+            item['sourceSize'] = list(image.size)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + '.tmp')
+    temporary.write_text(json.dumps(rows, separators=(',', ':')))
+    temporary.replace(path)
+    return rows
 
 
 def model(prefix):
@@ -53,7 +63,7 @@ def model(prefix):
     return net, pools
 
 
-def tile(net, rgb):
+def tile(net, rgb, native=False):
     pixels = np.asarray(rgb).copy()
     tensor = ncnn.Mat.from_pixels(pixels, ncnn.Mat.PixelType.PIXEL_RGB, rgb.width, rgb.height)
     tensor.substract_mean_normalize([], [1 / 255] * 3)
@@ -65,7 +75,7 @@ def tile(net, rgb):
     if status or values.shape != (3, rgb.height * 4, rgb.width * 4) or not np.isfinite(values).all():
         raise RuntimeError('Invalid model output')
     reduced = Image.fromarray(np.rint(values.transpose(1, 2, 0).clip(0, 1) * 255).astype('uint8'))
-    return reduced.resize((rgb.width * 2, rgb.height * 2), LANCZOS)
+    return reduced if native else reduced.resize((rgb.width * 2, rgb.height * 2), LANCZOS)
 
 
 def wait_for_capacity(resident=0):
@@ -185,7 +195,17 @@ def verify(item, args, dest):
             if key in ('portrait', 'silhouette'):
                 assert image.size == (width, height)
             else:
-                w, h = part['box'][2:]
+                box = part.get('box')
+                assert (isinstance(box, list) and len(box) == 4 and
+                        all(isinstance(value, (int, float)) and np.isfinite(value) for value in box)), \
+                    f'Invalid normalized box: {item["id"]}/{item["look"]}/{key}'
+                x, y, w, h = box
+                # The original source catalog contains five deliberately
+                # retained boxes extending past an image edge.  Pillow crops
+                # those legacy rectangles consistently; reject malformed
+                # geometry, but do not reject those historical boxes here.
+                assert w > 0 and h > 0, \
+                    f'Invalid normalized box: {item["id"]}/{item["look"]}/{key} {box}'
                 assert abs(image.width - w * width) <= 1 and abs(image.height - h * height) <= 1
             assert image.mode == 'RGBA' and image.getchannel('A').getbbox()
 
@@ -197,9 +217,12 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--model', required=True)
     parser.add_argument('--verify', action='store_true')
+    parser.add_argument('--inventory', type=Path,
+                        help='Read or create a reproducible source inventory')
     args = parser.parse_args()
     net = None if args.verify else model(args.model)
-    rows = inventory(args.project, args.shared)
+    rows = (read_or_write_inventory(args.inventory, args.project, args.shared)
+            if args.inventory else inventory(args.project, args.shared))
     start = time.monotonic()
     total = sum(len(item['parts']) for item in rows)
     print(f'{len(rows)} looks, {total} layers', flush=True)

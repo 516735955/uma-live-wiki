@@ -1,8 +1,9 @@
 import { checkCancelled } from '../request-signal.js';
+import { gameApi, gameName } from './game-mode.js';
 
 export class BattleApiError extends Error {
   constructor(status, data) {
-    super(data?.message ?? '托雷纳听音挑战请求失败');
+    super(data?.message ?? gameName + '请求失败');
     this.status = status;
     this.code = data?.error;
   }
@@ -26,7 +27,7 @@ export function retryDelay(attempt, signal) {
 }
 
 export class BattleApiClient {
-  constructor({ base = '/api/battle', fetcher = globalThis.fetch?.bind(globalThis),
+  constructor({ base = gameApi, fetcher = globalThis.fetch?.bind(globalThis),
     EventSourceClass = globalThis.EventSource } = {}) {
     this.base = base.replace(/\/$/, '');
     this.fetcher = fetcher;

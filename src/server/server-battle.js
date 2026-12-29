@@ -237,14 +237,20 @@ function serveAsset(req, res, asset, onFirstByte, options = {}) {
   });
 }
 
-function createService(options) {
+function createServiceInstance(options) {
   const now = options.now ?? Date.now;
   const store = createStore(options.DATA_DIR, options);
-  let identify, club;
+  let club, identifyProvider;
   const guard = createGuard({ now, audit: row => store.audit(row) });
+  function provider() {
+    identifyProvider ??= require('../battle/server/identify-provider').createProvider({
+      ...options, store, options, now, guard, json, readBody, serveAsset,
+    });
+    return identifyProvider;
+  }
   const archive = require('../battle/server/battle-records.js');
   const records = archive.records(store, options);
-  const rooms = createRooms({ store, guard, now });
+  const rooms = createRooms({ store, guard, now, identifyProvider: provider, identify: Boolean(options.identify) });
   function validateGuest(input, owner) {
     if (owner.accountId || !input.nickname || input.nickname === '游客') return;
     if (!require('../shared/display-name.js').validName(input.nickname) || options.nameTaken?.(input.nickname)) fail(409, 'nickname_unavailable');
@@ -326,8 +332,11 @@ function createService(options) {
     const run = { ...saved.progress };
     try {
       const config = run.config;
+      if (options.identify) for (const row of run.history || []) provider().remember(row.detail);
       run.owner = { ...owner, key: saved.device, guestId: saved.device };
-      run.deck = createDeck(store.pool(config), config, config.mode === 'song' ? [] : store.umaAnswers(), saved.deck);
+      run.deck = /^identify-[a-z0-9_-]+$/i.test(config.mode)
+        ? provider().deck(config, saved.deck)
+        : createDeck(store.pool(config), config, config.mode === 'song' ? [] : store.umaAnswers(), saved.deck);
       run.round = guard.issue(saved.question, config, run.owner, run.played + 1, true);
       if (saved.issuedAt != null) guard.activate(run.round, saved.issuedAt);
       run.round.anchors = new Map(saved.anchors);
@@ -448,8 +457,10 @@ function createService(options) {
       guard.flag(owner, 'parallel_session');
       fail(409, 'solo_recovery_required');
     }
-    const extra = config.mode === 'song' ? [] : store.umaAnswers();
-    const deck = createDeck(store.pool(config), config, extra);
+    const identifyMode = /^identify-[a-z0-9_-]+$/i.test(config.mode);
+    if (Boolean(options.identify) !== identifyMode) fail(400, 'invalid_config');
+    const deck = identifyMode ? provider().deck(config) : createDeck(
+      store.pool(config), config, config.mode === 'song' ? [] : store.umaAnswers());
     // Leave the first page intact until the replacement can actually start.
     if (!practice) for (const empty of byPlayer.get(playerKey(owner)) || []) {
       if (!empty.played && !empty.practice && empty.owner.accountId === owner.accountId) discardRun(empty, owner);
@@ -503,6 +514,8 @@ function createService(options) {
         run.history?.[input.roundNonce - 1]?.questionId === input.questionId) fail(409, 'stale_round');
     if (run.round.issuedAt === null || run.round.issuedAt > now()) fail(409, 'round_not_running');
     const { id, correct } = run.round.question;
+    if (options.identify && run.config.answerMode === 'blind' && input.answers?.length &&
+        !provider().validAnswer(run.round.question, input.answers[0])) fail(400, 'invalid_answers');
     const result = guard.submit(run.round, input, owner, run, row => {
       if (!run.practice && !run.switched && owner.accountId && run.owner.accountId === owner.accountId && !row.rejection) {
         const started = performance.now();
@@ -530,9 +543,13 @@ function createService(options) {
     let revealedDetail;
     let replayTokens;
     if (canReveal) {
-      revealedDetail = guard.reveal(run.round, store.detail);
+      const revealDetail = /^identify-[a-z0-9_-]+$/i.test(run.config.mode)
+        ? (mode, question) => provider().detail(mode, question, result.answers)
+        : store.detail;
+      revealedDetail = guard.reveal(run.round, revealDetail);
       replayTokens = revealedDetail.replayTokens || (revealedDetail.replayToken ? [revealedDetail.replayToken] : []);
       delete revealedDetail.replayTokens;
+      if (/^identify-[a-z0-9_-]+$/i.test(run.config.mode)) run.round.question.archivedDetail = revealedDetail;
       // Keep the established live-reveal voice token for compatibility; the
       // complete replay set lives on the result and is copied into history.
       if (run.config.mode !== 'chara-voice') delete revealedDetail.replayToken;
@@ -703,7 +720,8 @@ function createService(options) {
     const data=store.bootstrap({compact:true,deferVoice:true});
     if (compactCatalog?.data!==data) {
       // Reuse the large JSON prefix, never cookies, account data or clocks.
-      compactCatalog={data,prefix:Buffer.from(JSON.stringify(data).slice(0,-1)+',')};
+      const payload = options.identify ? { ...data, pools:provider().pools() } : data;
+      compactCatalog={data,prefix:Buffer.from(JSON.stringify(payload).slice(0,-1)+',')};
     }
     const tail=Buffer.from(JSON.stringify({identity:identityFor(owner),roomTypes:['race'],serverTime:now(),
       soloRecovery:recoveryView(owner)}).slice(1));
@@ -784,7 +802,8 @@ function createService(options) {
 
   async function handle(req, res, urlPath, params) {
     try {
-      const endpoint = urlPath.slice('/api/battle/'.length);
+      const identifyNamespace = options.identify;
+      const endpoint = urlPath.slice(identifyNamespace ? '/api/battle/identify/'.length : '/api/battle/'.length);
       const audioToken = /^audio\/([\w.-]+)$/.exec(endpoint)?.[1];
       const roomCode = /^rooms\/([a-z0-9]{6})\/action$/i.exec(endpoint)?.[1];
       if (options.release) res.setHeader('X-Uma-Battle-Release', options.release);
@@ -809,16 +828,23 @@ function createService(options) {
         });
       }
       const owner = await clientContext(req, res, options.resolveAccount);
-      if (endpoint.startsWith('club/')) {
+      if (identifyNamespace && endpoint === 'stream') {
+        if (req.method !== 'GET') fail(405, 'method_not_allowed');
+        const grant = guard.claim(params.get('tok'), owner, {
+          prefetch: params.get('prefetch') === '1', play: params.get('play') === '1',
+          buffered: params.get('buffered') === '1',
+        });
+        const source = grant.source;
+        if (source?.identify) return await provider().media(req, res, source, grant);
+        fail(404, 'audio_unavailable');
+      }
+      if (identifyNamespace && (endpoint === 'art' || endpoint === 'voice'))
+        return await provider().handle(req, res, endpoint, params, owner);
+      if (identifyNamespace && (audioToken || ['history/replay','solo/replay','voice-summary','stream/token'].includes(endpoint)))
+        fail(404, 'unknown_endpoint');
+      if (!identifyNamespace && endpoint.startsWith('club/')) {
         club ??= require('./server-club').createClub({ ...options, store, json, readBody });
         return await club.handle(req, res, endpoint.slice(5), owner, playerKey(owner));
-      }
-      if (endpoint.startsWith('identify/')) {
-        identify ??= require('../battle/server/identify-game').createGame({
-          ...options, store, guard, now, json, readBody, validateGuest,
-          audio: (source) => assetPath(store.assetsDir, source), serveAsset
-        });
-        return await identify.handle(req, res, endpoint.slice(9), owner, params);
       }
       if (req.method === 'GET') {
         if (endpoint === 'solo/state' && params.get('recover') !== '1' && params.get('check') !== '1')
@@ -851,11 +877,21 @@ function createService(options) {
         if (endpoint === 'bootstrap' && params.get('shape')==='compact' && params.get('deferVoice')==='1')
           return sendLobby(res,owner);
         if (endpoint === 'bootstrap' && params.get('deferVoice') !== '1') await store.prepareVoice();
-        if (Object.hasOwn(get, endpoint)) return json(res, 200, get[endpoint](Object.fromEntries(params), owner));
+        if (Object.hasOwn(get, endpoint)) {
+          const queryInput = Object.fromEntries(params);
+          if (endpoint === 'leaderboard' && queryInput.mode && queryInput.mode !== 'overall' &&
+              identifyNamespace !== queryInput.mode.startsWith('identify-')) fail(400,'invalid_config');
+          const result = get[endpoint](queryInput, owner);
+          if (identifyNamespace && endpoint === 'bootstrap') result.pools = provider().pools();
+          if (identifyNamespace && endpoint === 'history')
+            for (const row of result.rounds || []) provider().remember(row.clip?.detail);
+          return json(res, 200, result);
+        }
       }
       const postEndpoint = roomCode ? 'rooms/action' : endpoint;
       if (req.method === 'POST' && Object.hasOwn(post, postEndpoint)) {
         const input = await readBody(req);
+        if (identifyNamespace && postEndpoint === 'rooms/action' && input.action === 'replay') fail(404,'unknown_endpoint');
         if ((postEndpoint.startsWith('solo/') || postEndpoint === 'stream/token') && input.runId)
           await loadPaused(owner, input.runId);
         if (roomCode) input.room = roomCode;
@@ -904,6 +940,7 @@ function createService(options) {
     rooms.tick(++ticks % 60 === 0);
     if (ticks % 60 !== 0) return;
     guard.sweep();
+    identifyProvider?.sweep();
     try {
       reapRuns();
       if (ticks % 240 === 0) store.purgePausedSolo(now());
@@ -914,7 +951,6 @@ function createService(options) {
     handle,
     // A paused game or an open results screen can replay without a live socket.
     hasSessions() {
-      if (identify?.active()) return true;
       if (runs.size) reapRuns();
       if (rooms.hasRooms()) return true;
       for (const run of runs.values()) {
@@ -942,7 +978,7 @@ function createService(options) {
     },
     close() {
       clearInterval(timer);
-      identify?.close();
+      identifyProvider?.close?.();
       club?.close();
       rooms.close();
       try {
@@ -951,6 +987,24 @@ function createService(options) {
         }
       } finally { store.close(); }
     },
+  };
+}
+
+function createService(options = {}) {
+  const hearing = createServiceInstance({ ...options, identify: false });
+  let identify;
+  const identifyService = () => identify ??= createServiceInstance({ ...options, identify: true });
+  const dispatch = (req, res, urlPath, params) => {
+    if (urlPath === '/api/battle/identify' || urlPath.startsWith('/api/battle/identify/'))
+      return identifyService().handle(req, res, urlPath, params);
+    return hearing.handle(req, res, urlPath, params);
+  };
+  return {
+    handle: dispatch,
+    hasSessions() { return hearing.hasSessions() || identify?.hasSessions() || false; },
+    async initialPageData(req) { return hearing.initialPageData(req); },
+    staticAsset(req, res, urlPath) { return hearing.staticAsset(req, res, urlPath); },
+    close() { identify?.close(); hearing.close(); },
   };
 }
 

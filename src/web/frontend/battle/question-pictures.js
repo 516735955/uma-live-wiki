@@ -10,7 +10,8 @@ export function createQuestionPictures() {
   async function decode(url, reload) {
     const request = new AbortController();
     requests.add(request);
-    const timer = setTimeout(() => request.abort(), 2000);
+    const clue = url.includes('/battle/identify/stream?');
+    const timer = setTimeout(() => request.abort(), clue ? 5200 : 2000);
     const image = new Image();
     let source;
     try {
@@ -18,13 +19,15 @@ export function createQuestionPictures() {
         priority: 'high', signal: request.signal, cache: reload ? 'reload' : 'default',
       });
       if (!response.ok) throw new Error('图片请求失败');
-      source = URL.createObjectURL(await response.blob());
+      const bytes = await response.blob();
+      if (bytes.size > 32*1024*1024) throw new PictureLoadError();
+      source = URL.createObjectURL(bytes);
       checkCancelled(request.signal);
       request.signal.addEventListener('abort', () => image.removeAttribute('src'), { once: true });
       image.src = source;
       await image.decode();
       checkCancelled(request.signal);
-      if (!image.naturalWidth || !image.naturalHeight) throw new Error('图片解码失败');
+      if (image.naturalWidth * image.naturalHeight > 24_000_000 || !image.naturalWidth || !image.naturalHeight) throw new Error('图片解码失败');
       return image;
     } catch (error) {
       if (source) URL.revokeObjectURL(source);
@@ -46,8 +49,11 @@ export function createQuestionPictures() {
       try {
         const image = await decode(src, src === url && (retry || index > 0));
         ready.set(url, image);
-        if (ready.size > 24) {
+        let pixels = 0;
+        for (const item of ready.values()) pixels += item.naturalWidth * item.naturalHeight;
+        while ((ready.size > 24 || pixels > 24_000_000) && ready.size > 1) {
           const oldest = ready.keys().next().value;
+          pixels -= ready.get(oldest).naturalWidth * ready.get(oldest).naturalHeight;
           URL.revokeObjectURL(ready.get(oldest).src);
           ready.delete(oldest);
         }
@@ -94,7 +100,7 @@ export function createQuestionPictures() {
     for (const image of ready.values()) URL.revokeObjectURL(image.src);
     ready.clear();
   }
-  return { prepare, attrs, dispose };
+  return { prepare, attrs, cached:url=>ready.get(url)?.src, dispose };
 }
 
 export class PictureLoadError extends Error {}

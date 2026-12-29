@@ -1,14 +1,3 @@
-const savedKey = 'identify-release';
-export function savedRelease() {
-  try { return localStorage.getItem(savedKey); } catch { return null; }
-}
-export function rememberRelease(value) {
-  try {
-    if (value) localStorage.setItem(savedKey,value);
-    else localStorage.removeItem(savedKey);
-  } catch { /* Storage-disabled browsers can still use the active game. */ }
-}
-
 // AbortSignal.any is missing in some embedded browsers. The timeout covers the
 // response body as well as the handshake. A superseded watch never retries.
 export async function transfer(url, {body, signal, limit, retry=false, decode}) {

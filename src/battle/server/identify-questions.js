@@ -65,7 +65,7 @@ function compactLine(pool, random) {
   const shortest=Math.min(...pool.map(length));
   return chooseLine(pool.filter(line=>length(line)<=Math.max(shortest,78)),random);
 }
-function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, balance=count===10 } = {}) {
+function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, balance=count===10, blind=false } = {}) {
   if (!TYPES.has(type)) throw new Error(`Unknown identify question type: ${type}`);
   if (type === 'history') return historyDeck({ count, seed, balance });
   const chars = characterMap();
@@ -73,17 +73,10 @@ function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, bala
   const eligible = type === 'profile' ? all : all.filter(id => lines.has(id));
   const random = rng(seed);
   const ids = shuffle(eligible, random).slice(0, Math.max(0, Math.min(eligible.length, Number(count) || 0)));
-  // Match keeps one stable four-name roster for the whole solo. This avoids
-  // eliminating a name from a later letter by looking at an earlier answer.
   const profiles=type==='profile'?new Map(all.map(id=>[id,profile(chars.get(id))])):null;
-  const matchRoster = type === 'match' ? shuffle(eligible, random).slice(0, 4) : [];
-  const matchTargets = [];
-  if(type==='match'){
-    for(let n=0;n<ids.length;n+=4)matchTargets.push(...shuffle(matchRoster,random));
-  }
-  const questionIds = type === 'match' ? matchTargets.slice(0, ids.length) : ids;
-  return questionIds.map((target, n) => {
-    const excluded=balance?new Set(questionIds.slice(0,n)):null;
+  let matchRoster;
+  return ids.map((target, n) => {
+    const excluded=balance?new Set(ids.slice(0,n)):null;
     const character = chars.get(target);
     const common = { id: `identify-${type}-${String(seed)}-${n + 1}`, type, answer: target, clues: [], choices: [], lines: [], target: null, correctIndex: null, reveal: {} };
     if (type === 'profile') {
@@ -107,6 +100,11 @@ function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, bala
       return { ...common, choices, lines: [line], correctIndex: choices.indexOf(target) };
     }
     if (type === 'match') {
+      if (n % 3 === 0) {
+        const group = ids.slice(n,n+3);
+        const extras = shuffle(eligible.filter(id=>!group.includes(id)), random);
+        matchRoster = shuffle([...group,...extras.slice(0,4-group.length)],random);
+      }
       const line = chooseLine(lines.get(target), random);
       return { ...common, answer: target, choices: matchRoster.slice(), lines: [line],
         reveal: { pair: [target] } };
@@ -114,11 +112,13 @@ function buildQuestions({ type = 'history', count = 10, seed = 1, feedback, bala
     const targetLine = compactLine(lines.get(target), random);
     const representatives = new Map(eligible.map(id => [id, compactLine(lines.get(id), random)]));
     const choices = fourChoices(target, eligible, random, id => lineSimilarity(targetLine, representatives.get(id)));
-    const options = choices.map(id => ({ id, line: id === target ? targetLine : representatives.get(id) }));
-    return { ...common, choices: [0, 1, 2, 3], choiceIds: choices, target,
-      lines: options.map(option => option.line), correctIndex: choices.indexOf(target),
-      reveal: { target, answer: targetLine, choiceIds: choices } };
+    // Blind search indexes anonymous sentences, never the speaker's name or voice ID.
+    const speakers = blind ? shuffle(eligible, random) : choices;
+    const options = speakers.map(id => id === target ? targetLine : representatives.get(id));
+    return { ...common, choices: speakers.map((_, i) => i), choiceIds: speakers, target,
+      lines: options, correctIndex: speakers.indexOf(target),
+      reveal: { target, answer: targetLine, choiceIds: speakers } };
   });
 }
 function getVoice(id) { return audio.get(id); }
-module.exports = { buildQuestions, getVoice };
+module.exports = { buildQuestions, getVoice, hasLines: id => lines.has(id) };

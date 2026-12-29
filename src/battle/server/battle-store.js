@@ -7,6 +7,8 @@ const { mergeProfile } = require('./battle-profile.js');
 
 const manifestNames = { song: 'song-pool', 'chara-solo': 'solo-manifest', 'chara-voice': 'voice-manifest', models: 'model-manifest' };
 const modes = ['chara-solo', 'chara-voice', 'song'];
+const { kinds } = require('../../web/frontend/identify/rules.js');
+const identifyModes = new Set(Object.keys(kinds).map(type => 'identify-' + type));
 const plays = ['standard', 'challenge', 'race'];
 const timeLimits = [10, 5, 2, 0];
 const answerModes = ['choice', 'blind'];
@@ -34,8 +36,11 @@ function enumValue(values, value, fallback) {
 }
 
 function configFrom(input, base = {}) {
+  const requestedMode = input.mode === undefined ? undefined : String(input.mode);
+  const mode = requestedMode === undefined ? base.mode ?? 'song' :
+    identifyModes.has(requestedMode) || modes.includes(requestedMode) ? requestedMode : fail(400, 'invalid_config');
   const config = {
-    mode: enumValue(modes, input.mode, base.mode ?? 'song'),
+    mode,
     play: enumValue(plays, input.play, base.play ?? 'standard'),
     timeLimit: enumValue(timeLimits, input.timeLimit, base.timeLimit ?? 10),
     answerMode: enumValue(answerModes, input.answerMode, base.answerMode ?? 'choice'),
@@ -869,7 +874,10 @@ function createStore(dataDir, options = {}) {
   const runtimeDir = options.runtimeDir ?? (process.env.NEWS_RUNTIME_DIR ?
     path.join(process.env.NEWS_RUNTIME_DIR, 'battle') : directory);
   const assetsDir = options.assetsDir ?? process.env.UMA_BATTLE_ASSETS_DIR ?? path.join(dataDir, 'battle_assets');
-  const dbPath = options.dbPath ?? process.env.UMA_BATTLE_DB_PATH;
+  const configuredDbPath = options.dbPath ?? process.env.UMA_BATTLE_DB_PATH;
+  const dbPath = options.identify ? (configuredDbPath
+    ? /\.(sqlite|db|json)$/i.test(configuredDbPath) ? configuredDbPath.replace(/(\.sqlite|\.db|\.json)$/i, '.identify$1') : configuredDbPath + '.identify.sqlite'
+    : path.join(runtimeDir, 'battle_runtime.identify.sqlite')) : configuredDbPath;
   const additions = options.additions ? () => options.additions : liveAdditions(assetsDir);
   const cache = new Map();
   const poolSummaries = new WeakMap();
@@ -1247,7 +1255,7 @@ function createStore(dataDir, options = {}) {
     const shared = compact && deferVoice;
     if (shared && lobby && lobby.catalog===modelCatalog && Date.now()<lobby.until) return lobby.data;
     const characters = compact ? null : umaAnswers().sort((a, b) => a.label.localeCompare(b.label));
-    const pools = Object.fromEntries(modes.map(mode => {
+    const pools = Object.fromEntries((options.identify ? [] : modes).map(mode => {
       const summary = deferVoice && mode === 'chara-voice' ? { pending: true } : summarizePool(mode);
       return [mode, characters && mode !== 'song' ? { ...summary, answers: characters } : summary];
     }));
@@ -1267,12 +1275,12 @@ function createStore(dataDir, options = {}) {
         ? '/api/battle/portrait?id=' + encodeURIComponent(portraitId) : row.illustration;
       return stand ? {...row.roster, stand} : row.roster;
     });
-    const practiceSongPool = compact && pools.song.answers
+    const practiceSongPool = compact && pools.song?.answers
       ? { ...pools.song, answers: undefined, casts: undefined, answerIds: pools.song.answers.map(a => a.id) }
       : pools.song;
-    const data = { modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
+    const data = { modes:options.identify ? [...identifyModes] : modes, plays, timeLimits, answerModes, pools, practiceSongPool, animations, ...(compact ? {} : { jukebox }), rankIcons,
       selfPickRoster,
-      umaRoster: selfPickRoster.filter(row => catalog.umaWithModel.has(row.id)),
+      umaRoster: selfPickRoster.filter(row => options.identify ? rosterRules.canPlay(row.id) : catalog.umaWithModel.has(row.id)),
       models: describedModels() };
     if (shared) lobby={data,catalog,until:Date.now()+1000,refresh:Date.now()+30000};
     return data;
@@ -1441,4 +1449,4 @@ function createStore(dataDir, options = {}) {
   };
 }
 
-module.exports = { parseManifest, createStore, configFrom, assetPath, assetTypes, modes, fail, songAnswer, voiceFits };
+module.exports = { parseManifest, createStore, configFrom, assetPath, assetTypes, modes, identifyModes, fail, songAnswer, voiceFits };

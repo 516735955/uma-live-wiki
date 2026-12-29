@@ -17,13 +17,42 @@ const school = id => '/media/characters/illustrations/'+id+'.png';
 let visualDescriptors = Object.create(null);
 try {
   const local=path.resolve(__dirname,'../../../data/generated/identify-visual-descriptors.json');
-  const descriptorPath = process.env.UMA_IDENTIFY_VISUAL_DESCRIPTORS ||
+  const reviewed=path.join(root, 'identify-hd-v2', 'visual-descriptors.json');
+  const descriptorPath = process.env.UMA_IDENTIFY_VISUAL_DESCRIPTORS || (fs.existsSync(reviewed)?reviewed:null) ||
     (fs.existsSync(local)?local:path.join(root, 'identify-visual-descriptors.json'));
   if (fs.existsSync(descriptorPath)) {
     const parsed = JSON.parse(fs.readFileSync(descriptorPath, 'utf8'));
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) visualDescriptors = parsed;
   }
 } catch { /* Optional cache is advisory; never prevent the game from starting. */ }
+// An isolated identify-hd candidate may publish reviewed geometry and palette
+// corrections alongside its assets. Runtime consumes only normalized boxes and
+// seven validated swatches; the old release remains the fallback.
+let candidateCorrections = Object.create(null);
+let candidatePalettes = Object.create(null);
+try {
+  const manifestPath = process.env.UMA_IDENTIFY_HD_MANIFEST || path.join(root, 'identify-hd-v2', 'candidate-manifest.json');
+  if (fs.existsSync(manifestPath)) {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    candidateCorrections = manifest?.corrections?.entries || manifest?.corrections || {};
+    candidatePalettes = manifest?.metadata?.palettes || manifest?.palettes || {};
+  }
+} catch { /* Candidate metadata is optional and must never block startup. */ }
+const correctionBox = (owner, costumeId, type) => {
+  const row = candidateCorrections[owner+'/'+costumeId] || candidateCorrections[costumeId];
+  const value = row?.parts?.[type];
+  const box = value?.normalizedBox || value?.normalized_box || value?.box;
+  return Array.isArray(box) && box.length===4 && box.every(n=>Number.isFinite(n)&&n>=0&&n<=1)
+    && box[2]>0 && box[3]>0 && box[0]+box[2]<=1.000001 && box[1]+box[3]<=1.000001 ? box : null;
+};
+const paletteCorrection = (owner, costumeId, fallback) => {
+  const value = candidatePalettes[owner+'/'+costumeId] || candidatePalettes[owner];
+  if (!value || !Array.isArray(value.colors) || !Array.isArray(value.samples)) return fallback;
+  if (value.colors.length!==7 || value.samples.length!==7 ||
+      !value.colors.every(c=>/^#[a-f0-9]{6}$/i.test(c)) ||
+      !value.samples.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isFinite(n)&&n>=0&&n<=1))) return fallback;
+  return {colors:value.colors,samples:value.samples};
+};
 const descriptorFor = asset => {
   const value = visualDescriptors[asset];
   const vector=Array.isArray(value)?value:value?.vector;
@@ -53,25 +82,49 @@ const wardrobe = new Map(playableUma.map(id=>[id,[
   }))
 ]]));
 
+// Rendering always starts from the source geometry, including retired clues.
+function sourceLooks() {
+  return [...wardrobe].flatMap(([owner, looks]) => looks.map(({id, full, colors, samples}) => {
+    const parts = {};
+    for (const type of TYPES) {
+      const uniform = id === 'school';
+      const box = uniform ? provenance[owner]?.[type]?.box : outfitIndex[id]?.boxes?.[type];
+      if (box && (!uniform || layers[owner]?.[type])) {
+        parts[type] = { box, asset: uniform ? type+'/'+owner+'.webp' : 'outfits/'+type+'/'+id+'.webp' };
+      }
+    }
+    return {id:owner, look:id, url:full, parts, colors, samples};
+  }));
+}
+
 const pools = new Map(TYPES.map(type=>{
   const pool = new Map();
   for(const [owner,looks] of wardrobe){
     const entries=[];
     for(const {id,name,full,colors,samples} of looks){
+      // School art is intentionally excluded from colour and footwear clues:
+      // it is shared styling, so it cannot provide a character-specific
+      // challenge. Characters without an authored alternate simply have no
+      // entry in these two pools.
+      if((type==='colors'||type==='shoes') && id==='school')continue;
+      if(candidateCorrections[owner+'/'+id]?.exclude?.includes(type))continue;
       const base={costumeId:id,outfit:name,full};
       if(type==='colors'){
-        if(colors?.length===7 && samples?.length===7 &&
-          colors.every(c=>/^#[a-f0-9]{6}$/i.test(c)) &&
-          samples.every(pair=>pair.length===2 && pair.every(n=>Number.isFinite(n)&&n>=0&&n<=1)))
-          entries.push({...base,colors,samples});
+        const corrected=paletteCorrection(owner,id,{colors,samples});
+        if(corrected.colors?.length===7 && corrected.samples?.length===7 &&
+          corrected.colors.every(c=>/^#[a-f0-9]{6}$/i.test(c)) &&
+          corrected.samples.every(pair=>pair.length===2 && pair.every(n=>Number.isFinite(n)&&n>=0&&n<=1)))
+          entries.push({...base,...corrected});
       }else if(id==='school'){
         const box = provenance[owner]?.[type]?.box;
         const asset=type+'/'+owner+'.webp';
-        if(layers[owner]?.[type] && box)entries.push({...base,asset,box,descriptor:descriptorFor(asset)});
+        const correctedBox=correctionBox(owner,id,type) || box;
+        if(layers[owner]?.[type] && correctedBox)entries.push({...base,asset,box:correctedBox,descriptor:descriptorFor(asset)});
       }else{
         const box=outfitIndex[id]?.boxes?.[type];
         const asset='outfits/'+type+'/'+id+'.webp';
-        if(box)entries.push({...base,asset,box,descriptor:descriptorFor(asset)});
+        const correctedBox=correctionBox(owner,id,type) || box;
+        if(correctedBox)entries.push({...base,asset,box:correctedBox,descriptor:descriptorFor(asset)});
       }
     }
     if(entries.length)pool.set(owner,entries);
@@ -176,7 +229,7 @@ function compareDescriptors(type,left,right){
 function poolFor(type,id){return pools.get(type)?.get(id)||[];}
 
 function chooseLook(type,id,target,uniformOnly,random){
-  const options=poolFor(type,id).filter(row=>!uniformOnly||row.costumeId==='school');
+  let options=poolFor(type,id).filter(row=>!uniformOnly||row.costumeId==='school');
   if(!options.length)return null;
   if(!target||options.length===1)return options[0];
   let best=null,maximum=-1;
@@ -235,8 +288,13 @@ function buildVisual({type,count=10,seed,uniformOnly=false,feedback,balance=coun
     // Choose among close neighbours, varying the quartet instead of binding
     // the same three names to an answer on every draw.
     const tier=tiers[questionIndex]??1;
-    const fresh=count===10?ranked.filter(row=>!issued.has(row.id)):ranked;
-    const recent=(fresh.length>=3?fresh:ranked).slice(0,[10,7,4][tier]);
+    // Do not make a question hinge on two effectively identical layers. Keep
+    // the closest candidates when the pool is too small, but cap them in the
+    // normal case so distractors remain visually distinct.
+    const distinct=ranked.filter(row=>row.similarity<.985);
+    const candidatePool=distinct.length>=3?distinct:ranked;
+    const fresh=count===10?candidatePool.filter(row=>!issued.has(row.id)):candidatePool;
+    const recent=(fresh.length>=3?fresh:candidatePool).slice(0,[10,7,4][tier]);
     const original=shuffle(recent,mix).slice(0,3);
     const distractors=!balance ? original
       : balancedDistractors(type,recent,neighbours,exposure);
@@ -247,4 +305,4 @@ function buildVisual({type,count=10,seed,uniformOnly=false,feedback,balance=coun
       locator:asset?{box}:{colors,samples}}};
   });
 }
-module.exports={TYPES,buildVisual,visualOptions,compareVisual};
+module.exports={TYPES,buildVisual,visualOptions,compareVisual,sourceLooks};

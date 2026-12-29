@@ -59,6 +59,14 @@ export function careerValue(value,scale='stat') {
 const axes = ['速度','耐力','力量','根性','智力'];
 const weights = [[200,200,150,250,200],[400,400,550,250,400]];
 const modes = ['song','chara-solo','chara-voice','chorus'];
+export const isIdentifyConfig = config => String(config?.mode || '').startsWith('identify-');
+const isIdentifyStats = stats => (stats?.modesPlayed || []).some(mode => isIdentifyConfig({mode}));
+export function identifyGroup(mode) {
+  if (['identify-silhouette','identify-colors','identify-shoes','identify-tail'].includes(mode)) return 0;
+  if (['identify-profile','identify-history'].includes(mode)) return 2;
+  if (['identify-match','identify-quote','identify-reverse'].includes(mode)) return 3;
+  return 1;
+}
 
 function survival(correct,lives) {
   const x = lives===1 ? targets.one : targets.three;
@@ -108,12 +116,12 @@ function stream(type, duo) {
 export function personalRating(matches) {
   const groups=modes.map(()=>new Map()), seen=new Set(), singers=new Set(), familiar=new Set();
   const feats={chorusHits:0,chorusChain:0,chorusBlind:0,chorusFast:0};
-  let points=0, reachedAt=null, dimensions, played=false;
+  let points=0, reachedAt=null, dimensions, played=false, identifying=false;
   function calculate() {
     const values=axes.map(()=>[]);
     const tested=axes.map(()=>false);
     groups.forEach((group,i)=>{
-      const duo=i===3;
+      const duo=!identifying && i===3;
       const get=key=>group.get(key)?.value||0;
       const mix=[
         [['speed',.75],['rapid',.25]],
@@ -124,7 +132,7 @@ export function personalRating(matches) {
       ];
       mix.forEach((terms,j)=>{
         if (terms.some(([key])=>group.has(key))) tested[j]=true;
-        values[j].push(weights[Number(duo)][j]*terms.reduce((sum,[key,k])=>sum+get(key)*k,0));
+        values[j].push((identifying ? 250 : weights[Number(duo)][j])*terms.reduce((sum,[key,k])=>sum+get(key)*k,0));
       });
     });
     return axes.map((label,j)=>({label, tested:tested[j],value:Math.round(values[j].reduce((a,b)=>a+b,0)),
@@ -133,13 +141,15 @@ export function personalRating(matches) {
   for (const m of [...matches].sort((a,b)=>a.finishedAt-b.finishedAt || String(a.runId).localeCompare(String(b.runId)))) {
     const {mode,play,timeLimit,answerMode,count,lives,filters}=m.config||{};
     const duo=play==='race', challenge=play==='challenge', blind=answerMode==='blind';
-    const i=modes.indexOf(duo?'chorus':mode);
-    if (i<0 || (duo && mode!=='chara-solo') || (!duo && i===3) || m.kind==='room' || m.ranked===false ||
+    const identify = isIdentifyConfig(m.config);
+    const i=identify ? identifyGroup(mode) : modes.indexOf(duo?'chorus':mode);
+    if (i<0 || (!identify && duo && mode!=='chara-solo') || (!identify && !duo && i===3) || m.kind==='room' || m.ranked===false ||
         m.practice || m.abandoned || Object.keys(filters||{}).length || ![2,5,10].includes(timeLimit) ||
         !['choice','blind'].includes(answerMode) || !['standard','challenge','race'].includes(play) ||
         !Number.isSafeInteger(m.played) || m.played<1 || !Number.isInteger(m.correct) || m.correct<0 || m.correct>m.played ||
         (challenge ? ![1,3].includes(lives) : ![10,30].includes(count) || m.played!==count) ||
         (m.runId && seen.has(m.runId))) continue;
+    if (identify) identifying=true;
     if (m.runId) seen.add(m.runId);
     const group=groups[i], chance=blind?0:duo?1/6:1/4;
     function add(key,rows,type=key) {
@@ -313,10 +323,20 @@ export const achievements = [
   fun('all-modes', '题库巡游', '体验3种题库', 3, setSize('modesPlayed')),
 ];
 
-export function evaluateAchievements(stats = {}, previous = {}) {
-  return achievements.map(({ progress: measure, ...item }) => {
+export function evaluateAchievements(stats = {}, previous = {}, isIdentify = isIdentifyStats(stats)) {
+  const blocked = isIdentify && /^(songs?|voice|solo|duet|chorus|harmony)-/;
+  const identifyNames = {
+    'short-chain':['一瞬千里','2秒看题单局连对20题'], 'oshi-first':['一眼就知道','认出本命马娘或在同一本命应援下答对10题'],
+    'blind-perfect':['火眼金睛','盲选常规赛10题全对'],
+    'first-hit':['初次认马','完成首题识马'], 'hits-50':['识马常客','累计答对50题'], 'hits-250':['识马训练家','累计答对250题'],
+    'roles-100':['角色档案库','正确辨认100位不同角色'], 'all-modes':['题型巡游','体验3种识马题型'],
+    'perfect-10':['十全十美','识马常规赛10题全对'], 'perfect-30':['三十连中','识马常规赛30题全对'],
+    'blind-20':['盲选观察家','盲选累计答对20题'], 'rating-s':['S级观察员','单局获得S或以上评级'], 'rating-ue':['UE级观察员','单局获得UE评级'],
+  };
+  return achievements.filter(item => !blocked || !blocked.test(item.id)).map(({ progress: measure, ...item }) => {
+    const copy = isIdentify && identifyNames[item.id];
     const progress = bounded(Math.max(measure(stats), previous[item.id]?.progress ?? 0), item.target);
-    return { ...item, progress, unlocked: progress >= item.target || previous[item.id]?.unlocked === true };
+    return { ...item, ...(copy ? {name:copy[0],desc:copy[1]} : {}), progress, unlocked: progress >= item.target || previous[item.id]?.unlocked === true };
   });
 }
 

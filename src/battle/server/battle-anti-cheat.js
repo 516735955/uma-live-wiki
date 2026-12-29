@@ -334,12 +334,14 @@ function createGuard({ now, audit }) {
   function issue(question, config, owner, nonce, dormant = false) {
     const round = { question, config, owner, nonce, issuedAt: null, anchors: new Map(), capabilities: new Map(),
       renewals: 0, consumed: false, answerLimitMs: answerLimit(config) * 1000 };
-    const audioTokens = question.picked.map((row, index) => mint(round, row.source, index));
+    const audioTokens = question.picked.map((row, index) =>
+      row.source?.identify && !row.source.asset ? null : mint(round, row.source, index));
     const okeToken = question.picked.find(row => row.oke)?.oke;
     round.public = {
       questionId: question.id, roundNonce: nonce, options: question.options,
       answerCount: question.correct.length, audioToken: audioTokens[0], audioTokens,
       answerLimitSec: round.answerLimitMs / 1000,
+      ...(question.clue ? { clue: question.clue } : {}),
       ...(question.picked[0]?.tempo ? { tempo: question.picked[0].tempo } : {}),
       ...(okeToken ? { okeToken: mint(round, okeToken, null) } : {}),
       startSec: question.startSec, durationSec: question.durationSec,
@@ -367,7 +369,8 @@ function createGuard({ now, audit }) {
     if (!round || round.consumed || round.issuedAt !== null) return false;
     return round.question.picked.length > 0 && round.question.picked.every((_, index) => {
       const grant = capabilities.get(round.capabilities.get(index));
-      return grant?.prefetched && grant.expires > now();
+      const {source} = round.question.picked[index];
+      return source.identify && !source.asset || (grant?.prefetched && grant.expires > now());
     });
   }
 
@@ -475,6 +478,8 @@ function createGuard({ now, audit }) {
       onFirstByte() {
         if (loadingAhead) {
           grant.prefetched = true;
+          if (grant.source.identify && grant.playToEnd && !grant.round.anchors.has(grant.required))
+            grant.round.anchors.set(grant.required, now());
           return;
         }
         if (grant.required !== null && !grant.round.consumed && !grant.round.anchors.has(grant.required)) {
@@ -505,8 +510,9 @@ function createGuard({ now, audit }) {
         picked.some(id => typeof id !== 'string' || id.length > 180 ||
           (round.config.answerMode === 'choice' && !round.question.options.some(option => option.id === id)))) fail(400, 'invalid_answers');
 
-    const anchored = round.anchors.size === round.question.correct.length;
-    const audioAt = anchored ? Math.max(...round.anchors.values()) : 0;
+    const noMedia = round.question.picked.length > 0 && round.question.picked.every(row => row.source?.identify && !row.source.asset);
+    const anchored = noMedia || round.anchors.size === round.question.correct.length;
+    const audioAt = noMedia ? round.issuedAt : anchored ? Math.max(...round.anchors.values()) : 0;
     const measuredMs = anchored ? Math.max(0, at - audioAt) : round.answerLimitMs;
     // An empty answer is the timer's timeout signal. Once the listening
     // window itself has elapsed, accept it immediately and record the exact

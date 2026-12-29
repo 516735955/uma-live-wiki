@@ -1,3 +1,4 @@
+import { isIdentify, gameName, identifyLabel, identifyKinds, identifyTypes } from './game-mode.js';
 import { androidDownload, appleMobile, mobileBrowser, claimInstallNotice } from '/src/shared/tracen-install.js';
 import { device, external } from '/src/battle/client/device.js';
 import { returnFromLobby, setGameTheme, tabShift } from '../views/game-shell.js';
@@ -64,7 +65,8 @@ export function useBattleController(root) {
   const tab = ref('solo'); // 'solo' | 'multi' | 'rank' | 'achievements'
   const screen = ref('lobby'); // 'lobby' | 'arena' | 'result' | 'room'
   const track = ref('chara'); // 'chara' | 'song'
-  const charaSource = ref('chara-solo'); // 'chara-solo' | 'chara-voice'
+  const defaultMode = isIdentify ? 'identify-silhouette' : 'chara-solo';
+  const charaSource = ref(defaultMode);
   const showFormula = ref(false);
   const toast = ref('');
   const loading = ref(true);
@@ -241,6 +243,22 @@ export function useBattleController(root) {
 
   // ---- Computed helpers ----
   const activeMode = computed(() => (track.value === 'song' ? 'song' : charaSource.value));
+  const identifyType = computed(() => (screen.value === 'room' && roomState.value?.config?.mode || activeMode.value).slice('identify-'.length));
+  const pictureTypes = identifyTypes.slice(0, 8);
+  const textTypes = identifyTypes.slice(8);
+  const lastType = ['silhouette', 'quote'];
+  function selectGroup(group) { setIdentifyType(lastType[group]); }
+  function setIdentifyType(type) {
+    if (!isIdentify || !identifyTypes.includes(type) || screen.value !== 'lobby') return;
+    lastType[Number(textTypes.includes(type))] = type;
+    charaSource.value = 'identify-' + type;
+    reactLobbyPanel();
+  }
+  function setRankMode(type) {
+    if (!isIdentify) return;
+    if (type === 'overall') rankQuery.mode = type;
+    else if (identifyTypes.includes(type)) rankQuery.mode = 'identify-' + type;
+  }
   const poolStats = computed(() => bootstrap.value?.pools || {});
   const activePoolCount = computed(() => {
     const mode = activeMode.value;
@@ -252,7 +270,7 @@ export function useBattleController(root) {
     return typeof p === 'number' ? p : (p?.recordings ?? p?.count ?? 0);
   });
 
-  const achievementList = computed(() => evaluateAchievements({ ...profile.stats, confusion: profile.confusion }, profile.achievements));
+  const achievementList = computed(() => evaluateAchievements({ ...profile.stats, confusion: profile.confusion }, profile.achievements, isIdentify));
   const unlockedAchievements = computed(() => achievementList.value.filter(a => a.unlocked));
 
   const highestRankLevel = computed(() => profile.stats?.ability?.level || '');
@@ -493,12 +511,16 @@ export function useBattleController(root) {
   });
 
   const blindIndexes = Vue.shallowRef();
+  const lineSearch = computed(() => {
+    const question = screen.value === 'room' ? roomState.value?.question : displayQuestion.value;
+    return question?.clue?.bank ? createSelectionSearch(question.clue.bank) : null;
+  });
   const blindCandidates = computed(() => {
     const indexes = blindIndexes.value;
     if (!indexes || !blindQuery.value.trim()) return [];
     const room = screen.value === 'room';
     const song = (room ? roomState.value?.config?.mode : activeMode.value) === 'song';
-    const search = song ? (!room && practiceMode.value ? indexes.practice : indexes.song) : indexes.roles;
+    const search = song ? (!room && practiceMode.value ? indexes.practice : indexes.song) : lineSearch.value || indexes.roles;
     const results = [];
     for (const { row, field, range } of search(blindQuery.value)) {
       if (!room && selectedIds.value.includes(row.id)) continue;
@@ -519,15 +541,18 @@ export function useBattleController(root) {
     const expected = (room ? roomReveal.value : result)?.expected || [];
     const album = state?.config.mode === 'song';
     const describe = (id, label) => {
+      const phrase = result?.detail?.type === 'reverse' && result.detail.lines?.find(line => line.id === id);
+      if (phrase) return {id, label:phrase.zh || phrase.ja, sub:charName(phrase.characterId)};
       const meta = album ? songInfo(id) : charInfo(id);
       return { id, album, label:gameText(label || (album ? meta?.title : charName(id)) || id),
         image:pictures.attrs(album ? meta?.cover : meta?.av, album ? null : id), sub:gameText(album ? meta?.zh : meta?.cv_zh) };
     };
-    return [
+    const groups = [
       {title:'你的答案', time:!state?.practice && result?.elapsedMs && !result.timedOut ? (result.elapsedMs / 1000).toFixed(2)+' 秒' : '',
         items:(result?.answers || []).map(id=>({...describe(id),tone:expected.some(e=>e.id===id)?'ok':'bad'}))},
-      {title:'正确答案', listen:true, items:expected.map(({id,label})=>({...describe(id,label),tone:'ok'}))},
+      {title:'正确答案', listen:!isIdentify, items:expected.map(({id,label})=>({...describe(id,label),tone:'ok'}))},
     ];
+    return isIdentify && result?.correct ? groups.slice(0,1) : groups;
   });
 
   const revealSongCover = computed(() => {
@@ -571,7 +596,7 @@ export function useBattleController(root) {
       mode: cfg.mode,
       play: cfg.play, lives: cfg.lives,
     });
-    const modeLabel = { song: '猜歌曲', 'chara-solo': '猜角色Solo', 'chara-voice': '猜角色语音' }[cfg.mode] || '托雷纳听音挑战';
+    const modeLabel = identifyLabel(cfg.mode) || { song: '猜歌曲', 'chara-solo': '猜角色Solo', 'chara-voice': '猜角色语音' }[cfg.mode] || gameName;
     const playLabel = { standard: `常规赛${cfg.count}题`, challenge: `挑战赛${cfg.lives}命`, race: '合唱赛' }[cfg.play] || '';
     const bestStreak = practiceMode.value ? 0 : roundHistory.value.reduce((acc, row) => {
       const cur = row.correct ? acc.cur + 1 : 0;
@@ -612,14 +637,31 @@ export function useBattleController(root) {
 
   function charInfo(id) { return charMetaMap.get(id) || null; }
 
+  function clueUrl(question) {
+    if (question?.clue?.kind !== 'layer' || !question.audioToken) return null;
+    return api.audioUrl(question.audioToken, {release:question.mediaRelease}) + '&prefetch=1';
+  }
+  function cluePicture(question, fallback) {
+    if (!fallback && question?.clue?.target) {
+      const id = question.clue.target;
+      return pictures.attrs(charInfo(id)?.av, id);
+    }
+    const url = clueUrl(question);
+    const cached = pictures.cached(url);
+    if (cached) return {src:cached};
+    return pictures.attrs(fallback || url);
+  }
+
   async function prepareChoiceImages(question, config, signal) {
-    if (!question.options?.length) return;
+    const clue = clueUrl(question);
+    const choices = question.clue?.type === 'reverse' ? [{id:question.clue.target}] : (question.options || []);
+    if (!choices.length && !clue) return;
     const album = config.mode === 'song';
-    const load = () => Promise.all(question.options.map(option => {
+    const load = () => Promise.all([...(clue ? [pictures.prepare(clue)] : []), ...choices.map(option => {
       const url = album ? option.cover || songInfo(option.id)?.cover : charInfo(option.id)?.av;
       if (!url) throw new PictureLoadError();
       return pictures.prepare(url, album ? null : option.id);
-    }));
+    })]);
     // Rooms already retry media as a group. A solo outage must not skip the question.
     const started = performance.now();
     for (let attempt = 0; ; attempt++) {
@@ -777,7 +819,7 @@ export function useBattleController(root) {
         await syncPetMount();
         if (phase.value === 'reveal' && lastReveal.value) {
           const res = lastReveal.value;
-          const ids = activeMode.value === 'song' ? res.detail?.characters?.map(c => c.character_id) : res.expected?.map(e => e.id);
+          const ids = res.detail?.answer ? [res.detail.answer] : activeMode.value === 'song' ? res.detail?.characters?.map(c => c.character_id) : res.expected?.map(e => e.id);
           if (ids?.length) await revealActors(ids, res.correct ? 'starry' : 'dizzy', res.correct ? 1 : 2);
         }
       }
@@ -801,6 +843,7 @@ export function useBattleController(root) {
   const reviewDetail = computed(()=>{
     const key = expandedReviewIndex.value;
     if (!key) return null;
+    if (typeof key==='object') return key;
     const n = Number(key.slice(2));
     return key.startsWith('r-') ? roomState.value?.roundHistory?.find(r=>r.round===n) :
       roundHistory.value.find(row=>row.index===n);
@@ -809,12 +852,13 @@ export function useBattleController(root) {
   async function trainMode(index) {
     tab.value='solo';
     await nextTick();
-    if (index===1) track.value='song';
+    if (isIdentify) setIdentifyType(['silhouette','eyes','history','quote'][index-1]);
+    else if (index===1) track.value='song';
     else {
       charaSource.value=index===3?'chara-voice':'chara-solo';
       track.value='chara';
     }
-    soloCfg.play=index===4?'race':'standard';
+    soloCfg.play=!isIdentify && index===4?'race':'standard';
     soloCfg.answerMode='choice';
     if (!soloCfg.timeLimit) soloCfg.timeLimit=10;
     reactLobbyPanel();
@@ -844,7 +888,7 @@ export function useBattleController(root) {
     const result = roomReveal.value?.outcomes.find(o=>o.id===lane.id);
     const order = result?.answerOrder ?? lane.answerOrder;
     const state = lane.offline ? '离线' : result ? (result.rejection ? '未计分' : result.timedOut ? '超时' : result.correct ? '答对' : '答错') :
-      order ? '第'+order+'答' : lane.answered ? '已交卷' : !roomLive.value ? '准备中' : '听音中';
+      order ? '第'+order+'答' : lane.answered ? '已交卷' : !roomLive.value ? '准备中' : isIdentify ? '看题中' : '听音中';
     return {...lane, result, state, order, percent: Math.min(100,100*lane.meters / roomState.value.goalMeters)};
   }));
   const seatCharacter = lane => {
@@ -987,7 +1031,7 @@ export function useBattleController(root) {
         window.UmaSearch.ready(),
       ]);
       if (request !== metadataRequest) return;
-      if (!boot || typeof boot !== 'object') throw new Error('托雷纳听音挑战资料加载失败');
+      if (!boot || typeof boot !== 'object') throw new Error(gameName + '资料加载失败');
       if (boot.practiceSongPool?.answerIds) {
         const byId = new Map((boot.pools?.song?.answers || []).map(item => [item.id, item]));
         boot.practiceSongPool.answers = boot.practiceSongPool.answerIds.map(id => byId.get(id)).filter(Boolean);
@@ -1010,7 +1054,7 @@ export function useBattleController(root) {
       }
       for (const c of (boot.umaRoster || [])) charMetaMap.set(c.id, c);
       for (const c of (boot.selfPickRoster || [])) if (!charMetaMap.has(c.id)) charMetaMap.set(c.id, c);
-      if ((boot.pools?.['chara-solo']?.recordings || 0) === 0 && (boot.pools?.song?.recordings || 0) > 0) {
+      if (!isIdentify && (boot.pools?.['chara-solo']?.recordings || 0) === 0 && (boot.pools?.song?.recordings || 0) > 0) {
         track.value = 'song';
       }
       const params = new URLSearchParams(location.search);
@@ -1061,8 +1105,9 @@ export function useBattleController(root) {
     };
   }
 
-  const soloKey = 'uma.battle.solo.v1';
-  const previousReleaseKey = 'uma.battle.solo.release';
+  const storageKey = isIdentify ? 'uma.identify.' : 'uma.battle.';
+  const soloKey = storageKey + 'solo.v1';
+  const previousReleaseKey = storageKey + 'solo.release';
   function clearReleaseHint(release) {
     try {
       if (release && localStorage.getItem(previousReleaseKey) === release) localStorage.removeItem(previousReleaseKey);
@@ -1190,7 +1235,7 @@ export function useBattleController(root) {
         clearReleaseHint(choice.release);
         if (savedSolo().runId === choice.runId) try { sessionStorage.removeItem(soloKey); } catch {}
       } else {
-        void audio.resume().catch(() => {});
+        if (!isIdentify) void audio.resume().catch(() => {});
         if (!await restoreSolo(choice)) showToast('这局已结束或过期');
       }
       if (soloRecovery.value === choice) soloRecovery.value = null;
@@ -1267,6 +1312,10 @@ export function useBattleController(root) {
       return true;
     }
     totalAnswerSec.value = question.answerLimitSec;
+    if (isIdentify) {
+      await playCurrentQuestion(question, state.config);
+      return true;
+    }
     if (state.config.timeLimit === 0) {
       restoredStart = null;
       needsPlaybackGesture.value = true;
@@ -1306,8 +1355,10 @@ export function useBattleController(root) {
     needsPlaybackGesture.value = false;
     finishError.value = '';
     try {
-      if (soloCfg.timeLimit === 0) void audio.resume().catch(() => {});
-      else await audio.resume();
+      if (!isIdentify) {
+        if (soloCfg.timeLimit === 0) void audio.resume().catch(() => {});
+        else await audio.resume();
+      }
       if (ticket !== startTicket || screen.value !== origin) return;
       petStage?.triggerReadyPose();
       const data = await api.startSolo({
@@ -1351,7 +1402,7 @@ export function useBattleController(root) {
   }
 
   async function refreshAudio(round, question) {
-    if (question.playToEnd || question.issuedAt != null) {
+    if (!isIdentify && (question.playToEnd || question.issuedAt != null)) {
       try {
         Object.assign(question, await api.renewAudio({ ...round, track: 'all' }));
         return;
@@ -1436,6 +1487,21 @@ export function useBattleController(root) {
         preparingMedia = true;
         const clip = questionAudio(question, config);
         const imagesReady = prepareChoiceImages(question, config, signal);
+        if (isIdentify) {
+          await imagesReady;
+          if (!active()) return;
+          preparingMedia = false;
+          if (!question.playToEnd && resumedAt == null) {
+            const ready = await api.readySolo(round);
+            if (!active()) return;
+            Object.assign(question, ready.question);
+            playbackStartedAt = Number.isFinite(ready.clockOffset) ? question.issuedAt - ready.clockOffset : performance.now();
+            const wait = playbackStartedAt - performance.now();
+            if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+          }
+          audioEnded.value = true;
+          break;
+        }
         if (clip.playToEnd) {
           await imagesReady;
           if (!active()) return;
@@ -1522,7 +1588,7 @@ export function useBattleController(root) {
     remainingSec.value = Math.max(0, answerSec - Math.max(0, performance.now() - roundStartedAt) / 1000);
     const submitAtMs = answerMs;
     const next = run.value.nextPrefetch;
-    if (next) audio.prefetch([...next.audioTokens, next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
+    if (next && !isIdentify) audio.prefetch([...next.audioTokens, next.okeToken].filter(Boolean).map(token => api.audioUrl(token)));
     void warmCast(run.value.stageCandidates, seq);
     visualizer?.updateState({ active: true, phase: 'listen', okeVolume: audio.okeVolume });
 
@@ -1582,7 +1648,7 @@ export function useBattleController(root) {
   async function replayQuestionAudio(resume = false) {
     if (!run.value?.question || busy.value || audioLoading.value || replayLoading.value || phase.value === 'reveal') return;
     if (phase.value === 'prepare') {
-      void audio.resume().catch(() => {});
+      if (!isIdentify) void audio.resume().catch(() => {});
       return playCurrentQuestion(run.value.question, run.value.config);
     }
     const signal = recovery.signal;
@@ -1843,7 +1909,7 @@ export function useBattleController(root) {
 
 
       // Morph 3D companion smoothly to answered Uma character
-      const revealedIds = data.config.mode !== 'song'
+      const revealedIds = res.detail?.answer ? [res.detail.answer] : data.config.mode !== 'song'
         ? (res.expected || []).map(item => item.id)
         : (res.detail?.characters || []).map(ch => ch.character_id);
       // Release bandwidth for the following clip as soon as the answer is known.
@@ -2005,6 +2071,7 @@ export function useBattleController(root) {
   }
 
   function compareChoice(id) {
+    if (isIdentify) return;
     if (screen.value === 'room') {
       if (roomLive.value || !roomReveal.value) return;
       const state = roomState.value;
@@ -2022,6 +2089,10 @@ export function useBattleController(root) {
     return phase.value === 'reveal' ? compareChoice(id) : toggleOption(id);
   }
   function playHistory(match, row) {
+    if (isIdentify) {
+      expandedReviewIndex.value = {...row,detail:row.clip?.detail};
+      return;
+    }
     return playReview('past-' + match.runId + '-' + row.index, () => api.request('history/replay', {
       body:{runId:match.runId, round:row.index}
     }), null, match.config);
@@ -2196,7 +2267,7 @@ export function useBattleController(root) {
       }
       if (roomFinishIntro.value) return skipRoomFinish();
     }
-    if (arena && e.key.toLowerCase() === 'r' && soloCanAnswer.value) return replayQuestionAudio();
+    if (!isIdentify && arena && e.key.toLowerCase() === 'r' && soloCanAnswer.value) return replayQuestionAudio();
     const options = room ? roomReveal.value?.options ?? (roomLive.value && room.question?.options) :
       arena && phase.value !== 'prepare' && displayQuestion.value?.options;
     if (!options?.length) return;
@@ -2211,14 +2282,15 @@ export function useBattleController(root) {
   const modes = {};
   for (const group of ['solo','multi']) {
     try {
-      const saved = JSON.parse(localStorage.getItem('uma.battle.track.' + group));
-      if (['chara','song'].includes(saved?.[0]) && ['chara-solo','chara-voice'].includes(saved?.[1])) modes[group] = saved;
+      const saved = JSON.parse(localStorage.getItem(storageKey + 'track.' + group));
+      if (isIdentify ? saved?.[0] === 'chara' && identifyLabel(saved[1]) && saved[1].startsWith('identify-') :
+        ['chara','song'].includes(saved?.[0]) && ['chara-solo','chara-voice'].includes(saved?.[1])) modes[group] = saved;
     } catch {}
   }
   if (modes.solo) [track.value, charaSource.value] = modes.solo;
   watch([track, charaSource], pair => {
     if (screen.value !== 'lobby' || loading.value || !['solo','multi'].includes(tab.value)) return;
-    try { localStorage.setItem('uma.battle.track.' + tab.value, JSON.stringify(pair)); } catch {}
+    try { localStorage.setItem(storageKey + 'track.' + tab.value, JSON.stringify(pair)); } catch {}
   });
   watch(tab, (nextTab, previous) => {
     startTicket++;
@@ -2230,7 +2302,7 @@ export function useBattleController(root) {
     clearTimeout(warmTimer);
     if (screen.value === 'lobby') busy.value = false;
     modes[previous] = [track.value, charaSource.value];
-    [track.value, charaSource.value] = modes[nextTab] || ['chara', 'chara-solo'];
+    [track.value, charaSource.value] = modes[nextTab] || ['chara', defaultMode];
     if (nextTab !== 'rank') { rankRequest++; rankAbort?.abort(); rankLoading.value = false; }
     if (loading.value) return;
     tabDirection.value = tabShift(tabs, nextTab, previous);
@@ -2281,7 +2353,7 @@ export function useBattleController(root) {
         multiPanel.value = 'join';
         roomJoinCode.value = value.toUpperCase();
       }
-      if (type !== 'audio' || !audio.context) return;
+      if (isIdentify || type !== 'audio' || !audio.context) return;
       if (value === 'unplugged') {
         interrupted = false;
         audio.stop({ keepPrefetch:true });
@@ -2292,7 +2364,7 @@ export function useBattleController(root) {
       } else if (value === 'ready' && interrupted) {
         interrupted = false;
         checkActiveSolo();
-        void audio.resume().catch(() => {});
+        if (!isIdentify) void audio.resume().catch(() => {});
       }
     });
   }
@@ -2404,6 +2476,7 @@ export function useBattleController(root) {
   }
   watch([tab, needsLayer, () => roomState.value?.code], syncBattleHistory, { flush:'post' });
   return {
+    isIdentify, gameName, pictureTypes, textTypes, selectGroup, identifyType, identifyKinds, identifyTypes, identifyLabel, setIdentifyType, setRankMode, cluePicture,
     choose, picture: pictures.attrs, retryPictures, playHistory, infoDetail, speechTrack, reviewPage, chartOpen, reviewDetail, chart, locateRound, chartPage, collectionOpen,seatDetail,rankBox,
     choiceCursor, confirmAction, confirmText, locked, requestAction, confirmLeave, clockText,
     network:roomCtrl.network, resumable:roomCtrl.recovery, restoreRoomFromUrl,

@@ -1,3 +1,4 @@
+import { isIdentify } from './game-mode.js';
 import { retryDelay } from '/src/web/frontend/battle/api-client.js';
 
 const { ref, reactive, computed, watch } = Vue;
@@ -242,7 +243,7 @@ export function createRoomController({
         if (!await retryDelay(current.attempts++, signal) || !sameRoomQuestion(state)) return false;
         try {
           const question = roomState.value.question;
-          if (question.issuedAt != null) {
+          if (!isIdentify && question.issuedAt != null) {
             const refreshed = await api.renewAudio({ room: state.code, questionId: question.questionId,
               roundNonce: question.roundNonce, track: 'all' });
             if (signal.aborted || !sameRoomQuestion(state)) return false;
@@ -294,7 +295,7 @@ export function createRoomController({
   watch(spectatorMuted, muted => {
     if (!isRoomSpectator.value) return;
     audio.setMuted(muted);
-    if (!muted) void audio.resume?.().catch(() => {});
+    if (!isIdentify && !muted) void audio.resume?.().catch(() => {});
     if (!muted && roomState.value?.question && !sameRoomQuestion(roomState.value)) {
       void prepareRoomRound(roomState.value);
     }
@@ -306,6 +307,11 @@ export function createRoomController({
     const current = roomAudio;
     roomAudio.status = 'playing';
     try {
+      if (isIdentify) {
+        current.status = 'ready';
+        startRoomCountdown(state);
+        return;
+      }
       const offsetSec = (state.question.issuedAt - serverNow()) / 1000;
       const played = await audio.playPrepared(questionAudio(state.question, state.config), offsetSec, current.rejoining);
       if (current !== roomAudio || !sameRoomQuestion(state)) return;
@@ -329,9 +335,9 @@ export function createRoomController({
   }
 
   async function prepareMedia(state, payload, current) {
-    await Promise.all([audio.prepare(payload), prepareChoiceImages(state.question, state.config)]);
+    await Promise.all([!isIdentify && audio.prepare(payload), prepareChoiceImages(state.question, state.config)]);
     if (current !== roomAudio || !sameRoomQuestion(state)) return;
-    if (audio.context.state !== 'running') {
+    if (!isIdentify && audio.context.state !== 'running') {
       roomNeedsGesture.value = true;
       current.status = 'awaiting-gesture';
       return;
@@ -372,7 +378,12 @@ export function createRoomController({
     if (next.status==='running' && next.phase==='playing' && !next.question && next.round===previous.round &&
         next.matchId===previous.matchId && !roleChanged) {
       next.submittedOptions = previous.question?.options || previous.submittedOptions;
+      if (previous.question?.clue || previous.submittedQuestion) next.submittedQuestion = previous.question || previous.submittedQuestion;
       next.submittedId = previous.submittedId;
+    }
+    if (isIdentify && next.lastResult?.questionId) {
+      next.revealedQuestion = [previous.question,previous.submittedQuestion,previous.revealedQuestion]
+        .find(q => q?.questionId === next.lastResult.questionId);
     }
     roomState.value = next;
     recordVisits(next);
@@ -481,7 +492,7 @@ export function createRoomController({
     const code = roomState.value.code;
     const questionId = roomState.value.question.questionId;
     try {
-      await audio.resume();
+      if (!isIdentify) await audio.resume();
       if (ticket !== roomRequest || roomState.value?.code !== code ||
           roomState.value?.question?.questionId !== questionId) return;
       roomNeedsGesture.value = false;
@@ -566,7 +577,7 @@ export function createRoomController({
       const ticket = ++roomRequest;
       roomBusy.value = true;
       try {
-        void audio.resume?.().catch?.(() => {});
+        if (!isIdentify) void audio.resume?.().catch?.(() => {});
         const data = await api.createRoom({
           kind: 'race',
           mode: activeMode.value,
@@ -593,7 +604,7 @@ export function createRoomController({
       const ticket = ++roomRequest;
       roomBusy.value = true;
       try {
-        void audio.resume?.().catch?.(() => {});
+        if (!isIdentify) void audio.resume?.().catch?.(() => {});
         const data = await api.joinRoom({
           room: clean,
           spectator: Boolean(spectate),

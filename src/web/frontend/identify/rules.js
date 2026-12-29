@@ -4,13 +4,3 @@ export const kinds = {
   history:'史实推理', match:'三封留言', reverse:'她的那句话',
 };
 export const visual = Object.keys(kinds).slice(0,8);
-export const casual = ['match','reverse'];
-export const duration = type => ({profile:12,quote:18,history:20,match:18,reverse:45}[type] || 8) * 1000;
-export const stage = ms => Math.max(0,Math.min(4,Math.floor(ms / 4000)));
-export function points(type, ms) {
-  const time = Math.max(0, Math.min(duration(type), ms));
-  if (type !== 'history') return 910 + Math.round(90 * (1 - time / duration(type)));
-  const top = [1000,870,730,580,420,300];
-  const i = stage(time);
-  return top[i] - Math.floor((top[i] - top[i+1] - 1) * (time - i * 4000) / 4000);
-}

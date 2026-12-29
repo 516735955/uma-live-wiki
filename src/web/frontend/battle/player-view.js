@@ -5,14 +5,20 @@ export const playerPanels = `
       <button v-if="player.panel==='match'" @click="player.backHistory" class="history-back" aria-label="返回历史战绩">返回</button>
       <button v-if="player.panel==='card' && player.contacts.length" @click="player.credits" class="history-back">返回</button>
       <i v-if="player.panel==='credits'" class="about-mark beat-symbol" aria-hidden="true"></i>
-      <h2>{{ ({credits:'托雷纳听音挑战',card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
+      <h2>{{ ({credits:(isIdentify?'识马挑战':'托雷纳听音挑战'),card:'训练员名片',history:'历史战绩',match:'答题复盘',badge:'特雷森荣誉展台',guestFavorite:'选择本命马娘',roster:'切换展台角色',outfit:'更换服装'})[player.panel] }}</h2>
       <button class="player-close" aria-label="关闭" @click="player.close">×</button>
     </header>
     <div v-if="player.busy" role="status" class="player-wait">加载中...</div>
     <button v-else-if="player.failed" class="bg-btn-soft" @click="player.retry">重试</button>
     <article v-else-if="player.panel==='credits'" class="about-game">
-      <p>听旋律猜歌名，凭歌声或台词认出马娘。合唱赛里，两位歌手都选对才算命中。</p>
-      <p>在单人正式赛中提升五维能力，或邀请好友参加冲线赛，比比谁听得准、答得快。</p>
+      <template v-if="isIdentify">
+        <p>从立绘、台词、档案与史实线索中认出马娘，练习观察和记忆。</p>
+        <p>单人挑战支持多种题型与反向练习，也可以邀请好友一起比拼。</p>
+      </template>
+      <template v-else>
+        <p>听旋律猜歌名，凭歌声或台词认出马娘。合唱赛里，两位歌手都选对才算命中。</p>
+        <p>在单人正式赛中提升五维能力，或邀请好友参加冲线赛，比比谁听得准、答得快。</p>
+      </template>
       <dl>
         <template v-for="(indices,role) in {作者:[0,2],联系:[0,1]}" :key="role">
           <template v-if="role!=='作者' || indices.some(i => player.contacts[i]?.card)">
@@ -115,7 +121,7 @@ export const playerPanels = `
       <battle-pages v-if="player.result.rounds?.length" :rows="player.result.rounds" :tall="98" grid="past-recap" v-slot="{items}">
       <div class="past-round" v-for="r in items" :key="r.index">
         <b :style="{color:r.correct?'var(--ok)':'var(--bad)'}">{{r.correct?'✓':'×'}} {{r.index}}</b>
-        <button v-if="r.clip" class="bg-chip" @click="playHistory(player.result,r)">{{ playingCompareId === 'past-'+player.result.runId+'-'+r.index ? '停止' : '重听' }}</button>
+        <button v-if="isIdentify ? r.clip?.detail : r.clip" class="bg-chip" @click="playHistory(player.result,r)">{{ isIdentify ? '回看' : playingCompareId === 'past-'+player.result.runId+'-'+r.index ? '停止' : '重听' }}</button>
         <span>{{r.expected?.map(a=>a.label).join('、')||'—'}}
           <b v-if="player.result.config.mode==='song'">{{songInfo(r.expected?.[0]?.id)?.zh}}</b>
           <small v-if="r.rejection">{{verdict(r)}}</small>
@@ -131,13 +137,13 @@ export const playerPanels = `
   <span v-if="player.picture==='wait'">加载中...</span>
   <span v-else-if="player.picture==='error'">请重新分享</span>
   <template v-else>
-    <img :src="player.picture" alt="托雷纳听音挑战分享海报">
+    <img :src="player.picture" :alt="gameName+'分享海报'">
     <div v-if="device.android" class="poster-actions">
       <button class="bg-btn-soft" @click="device.poster(player.picture,'save')">保存图片</button>
       <button class="bg-btn-soft" @click="device.poster(player.picture,'share')">分享</button>
     </div>
     <div v-else class="poster-actions">
-      <a class="bg-btn-soft" :href="player.picture" download="托雷纳听音挑战.png">保存图片</a>
+      <a class="bg-btn-soft" :href="player.picture" :download="gameName+'.png'">保存图片</a>
       <button v-if="player.shareable" class="bg-btn-soft" @click="player.sendPoster">分享</button>
     </div>
   </template>

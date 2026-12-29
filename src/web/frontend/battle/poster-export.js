@@ -167,7 +167,7 @@ export async function poster(data) {
     glow(point[0],point[1],point[2]*3,'#ffedbb91');spark(...point);
   }
   if(mark) drawMark(mark,40,39,48,48,accent);
-  text('托雷纳听音挑战',99,76,30,ink,870,264,true);
+  text(data.gameName || '托雷纳听音挑战',99,76,30,ink,870,264,true);
   rect(46,147,45,6,3,accent);
   text(data.title,45,200,30,accent,760,325);
   if (avatar) {
@@ -264,7 +264,7 @@ export async function poster(data) {
     if(data.note && metric!==data.note) text(data.note,48,858,24,muted,600);
   }
   const code=qr(0,'M');
-  const url=new URL('/zh-Hans/music/battle',location.origin);
+  const url=new URL(/\/games\/identify\/?$/.test(location.pathname) ? '/zh-Hans/games/identify' : '/zh-Hans/music/battle',location.origin);
   if(data.invite) url.searchParams.set('room',data.invite);
   code.addData(url.href);code.make();
   const n=code.getModuleCount(),cell=Math.floor(260/(n+8))/2;
@@ -274,5 +274,5 @@ export async function poster(data) {
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(code.isDark(y,x))ctx.fillRect(left+cell*x,top+cell*y,cell,cell);
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob) throw new Error('image export');
-  return new File([blob], '托雷纳听音挑战.png', {type:blob.type});
+  return new File([blob], (data.gameName || '托雷纳听音挑战') + '.png', {type:blob.type});
 }

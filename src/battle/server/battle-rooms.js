@@ -13,7 +13,7 @@ const speedBudget = 69;
 const streakBudget = 30;
 const sample = (min, max) => min + (max - min) * randomInt(1_000_001) / 1_000_000;
 
-const { publicAbility, distanceFor, displayAbility } = require('../../web/frontend/battle/rating-and-achievements.js');
+const { publicAbility, distanceFor, displayAbility, identifyGroup } = require('../../web/frontend/battle/rating-and-achievements.js');
 // First 3★ cards in https://github.com/mee1080/umasim/blob/master/data/chara.txt
 const initialStats = require('../../shared/tool-data/battle-coach-stats.json');
 const practiceDefaults = { foreveryoung: [94,95,97,83,81], marchelorraine: [82,90,92,98,88] };
@@ -37,7 +37,7 @@ function botAbility(id) {
 
 function planBotAnswer(bot, question, config, index, roll = sample) {
   // Song credits may include performers who aren't shown on the stage.
-  const own = config.mode === 'song'
+  const own = question.clue ? question.item.answer === bot.characterId : config.mode === 'song'
     ? question.picked.some(row => row.detail?.character_ids?.includes(bot.characterId))
     : question.correct.some(answer => answer.id === bot.characterId);
   let correct = own;
@@ -47,7 +47,7 @@ function planBotAnswer(bot, question, config, index, roll = sample) {
     elapsedMs = Math.round(roll(420, 700));
   } else {
     // Room Solo questions have play=race too. Only multi-answer prompts are duets.
-    const part = config.mode === 'song' ? 0 : config.mode === 'chara-voice' ? 2 :
+    const part = question.clue ? identifyGroup(config.mode) : config.mode === 'song' ? 0 : config.mode === 'chara-voice' ? 2 :
       config.mode === 'chorus' || question.correct.length > 1 ? 3 : 1;
     const [speed, stamina, power, guts, wisdom] = bot.ability.dimensions.map(d =>
       Math.max(-1, Math.min(1, (d.parts[part] - 113) / 55)));
@@ -80,7 +80,7 @@ function formatMarginLabel(gapMeters) {
   return Math.max(1, Math.round(lengths * 2) / 2) + '马身';
 }
 
-function createRooms({ store, guard, now }) {
+function createRooms({ store, guard, now, identifyProvider, identify = false }) {
   const rooms = new Map();
   const membership = new Map();
   let publicRooms;
@@ -96,6 +96,7 @@ function createRooms({ store, guard, now }) {
       if (input[key] !== undefined && typeof input[key] !== 'boolean') fail(400, 'invalid_room_config');
     }
     const config = configFrom({ ...input, play: 'race' }, base.config);
+    if (Boolean(/^identify-[a-z0-9_-]+$/i.test(config.mode)) !== identify) fail(400, 'invalid_room_config');
     if (config.timeLimit === 0 || config.timeLimit === 2 || ![10, 30].includes(config.count)) fail(400, 'invalid_room_config');
     return { kind, capacity, config, goalMeters: config.count * baseRoundMeters + speedBudget + streakBudget,
       listed: base.legacyPractice ? false : (input.listed ?? base.listed ?? true),
@@ -314,6 +315,7 @@ function createRooms({ store, guard, now }) {
     if (guard.limited('room-join:' + owner.ip, 60, 60_000)) fail(429, 'rate_limited');
     const room = rooms.get(String(input.room ?? '').trim().toUpperCase());
     if (!room) fail(404, 'room_not_found');
+    if (Boolean(/^identify-[a-z0-9_-]+$/i.test(room.config.mode)) !== identify) fail(404, 'room_not_found');
     if (room.members.has(owner.key)) return get(room.code,owner);
     if (room.status === 'finished') fail(409, 'room_closed_or_full');
     const previous = priorResults(owner);
@@ -362,8 +364,9 @@ function createRooms({ store, guard, now }) {
     const lineup = players(room);
     if (lineup.length < 2) fail(409, 'not_enough_players');
     if (lineup.some(person => person.id !== room.members.get(room.host)?.id && !person.ready)) fail(409, 'players_not_ready');
-    const extra = room.config.mode === 'song' ? [] : store.umaAnswers();
-    room.deck = createDeck(store.pool(room.config), { ...room.config, play: 'standard' }, extra);
+    const identifyMode = /^identify-[a-z0-9_-]+$/i.test(room.config.mode);
+    room.deck = identifyMode ? identifyProvider().deck({ ...room.config, play: 'standard' }) : createDeck(
+      store.pool(room.config), { ...room.config, play: 'standard' }, room.config.mode === 'song' ? [] : store.umaAnswers());
     room.matchId = randomId();
     for (const [seat,person] of lineup.entries()) {
       person.seat = seat;
@@ -485,8 +488,13 @@ function createRooms({ store, guard, now }) {
     room.redraws = 0;
     const previousBest = Math.max(...lineup.map(p=>p.meters));
     // Each settled question has a single public reveal, including a round where nobody answered.
-    const raw = store.detail(room.config.mode, room.question, () => null);
+    const identifyMode = /^identify-[a-z0-9_-]+$/i.test(room.config.mode);
+    const revealDetail = identifyMode
+      ? (mode, question) => identifyProvider().detail(mode, question)
+      : store.detail;
+    const raw = revealDetail(room.config.mode, room.question, () => null);
     const { replayToken, replayTokens, ...historyDetail } = raw;
+    if (/^identify-[a-z0-9_-]+$/i.test(room.config.mode)) room.question.archivedDetail = historyDetail;
     (room.reviewQuestions ??= new Map()).set(room.index, room.question);
     const outcomes = lineup.map(person => {
       if (!person.bot) guard.revoke(person.round);
@@ -495,7 +503,9 @@ function createRooms({ store, guard, now }) {
         questionId: room.question.id, ...result,
         ...(!person.bot && result.rejection !== 'audio_unavailable' ? {
           expected: room.question.correct,
-          detail: person.result ? guard.reveal(person.round, store.detail) : historyDetail,
+          detail: person.result ? guard.reveal(person.round, identifyMode
+            ? (mode, question) => identifyProvider().detail(mode, question, result.answers)
+            : revealDetail) : historyDetail,
         } : {}),
       };
       (person.picks ??= {})[room.index] = result.answers;
@@ -589,6 +599,8 @@ function createRooms({ store, guard, now }) {
       case 'submit': {
         if (room.status !== 'running' || room.phase !== 'playing' || member.role !== 'player') fail(409, 'round_not_running');
         if (room.startAt > now()) fail(409, 'round_not_running');
+        if (identify && room.config.answerMode === 'blind' && input.answers?.length &&
+            !identifyProvider().validAnswer(room.question, input.answers[0])) fail(400, 'invalid_answers');
         member.result = guard.submit(member.round, input, owner, member);
         if (!member.result.timedOut && !member.result.rejection && !member.answerOrder)
           member.answerOrder = 1 + Math.max(0,...players(room).map(p=>p.answerOrder || 0));
@@ -739,7 +751,8 @@ function createRooms({ store, guard, now }) {
     hasRooms: () => rooms.size > 0,
     list() {
       if (publicRooms) return publicRooms;
-      publicRooms = [...rooms.values()].filter(room => room.listed && room.status !== 'finished').map(summary);
+      publicRooms = [...rooms.values()].filter(room => room.listed && room.status !== 'finished' &&
+        Boolean(/^identify-[a-z0-9_-]+$/i.test(room.config.mode)) === identify).map(summary);
       return publicRooms;
     },
     action, subscribe, tick,

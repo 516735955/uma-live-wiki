@@ -46,11 +46,19 @@ exports.createService = function (deps) {
     }
   }
 
-  async function serveBattlePage(req, res) {
+  async function serveBattlePage(req, res, identify = false) {
     const index = deps.path.join(deps.ROOT, 'src/battle/client/index.html');
     let html;
     try {
       html = await deps.fs.promises.readFile(index, 'utf8');
+      if (identify) {
+        html = html.replaceAll('托雷纳听音挑战', '托雷纳识马挑战')
+          .replaceAll(' media="not all" data-identify-style', '')
+          .replace('/src/battle/client/manifest.webmanifest', '/src/battle/client/identify.webmanifest')
+          .replace('viewport-fit=cover', 'viewport-fit=cover,interactive-widget=resizes-content');
+      } else {
+        html = html.replace(/<link [^>]*data-identify-style>/g, '');
+      }
       let entry = null;
       try { entry = await deps.initialBattlePageData?.(req) || null; } catch (_) { entry = null; }
       // The payload is intentionally before the loader script: it starts the
@@ -237,7 +245,7 @@ exports.createService = function (deps) {
       if (urlPath.startsWith("/assets/battle/") && deps.serveBattleAsset)
         return deps.serveBattleAsset(req, res, urlPath);
       if (/^\/zh-Hans\/games\/identify\/?$/.test(urlPath))
-        return deps.serveFile(deps.path.join(deps.ROOT, 'src/battle/client/identify.html'), req, res);
+        return serveBattlePage(req, res, true);
       if (/^\/zh-Hans\/games\/preview\/?$/.test(urlPath))
         return deps.serveFile(deps.path.join(deps.ROOT, 'src/battle/client/preview.html'), req, res);
       if (/^\/zh-Hans\/games\/(cup|grid|diner|coach|poster)\/?$/.test(urlPath))

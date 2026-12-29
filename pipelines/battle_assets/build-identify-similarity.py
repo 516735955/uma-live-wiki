@@ -24,7 +24,7 @@ def describe(file):
     patch = ImageOps.pad(image, (32, 32), method=Image.Resampling.LANCZOS)
     mask = patch.getchannel("A")
     shape = list(mask.resize((8, 8), Image.Resampling.BOX).getdata())
-    if file.parent.name == "silhouette":
+    if file.parent.name == "silhouette" or file.stem == "silhouette":
         vector = shape + list(mask.resize((16, 16), Image.Resampling.BOX).getdata())
         if len(vector) != 320:
             raise ValueError(f"Invalid silhouette descriptor dimension: {file}")
@@ -49,9 +49,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("layers", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--inventory", type=Path, help="Map rendered HD parts to their source layer keys")
     args = parser.parse_args()
-    files = sorted(args.layers.rglob("*.webp"))
-    items = {p.relative_to(args.layers).as_posix(): describe(p) for p in files}
+    if args.inventory:
+        rows = json.loads(args.inventory.read_text())
+        items = {part['asset']: describe(args.layers / row['id'] / row['look'] / (key+'.webp'))
+                 for row in rows for key, part in row['parts'].items()}
+    else:
+        files = sorted(args.layers.rglob("*.webp"))
+        items = {p.relative_to(args.layers).as_posix(): describe(p) for p in files}
     if not items:
         parser.error("No WebP layers found")
     with tempfile.NamedTemporaryFile(dir=args.output.parent, mode="w", delete=False) as tmp:

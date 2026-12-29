@@ -12,6 +12,7 @@
 .game-portrait__partial{display:block;max-width:100%;max-height:min(40cqh,12rem);object-fit:contain}
 @container (height < 175px) {
   .game-portrait__error {gap:4px}
-  .game-portrait__partial {display:none}
+  .game-portrait__error .game-portrait__partial {display:none}
+  .game-portrait__loading .game-portrait__partial {max-height:85cqh}
 }
 @keyframes game-portrait-spin{to{transform:rotate(360deg)}}

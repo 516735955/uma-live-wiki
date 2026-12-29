@@ -9,6 +9,9 @@ function honors(profile) {
 }
 
 function clipFor(q, mode) {
+  if (/^identify-[a-z0-9_-]+$/i.test(mode)) {
+    return { key: q.id, at: 0, detail: q.archivedDetail || null };
+  }
   const row = q.picked[0];
   const key = mode === 'chara-solo' ? row.group : mode === 'song' ? row.id : row.source.file.split('/').at(-1);
   return { key, at: Math.round(q.startSec * 1000) };
