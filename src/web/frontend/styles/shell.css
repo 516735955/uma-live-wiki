@@ -138,6 +138,12 @@ body.subpage-bg {
     transition: background 180ms ease;
 }
 .sub-brand > span { display: inline-block; transform: skewX(30deg); }
+.sub-brand > span::before {
+    content: ""; display: inline-block; width: 1.08em; height: 1.08em; margin-right: .3em;
+    vertical-align: -.14em; background-color: currentColor;
+    -webkit-mask: url('/media/interface/live-mark.svg') center / contain no-repeat;
+    mask: url('/media/interface/live-mark.svg') center / contain no-repeat;
+}
 .sub-brand:hover { background: rgba(255,255,255,.15); }
 .site-nav-sub { flex: 1; align-items: stretch; justify-content: flex-end; }
 .site-nav-sub .site-nav-item {
