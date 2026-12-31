@@ -283,7 +283,19 @@ function stage(incomingRoot, previousRoot, liveRoot, candidateRoot) {
     for (const name of RACING_GENERATION) {
       const destination = path.join(candidateRoot, name);
       fs.mkdirSync(path.dirname(destination), { recursive: true });
-      fs.copyFileSync(path.join(incomingRoot, name), destination);
+      const incoming = path.join(incomingRoot, name);
+      if (name === 'generated/horses-list.js' && fs.existsSync(destination)) {
+        // Newly collected prototypes can precede the next racing archive.
+        const list = read(incoming);
+        const ids = new Set(list.value.map(row => row.id));
+        const previous = new Set((read(path.join(previousRoot, name))?.value || []).map(row => row.id));
+        const additions = read(destination).value.filter(row => !ids.has(row.id) && !previous.has(row.id));
+        if (additions.length) {
+          write(destination, { ...list, value: [...list.value, ...additions] });
+          continue;
+        }
+      }
+      fs.copyFileSync(incoming, destination);
     }
   }
   for (const name of new Set([...files(previousRoot), ...files(incomingRoot)])) {

@@ -95,7 +95,7 @@ _RACEHORSE_MARK = re.compile(
 )
 
 
-PHOTO_DIR = os.path.join(TOOLS_DIR, 'img', 'horses')
+PHOTO_DIR = os.path.join(ROOT, 'media', 'horses')
 
 
 _PHOTO_EXT = ('.jpg', '.jpeg', '.png', '.webp')

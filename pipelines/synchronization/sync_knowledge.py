@@ -29,7 +29,7 @@ RECENT_INTERVAL = 5 * 60
 RECEIVE_INTERVAL = 3 * 60
 RECENT_SOURCES = {'events', 'programs', 'setlists'}
 BACKFILLS = {'voice-backfill', 'horse-backfill', 'venue-backfill'}
-RECENT_STEPS = RECENT_SOURCES | BACKFILLS | {'catalogs', 'event-localization', 'event-images', 'song-pool', 'pedigree-build'}
+RECENT_STEPS = RECENT_SOURCES | BACKFILLS | {'characters', 'catalogs', 'event-localization', 'event-images', 'song-pool', 'pedigree-build'}
 
 # During a release both game servers may stay resident until the last replay
 # ends. Allow room for a source worker or a full catalog builder respectively.
@@ -361,6 +361,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 continue
         dependencies = {
             'pedigree-source': {'characters'}, 'horse-profiles': {'pedigree-source'},
+            'character-assets': {'characters'},
             'pedigree-build': {'characters', 'pedigree-source', 'horse-backfill'}, 'voice-profiles': {'characters'},
             'racing-central': {'horse-profiles'},
             'racing-jbis': {'horse-profiles'},
@@ -391,7 +392,14 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         dependency_changed = name in pending_dependencies or bool(dependencies.get(name, set()) & executed)
         if name in BACKFILLS and not dependency_changed and not only:
             continue
-        if recent and not probe and not dependency_changed:
+        # The character collector reads a single official listing when no
+        # additions are present. Keep it out of the parallel --recent crawls.
+        check_characters = production and name == 'characters' and (
+            not previous or clock() >= min(previous.get('next_at', 0),
+                                           previous.get('started_at', 0) + RECENT_INTERVAL))
+        if recent and name == 'pedigree-build' and 'pedigree-source' in pending_dependencies:
+            continue
+        if recent and not probe and not dependency_changed and not check_characters:
             continue
         if recent and probe:
             if name not in batch:
@@ -402,7 +410,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             # Pending music work survives failure. Respect the retry deadline
             # even if the last attempt managed to write some useful data.
             retry_waiting = name in {'music-readings', 'music-metadata'} and previous.get('status') == 'failed'
-            if not force and (not dependency_changed or retry_waiting) and deadline(previous, probe) > clock():
+            if not force and not check_characters and (not dependency_changed or retry_waiting) and deadline(previous, probe) > clock():
                 skipped.append(name)
                 continue
             if automatic and available_memory_mib() < (SOURCE_HEADROOM_MIB if probe else BUILD_HEADROOM_MIB):
@@ -476,6 +484,10 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
         elif name in {'catalogs', 'song-pool'} or (changed and not probe):
             pending_dependencies.add(name)
         if changed:
+            if recent and name == 'characters':
+                # Run dependent collectors in the maintenance pass after the
+                # live catalog has published, without waiting for its next tick.
+                state['maintenance_due'] = 0
             if automatic and name == 'event-localization':
                 # The next live pass picks this up under the normal memory
                 # check and retains the pending build through interruptions.

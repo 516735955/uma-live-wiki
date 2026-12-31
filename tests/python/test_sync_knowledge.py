@@ -19,6 +19,39 @@ import pipelines.synchronization.sync_pedigree_sources as pedigree
 
 
 class KnowledgeTests(unittest.TestCase):
+    def test_new_character_triggers_maintenance_before_pedigree_build(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'release.json').write_text('{}')
+            index = root / 'data/sources/characters/character-index-data.js'
+            index.parent.mkdir(parents=True)
+            state = root / 'runner.json'
+            state.write_text(json.dumps({'maintenance_due': 9000, 'steps': {
+                'characters': {'started_at': 100, 'next_at': 86500}}}))
+            calls = []
+
+            def collect(command, **kwargs):
+                calls.append(Path(command[1]).name)
+                if calls[-1] == 'sync_character_sources.py':
+                    self.assertNotIn('--recent', command)
+                    index.write_text('window.CHAR_INDEX = [{"id":"new"}];')
+                return subprocess.CompletedProcess(command, 0, 'ok', '')
+
+            steps = [row for row in runner.STEPS if row[0] in
+                     ('characters', 'pedigree-source', 'pedigree-build', 'character-assets')]
+            with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', state), \
+                 patch.object(runner, 'STEPS', steps), patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}), \
+                 patch.object(runner, 'available_memory_mib', return_value=900):
+                for now in (120, 401, 450):
+                    runner.run_updates(recent=True, run=collect, clock=lambda: now)
+                self.assertEqual(calls, ['sync_character_sources.py'])
+                queued = json.loads(state.read_text())
+                self.assertEqual(queued['maintenance_due'], 0)
+                self.assertIn('character-assets', queued['pending_dependencies'])
+                runner.run_updates(run=collect, clock=lambda: 460)
+                self.assertEqual(calls[1:], ['sync_pedigree_sources.py', 'build_pedigree.py',
+                                             'sync_character_assets.py'])
+
     def test_scheduled_localization_releases_node_before_rebuilding(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

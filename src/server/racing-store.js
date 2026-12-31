@@ -89,7 +89,18 @@ function inferEventGrade(item) {
   return '';
 }
 
-async function loadRacingIndex(file, cardsFile, cardFile, indexName) {
+// A reviewed supplement bridges the interval between a character announcement
+// and the next full racing export. Never override a newer archive's results.
+function promoteAwards(rows, extra) {
+  if (!extra) return rows;
+  return rows.map(row => {
+    const id = own(extra.lookup, row.card_id)?.prototype_id;
+    const horse = own(extra.items.horses, id);
+    return horse ? {...row, horse_id:id, cid:horse.cid, photo:horse.photo, card_id:''} : row;
+  });
+}
+
+async function loadRacingIndex(file, cardsFile, cardFile, indexName, additions) {
   const prefix = Buffer.alloc(64);
   await file.read(prefix, 0, prefix.length, 0);
   const version = /^\{"detail_version":(\d+),/.exec(prefix.toString())?.[1];
@@ -99,7 +110,24 @@ async function loadRacingIndex(file, cardsFile, cardFile, indexName) {
     await handle.read(prefix, 0, prefix.length, 0);
     if (!prefix.toString().startsWith('{"version":' + version + ',')) return null;
     const index = JSON.parse(await fs.promises.readFile(path.join(path.dirname(cardsFile), indexName), 'utf8'));
-    return String(index.version) === version ? index : null;
+    if (String(index.version) !== version) return null;
+    const extra = additions?.archive_version === index.version ? additions : null;
+    if (extra) {
+      index.extra = extra;
+      if (cardFile) Object.assign(index.lookup ||= {}, extra.lookup);
+      else if (index.hub) {
+        for (const row of Object.values(extra.items.horses)) {
+          if (!index.ranges.horses[row.id]) {
+            const {id, zh, cid, photo, honors} = row;
+            index.hub.horses.push({id, zh, cid, photo, honors});
+          }
+        }
+        for (const kind of ['events', 'races']) {
+          index.hub.counts[kind] += Object.keys(extra.items[kind] || {}).filter(id => !index.ranges[kind][id]).length;
+        }
+      }
+    }
+    return index;
   } finally { if (!cardFile) await handle.close(); }
 }
 
@@ -137,6 +165,7 @@ async function loadDirectory(filename, index, kind, signature) {
       if (legacy.version !== index.version || !isMap(legacy.lists?.[kind])) return null;
       value = legacy.lists;
     }
+    for (const key of Object.keys(value)) Object.assign(value[key], index.extra?.items[key]);
     return {signature, value, searchFields:new WeakMap(), facets:new Map(), directories:new Map()};
   } finally { await file.close(); }
 }
@@ -145,10 +174,28 @@ class RacingStore {
   constructor(directory) {
     this.file = path.join(directory,'generated/racing','catalog.json');
     this.cardsFile = path.join(directory,'generated/racing','cards.json');
+    this.additionsFile = path.join(directory, 'sources/horses/racing-additions.json');
     this.referenceFile = path.join(directory,'auto_update','overseas','history.json');
     this.referenceCache = null;
     this.snapshot = null;
     this.loading = null;
+  }
+  async additions() {
+    try {
+      const stat = await fs.promises.stat(this.additionsFile);
+      const signature = ':' + stat.mtimeMs + ':' + stat.size;
+      if (this.extra?.signature === signature) return this.extra;
+      const value = JSON.parse(await fs.promises.readFile(this.additionsFile, 'utf8'));
+      if (!isMap(value?.items?.horses) || !isMap(value.lookup) ||
+          !Object.entries(value.items).every(([kind, rows]) => KINDS.has(kind) && isMap(rows) &&
+            Object.entries(rows).every(([id, row]) => row?.id === id && row.kind === kind)))
+        throw new Error('Invalid incremental racing results');
+      return this.extra = {signature, value};
+    } catch (error) {
+      if (error.code === 'ENOENT') return {signature:''};
+      console.error('[racing] Cannot read additional results:', error.message);
+      return this.extra || {signature:''};
+    }
   }
   async referenceData() {
     try {
@@ -172,12 +219,13 @@ class RacingStore {
       file = await fs.promises.open(this.file, 'r');
       if (kind === 'cards') cardFile = await fs.promises.open(this.cardsFile, 'r');
       const [catalog, cards] = await Promise.all([file.stat(), cardFile ? cardFile.stat() : fs.promises.stat(this.cardsFile)]);
-      const signature = [catalog.mtimeMs,catalog.size,cards.mtimeMs,cards.size].join(':');
+      const additions = await this.additions();
+      const signature = [catalog.mtimeMs,catalog.size,cards.mtimeMs,cards.size].join(':') + additions.signature;
       const slot = cardFile ? 'cardIndex' : 'detailIndex';
       let cache = this[slot];
       if (cache?.signature !== signature) {
         const name = cardFile ? 'card-index.json' : 'detail-index.json';
-        cache = this[slot] = {signature, pending:loadRacingIndex(file, this.cardsFile, cardFile, name)};
+        cache = this[slot] = {signature, pending:loadRacingIndex(file, this.cardsFile, cardFile, name, additions.value)};
       }
       let index;
       try { index = await cache.pending; } catch (error) {
@@ -210,6 +258,8 @@ class RacingStore {
       }
       const aliases = cardFile ? index?.aliases : own(index?.aliases, kind);
       const canonical = own(aliases, id) || id;
+      const addition = own(index?.extra?.items[kind], canonical);
+      if (addition && addition.id === canonical && addition.kind === kind) return {build_id:signature, item:addition};
       const ranges = own(index?.ranges, kind);
       if (id && isMap(ranges) && !Object.hasOwn(ranges, canonical)) {
         if (kind !== 'horses') return INDEX_MISS;
@@ -221,7 +271,7 @@ class RacingStore {
       const item = await readJsonRange(cardFile || file, (cardFile ? cards : catalog).size, range);
       if (kind === 'awards') {
         if (!Array.isArray(item) || !item.length) return null;
-        const value = {japan_honors:item};
+        const value = {japan_honors:promoteAwards(item, index.extra)};
         cache.awards = value;
         return {value,signature};
       }
@@ -235,7 +285,8 @@ class RacingStore {
     try {
       const stat = await fs.promises.stat(this.file);
       const cardsStat = await fs.promises.stat(this.cardsFile).catch(error => { if (error.code === 'ENOENT') return null; throw error; });
-      const signature = stat.mtimeMs + ':' + stat.size + (cardsStat ? ':' + cardsStat.mtimeMs + ':' + cardsStat.size : '');
+      const additions = await this.additions();
+      const signature = stat.mtimeMs + ':' + stat.size + (cardsStat ? ':' + cardsStat.mtimeMs + ':' + cardsStat.size : '') + additions.signature;
       if (this.snapshot?.signature === signature) return this.snapshot;
       if(this.loading?.signature===signature)return await this.loading.promise;
       const pending={signature,promise:null};
@@ -248,6 +299,12 @@ class RacingStore {
           value.cards = cards.items;
         }
         if (!isMap(value) || ![...KINDS].every(kind => isMap(value[kind]) && Object.entries(value[kind]).every(([id,row]) => isMap(row) && row.id === id))) throw new Error('Invalid racing catalog');
+        const extra = additions.value;
+        if (extra && extra.archive_version === value.detail_version) {
+          for (const [kind, rows] of Object.entries(extra.items)) Object.assign(value[kind], rows);
+          Object.assign(value.lookup ||= {}, extra.lookup);
+          if (value.japan_honors) value.japan_honors = promoteAwards(value.japan_honors, extra);
+        }
         const snapshot={signature,value,searchFields:new WeakMap(),facets:new Map(),directories:new Map()};
         if(this.loading===pending || !this.snapshot)this.snapshot=snapshot;
         return snapshot;

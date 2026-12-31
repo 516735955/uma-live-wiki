@@ -250,6 +250,14 @@ class IdentityIndex:
             aliases = sorted(set(record["aliases"]), key=lambda value: (value != record["zh"], value))
             detail = next((details_by_alias.get(pipeline_text.fold_name(name)) for name in (record["ja"], record["zh"], *aliases) if details_by_alias.get(pipeline_text.fold_name(name))), {})
             detail = dict(detail)
+            # A newly announced actor may precede the profile collector. Keep
+            # the role visible and leave the missing profile eligible for retry.
+            if not detail:
+                detail = {
+                    "status": "source_unavailable",
+                    "field_status": {field: "source_unavailable" for field in
+                                     ("birthday", "birthplace", "agency", "official_profile")},
+                }
             photo = self.photos.get(record["zh"]) or self.photos.get(record["ja"]) or {}
             profile_patch = next(
                 ((self.overrides.get("voice_actor_profile_overrides") or {}).get(name) for name in (record["ja"], record["zh"], *aliases) if (self.overrides.get("voice_actor_profile_overrides") or {}).get(name)),
