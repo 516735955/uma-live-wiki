@@ -72,6 +72,7 @@ STEPS = [
     ('horse-backfill', ['overseas_profiles.py', 'apply', 'horses', 'data/auto_update/overseas/horses.json']),
     ('horse-profiles', ['crawl_horses.py', '--missing', '--localize-photos']),
     ('pedigree-build', ['build_pedigree.py']),
+    ('official-visuals', ['media/sync_official_visuals.py']),
     ('racing-jbis', ['sync_racing.py', '--managed', '--workers', '3']),
     ('racing-central', ['sync_racing_jra.py', '--managed', '--workers', '3']),
     ('racing-regional', ['sync_racing_regional.py', '--managed']),
@@ -343,7 +344,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
             state['pending_dependencies'] = sorted(pending_dependencies)
             write_json(STATE, state)
             continue
-        if name == 'character-assets' and github_owner and not only:
+        if name in {'official-visuals', 'character-assets'} and github_owner and not only:
             state['steps'][name] = {**previous, 'status': 'ok', 'changed': False,
                                     'message': 'Character gallery assets are maintained by the production runner.'}
             pending_dependencies.discard(name)
@@ -361,7 +362,7 @@ def run_updates(*, force=False, only=None, recent=False, run=subprocess.run, clo
                 continue
         dependencies = {
             'pedigree-source': {'characters'}, 'horse-profiles': {'pedigree-source'},
-            'character-assets': {'characters'},
+            'official-visuals': {'characters'}, 'character-assets': {'characters'},
             'pedigree-build': {'characters', 'pedigree-source', 'horse-backfill'}, 'voice-profiles': {'characters'},
             'racing-central': {'horse-profiles'},
             'racing-jbis': {'horse-profiles'},

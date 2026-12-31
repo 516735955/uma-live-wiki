@@ -13,6 +13,15 @@ All new image ingestion pipelines should call `pipelines.media.lossless_webp.enc
 
 ## Character gallery asset sync (`sync_character_assets.py`)
 
+The production runner reads full illustrations from the official character directory
+with `sync_official_visuals.py`. A roster change queues this step separately from
+the community catalogs. The daily pass also picks up new costumes for existing
+characters. The collector keeps the original PNG bytes and transparency, skips
+unchanged files and publishes the manifest atomically. Uniforms, racing outfits,
+stage outfits, character designs and portraits use the official visual categories.
+The gallery serves smaller previews separately. The guessing game keeps its own
+approved roster and crops. Detail pages reserve the side portrait for staff.
+
 The daily character-assets step uses `--refresh-releases` even when no new image files need downloading.
 The [trainee catalog](https://api.dotgg.gg/cgfw/getgacha?game=umamusume&type=trainees) joins on character and normalized costume name.
 The [support catalog](https://api.dotgg.gg/cgfw/getgacha?game=umamusume&type=supports) joins on card number.

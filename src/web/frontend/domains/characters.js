@@ -17,7 +17,7 @@ export function createCharacters(deps) {
     ['anime', '动画美术'], ['socials', '官方插画'], ['support', '支援卡'],
     ['merch', '官方周边'], ['other', '其他作品'], ['valentines', '情人节巧克力'], ['stamp', '游戏表情'],
   ];
-  const costumes = ['决胜服', '校服', '私服', '舞台服', '其他服装', '角色原案', '迷你角色'];
+  const costumes = ['决胜服', '校服', '私服', '舞台服', '其他服装', '人物立绘', '角色原案', '迷你角色'];
   const galleryGroups = deps.computed(() => {
     const groups = new Map();
     for (const item of characterGallery.value.entries) {
@@ -38,7 +38,20 @@ export function createCharacters(deps) {
     }
     return gallerySections.filter(([key]) => groups.has(key)).map(([key, label]) => {
       const parts = Array.from(groups.get(key).values());
-      if (key === 'stand') parts.sort((a,b) => costumes.indexOf(a.name) - costumes.indexOf(b.name));
+      if (key === 'stand') {
+        parts.sort((a,b) => costumes.indexOf(a.name) - costumes.indexOf(b.name));
+        for (const part of parts) {
+          // Keep each full illustration next to its portrait, retaining release order.
+          if (part.name === '决胜服') {
+            const base = row => row.title.replace(/（全身立绘）$/, '');
+            part.items.sort((a,b) => (b.published || '').localeCompare(a.published || '') ||
+              base(a).localeCompare(base(b), 'zh-Hans') || a.title.length - b.title.length);
+          } else if (part.name === '校服') {
+            const order = row => row.title === '夏季校服' ? 0 : row.visual === 'uniform' ? 1 : 2;
+            part.items.sort((a,b) => order(a) - order(b));
+          }
+        }
+      }
       return { key, label, parts };
     });
   });

@@ -37,14 +37,14 @@ export const template = `
                     <button :class="{active:charSection==='events'}" @click="setCharSection('events')">活动出演</button>
                     <button :class="{active:charSection==='news'}" @click="setCharSection('news')">相关新闻</button>
                 </nav>
-                <section v-show="charSection==='profile'" class="entity-section character-profile" :class="{'has-illustration':charDetail.illustration}">
-                    <img v-if="charDetail.illustration" :key="charDetail.id" class="profile-illustration image-view-trigger"
+                <section v-show="charSection==='profile'" class="entity-section character-profile">
+                    <img v-if="charDetail.illustration && charDetail.role_type==='human'" :key="charDetail.id" class="profile-illustration image-view-trigger"
                          v-media-src="charDetail.illustration" :data-original="charDetail.illustration" :alt="charDetail.zh+'全身立绘'">
                     <dl v-if="charDetail.birth || charDetail.height || charDetail.weight || charDetail.sankak" class="profile-facts">
                         <div v-if="charDetail.birth"><dt>生日</dt><dd>{{ charDetail.birth }}</dd></div>
                         <div v-if="charDetail.height"><dt>身高</dt><dd>{{ charDetail.height }}cm</dd></div>
                         <div v-if="charDetail.weight"><dt>体重</dt><dd>{{ charDetail.weight }}</dd></div>
-                        <div v-if="charDetail.sankak"><dt>三围</dt><dd>{{ String(charDetail.sankak).replace(/·/g, '  ') }}</dd></div>
+                        <div v-if="charDetail.sankak"><dt>三围</dt><dd>{{ String(charDetail.sankak).replace(/[·・]/g, '  ') }}</dd></div>
                     </dl>
                     <div class="c-detail-block" id="cDetailBlock"></div>
                 </section>

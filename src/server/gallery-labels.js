@@ -83,7 +83,12 @@ function createLabels(manifest) {
   const outfits = { ...releases.outfits, ...manifest.releases?.outfits };
   const cards = { ...releases.cards, ...manifest.releases?.cards };
   const fullBody = new Map();
+  const primaryDress = new Map();
   for (const row of Object.values(manifest.entries)) {
+    const stand = row.asset_stem?.match(/^chara_stand_(\d{4})_(\d{6})$/);
+    if (stand && stand[2] === stand[1] + '01' && row.char_ids?.length === 1) {
+      primaryDress.set(row.char_ids[0], stand[2]);
+    }
     if (row?.category === 'stand' && row.caption && outfits[dressId(row)]) {
       fullBody.set(outfitKey(row, row.caption), dressId(row));
     }
@@ -97,9 +102,19 @@ function createLabels(manifest) {
       section = 'stand';
       const body = caption.replace(/\s*(\(Full Body\)|Fullbody)$/i,'').replace(/^Fuji Kiseki /,'')
         .replace('Scratching Override','迷光オーヴァライド');
-      const id = dressId(row) || fullBody.get(outfitKey(row, body));
+      const id = row.visual_kind === 'racewear' ? primaryDress.get(row.char_ids[0])
+        : dressId(row) || fullBody.get(outfitKey(row, body));
       const outfit = outfits[id];
-      if (caption.endsWith('Key Visual')) {
+      if (row.visual_kind === 'portrait') {
+        subgroup = '人物立绘';
+        title = owner(row) + '（全身立绘）';
+      } else if (row.visual_kind === 'uniform') {
+        subgroup = '校服';
+        title = '校服（全身立绘）';
+      } else if (row.visual_kind === 'stage') {
+        subgroup = '舞台服';
+        title = '启程未来（全身立绘）';
+      } else if (caption.endsWith('Key Visual')) {
         section = 'other';
         title = (gameVisuals[caption.replace(/ Key Visual$/,'')] || '游戏企划') + '主视觉图';
       } else if (row.category === 'chibi') {

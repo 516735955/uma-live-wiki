@@ -38,7 +38,7 @@ class KnowledgeTests(unittest.TestCase):
                 return subprocess.CompletedProcess(command, 0, 'ok', '')
 
             steps = [row for row in runner.STEPS if row[0] in
-                     ('characters', 'pedigree-source', 'pedigree-build', 'character-assets')]
+                     ('characters', 'pedigree-source', 'pedigree-build', 'official-visuals', 'character-assets')]
             with patch.object(runner, 'ROOT', root), patch.object(runner, 'STATE', state), \
                  patch.object(runner, 'STEPS', steps), patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'}), \
                  patch.object(runner, 'available_memory_mib', return_value=900):
@@ -48,9 +48,10 @@ class KnowledgeTests(unittest.TestCase):
                 queued = json.loads(state.read_text())
                 self.assertEqual(queued['maintenance_due'], 0)
                 self.assertIn('character-assets', queued['pending_dependencies'])
+                self.assertIn('official-visuals', queued['pending_dependencies'])
                 runner.run_updates(run=collect, clock=lambda: 460)
                 self.assertEqual(calls[1:], ['sync_pedigree_sources.py', 'build_pedigree.py',
-                                             'sync_character_assets.py'])
+                                             'sync_official_visuals.py', 'sync_character_assets.py'])
 
     def test_scheduled_localization_releases_node_before_rebuilding(self):
         with tempfile.TemporaryDirectory() as folder:

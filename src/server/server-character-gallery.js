@@ -73,6 +73,10 @@ exports.createService = function createCharacterGalleryService(options = {}) {
       // Anniversary story stills are also supplied as generic game assets.
       if (entry.category === 'stand' && /anniversary story/i.test(entry.source_file)) entry.category = 'story';
       approved.set(relative, entry);
+      // A cached gallery can still request the previous edition after an upgrade.
+      if (entry.source === 'official' && entry.previous_path && !approved.has(entry.previous_path)) {
+        approved.set(entry.previous_path, entry);
+      }
       for (const characterId of entry.char_ids) {
         const key = String(characterId).toLowerCase();
         if (!byCharacter.has(key)) byCharacter.set(key, []);
@@ -113,16 +117,17 @@ exports.createService = function createCharacterGalleryService(options = {}) {
       gallery.labels.set(entry, label);
     }
     const { id, category, sourceUrl, version, width, height, thumb, url, spoiler } = entryView(entry, imageUrl);
-    return { id, category, sourceUrl, version, width, height, thumb, url, spoiler, ...label };
+    return { id, category, sourceUrl, version, width, height, thumb, url, spoiler,
+      ...(entry.visual_kind ? { visual: entry.visual_kind } : {}), ...label };
   }
   async function handle(req, res, params, sendJson) {
     try {
       if (params.has('path')) {
-        const file = safeAssetPath(root, params.get('path'));
         const gallery = await manifest();
         const relative = params.get('path');
         const approvedEntry = gallery.approved.get(relative);
-        if (!file || !approvedEntry) return sendJson(res, 404, { error: 'gallery image not found' });
+        const file = safeAssetPath(root, approvedEntry?.path);
+        if (!file) return sendJson(res, 404, { error: 'gallery image not found' });
         const extension = path.extname(file).slice(1).toLowerCase();
         const stat = await fs.promises.lstat(file);
         if (!stat.isFile()) return sendJson(res, 404, { error: 'gallery image not found' });
