@@ -141,9 +141,10 @@ exports.createService = function (deps) {
       cached = translations.findBySuffix(':' + source, 'terms_') || translations.findBySuffix(':' + source, 'fragment:terms_');
     }
     if (!cached) return '';
-    const { translationFactsMatch, untranslatedJapanese } = require('./translation-facts.js');
+    const { translationFactsMatch, starFactsMatch, untranslatedJapanese } = require('./translation-facts.js');
     const value = terms.normalize(cached);
-    return value && value !== source && terms.matchesSource(source, value) && translationFactsMatch(source, value) && !untranslatedJapanese(source, value)
+    return value && value !== source && terms.matchesSource(source, value) && translationFactsMatch(source, value) &&
+      starFactsMatch(source, value) && !untranslatedJapanese(source, value)
       ? value : '';
   }
 
@@ -523,9 +524,10 @@ exports.createService = function (deps) {
       cached = translations.findBySuffix('_' + hash, 'msg_html2_terms_');
     }
     if (cached) {
-      const { translationFactsMatch, untranslatedJapanese } = require('./translation-facts.js');
+      const { translationFactsMatch, starFactsMatch, untranslatedJapanese } = require('./translation-facts.js');
       const normalized = terms.normalize(cached);
-      cached = normalized && normalized !== src && terms.matchesSource(src, normalized) && translationFactsMatch(src, normalized) && !untranslatedJapanese(src, normalized) ? normalized : '';
+      cached = normalized && normalized !== src && terms.matchesSource(src, normalized) && translationFactsMatch(src, normalized) &&
+        starFactsMatch(src, normalized) && !untranslatedJapanese(src, normalized) ? normalized : '';
     }
     if (cached && cached !== src && !reviewed) return { value: terms.normalize(cached), dirty: false };
     if (!BAIDU_APPID || !BAIDU_SECRET) return { value: '', dirty: true };
@@ -597,9 +599,10 @@ exports.createService = function (deps) {
       }
       if (!cachedFragment && lang === "jp") cachedFragment = cachedTranslation(run.text);
       if (cachedFragment) {
-        const { translationFactsMatch, untranslatedJapanese } = require('./translation-facts.js');
+        const { translationFactsMatch, starFactsMatch, untranslatedJapanese } = require('./translation-facts.js');
         const normalized = terms.normalize(cachedFragment);
         cachedFragment = normalized && (archived || terms.matchesSource(run.text, normalized)) && translationFactsMatch(run.text, normalized) &&
+          starFactsMatch(run.text, normalized) &&
           ((archived && normalized === run.text) || (normalized !== run.text && !untranslatedJapanese(run.text, normalized))) ? normalized : '';
       }
       if (cachedFragment) translated.set(run, terms.normalize(cachedFragment));

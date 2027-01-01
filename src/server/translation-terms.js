@@ -110,6 +110,32 @@ function createTerms(terms) {
       if (added) return '【' + added[1] + '补充】';
       const opened = source.match(/^((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})から、「ピックアップ プリティーダービーガチャ」と「ピックアップ サポートカードガチャ」が開催しました。$/u);
       if (opened) return opened[1] + '起，“精选育成赛马娘招募”和“精选支援卡招募”正式开启。';
+      if (source === 'リバイバルピックアップ プリティーダービーガチャ開催！') return '复刻精选育成赛马娘招募开启！';
+      if (source === '各ガチャはお一人様1回限定で引けます。') return '每种招募每人限抽 1 次。';
+      const newYear = source.match(/^リリース時期別「★3確定」「SSR確定」(\d{4})年新春ガチャ開催！$/u);
+      if (newYear) return '按推出时间分组的「★3 必得」「SSR 必得」' + newYear[1] + ' 年新春招募开启！';
+      const zodiac = source.match(/^「★3確定」「SSR確定」([子丑寅卯辰巳午未申酉戌亥])年ガチャ開催！$/u);
+      const annual = source.match(/^((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})から、お一人様1回限定で引ける「★3確定([子丑寅卯辰巳午未申酉戌亥])年ガチャ」と「SSR確定\2年ガチャ」が開催しました。$/u);
+      if (zodiac || annual) {
+        const year = '鼠牛虎兔龙蛇马羊猴鸡狗猪'['子丑寅卯辰巳午未申酉戌亥'.indexOf(zodiac ? zodiac[1] : annual[2])] + '年招募';
+        return zodiac ? '「★3 必得」「SSR 必得」' + year + '开启！' :
+          annual[1] + ' 起，每人各限 1 次的「★3 必得' + year + '」与「SSR 必得' + year + '」已开启。';
+      }
+      // Each abbreviated banner must refer to the same character as its full name.
+      const revival = source.match(/^((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})から、「([^」]+) リバイバルピックアップ プリティーダービーガチャ」（略称：「\2 リバイバルガチャ」）と「([^」]+) リバイバルピックアップ プリティーダービーガチャ」（略称：「\3 リバイバルガチャ」）が開催しました。$/u);
+      if (revival && byName.has(revival[2]) && byName.has(revival[3])) {
+        const banners = revival.slice(2).map(ja => {
+          const name = byName.get(ja);
+          return '「' + name + '复刻精选育成赛马娘招募」（简称「' + name + '复刻招募」）';
+        });
+        return revival[1] + ' 起，' + banners.join('与') + '已开启。';
+      }
+      const draws = source.match(/^(\d+)\. 『10回引く!』の(\d+)回目から(\d+)回目に登場する★(\d+)育成ウマ娘とSSRサポートカードは、各ガチャで指定された期間にリリースされた内容のみが出現します。$/u);
+      if (draws) return draws[1] + '. 「十连抽」共10次，第' + draws[2] + '次至第' + draws[3] + '次出现的★' +
+        draws[4] + '育成赛马娘和 SSR 支援卡仅限各招募指定期间推出的内容。';
+      const reminder = source.match(/^※『10回引く!』の(\d+)回目だけでなく、(\d+)回目から(\d+)回目(?:から)?も各ガチャで指定された期間にリリースされた内容のみが出現します。$/u);
+      if (reminder) return '※「十连抽」共10次，除第' + reminder[1] + '次外，第' + reminder[2] + '次至第' +
+        reminder[3] + '次也只会出现各招募指定期间推出的内容。';
       const winner = source.match(/^(・?)当選は、お一人様(\d+)回限りです。$/u);
       if (winner) return winner[1] + '每人中奖仅限' + winner[2] + '次。';
       const pickup = source.match(/^((?:\d{4}\/)?\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2})から、「ピックアップ プリティーダービーガチャ」と「ピックアップ サポートカードガチャ」の開催が決定しました。$/u);
@@ -158,6 +184,18 @@ function createTerms(terms) {
         .join('');
     },
     forTranslation(source, namespace = '') {
+      // Keep card ratings and the fixed evolution rule outside the provider query.
+      // The variable outfit, character and skill still use the usual name checks.
+      const card = source.match(/^(・?\s*★+\s*)(\[[^\]]+\][^\s。★]+)$/u);
+      const evolution = source.match(/^(\[[^\]]+\].+?の覚醒スキル「[^」]+」)は、2つの進化スキルのうち育成中に進化条件を満たしたものから、どちらか1つのみ選択して進化させることができます。$/u);
+      if (card || evolution) {
+        const inner = this.protect(card ? card[2] : evolution[1], namespace);
+        return { ...inner, restore(value) {
+          const name = inner.restore(value);
+          if (!name?.trim()) return null;
+          return card ? card[1] + name : name + '有 2 个进化技能可选。育成时，只能从满足进化条件的技能中选择 1 个进行进化。';
+        } };
+      }
       const protectedText = this.protect(source, namespace);
       if (protectedText.count < 2 || !/\d/.test(source) || /https?:\/\//i.test(source)) return protectedText;
       // In numeric prose consecutive placeholders get merged or dropped by the provider.

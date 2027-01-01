@@ -131,6 +131,25 @@ async function main() {
     assert(translationFactsMatch(pickup, real.localJapanese(pickup)));
     assert(real.matchesSource(pickup, real.localJapanese(pickup)));
     assert(!real.localJapanese(pickup.replace('開催が決定しました', '開催が中止になりました')));
+    const revival = '1/1 12:00から、「スティルインラブ リバイバルピックアップ プリティーダービーガチャ」（略称：「スティルインラブ リバイバルガチャ」）と「アーモンドアイ リバイバルピックアップ プリティーダービーガチャ」（略称：「アーモンドアイ リバイバルガチャ」）が開催しました。';
+    assert.match(real.localJapanese(revival), /^1\/1 12:00 .*爱如往昔.*爱如往昔.*杏目.*杏目/);
+    assert(!real.localJapanese(revival.replace('アーモンドアイ リバイバルガチャ', 'スティルインラブ リバイバルガチャ')));
+    const pulls = '1. 『10回引く!』の1回目から10回目に登場する★3育成ウマ娘とSSRサポートカードは、各ガチャで指定された期間にリリースされた内容のみが出現します。';
+    assert(translationFactsMatch(pulls, real.localJapanese(pulls)));
+    assert(!real.localJapanese(pulls.replace('出現します', '出現しません')));
+    assert.equal(real.localJapanese('「★3確定」「SSR確定」未年ガチャ開催！'), '「★3 必得」「SSR 必得」羊年招募开启！');
+    const card = '★★★ [誓い]架空名';
+    const rated = await article(card, query => query.replace('誓い', '誓言'), {
+      fragments: { [card]: '[誓言]名称' }
+    });
+    assert.strictEqual(rated.data.message_zh, '★★★ [誓言]名称');
+    assert.strictEqual(rated.queries.length, 1);
+    assert(!rated.queries[0].includes('★'));
+    const skill = '[誓い]架空名の覚醒スキル「夢」は、2つの進化スキルのうち育成中に進化条件を満たしたものから、どちらか1つのみ選択して進化させることができます。';
+    const evolved = await article(skill, query => query.replace('誓い', '誓言').replace('の覚醒スキル「夢」', '的觉醒技能「梦」'));
+    assert.equal(evolved.data.translation_state, 'complete');
+    assert(translationFactsMatch(skill, evolved.data.message_zh));
+    assert.match(evolved.data.message_zh, /名称的觉醒技能「梦」.*2 个.*1 个/);
     assert.strictEqual(real.localJapanese('3泊4日'), '4 天 3 晚');
     assert.strictEqual(real.localJapanese('1泊2日からご都合にあわせて自由に設定可能'), '2 天 1 晚起，可按个人安排自由选择行程时长');
     assert.match(real.localJapanese('・★★★ [ソアー・ウィズ・ドリームズ]エアメサイア'), /^・★★★ \[与梦想一同翱翔\].+/);
