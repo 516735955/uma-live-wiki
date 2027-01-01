@@ -9,9 +9,10 @@ if (!process.argv.includes('--live')) {
   require('../../tests/integration/test-news-content.js');
   return;
 }
-const config = readJson(path.join(root, 'src/server/baidu.conf.json'));
-const appid = process.env.BAIDU_APPID || config.appid;
-const secret = process.env.BAIDU_SECRET || config.secret;
+const { appid, secret } = process.env.BAIDU_APPID && process.env.BAIDU_SECRET
+  ? { appid: process.env.BAIDU_APPID, secret: process.env.BAIDU_SECRET }
+  : readJson(path.join(root, 'src/server/baidu.conf.json'));
+if (!appid || !secret) throw new Error('Configure Baidu credentials before running the live translation check.');
 const terms = createTerms(loadTerms(root));
 const samples = [
   'トウカイテイオーが登場！',

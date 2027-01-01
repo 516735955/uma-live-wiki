@@ -34,6 +34,7 @@ data/horses_cache/
 /src/web/*_backup*.html
 
 # Runtime state and temporary reports
+/src/server/baidu.conf.json
 *.log
 *.err
 pipelines/**/venue_cache/
