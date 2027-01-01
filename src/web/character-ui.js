@@ -312,6 +312,76 @@
       }
       return [];
     }
+    let currentList = [];
+    let moreItem = null;
+    let moreButton = null;
+    function moreControl() {
+      if (!moreItem) {
+        moreItem = document.createElement('li');
+        moreItem.className = 'va-more';
+        moreButton = document.createElement('button');
+        moreButton.type = 'button';
+        moreButton.className = 'va-card';
+        moreButton.addEventListener('click', loadMore);
+        moreItem.appendChild(moreButton);
+      }
+      return moreItem;
+    }
+    function updateMoreControl(list) {
+      if (list.length <= limit) return false;
+      moreControl();
+      moreButton.textContent = '显示更多声优（' + limit + ' / ' + list.length + '）';
+      return true;
+    }
+    function createCard(v, i) {
+      const signature = JSON.stringify(v);
+      const previous = cards.get(v.id);
+      if (previous && previous.signature === signature) return previous.element;
+      var li = document.createElement('li');
+      var card = document.createElement('a');
+      card.className = 'va-card';
+      card.href = '/zh-Hans/database/voice-actors/' + v.slug;
+      card.style.setProperty('--color-main', v.roles[0] && v.roles[0].main ? v.roles[0].main : '#8c83ff');
+      var ph = v.photo ? { img: v.photo } : null;
+      var roleHtml = v.roles.map(function (role) {
+        var roleImage = role.image ? '<img src="' + escapeHtml(window.UmaMedia ? window.UmaMedia.preview(role.image, 160) : role.image) + '" alt="" loading="lazy" decoding="async">' : '<span class="performer-chip-fallback" aria-hidden="true">' + escapeHtml((role.zh || '?').charAt(0)) + '</span>';
+        return '<span class="performer-chip character-chip" style="--chip-color:' + escapeHtml(role.main) + '">' + roleImage + '<span>' + escapeHtml(role.zh) + '</span></span>';
+      }).join('');
+      var imageAttrs = (i < 2 ? ' loading="eager"' : ' loading="lazy"') + (i === 0 ? ' fetchpriority="high"' : '') + ' decoding="async"';
+      var imgHtml = ph
+        ? '<img class="va-card-img" src="' + escapeHtml(window.UmaMedia ? window.UmaMedia.preview(ph.img, 480) : ph.img) + '" alt="' + escapeHtml(v.zh) + '"' + imageAttrs + '>'
+        : '<span class="va-ph-fb">' + escapeHtml((v.zh || v.ja || '?').charAt(0)) + '</span>';
+      card.innerHTML =
+        imgHtml +
+        '<span class="va-card-txt">' +
+          '<p class="va-name">' + escapeHtml(v.zh) + '</p>' +
+          '<p class="va-kana">' + escapeHtml(v.ja) + '</p>' +
+          '<span class="performer-chip-list compact va-card-roles">' + roleHtml + '</span>' +
+        '</span>';
+      card.addEventListener('click', function (e) {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        if (window.__uma_app && typeof window.__uma_app.openVa === 'function') window.__uma_app.openVa(v.slug);
+      });
+      li.appendChild(card);
+      cards.set(v.id, {signature, element:li});
+      return li;
+    }
+    function loadMore() {
+      if (limit >= currentList.length) return;
+      const start = limit;
+      limit = Math.min(limit + pageSize, currentList.length);
+      const fragment = document.createDocumentFragment();
+      for (let i = start; i < limit; i++) fragment.appendChild(createCard(currentList[i], i));
+      if (moreItem && moreItem.parentNode === grid) {
+        grid.insertBefore(fragment, moreItem);
+      } else {
+        grid.appendChild(fragment);
+      }
+      if (!updateMoreControl(currentList) && moreItem && moreItem.parentNode === grid) {
+        moreItem.remove();
+      }
+    }
     function render() {
       if (!grid.isConnected) { voiceRender = null; return; }
       var q = norm(input.value.trim());
@@ -330,55 +400,16 @@
         }
         return false;
       });
-      const fragment = document.createDocumentFragment();
       if (q && search && search.rank) list.sort(function (a,b) { return search.rank([a.zh,a.ja,a.kana,a.aliases],input.value) - search.rank([b.zh,b.ja,b.kana,b.aliases],input.value); });
+      currentList = list;
       const available = new Set(voices.map(voice => voice.id));
       for (const id of cards.keys()) if (!available.has(id)) cards.delete(id);
+      const fragment = document.createDocumentFragment();
       list.slice(0, limit).forEach(function (v, i) {
-        const signature = JSON.stringify(v);
-        const previous = cards.get(v.id);
-        if (previous && previous.signature === signature) { fragment.appendChild(previous.element); return; }
-        var li = document.createElement('li');
-        var card = document.createElement('a');
-        card.className = 'va-card';
-        card.href = '/zh-Hans/database/voice-actors/' + v.slug;
-        card.style.setProperty('--color-main', v.roles[0] && v.roles[0].main ? v.roles[0].main : '#8c83ff');
-        var ph = v.photo ? { img: v.photo } : null;
-        var roleHtml = v.roles.map(function (role) {
-          var roleImage = role.image ? '<img src="' + escapeHtml(window.UmaMedia ? window.UmaMedia.preview(role.image, 160) : role.image) + '" alt="" loading="lazy" decoding="async">' : '<span class="performer-chip-fallback" aria-hidden="true">' + escapeHtml((role.zh || '?').charAt(0)) + '</span>';
-          return '<span class="performer-chip character-chip" style="--chip-color:' + escapeHtml(role.main) + '">' + roleImage + '<span>' + escapeHtml(role.zh) + '</span></span>';
-        }).join('');
-        var imageAttrs = (i < 2 ? ' loading="eager"' : ' loading="lazy"') + (i === 0 ? ' fetchpriority="high"' : '') + ' decoding="async"';
-        var imgHtml = ph
-          ? '<img class="va-card-img" src="' + escapeHtml(window.UmaMedia ? window.UmaMedia.preview(ph.img, 480) : ph.img) + '" alt="' + escapeHtml(v.zh) + '"' + imageAttrs + '>'
-          : '<span class="va-ph-fb">' + escapeHtml((v.zh || v.ja || '?').charAt(0)) + '</span>';
-          card.innerHTML =
-          imgHtml +
-          '<span class="va-card-txt">' +
-            '<p class="va-name">' + escapeHtml(v.zh) + '</p>' +
-            '<p class="va-kana">' + escapeHtml(v.ja) + '</p>' +
-            '<span class="performer-chip-list compact va-card-roles">' + roleHtml + '</span>' +
-          '</span>';
-        card.addEventListener('click', function (e) {
-          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-          e.preventDefault();
-          if (window.__uma_app && typeof window.__uma_app.openVa === 'function') window.__uma_app.openVa(v.slug);
-        });
-        li.appendChild(card);
-        cards.set(v.id, {signature, element:li});
-        fragment.appendChild(li);
+        fragment.appendChild(createCard(v, i));
       });
-      if (list.length > limit) {
-        const more = document.createElement('li');
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'va-card';
-        button.textContent = '显示更多声优（' + limit + ' / ' + list.length + '）';
-        button.onclick = () => { limit += pageSize; render(); };
-        more.appendChild(button);
-        fragment.appendChild(more);
-      }
       grid.replaceChildren(fragment);
+      if (updateMoreControl(list)) grid.appendChild(moreItem);
       var nodata = (root || document).querySelector('#vaNoData');
       if (nodata) nodata.style.display = list.length ? 'none' : 'block';
     }
