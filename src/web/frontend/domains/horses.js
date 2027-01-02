@@ -572,6 +572,8 @@ export function createHorses(deps) {
     "rosekingdom": [{ id: "BV1P44y1s77p", title: "2010.11.28 日本杯　玫瑰帝国" }],
     "rulership": [{ id: "BV1qpgR6GE4p", title: "【赛马娘】统治地位 专属特殊胜利实况" }],
     "efforia": [{ id: "BV1k84y1K7yW", title: "21世纪的名马 乐透心" }],
+    "winmarilyn": [{ id: "BV1uhNeeEEVZ", title: "“长路挫折，一战必胜”" }],
+    "maurice": [{ id: "BV1mkm6YpE5A", title: "【熟肉】赛马血统的故事 - 满乐时" }],
   };
   function horseVideosForCharacter(id) {
     return horseVideos[id] || [];
