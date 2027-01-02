@@ -15,14 +15,19 @@
     return Math.min(max, Math.max(min, Number(value) || 0));
   }
 
-  // Long tracks are streamed. Track active programme level over several
-  // seconds so a breath or a quiet intro cannot drive gain to maximum.
-  function followStream(context, input, level, stem = 1, volume = () => 1) {
+  // Long tracks are streamed. Track programme level with a slow energy
+  // average; raise gain slowly and lower it quickly so a quiet intro or a
+  // breath cannot boost the gain right before louder music enters.
+  function followStream(context, input, level, stem = 1, volume = () => 1, options = {}) {
     const meter = context.createAnalyser();
     meter.fftSize = 8192;
     const samples = new Float32Array(meter.fftSize);
     input.connect(meter);
-    let energy = 0, crest = 0;
+    const upTime = Number(options.upTimeConstant) > 0 ? Number(options.upTimeConstant) : .8;
+    const downTime = Number(options.downTimeConstant) > 0 ? Number(options.downTimeConstant) : .09;
+    // Seed with the level that maps to the starting gain; starting from a
+    // quiet intro's first reading would immediately target maximum gain.
+    let energy = Number(options.initialEnergy) > 0 ? Number(options.initialEnergy) : 0, crest = 0;
     const timer = setInterval(() => {
       const scale = volume();
       if (!scale || context.state !== 'running') return;
@@ -31,11 +36,12 @@
       for (const x of samples) { power += x*x; peak = Math.max(peak,Math.abs(x)); }
       power /= samples.length * scale * scale;
       peak /= scale;
-      if (power < 0.0001 || (energy && power < energy*.06)) return;
+      if (power < 0.0001 || (!options.initialEnergy && energy && power < energy*.06)) return;
       energy = energy ? energy + (power-energy)*(power > energy ? .17 : .035) : power;
       crest = Math.max(peak,crest*.985);
       const target = Math.min(3, .085/Math.sqrt(energy), .75/crest)*stem;
-      level.gain.setTargetAtTime(target, context.currentTime, target < level.gain.value ? .09 : .8);
+      const current = level.gain.value;
+      level.gain.setTargetAtTime(target, context.currentTime, target < current ? downTime : upTime);
     },120);
     return () => { clearInterval(timer); input.disconnect(meter); meter.disconnect(); };
   }
@@ -207,7 +213,9 @@
         graph.generation = sourceGeneration;
         graph.level.gain.cancelScheduledValues(graph.context.currentTime);
         graph.level.gain.value = .6;
-        graph.stop = followStream(graph.context,graph.input,graph.level,1,() => audio.paused || audio.muted ? 0 : audio.volume);
+        graph.stop = followStream(graph.context,graph.input,graph.level,1,
+          () => audio.paused || audio.muted ? 0 : audio.volume,
+          {initialEnergy:(.085/.6)*(.085/.6),upTimeConstant:2,downTimeConstant:.05});
       }
     }
     let handlers = [];

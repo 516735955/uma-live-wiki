@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('assert');
-const { createPlayerController, normalizeTrack } = require('../../src/web/player-controller.js');
+const { createPlayerController, followStream, normalizeTrack } = require('../../src/web/player-controller.js');
 
 class FakeAudio {
   constructor() {
@@ -533,6 +533,51 @@ async function run() {
   assert.equal(switched.state.current.id, 'new', 'a stale recovery cannot replace a newer track');
   assert.equal(switched.audio.loadCount, loadsAfterSwitch, 'switching tracks cancels the previous source recovery');
   switched.controller.destroy();
+
+  {
+    const originalSetInterval = global.setInterval;
+    const originalClearInterval = global.clearInterval;
+    const targets = [];
+    let tick = null;
+    let fill = function (samples) { samples.fill(0.028); };
+    global.setInterval = function (callback) { tick = callback; return 1; };
+    global.clearInterval = function () {};
+    try {
+      const gain = {
+        value: 0.6,
+        setTargetAtTime(target, start, tc) { targets.push({ target, tc }); }
+      };
+      const context = {
+        state: 'running',
+        currentTime: 0,
+        createAnalyser() {
+          return {
+            fftSize: 0,
+            connect() {},
+            disconnect() {},
+            getFloatTimeDomainData(samples) { fill(samples); }
+          };
+        }
+      };
+      const input = { connect() {}, disconnect() {} };
+      const stop = followStream(context, input, { gain }, 1, function () { return 1; },
+        { initialEnergy: Math.pow(0.085 / 0.6, 2), upTimeConstant: 2, downTimeConstant: 0.05 });
+      for (let i = 0; i < 12; i += 1) tick();
+      assert.ok(targets.length > 0, 'audio meter drives the gain follower');
+      assert.ok(targets.every(function (entry) { return entry.target < 1 && entry.tc === 2; }),
+        'a quiet intro does not trigger a sudden gain boost');
+      const beforeLoud = targets.length;
+      fill = function (samples) { samples.fill(0.35); };
+      tick();
+      const loud = targets[targets.length - 1];
+      assert.ok(targets.length > beforeLoud && loud.target < 0.55 && loud.tc === 0.05,
+        'louder programme audio lowers the gain quickly');
+      stop();
+    } finally {
+      global.setInterval = originalSetInterval;
+      global.clearInterval = originalClearInterval;
+    }
+  }
 
   console.log('player controller tests passed');
 }
